@@ -1,0 +1,54 @@
+# Progress
+
+Status vocabulary: **Planned → In progress → Implemented → Tested →
+Production ready.** Nothing is marked Implemented without code, or Tested
+without passing tests.
+
+Last updated: 2026-11-27
+
+## Phase status
+
+| Phase | Status |
+|---|---|
+| P0 Discovery & architecture | In progress — awaiting owner review of the Phase 0 PR |
+| P1 Dev environment & infrastructure | Planned |
+| P2 Supabase & DB foundation | Planned |
+| P3 Curriculum & knowledge | Planned |
+| P4 Question bank & content | Planned |
+| P5 Model evaluation | Planned |
+| P6 RAG & intelligence | Planned |
+| P7 AI tutor | Planned |
+| P8 Exam engine | Planned |
+| P9 Analytics & recommendations | Planned |
+| P10 Frontend & experience | Planned |
+| P11 Admin dashboard | Planned |
+| P12 Security, performance, QA | Planned |
+| P13 Deployment & beta | Planned |
+
+## Completed
+
+- 2026-11-27 — Repository inspected: one commit containing a one-line
+  README and GitHub's default Python `.gitignore`. No application code,
+  tests, CI, or configuration existed.
+- 2026-11-27 — Phase 0 documentation written (CLAUDE.md + 9 docs).
+- 2026-11-27 — `.gitignore` replaced with a Node/Next.js version (keeps
+  Python entries for future `eval/` and `workers/`).
+
+## Not done (by design in Phase 0)
+
+- No frontend, no database tables, no Supabase connection, no model calls,
+  downloads or training, no paid services.
+
+## Pending owner input
+
+See `PRODUCT_SPECIFICATION.md` §7 (content sources, CBSE classes, language,
+monetisation, age policy, phone OTP, ad policy, reviewers) and the approval
+items in Phase 1 (connecting Vercel and the Supabase dev project).
+
+## Next actions (after approval)
+
+1. Phase 1 scaffold: Next.js + TS strict + Tailwind, folder structure, env
+   schema, Vitest/Playwright/Supabase CLI, CI.
+2. Connect the existing Supabase project as the development environment
+   (needs the project URL and anon key added to local env / Vercel by the
+   owner; the service-role key never goes in the repo).
