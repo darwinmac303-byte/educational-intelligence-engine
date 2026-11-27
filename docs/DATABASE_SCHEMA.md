@@ -171,8 +171,11 @@ edit.
 ## 9. Platform
 
 `ad_placements` (`slot`, `enabled`, `allowed_contexts`), `ad_campaigns`,
-`ad_contexts` (route group → context: `browsing`, `learning`, `pre_exam`,
-`exam`, `post_exam`), `ad_impressions` (aggregate counts only, no
+`ad_contexts` (route group → context: `dashboard`, `curriculum_browse`,
+`lesson`, `practice`, `pre_test_chapter_subject`, `pre_full_mock`, `exam`,
+`other`; only `dashboard` and `curriculum_browse` can ever be enabled by
+default, `pre_test_chapter_subject` only by explicit owner decision, the
+rest are hard-coded off by a CHECK constraint), `ad_impressions` (aggregate counts only, no
 profiling of minors), `feature_flags` (`key`, `enabled`, `rules` jsonb),
 `subscriptions` (designed only), `audit_log` (`actor_id`, `action`,
 `entity`, `before`, `after`, `request_id`, `prev_hash`, `at`; append-only),

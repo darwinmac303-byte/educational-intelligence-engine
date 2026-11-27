@@ -94,11 +94,15 @@ states.
 ## ADR-011 — Ads as an isolated, flag-controlled module
 **Status:** Proposed
 **Decision:** `ads` module renders only in allowed contexts checked server
-side; global kill switch. Five server-defined contexts (browsing,
-learning, pre-exam, exam, post-exam); no ad code at all on learning and
-exam routes; at most one pre-exam ad before the timer starts;
-contextual-only ads for minors and unknown ages; no use of academic data
-for ads (`PRODUCT_SPECIFICATION.md` §4.8). *(Expanded 2026-11-27.)*
+side; mandatory global and per-placement kill switches. Owner policy
+(2026-11-27): ads allowed only on the dashboard and curriculum browsing;
+none in lessons, tutor, practice, before full-length mocks, or during any
+exam; a limited pre-test placement for chapter/subject tests exists but
+is off until the owner enables it; all other pages have no ads until
+decided. No ad code is loaded on learning, practice or exam routes.
+Contextual-only ads for minors and unknown ages; no targeting based on
+performance or any academic data (`PRODUCT_SPECIFICATION.md` §4.8).
+*(Revised 2026-11-27 after owner decision.)*
 **Consequences:** Lower ad yield; protects learning experience and legal
 position.
 
@@ -126,8 +130,13 @@ explanation quality, hallucination, curriculum alignment, latency and
 cost with defined methods and statistics; choose per track/subject the
 cheapest configuration that meets the thresholds
 (`AI_ARCHITECTURE.md` §3).
+Results are reported per track, subject, difficulty and question type.
+The ≤ 0.5 % verified-answer error rate is an engineering target reported
+with `n` and a 95 % interval, never a guarantee.
+**Status update:** benchmark size approved by the owner, 2026-11-27.
 **Consequences:** Needs ≈ 1,700 reviewer item-reviews before Phase 5 can
-finish; gives a regression suite for every later change.
+finish (reviewer staffing is handled separately by the owner and does not
+block Phases 1–4); gives a regression suite for every later change.
 
 ## ADR-015 — Formal content pipeline with immutable origin and separation of duties
 **Status:** Proposed (2026-11-27)
@@ -142,7 +151,10 @@ copyright problems, or AI content being passed off as official.
 ## ADR-016 — Capacity is measured, not assumed
 **Status:** Proposed (2026-11-27)
 **Decision:** 2,000 concurrent exam-takers is a design and test objective
-with explicit acceptance criteria (`TESTING.md` §5). Open-source k6, free
+(approved by the owner 2026-11-27) with explicit acceptance criteria
+(`TESTING.md` §5). Zero lost answers, idempotent saves, exactly-once
+submission and reliable recovery after network interruptions are critical
+criteria that cannot be traded off. Open-source k6, free
 local Stage A in Phase 8, approved temporary staging Stage B in Phase 12.
 **Consequences:** No capacity claim in marketing or docs until a report
 exists.

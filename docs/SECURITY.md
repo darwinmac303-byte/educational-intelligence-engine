@@ -85,7 +85,7 @@ for (to be confirmed with legal advice before public launch):
   shown to minors (or users of unknown age) are contextual and
   non-personalised only, with blocked categories and no use of academic
   data (`PRODUCT_SPECIFICATION.md` §4.8). Ad code is never loaded on
-  learning or exam routes.
+  lesson, tutor, practice or exam routes.
 - Notice and consent in clear language at sign-up; consent records stored.
 - Purpose limitation and data minimisation (see `DATABASE_SCHEMA.md` §12).
 - Right to access, correct and erase: self-service export and account

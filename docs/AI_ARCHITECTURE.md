@@ -182,8 +182,22 @@ Thresholds apply to the **RAG + verifier** configuration on the test set.
 
 The most important single number for students is the **mislabelled-
 verified rate**: among answers the product would label *verified* or
-*computed*, the share that are actually wrong. Target ≤ 0.5 %, on every
-track. A model that misses it cannot ship, whatever its other scores.
+*computed*, the share that are actually wrong.
+
+- It is an **engineering target of ≤ 0.5 % per track, not a guarantee**,
+  and is never described to students or in marketing as a guarantee.
+- Every report states the number of labelled answers checked (`n`), the
+  number found wrong, the point estimate and the 95 % Clopper–Pearson
+  confidence interval.
+- Sample size matters: with zero errors observed, the upper end of the
+  95 % interval is about 3 / `n`, so showing the upper bound is below
+  0.5 % needs roughly 600 labelled answers per track with no errors (more
+  if any errors occur). EIE-Bench alone may not reach that, so the
+  estimate is topped up with the dev split, reviewed tutor logs from
+  beta, and later monitoring samples.
+- Ship rule: the point estimate must be ≤ 0.5 % for the track. If the
+  upper bound is still above 0.5 % because `n` is small, the report says
+  "target not yet demonstrated" and sampling continues after release.
 
 Where no model meets a threshold for some track or subject, the tutor
 marks those answers *unverified* and the gap is reported to the owner
@@ -192,11 +206,18 @@ fine-tuning).
 
 ### 3.6 Decision and report
 
+**Reporting granularity (owner requirement).** Accuracy and the other
+metrics are always reported separately for each exam track, each subject,
+each difficulty level and each question type, as well as overall. Each
+cell shows `n` and its 95 % interval; cells with fewer than 30 items are
+marked "small sample" and are not used alone for a decision (they are
+merged up to subject level for decisions, but still reported).
+
 Decision rule: for each (track, subject, difficulty) cell, choose the
 cheapest model or routing configuration that meets every threshold; if
 none does, choose the best performer and label its answers as above. The
 evaluation report contains: benchmark version, models and versions, dates,
-prices used with sources, per-cell results with confidence intervals,
+prices used with sources, per-cell results with `n` and confidence intervals,
 failure analysis with examples, cost per 1,000 answers, and the
 recommendation as an ADR.
 
@@ -350,7 +371,7 @@ reflects the student now, not three months ago.
 | Level | Minimum distinct items (`n`) | Minimum sessions (`s`) | Minimum span |
 |---|---|---|---|
 | Concept | 8 | 2 | — |
-| Chapter | 15 | 3 | 2 calendar days |
+| Chapter | 15 (owner-approved) | 3 (owner-approved) | 2 calendar days (so that three sessions in one hour do not count as three) |
 | Subject | 40 | 4 | 7 calendar days |
 | Trend ("improving/declining") | 4 sessions with ≥ 5 items each | — | 14 calendar days |
 
@@ -372,11 +393,26 @@ overall ability in the same track/subject by more than a margin
 | Moderate | `P(weak)` ≥ 0.70 and consistency SD ≤ 0.25 | "Likely focus area", with the evidence ("You got 6 of 18 medium questions right in Electrostatics over 3 sessions") |
 | High | `P(weak)` ≥ 0.90, `n` ≥ 2 × minimum, consistency SD ≤ 0.20 | "Focus area" |
 
-The dashboard's "weakest subject" and "3–4 weakest chapters" are chosen
-only from units at Moderate or High confidence, ranked by `P(weak)` and
-then by the unit's syllabus weight. If fewer than three qualify, the
-dashboard shows fewer, not padding. Every label shows its evidence; no
-label is shown as a bare judgement.
+**Dashboard rule (owner requirement).** The dashboard shows the weakest
+subject and the 3–4 weakest chapters **when sufficient evidence exists**:
+
+- *Eligible* units are those that meet the minimum evidence in §8.4.
+- **Weakest subject:** shown when at least 2 subjects are eligible; it is
+  the eligible subject with the lowest ability estimate.
+- **Weakest chapters:** shown when at least 3 chapters are eligible; the
+  3–4 eligible chapters with the lowest ability estimates (ties broken by
+  syllabus weight). Four are shown when a fourth is eligible.
+- Each one carries its confidence level and evidence. At Moderate or High
+  it is called a "focus area"; at Low it is shown as "lowest so far — not
+  yet a clear weakness", because the difference from the student's other
+  chapters is not yet statistically clear.
+- **Informative empty state** when not enough units are eligible: say how
+  much more practice is needed and where, for example "Answer 6 more
+  Electrostatics questions in another session to see this chapter's
+  analysis", and show the chapters that are closest to qualifying. Never
+  fill the panel with ineligible chapters.
+
+Every label shows its evidence; no label is shown as a bare judgement.
 
 Time signals add a *qualifier*, not a label: "accurate but slow" (time
 ratio ≥ 1.5 with accuracy at or above the student's mean) or "possibly

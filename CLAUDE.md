@@ -84,7 +84,8 @@ docs/                  Project documentation (see §9)
 8. **Security**: RLS on every table holding user data; service-role key only
    in server code; validate all inputs server-side; no secrets in git.
 9. **Schema changes only through migrations** in `supabase/migrations/`.
-10. **No ads during an active exam or learning session.** Ads are a
+10. **No ads in lessons, practice, before full-length mocks, or during any
+    exam**; ads only where `docs/PRODUCT_SPECIFICATION.md` §4.8 allows. Ads are a
    feature-flagged module that can be switched off globally.
 11. **Cost discipline**: cache model responses and embeddings, never
     re-embed unchanged content, no always-on GPUs.

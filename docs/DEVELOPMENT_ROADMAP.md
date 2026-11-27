@@ -64,7 +64,9 @@ Exit: full hierarchy browsable via API; provenance on every row.
 - Content pipeline stages ①–⑦ and the minimal review queue and screen
   (`CONTENT_PIPELINE.md`): licences, versions, review tasks and decisions,
   automated validation, duplicate detection, audit log.
-- Build EIE-Bench v1 with human-reviewed reference answers (needed by P5).
+- Build the EIE-Bench v1 tooling and item structure; the items' human-
+  reviewed reference answers depend on reviewer staffing, which the owner
+  handles separately and which does not block P1–P4 engineering.
 Exit: approved questions queryable by track/concept/difficulty; answers
 hidden by RLS.
 
@@ -74,7 +76,9 @@ hidden by RLS.
 - Run candidates on the eval set — **paid API usage; owner approves a
   budget first** (estimate in §3).
 - Choose embedding model by retrieval recall; write ADR for model routing.
-Exit: evaluation report + ADR with chosen models and per-answer cost.
+Exit: evaluation report (per track, subject, difficulty and question type,
+with sample sizes and confidence intervals) + ADR with chosen models and
+per-answer cost. Depends on EIE-Bench reference answers being reviewed.
 
 ### P6 — RAG & intelligence
 - AI gateway, embedding job + cache, hybrid retrieval, reranking,
@@ -216,7 +220,10 @@ An *active student* is one who signs in at least once in the month.
 
 Blended per answer = 0.7 × $0.007 + 0.3 × $0.021 ≈ $0.0112.
 Per student = 50 answers × $0.0112 × (1 − 0.30 cache) × 1.10 retries ≈
-**$0.43 per active student per month (≈ ₹37 at ₹85/USD)** [E].
+**$0.43 per active student per month (≈ ₹37 at ₹85/USD)** [E] —
+retained by the owner (2026-11-27) as a *provisional planning assumption*;
+unverified until provider pricing, token consumption and infrastructure
+usage are measured.
 
 #### f) Sensitivity
 
@@ -236,7 +243,9 @@ Fixed beta infrastructure of ≈ $50/month [E] (§3.2) spread over 1,000
 active students adds ≈ $0.05 per student. This falls as students grow,
 until the database tier has to be upgraded.
 
-**Base total ≈ $0.48 per active student per month (≈ ₹41) [E].**
+**Base total ≈ $0.48 per active student per month (≈ ₹41) [E]** —
+provisional planning assumption, unverified (same status as above). No
+paid service is introduced without owner approval.
 
 Implication: ads revenue per Indian student is likely lower than this,
 so quotas, caching, routing, and serving reviewed bank solutions without a

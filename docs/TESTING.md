@@ -34,15 +34,18 @@ Status: **Planned** (Phase 0). Tooling is installed in Phase 1.
   without two approvals by two different people, neither its author; an
   item without cleared rights cannot enter review; the audit log rejects
   UPDATE and DELETE.
-- Ads tests: no ad code is present on any learning or exam route (checked
-  in E2E by asserting no ad network requests), and minors' ad requests are
-  always non-personalised.
+- Ads tests: no ad code or ad network request on any lesson, tutor,
+  practice, pre-full-mock or exam route (asserted in E2E); ads appear only
+  on the dashboard and curriculum browsing when their switches are on; the
+  global kill switch removes every ad; ad requests for minors and unknown
+  ages are always non-personalised; no ad request carries academic data.
 
 ## 3. Critical scenarios (must exist before Phase 8 exit)
 
 1. Student answers Q5, loses network, answers Q6–Q9, reconnects → all saved.
 2. Two tabs send conflicting answers → highest `client_seq` wins.
-3. Submit pressed twice / from two devices → one result.
+3. Submit pressed twice / from two devices / racing the auto-submit job →
+   exactly one result.
 4. Answer sent after deadline + grace → rejected, attempt auto-submitted.
 5. Student B requests Student A's attempt → 404/empty, never data.
 6. Answer key not readable during an in-progress attempt.
@@ -96,6 +99,18 @@ the same moment and data loss is unacceptable:
 
 ### 5.3 Acceptance criteria (all must hold at 2,000 users)
 
+**Critical criteria (owner-approved; a single failure fails the test, no
+trade-offs):**
+
+| Critical criterion | Target | How it is checked |
+|---|---|---|
+| **Zero lost answers** | 0 acknowledged saves missing or changed | Reconciliation script: every save the client got an acknowledgement for is present in the database with the same value (or a later value from a higher `client_seq`) |
+| **Idempotent saves** | Replaying any save 1–5 times leaves exactly one response row with the same final value | 10 % of virtual students deliberately resend saves; row counts and values compared |
+| **Exactly-once submission** | Every attempt has exactly one result, whether submitted once, twice, from two tabs, or by the auto-submit job racing a manual submit | Count of `attempt_results` per attempt = 1; scores identical to offline recomputation |
+| **Reliable recovery after network interruption** | 100 % of saves queued while offline reach the server within 30 s of reconnecting, in the right order, and the student's screen matches the server state after a refresh | Network-fault cohort (§5.1 item 3) plus Playwright offline/online tests during the load run |
+
+Supporting criteria:
+
 | Measure | Target |
 |---|---|
 | Answer save latency (server) | p95 ≤ 300 ms, p99 ≤ 800 ms |
@@ -103,8 +118,6 @@ the same moment and data loss is unacceptable:
 | Exam start | p95 ≤ 1 s during the start spike |
 | Submit and scoring | p95 ≤ 1.5 s; all auto-submits done ≤ 2 minutes after the deadline |
 | HTTP error rate (5xx and timeouts) | < 0.1 % of requests, and every failed save succeeds on client retry |
-| **Acknowledged answers lost** | **0** (reconciliation script) |
-| Duplicate results from double submit | 0 |
 | Scoring correctness | 100 % match against an offline recomputation of every attempt |
 | Database CPU | ≤ 70 % sustained, ≤ 85 % peak |
 | Database connections | Pool never exhausted (pooler in transaction mode) |

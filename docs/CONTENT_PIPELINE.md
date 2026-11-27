@@ -10,6 +10,31 @@ passed automated validation, and a qualified human approved it.** AI-
 generated content is never published without that, and is never labelled
 as an official examination question.
 
+## 0. Initial content strategy (owner decision, 2026-11-27)
+
+In order of priority:
+1. **Owner-authored** questions and explanations.
+2. **AI-generated** questions, only after independent validation (§3) and
+   two independent human approvals (§4.4).
+3. **Official syllabus documents** with source references (URL,
+   publisher, retrieval date, file hash), used for curriculum mapping.
+4. **Official previous examination papers**, only after rights
+   verification (§1).
+5. **Licensed content** where it is commercially viable.
+
+**NCERT textbooks and all other third-party material are never assumed to
+be freely reusable for a commercial product.** Using any of it (as content,
+as retrieval material, or for training) needs a recorded rights decision
+from the rights manager, and a lawyer's confirmation where the terms are
+unclear. Free availability online is not permission.
+
+**Staffing is not an engineering dependency.** The owner recruits and
+staffs reviewers separately. Engineering builds the full review
+infrastructure (roles, independent approval, revision history, audit
+trail) on the normal schedule; it does not wait for reviewers. Without
+reviewers, content simply stays unpublished, which the system already
+handles.
+
 ## 1. Content origin classes
 
 Every content item (question, explanation, learning material, knowledge

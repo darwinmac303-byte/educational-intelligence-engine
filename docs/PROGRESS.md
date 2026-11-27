@@ -10,7 +10,7 @@ Last updated: 2026-11-27 (after owner review of the product specification)
 
 | Phase | Status |
 |---|---|
-| P0 Discovery & architecture | In progress — awaiting owner review of the Phase 0 PR |
+| P0 Discovery & architecture | In progress — docs updated with owner decisions; awaiting final owner approval of PR #1 (not merged) |
 | P1 Dev environment & infrastructure | Planned |
 | P2 Supabase & DB foundation | Planned |
 | P3 Curriculum & knowledge | Planned |
@@ -39,6 +39,14 @@ Last updated: 2026-11-27 (after owner review of the product specification)
   advertising contexts (`PRODUCT_SPECIFICATION.md` §4.8), cost assumptions
   with estimate/verified labels (`DEVELOPMENT_ROADMAP.md` §3), schema,
   security and ADR updates (ADR-014 to ADR-017).
+- 2026-11-27 — Owner decisions on the seven additions applied: benchmark
+  approved with per-track/subject/difficulty/type reporting and the 0.5 %
+  figure reframed as a target with sample size and confidence; initial
+  content strategy recorded (no assumption that NCERT or third-party
+  material is reusable); reviewer staffing removed as an engineering
+  dependency; dashboard weakest-subject/chapters rule and informative
+  empty state; critical load-test criteria; revised ad placement policy;
+  ₹37 / ₹41 retained as provisional, unverified assumptions.
 - 2026-11-27 — `.gitignore` replaced with a Node/Next.js version (keeps
   Python entries for future `eval/` and `workers/`).
 
