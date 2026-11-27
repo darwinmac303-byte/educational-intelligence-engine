@@ -82,16 +82,23 @@ content.
 
 ## ADR-010 — Bayesian mastery with minimum-evidence thresholds
 **Status:** Proposed
-**Decision:** Beta-binomial mastery with credible intervals; "weak" only
-above a minimum sample size (`AI_ARCHITECTURE.md` §8). IRT later.
+**Decision:** Difficulty-adjusted Bayesian ability estimates with
+credible intervals, combining accuracy, attempt count, difficulty, time,
+consistency and trend; minimum-evidence thresholds and four confidence
+levels; labels only at Moderate or High (`AI_ARCHITECTURE.md` §8). Rasch/
+IRT once items have ≥ 100 responses. *(Expanded 2026-11-27 after owner
+review.)*
 **Consequences:** No strong conclusions from small samples; honest empty
 states.
 
 ## ADR-011 — Ads as an isolated, flag-controlled module
 **Status:** Proposed
 **Decision:** `ads` module renders only in allowed contexts checked server
-side; global kill switch; never during active exam or tutor session; no
-behavioural targeting of minors (DPDP).
+side; global kill switch. Five server-defined contexts (browsing,
+learning, pre-exam, exam, post-exam); no ad code at all on learning and
+exam routes; at most one pre-exam ad before the timer starts;
+contextual-only ads for minors and unknown ages; no use of academic data
+for ads (`PRODUCT_SPECIFICATION.md` §4.8). *(Expanded 2026-11-27.)*
 **Consequences:** Lower ad yield; protects learning experience and legal
 position.
 
@@ -107,3 +114,41 @@ earlier thread was briefly asked to scaffold Python.
 **Decision:** The product is Node/TypeScript per the owner's spec; the
 `.gitignore` is replaced with a Node/Next.js one (keeping Python entries for
 `eval/` and `workers/`).
+
+## ADR-014 — EIE-Bench: our own benchmark decides the model
+**Status:** Proposed (2026-11-27, after owner review)
+**Context:** Public leaderboards do not reflect CBSE/JEE/NEET syllabus,
+notation, or explanation quality, and may be contaminated.
+**Decision:** Build EIE-Bench v1 (≈ 860 items across the four tracks, with
+human-reviewed reference answers, a 30/70 dev/test split and leakage
+controls). Measure mathematical correctness, scientific reasoning,
+explanation quality, hallucination, curriculum alignment, latency and
+cost with defined methods and statistics; choose per track/subject the
+cheapest configuration that meets the thresholds
+(`AI_ARCHITECTURE.md` §3).
+**Consequences:** Needs ≈ 1,700 reviewer item-reviews before Phase 5 can
+finish; gives a regression suite for every later change.
+
+## ADR-015 — Formal content pipeline with immutable origin and separation of duties
+**Status:** Proposed (2026-11-27)
+**Decision:** Seven-stage pipeline (`CONTENT_PIPELINE.md`) with four
+permanent origin classes, rights clearance before review, blind-solve
+review, two approvals for AI-generated items, immutable versions, and an
+append-only hash-chained audit log. Rules enforced in the database
+(constraints, triggers, security-definer functions), not only in the UI.
+**Consequences:** Slower publishing; much lower risk of wrong answers,
+copyright problems, or AI content being passed off as official.
+
+## ADR-016 — Capacity is measured, not assumed
+**Status:** Proposed (2026-11-27)
+**Decision:** 2,000 concurrent exam-takers is a design and test objective
+with explicit acceptance criteria (`TESTING.md` §5). Open-source k6, free
+local Stage A in Phase 8, approved temporary staging Stage B in Phase 12.
+**Consequences:** No capacity claim in marketing or docs until a report
+exists.
+
+## ADR-017 — Cost figures carry their verification status
+**Status:** Proposed (2026-11-27)
+**Decision:** Every cost figure is marked [E] estimate or [V] verified (with
+source link and date). Estimates are replaced by verified prices and
+measured usage at defined points (`DEVELOPMENT_ROADMAP.md` §3.5).

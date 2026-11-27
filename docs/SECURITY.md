@@ -14,6 +14,7 @@ Phase 1 onwards.
 | Service-role key | leak to client | server-only module, lint rule, secret scanning |
 | AI layer | prompt injection, data exfiltration, cost abuse | retrieved text treated as data, no tools with side effects in tutor, per-user quotas |
 | Admin functions | privilege escalation | `user_roles` not writable by users, server + RLS checks, audit log |
+| Content integrity | unreviewed or unlicensed content published; reviewer approving own work | workflow enforced by DB triggers and security-definer functions (`CONTENT_PIPELINE.md`), separation of duties, append-only hash-chained audit log |
 
 ## 2. Authentication
 
@@ -81,7 +82,10 @@ for (to be confirmed with legal advice before public launch):
 - **Children (< 18):** verifiable parental/guardian consent before
   processing; **no tracking, behavioural monitoring or targeted advertising
   directed at children.** This directly constrains the ads module: ads
-  shown to minors must be contextual and non-personalised, or disabled.
+  shown to minors (or users of unknown age) are contextual and
+  non-personalised only, with blocked categories and no use of academic
+  data (`PRODUCT_SPECIFICATION.md` §4.8). Ad code is never loaded on
+  learning or exam routes.
 - Notice and consent in clear language at sign-up; consent records stored.
 - Purpose limitation and data minimisation (see `DATABASE_SCHEMA.md` §12).
 - Right to access, correct and erase: self-service export and account

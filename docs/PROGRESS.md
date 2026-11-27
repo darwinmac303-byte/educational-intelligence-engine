@@ -4,7 +4,7 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-11-27
+Last updated: 2026-11-27 (after owner review of the product specification)
 
 ## Phase status
 
@@ -31,6 +31,14 @@ Last updated: 2026-11-27
   README and GitHub's default Python `.gitignore`. No application code,
   tests, CI, or configuration existed.
 - 2026-11-27 — Phase 0 documentation written (CLAUDE.md + 9 docs).
+- 2026-11-27 — Owner reviewed `PRODUCT_SPECIFICATION.md` and asked for
+  seven areas to be strengthened. Done in the same PR: evaluation framework
+  and EIE-Bench (`AI_ARCHITECTURE.md` §3), content pipeline and human
+  review system (new `CONTENT_PIPELINE.md`), weakness framework
+  (`AI_ARCHITECTURE.md` §8), load-testing strategy (`TESTING.md` §5),
+  advertising contexts (`PRODUCT_SPECIFICATION.md` §4.8), cost assumptions
+  with estimate/verified labels (`DEVELOPMENT_ROADMAP.md` §3), schema,
+  security and ADR updates (ADR-014 to ADR-017).
 - 2026-11-27 — `.gitignore` replaced with a Node/Next.js version (keeps
   Python entries for future `eval/` and `workers/`).
 

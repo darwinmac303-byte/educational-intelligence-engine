@@ -61,13 +61,16 @@ Exit: full hierarchy browsable via API; provenance on every row.
 
 ### P4 — Question bank & content management
 - Question, options, answers, explanations, mappings, review workflow.
-- Admin review UI (minimal), import tool, duplicate detection (hash).
-- Build the evaluation item set (needed by P5).
+- Content pipeline stages ①–⑦ and the minimal review queue and screen
+  (`CONTENT_PIPELINE.md`): licences, versions, review tasks and decisions,
+  automated validation, duplicate detection, audit log.
+- Build EIE-Bench v1 with human-reviewed reference answers (needed by P5).
 Exit: approved questions queryable by track/concept/difficulty; answers
 hidden by RLS.
 
 ### P5 — Foundation model evaluation
-- `eval/` harness: provider-agnostic runner, scoring, report.
+- `eval/` harness: provider-agnostic runner, automatic scoring, grading
+  tools for reviewers, statistics and report (`AI_ARCHITECTURE.md` §3).
 - Run candidates on the eval set — **paid API usage; owner approves a
   budget first** (estimate in §3).
 - Choose embedding model by retrieval recall; write ADR for model routing.
@@ -89,12 +92,14 @@ Exit: tutor eval suite passes thresholds; cost per answer within budget.
 - Templates, sections, frozen attempts, autosave with idempotency, offline
   queue, server timer, transactional submit + scoring, auto-submit cron,
   result analysis, practice mode.
-- Concurrency/load test of answer-save and submit paths.
+- Stage A load test (local, free) of start, answer-save and submit paths.
 Exit: no-data-loss tests (refresh, offline, double submit) pass.
 
 ### P9 — Analytics & recommendations
-- Incremental stats on submit, mastery estimates with intervals, weakness
-  thresholds, recommendations with evidence.
+- Incremental stats on submit, difficulty-adjusted ability estimates with
+  intervals, the weakness framework with evidence thresholds and confidence
+  levels (`AI_ARCHITECTURE.md` §8), validated on simulated students;
+  recommendations with evidence.
 Exit: dashboard metrics reproducible from raw responses.
 
 ### P10 — Frontend & student experience
@@ -106,7 +111,8 @@ Exit: dashboard metrics reproducible from raw responses.
   audit views.
 
 ### P12 — Security, performance & QA
-- OWASP review, RLS audit, load test (target in PRODUCT_SPECIFICATION §5),
+- OWASP review, RLS audit, full 2,000-user load test (`TESTING.md` §5;
+  staging spend needs approval),
   accessibility audit, privacy/DPDP checklist, backup/restore drill.
 
 ### P13 — Deployment & controlled beta
@@ -115,9 +121,9 @@ Exit: dashboard metrics reproducible from raw responses.
 
 ## 3. Cost estimates
 
-All figures are planning estimates to be re-checked against official
-pricing pages before any spend. USD unless noted; ₹ ≈ 85 per USD
-assumed.
+**All figures in this section are unverified planning estimates [E]**,
+to be checked against official pricing pages (and recorded with link and
+date as [V]) before any spend. USD unless noted; ₹ ≈ 85 per USD assumed.
 
 ### 3.1 Development (P1–P12)
 
@@ -142,28 +148,117 @@ assumed.
 | Domain | ≈ ₹1,000/year |
 | Transactional email (Supabase's built-in sender is rate-limited; a provider such as Resend/SES free tier) | $0 at beta scale |
 | Error tracking (free tier) | $0 |
+| Staging for the 2,000-user load test (Phase 12, temporary) | A production-tier compute add-on for a few days; quoted and approved before use |
 | **Fixed** | **≈ $45–60/month** |
 
-### 3.3 AI cost per active student (illustrative)
+### 3.3 AI cost per active student: assumptions and estimate
 
-Assumptions to be replaced with measured numbers in P5: tutor answer ≈ 3k
-input + 0.8k output tokens; small model ≈ $1 / $5 per million in/out;
-strong model ≈ $3 / $15 per million in/out; 70 % routed to small model;
-50 tutor answers per active student per month; 30 % cache hit rate.
+**Verification status: every figure in this section is an unverified
+planning estimate.** No price below has been checked against a
+provider's pricing page for this document, and no usage figure has been
+measured. Prices are rounded to typical published levels for the model
+classes, to show the shape of the cost. In Phase 5 each one will be
+replaced by (a) a verified price with the source link and the date
+checked, and (b) token counts measured on EIE-Bench. The table in §3.5
+tracks that replacement.
 
-- Small-model answer ≈ $0.007; strong-model answer ≈ $0.021
-- Blended ≈ $0.011 per answer → ≈ $0.56 per student per month before cache
-- With 30 % cache hits ≈ **$0.40 per active student per month (≈ ₹34)**
+Legend: **[E]** estimate or assumption, **[V]** verified (with source and
+date). As of 2026-11-27 there are no [V] entries.
 
-Implication: ads revenue per Indian student is likely lower than this, so
-quotas, caching, routing and serving verified bank solutions without a
-model call are business-critical, and freemium should be considered
-(open question 4 in PRODUCT_SPECIFICATION).
+#### a) Usage assumptions per active student per month
 
-### 3.4 Scaling (rough)
+An *active student* is one who signs in at least once in the month.
 
-| Active students | Fixed infra | AI (at $0.40) | Total/month |
+| Assumption | Base value | Basis |
+|---|---|---|
+| Tutor answers (each student message that gets a model answer) | 50 [E] | Roughly 3 study sessions a week with 4 questions each; to be measured in beta |
+| Of which: explanations of a bank question already in our database | 40 % [E] | Students mostly ask about questions they just practised |
+| Of which: free-form questions | 60 % [E] | |
+| Exams, practice, dashboard | No model cost | Scoring and analytics run in the database |
+| Question generation | Not per student | Content cost, budgeted separately |
+
+#### b) Token assumptions per tutor answer
+
+| Component | Tokens | Basis |
+|---|---|---|
+| System prompt and track rules | 600 [E] | Draft prompt size |
+| Retrieved context (6 chunks × ~350) | 2,100 [E] | Retrieval design in `AI_ARCHITECTURE.md` §4 |
+| Conversation summary | 150 [E] | |
+| Student question | 150 [E] | |
+| **Input total** | **≈ 3,000** [E] | |
+| Output (steps + final answer) | **≈ 800** [E] | Typical worked solution; reasoning models may use more hidden "thinking" tokens, which are measured in Phase 5 |
+| Query embedding | ≈ 50 [E] | Negligible cost |
+| Classifier call (small model) | ≈ 400 in / 50 out [E] | Track/topic identification |
+
+#### c) Price assumptions (USD per million tokens)
+
+| Model class | Input | Output | Status |
 |---|---|---|---|
-| 1,000 | ~$60 | ~$400 | ~$460 |
-| 10,000 | ~$150 (larger DB compute) | ~$4,000 | ~$4,150 |
-| 100,000 | ~$800+ | ~$40,000 | at this scale self-hosted open-weight models or fine-tuned small models become worth evaluating |
+| Small / fast model | $1 | $5 | [E] unverified |
+| Strong reasoning model | $3 | $15 | [E] unverified |
+| Embedding model | $0.02–0.15 | — | [E] unverified |
+| Cached input (prompt caching) | often a large discount on input | — | [E] provider-dependent, not counted in the base case |
+
+#### d) Per-answer cost from (b) and (c)
+
+- Small model: 3,000 × $1/M + 800 × $5/M ≈ **$0.007** [E]
+- Strong model: 3,000 × $3/M + 800 × $15/M ≈ **$0.021** [E]
+- Classifier call: ≈ $0.0007 [E], included as rounding
+
+#### e) Routing, caching and retries
+
+| Factor | Base | Basis |
+|---|---|---|
+| Share routed to the small model | 70 % [E] | Easy and medium questions, follow-ups, "simpler" requests |
+| Response-cache hit rate | 30 % [E] | Bank-question explanations are reused across students; free-form questions rarely hit |
+| Verifier-triggered regeneration | +10 % calls [E] | One retry when verification fails |
+| Verifier compute (SymPy worker) | ≈ $0 marginal [E] | CPU-only, runs on worker hosting already budgeted |
+
+Blended per answer = 0.7 × $0.007 + 0.3 × $0.021 ≈ $0.0112.
+Per student = 50 answers × $0.0112 × (1 − 0.30 cache) × 1.10 retries ≈
+**$0.43 per active student per month (≈ ₹37 at ₹85/USD)** [E].
+
+#### f) Sensitivity
+
+| Scenario | Answers/mo | Small-model share | Cache hits | AI cost per student |
+|---|---|---|---|---|
+| Low | 20 | 80 % | 40 % | ≈ $0.13 (₹11) [E] |
+| **Base** | **50** | **70 %** | **30 %** | **≈ $0.43 (₹37)** [E] |
+| High (heavy user, JEE Advanced) | 150 | 50 % | 15 % | ≈ $1.96 (₹167) [E] |
+
+The cost is most sensitive to the number of answers per student and the
+routing share, so per-user daily quotas and a good router matter more than
+small price differences between providers.
+
+#### g) Infrastructure cost per student
+
+Fixed beta infrastructure of ≈ $50/month [E] (§3.2) spread over 1,000
+active students adds ≈ $0.05 per student. This falls as students grow,
+until the database tier has to be upgraded.
+
+**Base total ≈ $0.48 per active student per month (≈ ₹41) [E].**
+
+Implication: ads revenue per Indian student is likely lower than this,
+so quotas, caching, routing, and serving reviewed bank solutions without a
+model call are business-critical, and freemium should be considered
+(open question 4 in `PRODUCT_SPECIFICATION.md`).
+
+### 3.4 Scaling (rough, base case) [E]
+
+| Active students | Fixed infra | AI (at $0.43) | Total/month |
+|---|---|---|---|
+| 1,000 | ~$60 | ~$430 | ~$490 |
+| 10,000 | ~$150 (larger DB compute) | ~$4,300 | ~$4,450 |
+| 100,000 | ~$800+ | ~$43,000 | at this scale, self-hosted open-weight or fine-tuned small models become worth evaluating |
+
+### 3.5 Estimate-to-verified tracker
+
+| Figure | Current status | Replaced by | When |
+|---|---|---|---|
+| Model prices (each candidate) | [E] | Official pricing page, link + date | Start of Phase 5 |
+| Tokens per answer | [E] | Measured mean and p95 on EIE-Bench | Phase 5 |
+| Routing share | [E] | Share of EIE-Bench cells the small model passes | Phase 5–6 |
+| Cache hit rate | [E] | Measured in beta | Phase 13 |
+| Answers per student | [E] | Measured in beta | Phase 13 |
+| Supabase / Vercel plan prices | [E] | Official pricing pages, link + date | Before any upgrade request |
+| Staging environment for the load test | [E] | Quote for the chosen tier, hours needed | Before Phase 12 |

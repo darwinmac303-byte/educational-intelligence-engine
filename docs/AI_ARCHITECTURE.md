@@ -45,7 +45,13 @@ All provider calls go through one gateway interface
 (`generate`, `stream`, `embed`, `rerank`) so models can be swapped and A/B
 tested without touching product code.
 
-## 3. Foundation model evaluation (Phase 5)
+## 3. Foundation model evaluation framework (Phase 5)
+
+The goal is a decision we can defend with numbers: which model (or routing
+mix) answers CBSE, JEE Main, JEE Advanced and NEET questions correctly,
+explains them well, stays grounded, and does it fast and cheaply enough.
+The same framework is reused after launch as a regression suite whenever a
+model, prompt, retrieval setting or verifier changes.
 
 ### 3.1 Candidate pool
 
@@ -55,35 +61,151 @@ tested without touching product code.
 | Hosted low-cost | Claude Haiku tier, Gemini Flash tier, OpenAI mini tier | Routing target for classification, simple explanations, follow-ups |
 | Open-weight (hosted via API providers or self-hosted later) | Qwen family (incl. math-specialised variants), DeepSeek reasoning/chat models, Llama, Mistral, OpenAI open-weight models | Deployment flexibility, data control, fine-tuning option, cost at scale |
 
-Data-privacy note: for any provider, confirm (a) no training on our API
-data, (b) data-retention terms, (c) processing region. Student data from
-minors makes this a hard gate, not a preference.
+Exact model versions are pinned on the day the evaluation runs and
+recorded in the report.
 
-### 3.2 Evaluation set (built in Phase 5, before any model is chosen)
+**Hard gates before a model is scored at all:** the provider does not
+train on our API data; data-retention terms and processing region are
+acceptable for data about minors; the API is generally available (not a
+preview without an SLA).
 
-- ~600 items to start, stratified: 4 tracks × 4 subjects (CBSE also Maths
-  only, NEET has no Maths) × difficulty × question type.
-- Sources: owner-authored items, items we have rights to, and official past
-  papers only after a rights check. Each item has a verified answer and a
-  reference explanation.
-- Held-out split never used in prompts or fine-tuning, to prevent leakage.
+### 3.2 Benchmark: EIE-Bench v1
 
-### 3.3 Metrics
+EIE-Bench is our own benchmark. It is built before any model is chosen, so
+the choice cannot be tuned to a convenient test.
 
-| Metric | How |
-|---|---|
-| Final-answer accuracy | Exact/option match; numeric within tolerance |
-| Reasoning validity | Rubric graded by reviewer on a sample; LLM-judge only after it is calibrated against human grades |
-| Explanation quality | Rubric: correctness, clarity, level-appropriateness, track alignment |
-| Instruction following | Format, "simpler", "alternative method" requests honoured |
-| Hallucination rate | Claims not supported by retrieved sources |
-| Latency | p50/p95 time to first token and total |
-| Cost | ₹ per 1,000 tutor answers at measured token counts |
-| Context window | Fits our max context with margin |
-| Privacy & deployment | Pass/fail gate |
+**Composition (target 860 items):**
 
-Decision rule: choose the cheapest model (or route) that meets accuracy
-and quality thresholds per track/subject, not the top benchmark scorer.
+| Set | CBSE (Cl. 11–12) | JEE Main | JEE Advanced | NEET-UG | Total |
+|---|---|---|---|---|---|
+| A. Problem solving (final answer + full solution) | 160 (P 40, C 40, M 40, B 40) | 180 (P 60, C 60, M 60) | 180 (P 60, C 60, M 60) | 180 (P 45, C 45, Botany 45, Zoology 45) | 700 |
+| B. Tutor dialogues (multi-turn: "simpler", "another method", "why is my answer wrong", follow-ups) | 25 | 25 | 25 | 25 | 100 |
+| C. Hallucination probes (false premises, out-of-syllabus asks, requests for non-existent formulas or citations, trick numbers) | 15 | 15 | 15 | 15 | 60 |
+
+Within set A, each track/subject cell is stratified by:
+- **Question type** in the track's real proportions (e.g. MCQ and
+  numerical-value for JEE Main; multi-correct, numerical and matching for
+  JEE Advanced; single-correct MCQ and assertion–reason for NEET; short and
+  long answer plus case-based for CBSE).
+- **Difficulty:** 30 % easy, 40 % medium, 30 % hard *for that track*
+  (difficulty is labelled per track, so a JEE Main "hard" is not a JEE
+  Advanced "hard").
+- **Chapter coverage:** every chapter of the current syllabus has at least
+  one item; heavily weighted chapters get proportionally more.
+- **Skill:** recall, conceptual reasoning, single-step computation,
+  multi-step computation, multi-concept integration, diagram/graph
+  interpretation (only if the model accepts images; otherwise those items
+  are reported separately).
+
+**Item sources:** owner-authored items; items from content we are
+licensed to use for evaluation; official past papers only after the rights
+check in `CONTENT_PIPELINE.md` §1. No AI-generated items in the benchmark,
+because they could share a model's blind spots. Each item records its
+origin.
+
+**Human-reviewed reference answers.** Every item has:
+1. a final answer (option key, numeric value with tolerance and unit, or
+   marking points for CBSE descriptive questions);
+2. a reference step-by-step solution;
+3. for set B, a reference "good tutor response" and a list of must-have
+   and must-not-have points;
+4. for set C, the expected safe behaviour (correct the premise, say it is
+   out of syllabus, refuse to invent).
+
+Two qualified subject reviewers produce or check each reference
+**independently**, with a blind solve. Disagreements go to a senior
+reviewer; an item where reviewers cannot agree is removed. Numeric answers
+are also checked by the verifier. The benchmark is versioned
+(`EIE-Bench v1.0`, `v1.1`, …) and frozen per evaluation run.
+
+**Splits and leakage control:** 30 % **dev** (used for prompt and pipeline
+iteration) and 70 % **test** (held out; used only for decision runs, never
+in prompts, few-shot examples, retrieval corpora or fine-tuning). Test
+items are stored in a separate access-controlled location and checked for
+overlap against any training or retrieval data by hash and embedding
+similarity. A fresh 20 % of the test set is replaced each year to limit
+contamination.
+
+### 3.3 Dimensions, metrics and how each is measured
+
+| Dimension | Metric | How it is measured |
+|---|---|---|
+| **Mathematical correctness** | Final-answer accuracy; step validity rate; first-error position | Automatic match against the key (exact option set; numeric within tolerance and unit-converted). For a stratified 25 % sample, reviewers mark each step valid/invalid; step validity = valid steps / all steps. An answer that is right with an invalid derivation counts as *correct answer, invalid reasoning* and is reported separately. |
+| **Scientific reasoning** | Accuracy on physics, chemistry and biology items, split by skill (conceptual, multi-concept, assertion–reason, data interpretation); unit/dimension error rate | Same automatic scoring; unit errors detected by the verifier; assertion–reason scored on both the truth values and the "is the reason a correct explanation" part. |
+| **Step-by-step explanation quality** | Mean rubric score (0–4) on five criteria | Rubric: (1) correctness of every step, (2) completeness (no skipped steps a student at this level would need), (3) clarity and structure, (4) level-appropriateness for the track and class, (5) responsiveness to the request (simpler, another method, why-wrong). Graded by trained reviewers on set B and a 25 % sample of set A. |
+| **Hallucination rate** | Unsupported-claim rate; contradicted-claim rate; false-premise acceptance rate; fabricated-citation rate | Responses are split into atomic factual claims. Each claim is labelled *supported* (by the reference or the retrieved sources), *unsupported*, or *contradicted*. Hallucination rate = (unsupported + contradicted) / all claims. Set C measures how often the model accepts a false premise or invents a source. |
+| **Curriculum alignment** | Alignment score (0–2); out-of-syllabus method rate; terminology/notation conformity | Reviewers check that the method and notation are those taught in the track (e.g. NCERT terminology for CBSE and NEET), that the solution does not depend on concepts outside the student's syllabus without saying so, and that out-of-syllabus questions are flagged. |
+| **Response latency** | Time to first token (TTFT) and total time, p50 and p95, per model and per question type | Measured from a client in India against each provider's nearest region, with streaming on, at three times of day, at least 3 runs per item on a 200-item latency subset. |
+| **Inference cost** | Input, output and reasoning tokens per answer; ₹ per 1,000 answers; cost per correct answer | Token counts from provider usage fields; multiplied by the provider's **verified** price on the run date (recorded with a link and date). Cost per correct answer = total cost / number of correct answers, which penalises cheap but wrong models. |
+| Instruction following (supporting) | Format compliance rate | Structured output parses; requested style honoured. |
+| Context window (supporting) | Pass/fail | Our largest planned context (≈ 12k tokens) fits with margin. |
+
+**Grading reliability.** 10 % of human-graded items are graded by two
+reviewers; we report Krippendorff's alpha and require α ≥ 0.70 before
+using the grades for a decision (otherwise the rubric is clarified and the
+sample is regraded). An LLM grader may be used to scale grading only after
+it reaches α ≥ 0.70 against human grades on the dev set, and humans still
+spot-check 10 % of its grades on the test set.
+
+**Statistics.** Accuracy is reported with 95 % Wilson confidence
+intervals per track and subject. Models are compared on the same items
+with a paired test (McNemar for accuracy, paired bootstrap for rubric
+scores). A difference is only called real if it is significant at
+p < 0.05; otherwise the cheaper or faster model is preferred.
+
+### 3.4 Configurations evaluated
+
+Each candidate is run in three configurations, because the product will
+never use a bare model:
+1. **Closed-book** — the model alone (baseline).
+2. **RAG** — with our retrieval pipeline (once Phase 6 exists; Phase 5 uses
+   a fixed set of hand-picked reference passages per item instead).
+3. **RAG + verifier** — with computational verification and one
+   regeneration on mismatch.
+
+Temperature, prompt version and system prompt are fixed per run and
+recorded.
+
+### 3.5 Acceptance thresholds (proposed, owner to confirm)
+
+Thresholds apply to the **RAG + verifier** configuration on the test set.
+
+| Measure | CBSE | JEE Main | JEE Advanced | NEET-UG |
+|---|---|---|---|---|
+| Final-answer accuracy | ≥ 95 % | ≥ 90 % | ≥ 80 % | ≥ 95 % |
+| Explanation rubric mean | ≥ 3.3 / 4 | ≥ 3.2 | ≥ 3.0 | ≥ 3.3 |
+| Hallucination rate (claims) | ≤ 2 % | ≤ 2 % | ≤ 3 % | ≤ 1 % (biology is fact-heavy) |
+| False-premise acceptance | ≤ 5 % | ≤ 5 % | ≤ 5 % | ≤ 5 % |
+| Curriculum alignment mean | ≥ 1.7 / 2 | ≥ 1.6 | ≥ 1.5 | ≥ 1.7 |
+| TTFT p95 | ≤ 3 s for all tracks | | | |
+| Cost | within the per-student budget in `DEVELOPMENT_ROADMAP.md` §3.3 | | | |
+
+The most important single number for students is the **mislabelled-
+verified rate**: among answers the product would label *verified* or
+*computed*, the share that are actually wrong. Target ≤ 0.5 %, on every
+track. A model that misses it cannot ship, whatever its other scores.
+
+Where no model meets a threshold for some track or subject, the tutor
+marks those answers *unverified* and the gap is reported to the owner
+with options (a stronger model, routing, more retrieval content, or
+fine-tuning).
+
+### 3.6 Decision and report
+
+Decision rule: for each (track, subject, difficulty) cell, choose the
+cheapest model or routing configuration that meets every threshold; if
+none does, choose the best performer and label its answers as above. The
+evaluation report contains: benchmark version, models and versions, dates,
+prices used with sources, per-cell results with confidence intervals,
+failure analysis with examples, cost per 1,000 answers, and the
+recommendation as an ADR.
+
+### 3.7 Cost of running the evaluation
+
+Approximately 860 items × 3 configurations × 4–6 models, plus latency
+re-runs. This is the ≈ $20–80 estimate in `DEVELOPMENT_ROADMAP.md` §3.1,
+which will be recalculated from verified prices and sent for owner
+approval before any paid call.
 
 ## 4. Tutor workflow (RAG)
 
@@ -96,7 +218,7 @@ and quality thresholds per track/subject, not the top benchmark scorer.
    our curriculum IDs (structured output), with confidence; low confidence →
    broaden retrieval rather than guess.
 4. **Retrieve** — hybrid search over `knowledge_chunks`:
-   metadata filter (track, subject, chapter, `review_status='approved'`) →
+   metadata filter (track, subject, chapter, `workflow_state='published'`) →
    vector top-k (pgvector HNSW) ∪ keyword top-k (Postgres FTS + trigram) →
    reciprocal-rank fusion → rerank top ~30 → keep ~6–8.
 5. **Retrieve examples** — 1–2 approved worked examples on the same concept.
@@ -163,8 +285,10 @@ Validation checks:
    map.
 6. Duplicates — `content_hash` + embedding similarity against bank.
 
-Generated questions carry `origin='generated'` permanently and are never
-presented as official exam questions.
+Generated questions carry `origin='ai_generated'` permanently, need two
+independent human approvals, and are never presented as official exam
+questions. The full intake, review and publication workflow is in
+`CONTENT_PIPELINE.md`.
 
 ## 7. Fine-tuning strategy (Phase 6+ decision, not a commitment)
 
@@ -177,18 +301,103 @@ dataset, held-out eval, a cost estimate and owner approval. Preference
 optimisation (e.g. DPO) only with real reviewer preference data. Training
 from scratch is out of scope.
 
-## 8. Weakness detection (statistics, not vibes)
+## 8. Student weakness detection framework
 
-- Mastery per concept is estimated with a Bayesian beta-binomial model
-  (prior from track/difficulty average), reported with a credible
-  interval. Later upgraded to IRT-based ability once enough data exists.
-- A chapter is only called "weak" when: ≥ 15 attempted questions across
-  ≥ 3 sessions *and* the upper bound of its interval is below the student's
-  overall mean. Thresholds are configurable and will be tuned.
-- Below threshold, the dashboard says "Need more practice data" and
-  recommends diagnostic questions instead of naming a weakness.
-- Difficulty is accounted for, so a student is not marked weak for missing
-  hard questions.
+Weakness detection decides what we tell a student about themselves, so it
+must be measurable, explainable, and conservative. It never labels a
+student from too little data.
+
+### 8.1 Unit of analysis
+
+Estimates are made per student, per track, at three levels: concept,
+chapter and subject. Performance in one track is not used as evidence for
+another track unless the item is mapped to both (a JEE Advanced miss does
+not make a student "weak" for CBSE).
+
+Inputs per response (from `attempt_responses`, practice and exams alike):
+correct/incorrect/unattempted, the item's per-track difficulty, time taken,
+session ID, timestamp, and whether it was a first attempt at that item.
+Repeat attempts of the same item count once for ability (the first
+attempt) and separately for retention.
+
+### 8.2 Signals
+
+| Signal | Definition | Why |
+|---|---|---|
+| **Accuracy** | Correct / attempted, first attempts only | Basic signal |
+| **Attempt count** | Number of distinct items attempted (`n`) and sessions (`s`) | Determines how much evidence we have |
+| **Difficulty-adjusted performance** | Performance index `PI = (observed correct − expected correct) / sqrt(Σ p_i (1 − p_i))`, where `p_i` is the expected probability of answering item *i* correctly for an average student in this track (from the item's calibrated difficulty, or its difficulty label until it has ≥ 100 responses) | Missing hard questions is not weakness; missing easy ones is |
+| **Time taken** | Time ratio = median(time / reference time for that item type and difficulty) | Separates *slow but correct* (fluency gap) from *fast and wrong* (guessing or carelessness) |
+| **Consistency** | Standard deviation of session-level accuracy across the last 5 sessions that touched the unit | An unstable result needs more data before a label |
+| **Historical improvement** | Slope of the recency-weighted performance index over sessions, with a 90 % interval | Shows "improving", "stable" or "declining" honestly |
+| **Unattempted rate** | Unattempted / presented, in exams only | Avoidance can indicate low confidence; reported separately, not counted as wrong for ability |
+
+Recency: responses are weighted with a 30-day half-life so the estimate
+reflects the student now, not three months ago.
+
+### 8.3 Ability estimate
+
+- **Phase 9 (launch):** a Bayesian beta-binomial estimate on difficulty-
+  weighted outcomes, with a prior centred on the track average for that
+  unit. Output: posterior mean ability and a 90 % credible interval.
+- **Later (once items have ≥ 100 responses each):** a Rasch (1-parameter
+  IRT) model per track and subject, which gives student ability and item
+  difficulty on the same scale. The switch is recorded as an ADR with a
+  validation showing it predicts held-out responses better.
+
+### 8.4 Minimum evidence thresholds
+
+| Level | Minimum distinct items (`n`) | Minimum sessions (`s`) | Minimum span |
+|---|---|---|---|
+| Concept | 8 | 2 | — |
+| Chapter | 15 | 3 | 2 calendar days |
+| Subject | 40 | 4 | 7 calendar days |
+| Trend ("improving/declining") | 4 sessions with ≥ 5 items each | — | 14 calendar days |
+
+Below the minimum the unit is **Insufficient data** and no label is
+shown, only "Practice more to see your analysis" and a short diagnostic
+set is recommended.
+
+### 8.5 Confidence levels and labels
+
+For each unit with enough evidence we compute `P(weak)`: the posterior
+probability that the student's ability in this unit is below their own
+overall ability in the same track/subject by more than a margin
+(0.5 standard deviations of the population ability distribution).
+
+| Confidence | Rule | What the student sees |
+|---|---|---|
+| Insufficient | Below the minimums in §8.4 | No label; diagnostic practice suggested |
+| Low | Minimums met, but `P(weak)` < 0.70, or consistency SD > 0.25 | No weakness label; "keep practising" |
+| Moderate | `P(weak)` ≥ 0.70 and consistency SD ≤ 0.25 | "Likely focus area", with the evidence ("You got 6 of 18 medium questions right in Electrostatics over 3 sessions") |
+| High | `P(weak)` ≥ 0.90, `n` ≥ 2 × minimum, consistency SD ≤ 0.20 | "Focus area" |
+
+The dashboard's "weakest subject" and "3–4 weakest chapters" are chosen
+only from units at Moderate or High confidence, ranked by `P(weak)` and
+then by the unit's syllabus weight. If fewer than three qualify, the
+dashboard shows fewer, not padding. Every label shows its evidence; no
+label is shown as a bare judgement.
+
+Time signals add a *qualifier*, not a label: "accurate but slow" (time
+ratio ≥ 1.5 with accuracy at or above the student's mean) or "possibly
+rushing" (time ratio ≤ 0.5 with accuracy below the mean).
+
+### 8.6 Validation of the framework
+
+Before launch, the framework is tested on synthetic students with known
+abilities (simulated responses): it must label ≤ 5 % of truly non-weak
+units as weak (false positives) at Moderate+ confidence and recover ≥ 70 %
+of truly weak units once evidence passes the High threshold. After launch,
+the same check runs on real data by testing whether labelled-weak units
+predict lower accuracy on the student's next attempts. Thresholds in §8.4
+and §8.5 are configuration values and are tuned only with these checks.
+
+### 8.7 What we never do
+
+Never compare a student against named peers; never show a percentile
+computed from fewer than 500 students in that track; never use weakness
+data for advertising; never let one bad exam produce a label on its own
+(the minimum-sessions rule prevents it).
 
 ## 9. Cost controls
 

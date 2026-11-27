@@ -55,7 +55,7 @@ user_roles · audit_log · jobs · guardian_consents
 |---|---|---|
 | `profiles` | `id` (= `auth.users.id`), `display_name`, `class_level`, `date_of_birth`, `preferred_language`, `onboarding_completed_at` | Created by trigger on sign-up. DOB needed to determine minor status. |
 | `student_track_enrollments` | `user_id`, `track_id`, `target_year`, `is_primary` | A student may target JEE Main + JEE Advanced + CBSE together. |
-| `user_roles` | `user_id`, `role` (`student`,`reviewer`,`content_admin`,`super_admin`) | Read by RLS helper `has_role()`. Never editable by the user. |
+| `user_roles` | `user_id`, `role` (`student`,`contributor`,`reviewer`,`senior_reviewer`,`rights_manager`,`content_admin`,`super_admin`), `subject_ids`, `track_ids` (qualification scope), `granted_by`, `granted_at` | Read by RLS helper `has_role()`. Never editable by the user. Role semantics in `CONTENT_PIPELINE.md` §4.1. |
 | `guardian_consents` | `user_id`, `guardian_email`, `status`, `verified_at`, `method` | DPDP verifiable parental consent. |
 
 ## 3. Curriculum
@@ -68,7 +68,7 @@ user_roles · audit_log · jobs · guardian_consents
 | `subjects` | `code`, `name` | Subjects are shared (Physics is Physics). Track relevance lives in maps. |
 | `chapters` | `subject_id`, `class_id`, `slug`, `name`, `sort_order` | |
 | `topics` | `chapter_id`, `slug`, `name`, `sort_order` | |
-| `concepts` | `topic_id`, `slug`, `name`, `summary`, `review_status` | Smallest teachable unit; mastery is tracked here. |
+| `concepts` | `topic_id`, `slug`, `name`, `summary`, `workflow_state` | Smallest teachable unit; mastery is tracked here. |
 | `syllabus_versions` | `track_id`, `academic_year`, `source_id`, `status` | Each official syllabus publication. |
 | `chapter_track_map` / `topic_track_map` | `chapter_id`/`topic_id`, `track_id`, `syllabus_version_id`, `weight`, `learning_objectives` (jsonb), `is_deleted_from_syllabus` | Where tracks stay separate: same chapter, different objectives and weight per track. |
 
@@ -80,24 +80,46 @@ gets its own row.
 
 ## 4. Content provenance
 
+Full workflow: `CONTENT_PIPELINE.md`.
+
 | Table | Key columns |
 |---|---|
-| `sources` | `kind` (`official_syllabus`,`official_paper`,`textbook`,`owner_authored`,`ai_generated`,`licensed`), `title`, `publisher`, `url`, `licence`, `rights_status`, `retrieved_at`, `version` |
-| `content_reviews` | `entity_type`, `entity_id`, `reviewer_id`, `decision`, `notes`, `created_at` |
+| `sources` | `kind` (`official_syllabus`,`official_bulletin`,`official_paper`,`textbook`,`publisher`,`owner`,`model`), `title`, `publisher`, `url`, `file_hash`, `retrieved_at`, `version` |
+| `licences` | `source_id`, `licensor`, `scope` (jsonb: display, derivatives, ai_retrieval, ai_training), `allows_training`, `territory`, `starts_at`, `expires_at`, `document_path`, `status` |
+| `contributor_agreements` | `user_id`, `version`, `rights_terms`, `signed_at` |
+| `content_versions` | `entity_type`, `entity_id`, `version`, `snapshot` (jsonb), `change_note`, `author_id`, `created_at` — immutable |
+| `validation_reports` | `content_version_id`, `checks` (jsonb: name, passed, blocking, detail), `created_at` |
+| `review_tasks` | `content_version_id`, `assignee_id`, `stage` (`first_review`,`second_approval`), `status`, `due_at` |
+| `review_decisions` | `review_task_id`, `reviewer_id`, `blind_solve` (jsonb), `checklist` (jsonb), `decision` (`approve`,`request_changes`,`reject`), `reason_code`, `notes`, `created_at` — immutable |
+| `content_reports` | `entity_id`, `reported_by`, `kind` (`student_report`,`stats_flag`), `detail`, `status` |
 
-Every content table has `source_id`, `version` and
-`review_status` (`draft`, `in_review`, `approved`, `rejected`, `retired`).
-Students only see `approved` content (enforced by RLS), except AI tutor
-output which is labelled with its confidence class.
+Every content item (question, explanation, knowledge document) has:
+- `origin` (`official_exam`, `licensed`, `owner_authored`, `ai_generated`)
+  — set at intake and never updatable (trigger blocks changes);
+- `human_edited` boolean; `generation_record` (jsonb: model, prompt
+  version, date) required when `origin = 'ai_generated'`;
+- `rights_status` (`pending`, `cleared`, `expired`, `withdrawn`);
+- `workflow_state` (`draft`, `submitted`, `validating`,
+  `validation_failed`, `in_review`, `changes_requested`, `reviewed`,
+  `approved`, `published`, `reopened`, `retired`, `rejected`);
+- `published_version` pointing at a row in `content_versions`.
+
+Constraints enforced in the database, not only in the app:
+- `official_exam_ref` is NULL unless `origin = 'official_exam'`.
+- `workflow_state = 'published'` requires `rights_status = 'cleared'`, and
+  for `ai_generated` at least two `approve` decisions by two different
+  reviewers, neither the author (checked by a trigger).
+- Students only read `published` content (RLS), except AI tutor output,
+  which is labelled with its confidence class.
 
 ## 5. Question bank
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `questions` | `type` (`mcq_single`,`mcq_multi`,`numerical`,`integer`,`assertion_reason`,`matrix_match`,`subjective`), `stem` (Markdown + LaTeX), `media` (jsonb, Storage paths), `origin` (`official`,`authored`,`generated`), `official_exam_ref` (exam/year/shift, only if `origin='official'`), `source_id`, `review_status`, `version`, `content_hash`, `stem_embedding vector` | `content_hash` + embedding support duplicate detection. |
+| `questions` | `type` (`mcq_single`,`mcq_multi`,`numerical`,`integer`,`assertion_reason`,`matrix_match`,`subjective`), `stem` (Markdown + LaTeX), `media` (jsonb, Storage paths), `origin` (see §4), `official_exam_ref` (exam/year/shift, only if `origin='official_exam'`), `source_id`, `workflow_state`, `version`, `content_hash`, `stem_embedding vector` | `content_hash` + embedding support duplicate detection. |
 | `question_options` | `question_id`, `label`, `body`, `sort_order` | |
 | `question_answers` | `question_id`, `correct_option_ids uuid[]` or `numeric_value`, `tolerance`, `unit` | Separate table so RLS can hide answers during an exam. |
-| `explanations` | `question_id`, `body`, `method_label`, `source_id`, `review_status`, `verification` (jsonb: tool, result) | Multiple methods per question. |
+| `explanations` | `question_id`, `body`, `method_label`, `source_id`, `workflow_state`, `verification` (jsonb: tool, result) | Multiple methods per question. |
 | `question_concepts` | `question_id`, `concept_id`, `is_primary` | |
 | `question_track_map` | `question_id`, `track_id`, `difficulty` (1–5), `difficulty_source` (`authored`,`calibrated`) | Difficulty is per track: an easy JEE Adv question may be hard for CBSE. |
 
@@ -122,7 +144,7 @@ so analytics has a single source of truth for responses.
 
 | Table | Notes |
 |---|---|
-| `student_concept_stats` | `user_id`, `concept_id`, `track_id`, `attempts`, `correct`, `avg_time_ms`, `mastery_estimate`, `mastery_ci_low`, `mastery_ci_high`, `last_attempt_at` |
+| `student_concept_stats` | `user_id`, `concept_id`, `track_id`, `items_attempted`, `sessions`, `first_at`, `last_attempt_at`, `correct`, `expected_correct`, `performance_index`, `time_ratio_median`, `session_accuracy_sd`, `trend_slope`, `trend_ci_low`, `trend_ci_high`, `ability_mean`, `ability_ci_low`, `ability_ci_high`, `p_weak`, `confidence_level` (`insufficient`,`low`,`moderate`,`high`), `framework_version` — see `AI_ARCHITECTURE.md` §8 |
 | `student_chapter_stats`, `student_subject_stats` | Same shape, rolled up. Updated incrementally on attempt submit. |
 | `recommendations` | `user_id`, `kind`, `target_entity`, `reason` (jsonb: evidence), `score`, `expires_at`, `dismissed_at` |
 
@@ -133,7 +155,7 @@ rebuilt from them at any time.
 
 | Table | Notes |
 |---|---|
-| `knowledge_documents` | `source_id`, `title`, `track_ids`, `subject_id`, `chapter_id`, `content_hash`, `version`, `review_status` |
+| `knowledge_documents` | `source_id`, `title`, `track_ids`, `subject_id`, `chapter_id`, `content_hash`, `version`, `workflow_state` |
 | `knowledge_chunks` | `document_id`, `ordinal`, `content`, `token_count`, `concept_ids uuid[]`, `metadata` (jsonb), `embedding vector(N)`, `embedding_model`, `content_tsv tsvector` |
 | `ai_conversations` | `user_id`, `track_id`, `title`, `created_at` |
 | `ai_messages` | `conversation_id`, `role`, `content`, `confidence_class`, `model`, `verification` (jsonb), `tokens_in`, `tokens_out` |
@@ -149,9 +171,12 @@ edit.
 ## 9. Platform
 
 `ad_placements` (`slot`, `enabled`, `allowed_contexts`), `ad_campaigns`,
-`feature_flags` (`key`, `enabled`, `rules` jsonb), `subscriptions`
-(designed only), `audit_log` (`actor_id`, `action`, `entity`, `before`,
-`after`, `at`), `jobs` (queue).
+`ad_contexts` (route group → context: `browsing`, `learning`, `pre_exam`,
+`exam`, `post_exam`), `ad_impressions` (aggregate counts only, no
+profiling of minors), `feature_flags` (`key`, `enabled`, `rules` jsonb),
+`subscriptions` (designed only), `audit_log` (`actor_id`, `action`,
+`entity`, `before`, `after`, `request_id`, `prev_hash`, `at`; append-only),
+`jobs` (queue).
 
 ## 10. Indexing strategy (initial)
 
@@ -161,7 +186,7 @@ edit.
 | Live attempt lookup | partial unique `(user_id, template_id) where status='in_progress'` |
 | Expired attempts for auto-submit | partial `(deadline_at) where status='in_progress'` |
 | Questions by concept/track/difficulty | `question_concepts (concept_id)`, `question_track_map (track_id, difficulty)` |
-| Approved content only | partial indexes `where review_status='approved'` |
+| Published content only | partial indexes `where workflow_state='published'` |
 | Vector search | HNSW on `knowledge_chunks.embedding` (cosine); filter columns `track_ids` (GIN), `subject_id` |
 | Keyword search | GIN on `content_tsv`; `pg_trgm` for formula/term fuzzy match |
 | Duplicate questions | unique `content_hash`; HNSW on `stem_embedding` |
@@ -179,8 +204,10 @@ All list endpoints use keyset pagination.
 - `question_answers`, `explanations`: readable by a student only through a
   security-definer function after the relevant attempt is submitted, or in
   practice mode after answering.
-- Curriculum/question tables: read where `review_status='approved'`; write
-  only for `content_admin`.
+- Curriculum/question tables: students read where
+  `workflow_state='published'`; contributors write their own drafts;
+  reviewers read items assigned to them; state changes only through
+  security-definer workflow functions that enforce the approval rules.
 - `user_roles`, `audit_log`, `ai_usage`, caches, `jobs`: no student access.
 
 ## 12. Data that is deliberately *not* stored

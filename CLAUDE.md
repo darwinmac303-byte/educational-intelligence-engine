@@ -72,17 +72,21 @@ docs/                  Project documentation (see §9)
 4. **Exam tracks stay separate.** Never assume CBSE, JEE and NEET share a
    pattern, difficulty, marking scheme or objective. Shared content is linked
    explicitly via mapping tables, never implied.
-5. **Every piece of educational content is traceable**: source, licence,
-   version, review status. Unreviewed AI output is never shown as verified,
-   and generated questions are never labeled as official exam questions.
+5. **Every piece of educational content is traceable**: origin, source,
+   licence, version, review status. Content is published only through the
+   pipeline in `docs/CONTENT_PIPELINE.md`. AI-generated questions need two
+   human approvals and are never labelled as official exam questions.
 6. **Numerical answers are verified by computation** (symbolic/numeric)
-   where possible, not trusted from model confidence.
-7. **Security**: RLS on every table holding user data; service-role key only
+   where possible, not trusted from model confidence. No model ships
+   without passing the EIE-Bench thresholds (`docs/AI_ARCHITECTURE.md` §3).
+7. **No capacity claim without a measurement.** Performance targets are
+   objectives until a load test proves them (`docs/TESTING.md` §5).
+8. **Security**: RLS on every table holding user data; service-role key only
    in server code; validate all inputs server-side; no secrets in git.
-8. **Schema changes only through migrations** in `supabase/migrations/`.
-9. **No ads during an active exam or learning session.** Ads are a
+9. **Schema changes only through migrations** in `supabase/migrations/`.
+10. **No ads during an active exam or learning session.** Ads are a
    feature-flagged module that can be switched off globally.
-10. **Cost discipline**: cache model responses and embeddings, never
+11. **Cost discipline**: cache model responses and embeddings, never
     re-embed unchanged content, no always-on GPUs.
 
 ## 6. Approval required from the owner before
@@ -129,7 +133,8 @@ Update the relevant doc in the same PR as the change:
 | `docs/PRODUCT_SPECIFICATION.md` | Requirements change |
 | `docs/SYSTEM_ARCHITECTURE.md` | Components, boundaries or data flow change |
 | `docs/DATABASE_SCHEMA.md` | Any migration |
-| `docs/AI_ARCHITECTURE.md` | Models, retrieval, prompts, verification change |
+| `docs/AI_ARCHITECTURE.md` | Models, retrieval, prompts, verification, evaluation, weakness detection change |
+| `docs/CONTENT_PIPELINE.md` | Content intake, rights, validation or review workflow change |
 | `docs/SECURITY.md` | Auth, RLS, secrets, data handling change |
 | `docs/DEVELOPMENT_ROADMAP.md` | Phase scope or order changes |
 | `docs/DECISIONS.md` | Any significant technical decision (append an ADR) |

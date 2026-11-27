@@ -9,6 +9,7 @@ AI-powered exam preparation for Indian students: CBSE, JEE Main, JEE Advanced an
 - Architecture: [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md)
 - Database: [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md)
 - AI: [docs/AI_ARCHITECTURE.md](docs/AI_ARCHITECTURE.md)
+- Content pipeline & review: [docs/CONTENT_PIPELINE.md](docs/CONTENT_PIPELINE.md)
 - Security: [docs/SECURITY.md](docs/SECURITY.md)
 - Roadmap & costs: [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md)
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
