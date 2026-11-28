@@ -148,6 +148,9 @@ plus `rejected` as a terminal state. Every transition is a row in
 The reviewer screen shows the item, its validation report, its nearest
 duplicates and its proposed mappings. The reviewer completes each part:
 
+(The checklist structure covers the approved review areas; the blind-solve
+method in item 1 is **PROPOSED, NOT APPROVED**.)
+
 1. **Blind solve (answer verification).** The reviewer solves the
    question before the key is revealed. A mismatch blocks approval until
    it is resolved (wrong key, ambiguous question, or reviewer error, each
@@ -170,13 +173,21 @@ duplicates and its proposed mappings. The reviewer completes each part:
 
 ### 4.4 Approval rules
 
-| Origin | Approvals needed before publication |
-|---|---|
-| `ai_generated` | 2 independent (reviewer + senior reviewer), both with blind solves |
-| `official_exam` | 1 reviewer + rights cleared; the key must match the official answer key document |
-| `licensed` | 1 reviewer |
-| `owner_authored` | 1 reviewer (2 during the first 3 months, while reviewer quality is calibrated) |
-| Any edit to published content | Same as its origin; the edit creates a new version and the old one stays published until the new one is approved |
+**APPROVED (owner, 2026-11-27):** AI-generated questions need **two
+independent approvals** before publication — by two different people,
+neither of them the author. Reviewer roles, independent approval,
+revision history and audit trails are approved infrastructure.
+
+Everything else in this table is **PROPOSED, NOT APPROVED**:
+
+| Origin | Approvals needed before publication | Status |
+|---|---|---|
+| `ai_generated` | 2 independent approvals | **APPROVED** |
+| `ai_generated` | …of which the second is by a senior reviewer, and both include blind solves | PROPOSED, NOT APPROVED |
+| `official_exam` | 1 reviewer + rights cleared; the key must match the official answer key document | PROPOSED, NOT APPROVED |
+| `licensed` | 1 reviewer | PROPOSED, NOT APPROVED |
+| `owner_authored` | 1 reviewer (2 during the first 3 months, while reviewer quality is calibrated) | PROPOSED, NOT APPROVED |
+| Any edit to published content | Same as its origin; the edit creates a new version and the old one stays published until the new one is approved | PROPOSED, NOT APPROVED |
 
 ### 4.5 Revision history
 
@@ -191,14 +202,14 @@ duplicates and its proposed mappings. The reviewer completes each part:
 
 ### 4.6 Audit log
 
-Append-only `audit_log` (no UPDATE or DELETE privilege for any
-application role; each row stores a hash of the previous row so tampering
-is detectable). Logged events: every state transition, assignment, review
+Append-only `audit_log` (**APPROVED**: audit trail; no UPDATE or DELETE
+privilege for any application role). PROPOSED, NOT APPROVED: each row
+stores a hash of the previous row so tampering is detectable. Logged events: every state transition, assignment, review
 decision, publication, retirement, mapping change, licence change, role
 change, bulk import and data export, with actor, timestamp, entity,
 before/after and request ID.
 
-### 4.7 Reviewer quality
+### 4.7 Reviewer quality (PROPOSED, NOT APPROVED)
 
 - Calibration items: known-faulty items seeded into queues at a low rate;
   missing them is tracked per reviewer.

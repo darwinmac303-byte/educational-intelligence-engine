@@ -134,11 +134,19 @@ Constraints enforced in the database, not only in the app:
 | `exam_template_sections` / `exam_template_questions` | ordered question selection | |
 | `exam_attempts` | `user_id`, `template_id`, `status` (`in_progress`,`submitted`,`expired`), `started_at`, `deadline_at`, `submitted_at`, `client_seq_high` | Partial unique index: one `in_progress` attempt per user per template. |
 | `attempt_questions` | `attempt_id`, `question_id`, `question_version`, `section_id`, `position`, `marking_snapshot` (jsonb) | Frozen at start. |
-| `attempt_responses` | `attempt_question_id` (unique), `selected_option_ids`, `numeric_answer`, `status` (`not_visited`,`visited`,`answered`,`marked`,`answered_marked`), `time_spent_ms`, `client_seq`, `updated_at` | Idempotent upsert; ignore lower `client_seq`. |
+| `attempt_responses` | `attempt_question_id` (unique), `selected_option_ids`, `numeric_answer`, `status` (`not_visited`,`visited`,`answered`,`marked`,`answered_marked`), `time_spent_ms`, `client_seq`, `answered_at` (answer-submission time on the device), `received_at` (server receipt time), `session_id`, `updated_at` | Idempotent upsert; ignore lower `client_seq`. `answered_at` and `received_at` are stored separately (APPROVED requirement, 2026-11-28); session assignment uses `answered_at` (`AI_ARCHITECTURE.md` §8.1). |
 | `attempt_results` | `attempt_id`, `score`, `max_score`, `correct`, `incorrect`, `unattempted`, `per_section` (jsonb), `scored_at`, `scoring_version` | Written once by the submit function. |
 
 Practice sessions reuse `exam_attempts` with `mode='practice'` (no deadline)
 so analytics has a single source of truth for responses.
+
+`study_sessions` (**PROPOSED, NOT APPROVED** logical design): `user_id`,
+`track_id`, `kind` (`exam`,`practice`), `started_at`, `ended_at`,
+`attempt_id` (for exam sessions). It records sessions as defined in
+`AI_ARCHITECTURE.md` §8.1 (definition APPROVED 2026-11-28). Sessions are
+derived from `answered_at`, so late-arriving offline answers join the
+session they were answered in rather than creating, merging or splitting
+sessions.
 
 ## 7. Analytics & recommendations
 
@@ -203,7 +211,8 @@ All list endpoints use keyset pagination.
   results, stats, recommendations, conversations, messages): `user_id =
   auth.uid()` for select/insert/update; no delete by students.
 - `attempt_responses`: insert/update only while the parent attempt is
-  `in_progress` and before `deadline_at + grace`.
+  `in_progress` and before `deadline_at + grace` (grace window: PROPOSED
+  30 seconds, NOT APPROVED; finalised in Phase 8).
 - `question_answers`, `explanations`: readable by a student only through a
   security-definer function after the relevant attempt is submitted, or in
   practice mode after answering.

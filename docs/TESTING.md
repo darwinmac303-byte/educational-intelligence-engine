@@ -46,7 +46,14 @@ Status: **Planned** (Phase 0). Tooling is installed in Phase 1.
 2. Two tabs send conflicting answers → highest `client_seq` wins.
 3. Submit pressed twice / from two devices / racing the auto-submit job →
    exactly one result.
-4. Answer sent after deadline + grace → rejected, attempt auto-submitted.
+4. Answer sent after deadline + grace (grace PROPOSED 30 s, NOT APPROVED)
+   → rejected, attempt auto-submitted.
+7. Session rules (`AI_ARCHITECTURE.md` §8.1): answers 29 and 31 minutes
+   apart give one and two practice sessions; starting an exam ends the
+   practice session; a session with no answers or only repeat answers
+   does not count toward a chapter; answers made offline and synced later
+   stay in the session they were answered in (no sessions created,
+   merged or split by synchronisation).
 5. Student B requests Student A's attempt → 404/empty, never data.
 6. Answer key not readable during an in-progress attempt.
 
@@ -93,7 +100,7 @@ the same moment and data loss is unacceptable:
   staging Supabase project on the planned production compute tier and a
   Vercel preview deployment, for the full 2,000-user test (Phase 12).
   Torn down afterwards. Test data is synthetic.
-- Ramp profile: 100 → 500 → 1,000 → 2,000 → 2,500 users, holding each step
+- Ramp profile (PROPOSED, NOT APPROVED): 100 → 500 → 1,000 → 2,000 → 2,500 users, holding each step
   for 10 minutes, then the 2,000-user scenario end to end for a 60-minute
   compressed exam. The 2,500 step shows how much headroom exists.
 
@@ -107,9 +114,10 @@ trade-offs):**
 | **Zero lost answers** | 0 acknowledged saves missing or changed | Reconciliation script: every save the client got an acknowledgement for is present in the database with the same value (or a later value from a higher `client_seq`) |
 | **Idempotent saves** | Replaying any save 1–5 times leaves exactly one response row with the same final value | 10 % of virtual students deliberately resend saves; row counts and values compared |
 | **Exactly-once submission** | Every attempt has exactly one result, whether submitted once, twice, from two tabs, or by the auto-submit job racing a manual submit | Count of `attempt_results` per attempt = 1; scores identical to offline recomputation |
-| **Reliable recovery after network interruption** | 100 % of saves queued while offline reach the server within 30 s of reconnecting, in the right order, and the student's screen matches the server state after a refresh | Network-fault cohort (§5.1 item 3) plus Playwright offline/online tests during the load run |
+| **Reliable recovery after network interruption** | 100 % of saves queued while offline reach the server within 30 s (the 30 s figure is PROPOSED, NOT APPROVED) of reconnecting, in the right order, and the student's screen matches the server state after a refresh | Network-fault cohort (§5.1 item 3) plus Playwright offline/online tests during the load run |
 
-Supporting criteria:
+Supporting criteria (**PROPOSED, NOT APPROVED; to be validated through
+testing**):
 
 | Measure | Target |
 |---|---|

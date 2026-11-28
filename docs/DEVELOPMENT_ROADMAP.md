@@ -137,7 +137,7 @@ date as [V]) before any spend. USD unless noted; ₹ ≈ 85 per USD assumed.
 | Supabase | $0 | Free plan: small DB limits and the project pauses after a week of inactivity; acceptable for development |
 | Vercel | $0 | Hobby plan for previews. Hobby is non-commercial, so production must move to Pro |
 | Local Supabase (Docker) | $0 | |
-| Model evaluation (P5) | ≈ $20–80 one-off | ~600 items × 4–6 models × a few thousand tokens each, plus re-runs. Budget to be approved |
+| Model evaluation (P5) | ≈ $20–80 one-off | ~860 items (approved benchmark size) × 3 configurations × 4–6 models × a few thousand tokens each, plus re-runs. Budget to be approved |
 | Embeddings for initial corpus | < $5 | Tens of millions of tokens at small-model embedding prices; or $0 with an open model run locally |
 | Tutor/RAG development calls | ≈ $10–30/month | With caching and small models in dev |
 | GPU (fine-tuning, optional) | $0 until justified | If approved later: hours on a rented GPU, ~$1–3/hour class |

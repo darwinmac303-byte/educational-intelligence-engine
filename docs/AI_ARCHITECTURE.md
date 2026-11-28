@@ -76,7 +76,7 @@ the choice cannot be tuned to a convenient test.
 
 **Composition (target 860 items):**
 
-| Set | CBSE (Cl. 11–12) | JEE Main | JEE Advanced | NEET-UG | Total |
+| Set | CBSE (classes: **OPEN**, see spec §7 Q2; proposed 11–12, not approved) | JEE Main | JEE Advanced | NEET-UG | Total |
 |---|---|---|---|---|---|
 | A. Problem solving (final answer + full solution) | 160 (P 40, C 40, M 40, B 40) | 180 (P 60, C 60, M 60) | 180 (P 60, C 60, M 60) | 180 (P 45, C 45, Botany 45, Zoology 45) | 700 |
 | B. Tutor dialogues (multi-turn: "simpler", "another method", "why is my answer wrong", follow-ups) | 25 | 25 | 25 | 25 | 100 |
@@ -141,7 +141,8 @@ contamination.
 | Context window (supporting) | Pass/fail | Our largest planned context (≈ 12k tokens) fits with margin. |
 
 **Grading reliability.** 10 % of human-graded items are graded by two
-reviewers; we report Krippendorff's alpha and require α ≥ 0.70 before
+reviewers; we report Krippendorff's alpha and require (PROPOSED, NOT
+APPROVED) α ≥ 0.70 before
 using the grades for a decision (otherwise the rubric is clarified and the
 sample is regraded). An LLM grader may be used to scale grading only after
 it reaches α ≥ 0.70 against human grades on the dev set, and humans still
@@ -189,7 +190,8 @@ verified rate**: among answers the product would label *verified* or
 - Every report states the number of labelled answers checked (`n`), the
   number found wrong, the point estimate and the 95 % Clopper–Pearson
   confidence interval.
-- Sample size matters: with zero errors observed, the upper end of the
+- *The remaining bullets are PROPOSED, NOT APPROVED.* Sample size
+  matters: with zero errors observed, the upper end of the
   95 % interval is about 3 / `n`, so showing the upper bound is below
   0.5 % needs roughly 600 labelled answers per track with no errors (more
   if any errors occur). EIE-Bench alone may not reach that, so the
@@ -206,11 +208,11 @@ fine-tuning).
 
 ### 3.6 Decision and report
 
-**Reporting granularity (owner requirement).** Accuracy and the other
+**Reporting granularity (APPROVED, owner requirement 2026-11-27).** Accuracy and the other
 metrics are always reported separately for each exam track, each subject,
 each difficulty level and each question type, as well as overall. Each
 cell shows `n` and its 95 % interval; cells with fewer than 30 items are
-marked "small sample" and are not used alone for a decision (they are
+marked "small sample" (PROPOSED, NOT APPROVED) and are not used alone for a decision (they are
 merged up to subject level for decisions, but still reported).
 
 Decision rule: for each (track, subject, difficulty) cell, choose the
@@ -337,9 +339,32 @@ not make a student "weak" for CBSE).
 
 Inputs per response (from `attempt_responses`, practice and exams alike):
 correct/incorrect/unattempted, the item's per-track difficulty, time taken,
-session ID, timestamp, and whether it was a first attempt at that item.
-Repeat attempts of the same item count once for ability (the first
-attempt) and separately for retention.
+session ID, the answer-submission timestamp, the server-received
+timestamp, and whether it was a first attempt at that item. Repeated
+attempts at the same item never increase the distinct-question count;
+they count once for ability (the first attempt) and separately for
+retention.
+
+**Session (definition — APPROVED by the owner, 2026-11-28).**
+
+1. Each exam attempt (full mock, subject, chapter or custom test) is
+   exactly one session, from start until submission or auto-submission.
+2. Practice outside an exam attempt belongs to one practice session
+   until more than 30 minutes pass between consecutive answers; the next
+   answer then starts a new session.
+3. Starting or ending an exam attempt terminates the current practice
+   session.
+4. A session counts toward a unit's minimum only when it contains at
+   least one first-attempt answer to a published question mapped to that
+   unit and track.
+5. Sessions without answered questions do not count.
+6. Repeated attempts do not increase distinct-question evidence.
+7. The actual answer-submission time is preserved separately from the
+   time the server received it, and the 30-minute gap is measured on
+   answer-submission time. Offline synchronisation must not incorrectly
+   create, merge or split sessions. The exact timestamp-validation method
+   (how a device time is checked against server receipt) is documented
+   later, in Phase 8/9, and needs owner review.
 
 ### 8.2 Signals
 
@@ -353,7 +378,7 @@ attempt) and separately for retention.
 | **Historical improvement** | Slope of the recency-weighted performance index over sessions, with a 90 % interval | Shows "improving", "stable" or "declining" honestly |
 | **Unattempted rate** | Unattempted / presented, in exams only | Avoidance can indicate low confidence; reported separately, not counted as wrong for ability |
 
-Recency: responses are weighted with a 30-day half-life so the estimate
+Recency (PROPOSED, NOT APPROVED): responses are weighted with a 30-day half-life so the estimate
 reflects the student now, not three months ago.
 
 ### 8.3 Ability estimate
@@ -368,18 +393,26 @@ reflects the student now, not three months ago.
 
 ### 8.4 Minimum evidence thresholds
 
-| Level | Minimum distinct items (`n`) | Minimum sessions (`s`) | Minimum span |
-|---|---|---|---|
-| Concept | 8 | 2 | — |
-| Chapter | 15 (owner-approved) | 3 (owner-approved) | 2 calendar days (so that three sessions in one hour do not count as three) |
-| Subject | 40 | 4 | 7 calendar days |
-| Trend ("improving/declining") | 4 sessions with ≥ 5 items each | — | 14 calendar days |
+| Level | Minimum distinct items (`n`) | Minimum sessions (`s`) | Minimum span | Status |
+|---|---|---|---|---|
+| Concept | 8 | 2 | — | PROPOSED, NOT APPROVED |
+| Chapter | about 15 | 3 | 2 calendar days | Items and sessions **APPROVED 2026-11-27**. Span **OPEN** (revisit in Phase 9; not a requirement) |
+| Subject | 40 | 4 | 7 calendar days | PROPOSED, NOT APPROVED |
+| Trend ("improving/declining") | 4 sessions with ≥ 5 items each | — | 14 calendar days | PROPOSED, NOT APPROVED |
+
+Sessions are counted as defined in §8.1. Missing approval never implies
+approval: a threshold marked PROPOSED or OPEN is not implemented until the
+owner approves it.
 
 Below the minimum the unit is **Insufficient data** and no label is
 shown, only "Practice more to see your analysis" and a short diagnostic
 set is recommended.
 
 ### 8.5 Confidence levels and labels
+
+The confidence cut-offs in the table below (`P(weak)` ≥ 0.70 / ≥ 0.90,
+consistency SD ≤ 0.25 / ≤ 0.20, the 0.5 SD margin) are **PROPOSED, NOT
+APPROVED**.
 
 For each unit with enough evidence we compute `P(weak)`: the posterior
 probability that the student's ability in this unit is below their own
@@ -393,11 +426,13 @@ overall ability in the same track/subject by more than a margin
 | Moderate | `P(weak)` ≥ 0.70 and consistency SD ≤ 0.25 | "Likely focus area", with the evidence ("You got 6 of 18 medium questions right in Electrostatics over 3 sessions") |
 | High | `P(weak)` ≥ 0.90, `n` ≥ 2 × minimum, consistency SD ≤ 0.20 | "Focus area" |
 
-**Dashboard rule (owner requirement).** The dashboard shows the weakest
-subject and the 3–4 weakest chapters **when sufficient evidence exists**:
+**Dashboard rule (APPROVED owner requirement; details below are PROPOSED
+unless marked).** The dashboard shows the weakest subject and the 3–4
+weakest chapters **when sufficient evidence exists**:
 
 - *Eligible* units are those that meet the minimum evidence in §8.4.
-- **Weakest subject:** shown when at least 2 subjects are eligible; it is
+- **Weakest subject** (PROPOSED: shown when at least 2 subjects are
+  eligible; depends on the unapproved subject threshold): it is
   the eligible subject with the lowest ability estimate.
 - **Weakest chapters:** shown when at least 3 chapters are eligible; the
   3–4 eligible chapters with the lowest ability estimates (ties broken by
@@ -409,8 +444,15 @@ subject and the 3–4 weakest chapters **when sufficient evidence exists**:
 - **Informative empty state** when not enough units are eligible: say how
   much more practice is needed and where, for example "Answer 6 more
   Electrostatics questions in another session to see this chapter's
-  analysis", and show the chapters that are closest to qualifying. Never
-  fill the panel with ineligible chapters.
+  analysis".
+- **Preliminary chapters (APPROVED 2026-11-28).** When evidence is
+  insufficient, the panel may also show 3–4 preliminary lowest-performing
+  chapters, labelled "Preliminary — lowest so far, not a confirmed
+  weakness". They never use weakness or "focus area" wording, never count
+  as confirmed results, and never bypass the approved evidence
+  requirement. The minimum data needed before a chapter can appear in the
+  preliminary list is **OPEN** (proposal: at least 5 answered questions in
+  that chapter; not approved).
 
 Every label shows its evidence; no label is shown as a bare judgement.
 

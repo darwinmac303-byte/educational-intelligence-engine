@@ -24,7 +24,7 @@ See `docs/PROGRESS.md` for the live status. The roadmap is in
 `docs/DEVELOPMENT_ROADMAP.md`. **Do not skip a phase's dependencies to make
 visible progress.** The owner reviews at the end of every phase.
 
-## 3. Stack (decided — see `docs/DECISIONS.md`)
+## 3. Stack (owner-preferred stack from the master specification; ADRs in `docs/DECISIONS.md` are Proposed until accepted individually)
 
 | Layer | Choice |
 |---|---|
@@ -37,7 +37,7 @@ visible progress.** The owner reviews at the end of every phase.
 | Validation | Zod at every trust boundary |
 | Tests | Vitest (unit/integration), Playwright (E2E), pgTAP (DB/RLS) |
 | Hosting | Vercel |
-| AI | Hosted foundation-model APIs behind a provider-agnostic gateway; Python is allowed only in `eval/` and `workers/` for offline evaluation and symbolic verification |
+| AI | Hosted foundation-model APIs behind a provider-agnostic gateway. Using Python in `eval/` and `workers/` for offline evaluation and symbolic verification is **PROPOSED, NOT APPROVED** (ADR-008) |
 
 Adding any service, dependency or paid API requires a line in
 `docs/DECISIONS.md` explaining why.

@@ -91,8 +91,9 @@ for (to be confirmed with legal advice before public launch):
 - Right to access, correct and erase: self-service export and account
   deletion (with retention exceptions documented).
 - Breach response plan before launch.
-- Retention: inactive accounts reviewed after a defined period (proposal:
-  3 years); AI chat logs retained 12 months unless the student deletes them;
+- Retention (**PROPOSED, NOT APPROVED**, pending legal review): inactive
+  accounts reviewed after a defined period (proposal: 3 years); AI chat
+  logs retained 12 months unless the student deletes them;
   analytics aggregated/anonymised for model improvement only with consent.
 - Model providers: only those contractually not training on our data;
   minimise PII sent (no names/emails in prompts).

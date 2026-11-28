@@ -69,7 +69,12 @@ Status: **Planned** (Phase 0). Nothing in this document is implemented yet.
   (lower sequence) are ignored. The client also keeps a local queue
   (IndexedDB) and retries, so a network drop never loses work.
 - Timer shown to the student is derived from server `deadline_at`; the
-  server rejects answers after the deadline plus a small grace window.
+  server rejects answers after the deadline plus a grace window
+  (**PROPOSED: 30 seconds, NOT APPROVED**; finalised in Phase 8 and recorded
+  in an ADR).
+- Each answer keeps its answer-submission time separately from the time
+  the server received it (APPROVED, 2026-11-28), so offline answers can be
+  assigned to the right study session (`AI_ARCHITECTURE.md` §8.1).
 - Submit is a single Postgres function (transaction) that locks the attempt
   row, marks it submitted, scores it with the frozen marking scheme, and
   writes results. Calling it twice is harmless.

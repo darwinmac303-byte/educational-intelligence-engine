@@ -45,8 +45,19 @@ Last updated: 2026-11-27 (after owner review of the product specification)
   content strategy recorded (no assumption that NCERT or third-party
   material is reusable); reviewer staffing removed as an engineering
   dependency; dashboard weakest-subject/chapters rule and informative
-  empty state; critical load-test criteria; revised ad placement policy;
+  empty state (chapter evidence threshold approved; subject and concept
+  thresholds still open at that point); critical load-test criteria; revised ad placement policy;
   ₹37 / ₹41 retained as provisional, unverified assumptions.
+- 2026-11-28 — Owner decisions on the Phase 0 decision report applied:
+  evidence-level wording (only the chapter threshold approved); session
+  definition approved and recorded with separate answer-submission and
+  server-received times; 2-calendar-day span left open; CBSE class scope
+  left open; benchmark size corrected to ~860 in the roadmap; grace window
+  and performance targets labelled proposed; ADR acceptance only by
+  individual number (no ADR accepted yet); preliminary "lowest so far"
+  chapters approved; ADR-008 expanded (not approved); ADR-015 principle
+  approved and implementation boundaries documented; all interpreted or
+  added items labelled APPROVED, PROPOSED or OPEN.
 - 2026-11-27 — `.gitignore` replaced with a Node/Next.js version (keeps
   Python entries for future `eval/` and `workers/`).
 

@@ -17,7 +17,7 @@ verification), not a chat wrapper.
 | Persona | Need |
 |---|---|
 | Competitive-exam aspirant (JEE/NEET, Class 11–12 + droppers) | Timed mocks, exam-pattern fidelity, weakness detection, hard practice |
-| School student (CBSE, Classes 9–12 initially) | Chapter understanding, board-style practice, explanations |
+| School student (CBSE; classes in scope are **OPEN**, see §7 Q2) | Chapter understanding, board-style practice, explanations |
 | Student needing help | Step-by-step, simpler, alternative explanations; "why was I wrong" |
 | Admin / content reviewer (internal) | Curriculum management, question review, content approval |
 
@@ -54,8 +54,10 @@ chapters, recent results, accuracy %, time studied, recommended next
 activities, progress over time. **All figures computed from real attempts.**
 Below the minimum-evidence threshold a metric shows an empty state instead
 of a guess. "Weakest subject" and "weakest chapters" follow the weakness
-framework in §4.7: they appear when enough evidence exists, and otherwise
-the panel shows an informative empty state.
+framework in §4.7: confirmed results appear only when the approved
+evidence requirement is met; otherwise the panel shows an informative
+empty state, and may show preliminary "lowest so far" chapters that are
+clearly labelled as not confirmed (§4.7, APPROVED 2026-11-28).
 
 ### 4.3 Curriculum (FR-CURR)
 Hierarchy: Track → Class → Subject → Chapter → Topic → Concept. Chapters and
@@ -98,17 +100,32 @@ subject/chapter performance, historical trend.
 Weakness detection (full method in `AI_ARCHITECTURE.md` §8) must:
 - combine accuracy, attempt count, question difficulty, time taken,
   performance consistency and historical improvement;
-- apply minimum evidence before any ranking or label: at least 8 items
-  over 2 sessions for a concept, about 15 items over 3 sessions for a
-  chapter, 40 items over 4 sessions for a subject (owner-approved);
+- apply minimum evidence before any confirmed ranking or label:
+  - **Chapter level — APPROVED (owner, 2026-11-27):** about 15 distinct
+    questions across at least 3 sessions. "Session" is defined in
+    `AI_ARCHITECTURE.md` §8.1 (definition APPROVED 2026-11-28).
+  - **Concept level — PROPOSED, NOT APPROVED:** 8 questions across 2
+    sessions.
+  - **Subject level — PROPOSED, NOT APPROVED:** 40 questions across 4
+    sessions.
+  - Concept- and subject-level thresholds must be approved by the owner
+    before they are implemented (Phase 9). The "weakest subject" panel
+    depends on the subject-level threshold.
+  - Repeated attempts at the same question never increase the
+    distinct-question count.
 - when enough evidence exists, the dashboard shows the weakest subject and
   the 3–4 weakest chapters, each with its confidence level and evidence;
 - when evidence is insufficient, show an informative empty state that
   says what is missing (for example "Answer 6 more Electrostatics
   questions in another session to see this chapter's analysis"), never a
-  guessed weakness;
+  guessed or confirmed weakness. **APPROVED (2026-11-28):** the dashboard
+  may also show 3–4 *preliminary* lowest-performing chapters, labelled
+  "Preliminary — lowest so far, not a confirmed weakness". Preliminary
+  chapters never use weakness wording and never bypass the approved
+  evidence requirement for confirmed labels;
 - report one of four confidence levels (Insufficient, Low, Moderate,
-  High), and use the words "focus area" only at Moderate or High;
+  High), and use the words "focus area" only for confirmed results at
+  Moderate or High (the confidence cut-offs are PROPOSED, NOT APPROVED);
 - show the evidence behind every label in plain language;
 - keep tracks separate (a JEE Advanced result does not make a student
   weak for CBSE).
@@ -124,29 +141,34 @@ where this table says so; every other page has no ads.
 
 | Context | Pages | Ads |
 |---|---|---|
-| Dashboard | Student home / dashboard | **Allowed** in fixed, clearly labelled slots. No pop-ups, interstitials, autoplay audio or layout shifts. Max 2 slots. |
-| Curriculum browsing | Track, subject, chapter and topic listings (choosing what to study, not studying it) | **Allowed**, same slot rules. |
+| Dashboard | Student home / dashboard | **Allowed** (APPROVED). Slot rules PROPOSED, NOT APPROVED: fixed, clearly labelled slots; no pop-ups, interstitials, autoplay audio or layout shifts; max 2 slots. |
+| Curriculum browsing | Track, subject, chapter and topic listings (choosing what to study, not studying it) | **Allowed** (APPROVED), same proposed slot rules. |
 | Active lesson | Reading or watching learning material, and tutor conversations | **None.** Ad code is not loaded. |
 | Practice session | Any practice set, from the first question until the student leaves it, including immediate feedback and solution views | **None.** Ad code is not loaded. |
 | Before a chapter or subject test | The instructions screen, before the timer starts | **Off by default.** A limited placement (at most one static or skippable ad, never with sound, never consuming exam time) may be enabled later only by an explicit owner decision per placement. |
 | Before a full-length mock exam | The instructions screen | **None, ever.** |
 | Active examination | From the moment the timer starts until submission is confirmed, including the review-before-submit screen | **None, ever.** Ad code is not loaded. |
-| All other pages | Results, detailed solution review, profile, settings, sign-up and login | **None** until the owner decides otherwise (detailed review counts as learning and stays ad-free). |
+| All other pages | Results, detailed solution review, profile, settings, sign-up and login | **None** — PROPOSED default while the owner decision is **OPEN** (§7 Q7). Detailed review counts as learning and stays ad-free. |
 
 Controls: a global kill switch and a switch per placement are both
-mandatory, and both default to off in every new environment.
+mandatory (**APPROVED**). That both default to off in every new
+environment is **PROPOSED, NOT APPROVED**.
 
 Privacy and age restrictions:
-- Students under 18, or of unknown age: **contextual, non-personalised ads
-  only**, with no behavioural tracking or profiling (required by the DPDP
-  Act for children). Adults get personalised ads only with explicit
-  consent, and can withdraw it.
-- **No targeted advertising based on student performance**: ads never use
-  scores, weaknesses, tutor conversations, or any academic data.
+- **APPROVED:** minors and users of unknown age get the applicable privacy
+  and advertising restrictions.
+- PROPOSED, NOT APPROVED (mechanism): students under 18, or of unknown
+  age, get **contextual, non-personalised ads only**, with no behavioural
+  tracking or profiling (required by the DPDP Act for children). Adults
+  get personalised ads only with explicit consent, and can withdraw it.
+- **APPROVED: no targeted advertising based on student performance**: ads
+  never use scores, weaknesses, tutor conversations, or any academic data.
 - Minors and users of unknown age get every restriction that applies to
   children under the DPDP Act (and any stricter ad-network or platform
-  policy), not just the ones listed here. Until a lawyer confirms the
-  rules, unknown age is treated as under 18.
+  policy), not just the ones listed here. PROPOSED, NOT APPROVED
+  (mechanism): until a lawyer confirms the rules, unknown age is treated
+  as under 18.
+- The remaining items in this list are **PROPOSED, NOT APPROVED**.
 - Blocked categories: gambling and betting, real-money gaming, alcohol,
   tobacco and vaping, dating, weight-loss and cosmetic procedures, crypto
   and trading schemes, adult content, and political ads.
@@ -185,7 +207,8 @@ Full design: `CONTENT_PIPELINE.md`.
   questions.
 - Reviewers have defined roles (contributor, reviewer, senior reviewer,
   rights manager, content admin), cannot review their own work, and
-  complete a checklist: blind solve and answer verification, question
+  complete a checklist: answer verification (by blind solve — PROPOSED,
+  NOT APPROVED), question
   review, explanation review, duplicate decision, curriculum-mapping
   verification, and an approve/request-changes/reject decision with a
   reason.
@@ -197,8 +220,8 @@ Full design: `CONTENT_PIPELINE.md`.
 | Area | Requirement |
 |---|---|
 | Reliability | No lost exam answers; idempotent answer saves; exam submission exactly-once |
-| Concurrency | **Design and test objective, not an assumed capability:** 2,000 concurrent exam-takers. Capacity is only claimed after it is measured with the load tests in `TESTING.md` §5. **Critical acceptance criteria (must hold, owner-approved):** zero lost answers, idempotent answer saves, exactly-once submission, and reliable recovery after network interruptions. Supporting criteria: answer-save p95 ≤ 300 ms and p99 ≤ 800 ms, submit p95 ≤ 1.5 s, error rate < 0.1 %, 100 % scoring correctness, database CPU ≤ 70 % sustained. If a test falls short, the measured capacity is recorded and the gap becomes a work item. |
-| Performance | p95 page interaction < 200 ms server time for non-AI routes; tutor first token < 3 s |
+| Concurrency | **Design and test objective, not an assumed capability:** 2,000 concurrent exam-takers. Capacity is only claimed after it is measured with the load tests in `TESTING.md` §5. **Critical acceptance criteria (must hold, owner-approved):** zero lost answers, idempotent answer saves, exactly-once submission, and reliable recovery after network interruptions. Supporting criteria — **PROPOSED, NOT APPROVED, to be validated through testing**: answer-save p95 ≤ 300 ms and p99 ≤ 800 ms, submit p95 ≤ 1.5 s, error rate < 0.1 %, 100 % scoring correctness, database CPU ≤ 70 % sustained. If a test falls short, the measured capacity is recorded and the gap becomes a work item. |
+| Performance | **PROPOSED, NOT APPROVED, to be validated through testing:** p95 server time < 200 ms for non-AI routes; tutor time to first token p95 ≤ 3 s |
 | Accessibility | WCAG 2.2 AA |
 | Devices | Mobile-first; usable on low-end Android over 3G-class networks |
 | Privacy | India DPDP Act 2023 compliance (see `SECURITY.md`) |
@@ -212,20 +235,25 @@ English (Hindi is the first planned addition), international boards.
 
 ## 7. Open product questions for the owner
 
-These do not block Phase 1. Defaults in brackets are what we will assume if
-there is no answer.
+Every item below is **OPEN** unless it is marked APPROVED or DECIDED with a
+date. Text in brackets is a **proposed default, not approved**; it is never
+applied as a requirement without the owner's explicit decision, and a
+missing answer never implies approval. None of these items blocks Phase 1
+unless the item says so.
 
 1. ~~Content source.~~ **Decided 2026-11-27:** see §4.10 (initial content
    strategy).
-2. **Classes in scope for CBSE at launch.** [11–12 first, 9–10 after.]
-3. **Language.** English-only at launch? [Yes; Hindi next.]
-4. **Monetisation mix.** Ads only, or freemium subscriptions too? [Ads +
-   design for subscriptions later.]
-5. **Age policy.** Allow under-18 sign-up with verifiable guardian consent
-   (required by DPDP), or launch to 18+ only during beta? [Beta: guardian
-   consent flow built before any public launch.]
-6. **Phone OTP login.** Common in India, but SMS costs money. [Email first;
-   phone OTP evaluated with a cost estimate in Phase 2.]
+2. **Classes in scope for CBSE at launch — OPEN.** [Proposed, not approved: 11–12 first, 9–10 after.]
+3. **Language — OPEN.** English-only at launch? [Proposed, not approved: yes; Hindi next.]
+4. **Monetisation mix — OPEN.** Ads only, or freemium subscriptions too?
+   [Proposed, not approved: ads, and design for subscriptions later.]
+5. **Age policy — OPEN.** Allow under-18 sign-up with verifiable guardian
+   consent (required by DPDP), or launch to 18+ only during beta?
+   [Proposed, not approved: guardian consent flow built before any public
+   launch.]
+6. **Phone OTP login — OPEN.** Common in India, but SMS costs money.
+   [Proposed, not approved: email first; phone OTP evaluated with a cost
+   estimate in Phase 2.]
 7. ~~Ad policy at exam start.~~ **Decided 2026-11-27:** see §4.8. Still
    open: whether to enable the limited pre-test placement for chapter and
    subject tests (off until decided), and whether results pages may carry
@@ -234,14 +262,18 @@ there is no answer.
    the owner and are **not a dependency of Phase 1** (or of any engineering
    work). They are needed before content can be published and before
    EIE-Bench is complete (≈ 860 items, two independent reviews each).
-9. **Evaluation thresholds.** Confirm or change the per-track accuracy and
+9. **Evaluation thresholds — OPEN.** Confirm or change the per-track accuracy and
    quality thresholds in `AI_ARCHITECTURE.md` §3.5.
-10. ~~Weakness thresholds.~~ **Approved 2026-11-27** (≈ 15 items over 3
-    sessions per chapter); tuning only with the validation in
-    `AI_ARCHITECTURE.md` §8.6.
-11. **Load-test environment.** The 2,000-user test needs a staging
+10. **Weakness evidence thresholds — PARTLY OPEN.** APPROVED 2026-11-27:
+    chapter level, about 15 questions across 3 sessions. APPROVED
+    2026-11-28: the session definition (`AI_ARCHITECTURE.md` §8.1) and
+    preliminary "lowest so far" chapters (§4.7). OPEN: the concept and
+    subject levels, the 2-calendar-day span (revisit in Phase 9), the trend
+    rules and the confidence cut-offs (proposals in `AI_ARCHITECTURE.md`
+    §8.4–8.5).
+11. **Load-test environment — OPEN.** The 2,000-user test needs a staging
     database on the same tier as production (estimated in
     `DEVELOPMENT_ROADMAP.md` §3.2). Approve that spend in Phase 12, or test
     only against local hardware first.
-12. **Legal review.** DPDP compliance, ad rules for minors and reuse of
+12. **Legal review — OPEN.** DPDP compliance, ad rules for minors and reuse of
     official past papers need a lawyer's confirmation before public launch.

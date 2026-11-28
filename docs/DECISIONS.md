@@ -1,8 +1,15 @@
 # Architecture Decision Records
 
 Format: each ADR has Status (*Proposed*, *Accepted*, *Superseded*), Context,
-Decision, Consequences. ADRs proposed in Phase 0 become *Accepted* when the
-owner approves the Phase 0 PR.
+Decision, Consequences.
+
+**Acceptance rule (APPROVED by the owner, 2026-11-28):** an ADR becomes
+*Accepted* only through explicit owner approval of that ADR by its
+individual number. Approving or merging the Phase 0 PR does **not** accept
+any ADR. As of 2026-11-28 **no ADR is Accepted**; all are Proposed. Where
+the owner has approved a principle or a product requirement that an ADR
+implements, the ADR says so, but the ADR itself stays Proposed until
+accepted by number.
 
 ---
 
@@ -68,9 +75,43 @@ benchmark-driven choice.
 **Status:** Proposed
 **Context:** SymPy and the scientific Python ecosystem are the best tools
 for symbolic/numeric verification; the app stack is TypeScript.
-**Decision:** TypeScript for the product. Python allowed in `eval/` and
-`workers/` (verifier, ingestion), communicating via the jobs table or a
-small internal HTTP endpoint.
+**Owner status (2026-11-28):** NOT APPROVED yet; the owner asked for the
+full explanation first.
+**Decision (proposed):** TypeScript for the whole product (app, service
+layer, database access). Python only in two isolated places:
+`eval/` (offline model and retrieval evaluation, never deployed) and
+`workers/` (the computational verifier, and possibly ingestion). Workers
+never talk to students directly; they take jobs from the Postgres `jobs`
+table (or a small internal, authenticated HTTP endpoint) and write results
+back. Python code never holds the service-role key in a browser-facing
+place and is never imported by the Next.js app.
+**Alternatives considered:**
+1. *TypeScript only* — e.g. JavaScript computer-algebra libraries
+   (Math.js, Nerdamer, Algebrite) plus custom unit checks. One language,
+   simpler deployment; but these libraries are far less complete and less
+   proven for symbolic algebra, calculus, equation solving and units than
+   SymPy/NumPy/Pint, which raises the risk of wrong "verified" labels.
+2. *Hosted computation API* (e.g. a commercial maths engine). Strong
+   coverage; but a paid service per call, an external dependency, and
+   student questions leave our infrastructure.
+3. *Model tool-use only* (let the LLM run code in a provider sandbox).
+   Little to build; but verification would depend on the same provider as
+   the answer, costs rise, and results are harder to reproduce and audit.
+4. *Python for the whole backend.* Rejected: contradicts the approved
+   Next.js/TypeScript stack.
+**Implications:** Database — none beyond the `jobs` table and result
+columns already designed. AI — enables the "computed" confidence class
+and the verifier step of the tutor and question validation; without it,
+more answers stay "unverified". Scalability — verification runs
+asynchronously off the request path and scales by adding workers.
+Security — the verifier executes model-produced expressions, so it must
+run sandboxed (no network, CPU/time/memory limits) and never executes
+student-supplied code. Cost — needs a small always-available worker host
+from Phase 6 (estimate and approval at that time); evaluation runs
+locally for free. Operations — two toolchains, two dependency sets to
+patch, two test runners.
+**Required before:** Phase 5 (evaluation harness) and Phase 6 (verifier).
+Not needed for Phases 1–4.
 **Consequences:** Two languages, but each where it is strongest. Worker
 hosting decided in Phase 6 with a cost estimate.
 
@@ -88,6 +129,11 @@ consistency and trend; minimum-evidence thresholds and four confidence
 levels; labels only at Moderate or High (`AI_ARCHITECTURE.md` §8). Rasch/
 IRT once items have ≥ 100 responses. *(Expanded 2026-11-27 after owner
 review.)*
+**Owner status:** only the chapter-level evidence threshold (about 15
+distinct questions across 3 sessions, APPROVED 2026-11-27), the session
+definition (APPROVED 2026-11-28) and preliminary "lowest so far" chapters
+(APPROVED 2026-11-28) are approved. All other thresholds, spans and
+cut-offs are proposals. The ADR itself remains Proposed.
 **Consequences:** No strong conclusions from small samples; honest empty
 states.
 
@@ -103,6 +149,12 @@ decided. No ad code is loaded on learning, practice or exam routes.
 Contextual-only ads for minors and unknown ages; no targeting based on
 performance or any academic data (`PRODUCT_SPECIFICATION.md` §4.8).
 *(Revised 2026-11-27 after owner decision.)*
+**Owner status:** the placement policy, no performance-based targeting,
+restrictions for minors and unknown ages, and the mandatory global and
+per-placement kill switches are APPROVED product requirements. The
+mechanisms (switches defaulting to off, contextual-only ads for minors,
+slot limits, caps, blocked categories) are proposals. The ADR itself
+remains Proposed.
 **Consequences:** Lower ad yield; protects learning experience and legal
 position.
 
@@ -140,11 +192,37 @@ block Phases 1–4); gives a regression suite for every later change.
 
 ## ADR-015 — Formal content pipeline with immutable origin and separation of duties
 **Status:** Proposed (2026-11-27)
+**Owner status (2026-11-28):** the pipeline and two independent approvals
+for AI-generated items are approved requirements; the **principle** of
+enforcing critical content-integrity and authorisation rules at the
+database level, in addition to application validation, is APPROVED. The
+ADR itself (including the boundaries below) remains Proposed.
 **Decision:** Seven-stage pipeline (`CONTENT_PIPELINE.md`) with four
-permanent origin classes, rights clearance before review, blind-solve
-review, two approvals for AI-generated items, immutable versions, and an
-append-only hash-chained audit log. Rules enforced in the database
-(constraints, triggers, security-definer functions), not only in the UI.
+permanent origin classes, rights clearance before review, two approvals
+for AI-generated items, immutable versions, and an append-only audit log
+(blind-solve review and hash chaining are proposals).
+**Implementation boundaries (proposed):**
+- *Enforced in the database* (cannot be bypassed by any app bug):
+  `origin` cannot change after insert (trigger); `official_exam_ref` only
+  with `origin='official_exam'` (CHECK); publication requires
+  `rights_status='cleared'` and, for `ai_generated`, two `approve`
+  decisions by two different users, neither the author (trigger on the
+  state change); a reviewer cannot record a decision on their own item
+  (trigger); students can read only `published` content and never read
+  answer keys during an attempt (RLS); `review_decisions`,
+  `content_versions` and `audit_log` are append-only (no UPDATE/DELETE
+  grants); state changes only through security-definer workflow functions
+  with pinned `search_path`; role checks via `has_role()`.
+- *Enforced in the application service layer* (with the database as
+  backstop): input validation (Zod), checklist completeness, reason codes,
+  queue assignment and reviewer qualification matching, licence-expiry
+  scheduling, notifications, rendering checks, duplicate and similarity
+  scoring, verifier calls.
+- *Left to process and people:* the quality of a review, rights
+  decisions requiring legal judgement, reviewer staffing.
+- *Not enforced in the database:* anything requiring external calls or
+  heavy computation (model re-solve, embeddings), to keep transactions
+  short.
 **Consequences:** Slower publishing; much lower risk of wrong answers,
 copyright problems, or AI content being passed off as official.
 
