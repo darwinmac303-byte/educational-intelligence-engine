@@ -6,44 +6,102 @@ Decision, Consequences.
 **Acceptance rule (APPROVED by the owner, 2026-11-28):** an ADR becomes
 *Accepted* only through explicit owner approval of that ADR by its
 individual number. Approving or merging the Phase 0 PR does **not** accept
-any ADR. As of 2026-11-28 **no ADR is Accepted**; all are Proposed. Where
+any ADR. As of 2026-11-28 no ADR was Accepted; for the current status see
+the acceptance register below. Where
 the owner has approved a principle or a product requirement that an ADR
 implements, the ADR says so, but the ADR itself stays Proposed until
 accepted by number.
 
+**Acceptance register (updated 2026-11-29).** On 2026-11-29 the owner
+explicitly accepted six ADRs, each by its individual number. Each accepted
+ADR covers the decision as written below, which matches the wording the
+owner reviewed in the Phase 0 final review package (2026-11-28). Accepting
+an ADR does not by itself authorise starting a phase, adding dependencies,
+connecting services or spending money; those still need the owner's
+explicit go-ahead.
+
+| ADR | Status | Date | Approval |
+|---|---|---|---|
+| ADR-001 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-002 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-003 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-004 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-012 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-013 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-017 | Proposed, **NOT APPROVED** | 2026-11-29 | Owner asked for its full explanation first |
+| ADR-005 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted (ADR-008 explicitly NOT APPROVED, 2026-11-28) |
+
 ---
 
 ## ADR-001 — Modular monolith on Next.js
-**Status:** Proposed (2026-11-27)
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-001 by
+number). Proposed 2026-11-27.
 **Context:** Small team, low budget, owner-preferred stack. Product has many
 modules but no proven need for independent scaling.
-**Decision:** One Next.js App Router application. Business logic only in a
-`src/server/` service layer with module boundaries
-(`SYSTEM_ARCHITECTURE.md` §4). Route handlers/server actions stay thin.
+**Decision:** One Next.js App Router application. All business logic lives
+in a `src/server/<module>/` service layer with module boundaries
+(`SYSTEM_ARCHITECTURE.md` §4). Route handlers, server actions and
+components only call the service layer. Modules talk to each other only
+through each module's public entry point, enforced by ESLint import rules.
+Heavy or long-running work goes to background jobs, never to request
+handlers.
+**Alternatives rejected:** microservices from day one (operational cost,
+no proven need); a separate API server such as NestJS/Express (second
+deployable, duplicated auth); business logic in the client and database
+only (rules scatter, hard to test and secure).
 **Consequences:** One deploy, one codebase, cheap. Boundaries must be
 enforced by convention and lint rules so modules can be extracted later.
 
 ## ADR-002 — Supabase Postgres as the single data store, including vectors
-**Status:** Proposed
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-002 by
+number). Proposed 2026-11-27.
 **Context:** Need relational data, auth, storage and vector search. Spec
 asks to avoid unnecessary infrastructure.
 **Decision:** Supabase Postgres with pgvector (HNSW), Postgres full-text
-search and pg_trgm for hybrid retrieval; pg_cron and a jobs table for
-background work.
+search and pg_trgm for hybrid retrieval (combined by reciprocal-rank
+fusion); pg_cron and a jobs table for background work; the Supabase
+connection pooler for serverless connections. The schema changes only
+through migrations.
+**Alternatives rejected:** a dedicated vector database (extra cost and a
+sync problem); a separate queue such as Redis or SQS (extra
+infrastructure); Elasticsearch/OpenSearch (heavy and costly); another
+Postgres host (loses integrated Auth, Storage and RLS tooling).
 **Consequences:** One system to secure and back up; transactional
 consistency between content and embeddings. Revisit only if retrieval
-latency/recall misses targets at real corpus size.
+latency/recall misses targets at real corpus size. Connecting the owner's
+existing Supabase project remains a separate owner approval (Phase 2).
 
 ## ADR-003 — Supabase Auth with SSR cookie sessions
-**Status:** Proposed
-**Decision:** Supabase Auth via `@supabase/ssr`; email+password first;
-phone OTP later with a cost estimate.
-**Consequences:** RLS can use `auth.uid()` directly. SMS cost deferred.
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-003 by
+number). Proposed 2026-11-27.
+**Decision:** Supabase Auth via `@supabase/ssr`, with HTTP-only, Secure,
+SameSite cookies and session refresh in middleware. Email + password at
+launch; email verification required before exam or tutor access; MFA
+required for admin and reviewer accounts. Profiles live in `profiles`,
+linked to `auth.users`. Phone OTP is **not** part of this decision: it
+remains OPEN (`PRODUCT_SPECIFICATION.md` §7 Q6) and needs a cost estimate.
+**Alternatives rejected:** Auth.js/NextAuth (separate user store, no native
+`auth.uid()` in RLS); Clerk or Auth0 (paid per user, extra vendor);
+Firebase Auth (second vendor, awkward with RLS); custom auth (security
+risk).
+**Consequences:** RLS can use `auth.uid()` directly. A transactional email
+provider is needed before beta (cost estimate and owner approval at that
+time). SMS cost deferred.
 
 ## ADR-004 — Defence-in-depth authorisation (service checks + RLS)
-**Status:** Proposed
-**Decision:** RLS enabled on every table at creation; service-role client
-confined to `src/server/` and used only for listed system operations.
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-004 by
+number). Proposed 2026-11-27.
+**Decision:** RLS enabled on every table that holds user data, in the same
+migration that creates it; policies use `(select auth.uid())` and indexed
+`user_id` columns; roles come from `user_roles` via a security-definer
+`has_role()` with a pinned `search_path`. The service layer also checks
+permissions and validates input with Zod. The service-role client is
+confined to `src/server/` and used only for listed system operations
+(scoring, auto-submit, jobs). A CI test fails if any public table has RLS
+disabled; pgTAP tests prove one student cannot read another's data.
+**Alternatives rejected:** application checks only (single point of
+failure); RLS only (no validation layer, poor errors); a separate
+authorisation service such as OPA or Cerbos (unnecessary at this size).
 **Consequences:** Slightly more migration work; a bug in app code cannot
 leak another student's data.
 
@@ -132,8 +190,14 @@ review.)*
 **Owner status:** only the chapter-level evidence threshold (about 15
 distinct questions across 3 sessions, APPROVED 2026-11-27), the session
 definition (APPROVED 2026-11-28) and preliminary "lowest so far" chapters
-(APPROVED 2026-11-28) are approved. All other thresholds, spans and
-cut-offs are proposals. The ADR itself remains Proposed.
+(APPROVED 2026-11-28) are approved. On 2026-11-29 the owner also approved:
+the architectural direction of a separate `study_sessions` record (exact
+schema PROPOSED, finalised before Phase 8); keeping preliminary results
+separate from confirmed weaknesses; and that preliminary results never
+automatically drive study recommendations. The five-answer preliminary
+minimum and its safeguards stay OPEN (before Phase 9). All other
+thresholds, spans and cut-offs are proposals. The ADR itself remains
+Proposed.
 **Consequences:** No strong conclusions from small samples; honest empty
 states.
 
@@ -159,17 +223,29 @@ remains Proposed.
 position.
 
 ## ADR-012 — Testing toolchain
-**Status:** Proposed
-**Decision:** Vitest, Playwright, pgTAP via Supabase CLI, offline eval
-fixtures for AI in CI (no paid calls in CI).
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-012 by
+number). Proposed 2026-11-27.
+**Decision:** Vitest (unit/integration), Playwright (E2E), pgTAP via the
+Supabase CLI (database/RLS), open-source k6 (load), recorded AI fixtures
+in CI (no paid model calls in CI), and GitHub Actions running typecheck,
+lint, unit tests and build on every PR.
+**Alternatives rejected:** Jest (slower, weaker ESM/TypeScript support);
+Cypress (Playwright already available); paid load-testing services (cost);
+app-level database tests only (cannot test RLS per role).
+**Consequences:** Accepting this ADR does not authorise adding these
+dependencies now. They are added in Phase 1, and only after the owner
+starts Phase 1.
 
 ## ADR-013 — Discard earlier Python skeleton direction
-**Status:** Proposed
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-013 by
+number). Proposed 2026-11-27.
 **Context:** The repo was initialised with a Python `.gitignore`, and an
 earlier thread was briefly asked to scaffold Python.
 **Decision:** The product is Node/TypeScript per the owner's spec; the
 `.gitignore` is replaced with a Node/Next.js one (keeping Python entries for
 `eval/` and `workers/`).
+**Consequences:** The kept Python ignore entries are harmless but depend on
+ADR-008, which is NOT APPROVED; if ADR-008 is rejected, they are removed.
 
 ## ADR-014 — EIE-Bench: our own benchmark decides the model
 **Status:** Proposed (2026-11-27, after owner review)
@@ -239,6 +315,10 @@ exists.
 
 ## ADR-017 — Cost figures carry their verification status
 **Status:** Proposed (2026-11-27)
+**Owner status (2026-11-29):** NOT APPROVED. The owner asked for its
+complete decision wording, alternatives, dependencies and implications
+for separate review. Until then the [E]/[V] labels in these documents are
+a documentation practice, not an accepted decision.
 **Decision:** Every cost figure is marked [E] estimate or [V] verified (with
 source link and date). Estimates are replaced by verified prices and
 measured usage at defined points (`DEVELOPMENT_ROADMAP.md` §3.5).

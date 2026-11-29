@@ -90,7 +90,7 @@ Full workflow: `CONTENT_PIPELINE.md`.
 | `content_versions` | `entity_type`, `entity_id`, `version`, `snapshot` (jsonb), `change_note`, `author_id`, `created_at` — immutable |
 | `validation_reports` | `content_version_id`, `checks` (jsonb: name, passed, blocking, detail), `created_at` |
 | `review_tasks` | `content_version_id`, `assignee_id`, `stage` (`first_review`,`second_approval`), `status`, `due_at` |
-| `review_decisions` | `review_task_id`, `reviewer_id`, `blind_solve` (jsonb), `checklist` (jsonb), `decision` (`approve`,`request_changes`,`reject`), `reason_code`, `notes`, `created_at` — immutable |
+| `review_decisions` | `review_task_id`, `reviewer_id`, `blind_solve` (jsonb; used only if the PROPOSED blind-solve method is approved), `checklist` (jsonb), `decision` (`approve`,`request_changes`,`reject`), `reason_code`, `notes`, `created_at` — immutable |
 | `content_reports` | `entity_id`, `reported_by`, `kind` (`student_report`,`stats_flag`), `detail`, `status` |
 
 Every content item (question, explanation, knowledge document) has:
@@ -132,21 +132,33 @@ Constraints enforced in the database, not only in the app:
 | `marking_schemes` | `pattern_section_id`, `correct`, `incorrect`, `unattempted`, `partial_rule` (jsonb) | Data, not code. |
 | `exam_templates` | `kind` (`full_mock`,`subject`,`chapter`,`custom`), `track_id`, `pattern_id`, `title`, `published_at` | A reusable test definition. |
 | `exam_template_sections` / `exam_template_questions` | ordered question selection | |
-| `exam_attempts` | `user_id`, `template_id`, `status` (`in_progress`,`submitted`,`expired`), `started_at`, `deadline_at`, `submitted_at`, `client_seq_high` | Partial unique index: one `in_progress` attempt per user per template. |
+| `exam_attempts` | `user_id`, `template_id`, `mode` (`exam`,`practice`; default `exam`), `status` (`in_progress`,`submitted`,`expired`), `started_at`, `deadline_at`, `submitted_at`, `client_seq_high` | Partial unique index: one `in_progress` attempt per user per template. `mode` was added to this column list on 2026-11-29 to match the practice design below (it was described but missing). |
 | `attempt_questions` | `attempt_id`, `question_id`, `question_version`, `section_id`, `position`, `marking_snapshot` (jsonb) | Frozen at start. |
 | `attempt_responses` | `attempt_question_id` (unique), `selected_option_ids`, `numeric_answer`, `status` (`not_visited`,`visited`,`answered`,`marked`,`answered_marked`), `time_spent_ms`, `client_seq`, `answered_at` (answer-submission time on the device), `received_at` (server receipt time), `session_id`, `updated_at` | Idempotent upsert; ignore lower `client_seq`. `answered_at` and `received_at` are stored separately (APPROVED requirement, 2026-11-28); session assignment uses `answered_at` (`AI_ARCHITECTURE.md` §8.1). |
 | `attempt_results` | `attempt_id`, `score`, `max_score`, `correct`, `incorrect`, `unattempted`, `per_section` (jsonb), `scored_at`, `scoring_version` | Written once by the submit function. |
 
-Practice sessions reuse `exam_attempts` with `mode='practice'` (no deadline)
-so analytics has a single source of truth for responses.
+Practice attempts reuse `exam_attempts` with `mode='practice'` (no
+deadline) so analytics has a single source of truth for responses. A
+practice *attempt* is not the same as a study *session*
+(`AI_ARCHITECTURE.md` §8.1): one practice attempt can span several
+sessions. The constraints that go with `mode` (for example, `deadline_at`
+null for practice, whether practice needs a template, and auto-submit
+applying only to `mode='exam'`) are PROPOSED and finalised in Phase 8.
 
-`study_sessions` (**PROPOSED, NOT APPROVED** logical design): `user_id`,
+`study_sessions` — architectural direction **APPROVED 2026-11-29** (a
+separate record for reliable session tracking). The exact schema is
+**PROPOSED, NOT APPROVED** and is finalised before Phase 8; no database
+implementation is authorised yet. Proposed logical design: `user_id`,
 `track_id`, `kind` (`exam`,`practice`), `started_at`, `ended_at`,
 `attempt_id` (for exam sessions). It records sessions as defined in
 `AI_ARCHITECTURE.md` §8.1 (definition APPROVED 2026-11-28). Sessions are
 derived from `answered_at`, so late-arriving offline answers join the
 session they were answered in rather than creating, merging or splitting
-sessions.
+sessions. To validate before Phase 8: whether practice sessions are kept
+per track (proposal) or across tracks, and late offline-answer handling
+(proposal: closed sessions are never merged; a late answer joins the
+nearer session and the event is logged for the timestamp-validation
+review).
 
 ## 7. Analytics & recommendations
 
@@ -154,7 +166,7 @@ sessions.
 |---|---|
 | `student_concept_stats` | `user_id`, `concept_id`, `track_id`, `items_attempted`, `sessions`, `first_at`, `last_attempt_at`, `correct`, `expected_correct`, `performance_index`, `time_ratio_median`, `session_accuracy_sd`, `trend_slope`, `trend_ci_low`, `trend_ci_high`, `ability_mean`, `ability_ci_low`, `ability_ci_high`, `p_weak`, `confidence_level` (`insufficient`,`low`,`moderate`,`high`), `framework_version` — see `AI_ARCHITECTURE.md` §8 |
 | `student_chapter_stats`, `student_subject_stats` | Same shape, rolled up. Updated incrementally on attempt submit. |
-| `recommendations` | `user_id`, `kind`, `target_entity`, `reason` (jsonb: evidence), `score`, `expires_at`, `dismissed_at` |
+| `recommendations` | `user_id`, `kind`, `target_entity`, `reason` (jsonb: evidence), `score`, `expires_at`, `dismissed_at`. Generated from confirmed results only; preliminary results never create recommendations automatically (APPROVED 2026-11-29). |
 
 Raw `attempt_responses` remain the source of truth; stats tables can be
 rebuilt from them at any time.
@@ -186,7 +198,7 @@ default, `pre_test_chapter_subject` only by explicit owner decision, the
 rest are hard-coded off by a CHECK constraint), `ad_impressions` (aggregate counts only, no
 profiling of minors), `feature_flags` (`key`, `enabled`, `rules` jsonb),
 `subscriptions` (designed only), `audit_log` (`actor_id`, `action`,
-`entity`, `before`, `after`, `request_id`, `prev_hash`, `at`; append-only),
+`entity`, `before`, `after`, `request_id`, `prev_hash` (only if the PROPOSED hash chain is approved), `at`; append-only),
 `jobs` (queue).
 
 ## 10. Indexing strategy (initial)

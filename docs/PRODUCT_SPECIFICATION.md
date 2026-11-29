@@ -85,7 +85,9 @@ report of it states the sample size and the 95 % confidence interval.
 
 ### 4.5 Practice centre (FR-PRAC)
 Topic/chapter/subject-wise, difficulty-based, random, personalised
-recommendations. Untimed; immediate feedback optional.
+recommendations (based on confirmed results only; preliminary results
+never drive recommendations automatically, §4.7). Untimed; immediate
+feedback optional.
 
 ### 4.6 Examination engine (FR-EXAM)
 Timed mocks, full-length, subject, chapter tests; navigation, mark for
@@ -122,7 +124,12 @@ Weakness detection (full method in `AI_ARCHITECTURE.md` §8) must:
   may also show 3–4 *preliminary* lowest-performing chapters, labelled
   "Preliminary — lowest so far, not a confirmed weakness". Preliminary
   chapters never use weakness wording and never bypass the approved
-  evidence requirement for confirmed labels;
+  evidence requirement for confirmed labels. **APPROVED (2026-11-29):**
+  preliminary results are displayed separately from confirmed results and
+  are never mixed or ranked with them, and they never automatically drive
+  study recommendations. **OPEN (resolve before Phase 9):** the minimum
+  data before a chapter can appear as preliminary (proposal: 5 answered
+  questions) and the display safeguards (`AI_ARCHITECTURE.md` §8.5);
 - report one of four confidence levels (Insufficient, Low, Moderate,
   High), and use the words "focus area" only for confirmed results at
   Moderate or High (the confidence cut-offs are PROPOSED, NOT APPROVED);
@@ -144,7 +151,7 @@ where this table says so; every other page has no ads.
 | Dashboard | Student home / dashboard | **Allowed** (APPROVED). Slot rules PROPOSED, NOT APPROVED: fixed, clearly labelled slots; no pop-ups, interstitials, autoplay audio or layout shifts; max 2 slots. |
 | Curriculum browsing | Track, subject, chapter and topic listings (choosing what to study, not studying it) | **Allowed** (APPROVED), same proposed slot rules. |
 | Active lesson | Reading or watching learning material, and tutor conversations | **None.** Ad code is not loaded. |
-| Practice session | Any practice set, from the first question until the student leaves it, including immediate feedback and solution views | **None.** Ad code is not loaded. |
+| Practice session (ad context; not the study-session definition in `AI_ARCHITECTURE.md` §8.1) | Any practice set, from the first question until the student leaves it, including immediate feedback and solution views | **None.** Ad code is not loaded. |
 | Before a chapter or subject test | The instructions screen, before the timer starts | **Off by default.** A limited placement (at most one static or skippable ad, never with sound, never consuming exam time) may be enabled later only by an explicit owner decision per placement. |
 | Before a full-length mock exam | The instructions screen | **None, ever.** |
 | Active examination | From the moment the timer starts until submission is confirmed, including the review-before-submit screen | **None, ever.** Ad code is not loaded. |
@@ -239,41 +246,53 @@ Every item below is **OPEN** unless it is marked APPROVED or DECIDED with a
 date. Text in brackets is a **proposed default, not approved**; it is never
 applied as a requirement without the owner's explicit decision, and a
 missing answer never implies approval. None of these items blocks Phase 1
-unless the item says so.
+unless the item says so. Each open item names the phase before which it
+must be resolved; the complete register of open decisions, including
+those outside this list, is in `PROGRESS.md`.
 
 1. ~~Content source.~~ **Decided 2026-11-27:** see §4.10 (initial content
    strategy).
 2. **Classes in scope for CBSE at launch — OPEN.** [Proposed, not approved: 11–12 first, 9–10 after.]
+   *Resolve before Phase 2* (onboarding asks for the class).
 3. **Language — OPEN.** English-only at launch? [Proposed, not approved: yes; Hindi next.]
+   *Resolve before Phase 10.*
 4. **Monetisation mix — OPEN.** Ads only, or freemium subscriptions too?
    [Proposed, not approved: ads, and design for subscriptions later.]
+   *Resolve before Phase 10.*
 5. **Age policy — OPEN.** Allow under-18 sign-up with verifiable guardian
    consent (required by DPDP), or launch to 18+ only during beta?
    [Proposed, not approved: guardian consent flow built before any public
-   launch.]
+   launch.] *Resolve before Phase 2* (`guardian_consents` is built in
+   Phase 2); legal confirmation before public launch (Phase 13).
 6. **Phone OTP login — OPEN.** Common in India, but SMS costs money.
-   [Proposed, not approved: email first; phone OTP evaluated with a cost
-   estimate in Phase 2.]
+   Email + password at launch is part of ADR-003 (ACCEPTED 2026-11-29);
+   only phone OTP is open. [Proposed, not approved: phone OTP evaluated
+   with a cost estimate in Phase 2.] *Resolve before Phase 2.*
 7. ~~Ad policy at exam start.~~ **Decided 2026-11-27:** see §4.8. Still
    open: whether to enable the limited pre-test placement for chapter and
    subject tests (off until decided), and whether results pages may carry
-   ads (off until decided).
+   ads (off until decided). *Resolve before the ads configuration work in
+   Phase 11, and before any ad goes live.*
 8. **Human reviewers.** Recruitment and staffing are handled separately by
    the owner and are **not a dependency of Phase 1** (or of any engineering
    work). They are needed before content can be published and before
    EIE-Bench is complete (≈ 860 items, two independent reviews each).
 9. **Evaluation thresholds — OPEN.** Confirm or change the per-track accuracy and
-   quality thresholds in `AI_ARCHITECTURE.md` §3.5.
+   quality thresholds in `AI_ARCHITECTURE.md` §3.5. *Resolve before
+   Phase 5.*
 10. **Weakness evidence thresholds — PARTLY OPEN.** APPROVED 2026-11-27:
     chapter level, about 15 questions across 3 sessions. APPROVED
     2026-11-28: the session definition (`AI_ARCHITECTURE.md` §8.1) and
     preliminary "lowest so far" chapters (§4.7). OPEN: the concept and
     subject levels, the 2-calendar-day span (revisit in Phase 9), the trend
-    rules and the confidence cut-offs (proposals in `AI_ARCHITECTURE.md`
-    §8.4–8.5).
+    rules, the confidence cut-offs and the five-answer preliminary minimum
+    with its safeguards (proposals in `AI_ARCHITECTURE.md` §8.4–8.5).
+    *Resolve before Phase 9.*
 11. **Load-test environment — OPEN.** The 2,000-user test needs a staging
     database on the same tier as production (estimated in
     `DEVELOPMENT_ROADMAP.md` §3.2). Approve that spend in Phase 12, or test
-    only against local hardware first.
+    only against local hardware first. *Resolve before Phase 12.*
 12. **Legal review — OPEN.** DPDP compliance, ad rules for minors and reuse of
     official past papers need a lawyer's confirmation before public launch.
+    *Resolve before public launch (Phase 13)*; rights for any official past
+    paper must be cleared before that paper is published (Phase 4 onwards).

@@ -88,7 +88,7 @@ Rules:
 | ② Source verification | Identify the source; attach licence or contributor agreement; record scope and expiry; for `official_exam` verify the paper, year and shift against the official document. | `rights_status = 'cleared'` | Rights manager |
 | ③ Curriculum mapping | Map to track(s), syllabus version, chapter, topic, concept(s); set per-track difficulty. An AI classifier may suggest mappings; a human confirms them. | At least one confirmed concept and track mapping in a current syllabus version | Contributor proposes, reviewer confirms in ⑤ |
 | ④ Automated validation | See §3. Produces a validation report attached to the version. | All blocking checks pass | System |
-| ⑤ Human review | Checklist review (§4.3), including a blind solve. | Reviewer decision "approve" with all checklist items passed | Reviewer |
+| ⑤ Human review | Checklist review (§4.3), including a blind solve (PROPOSED, NOT APPROVED). | Reviewer decision "approve" with all checklist items passed | Reviewer |
 | ⑥ Approval | Second approval where required (§5). The approver cannot be the author or the first reviewer. | Required approvals recorded | Senior reviewer |
 | ⑦ Publication | The approved version becomes the published version; it is indexed for retrieval and becomes eligible for practice and exams. | Approval complete and licence still valid | Content admin (or automatic on approval, configurable per origin) |
 | ⑧ Monitoring | Student "report a problem" button; automatic flags from response statistics (§3.2). | A flag reopens the item into ⑤; a confirmed fault retires the version | System, reviewers |

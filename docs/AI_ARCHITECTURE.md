@@ -113,7 +113,8 @@ origin.
    out of syllabus, refuse to invent).
 
 Two qualified subject reviewers produce or check each reference
-**independently**, with a blind solve. Disagreements go to a senior
+**independently**, with a blind solve (the blind-solve method is
+PROPOSED, NOT APPROVED). Disagreements go to a senior
 reviewer; an item where reviewers cannot agree is removed. Numeric answers
 are also checked by the verifier. The benchmark is versioned
 (`EIE-Bench v1.0`, `v1.1`, …) and frozen per evaluation run.
@@ -154,7 +155,13 @@ with a paired test (McNemar for accuracy, paired bootstrap for rubric
 scores). A difference is only called real if it is significant at
 p < 0.05; otherwise the cheaper or faster model is preferred.
 
-### 3.4 Configurations evaluated
+### 3.4 Configurations evaluated (PROPOSED, NOT APPROVED)
+
+The three configurations below are part of the proposed evaluation
+methodology. They are **not** an approved benchmark requirement (owner,
+2026-11-29) and stay PROPOSED until the evaluation methodology is
+finalised, before Phase 5. The approved parts of EIE-Bench are its size
+(≈ 860 items) and its reporting granularity (§3.6).
 
 Each candidate is run in three configurations, because the product will
 never use a bare model:
@@ -225,7 +232,8 @@ recommendation as an ADR.
 
 ### 3.7 Cost of running the evaluation
 
-Approximately 860 items × 3 configurations × 4–6 models, plus latency
+Approximately 860 items × 3 configurations (PROPOSED, §3.4) × 4–6 models,
+plus latency
 re-runs. This is the ≈ $20–80 estimate in `DEVELOPMENT_ROADMAP.md` §3.1,
 which will be recalculated from verified prices and sent for owner
 approval before any paid call.
@@ -366,6 +374,15 @@ retention.
    (how a device time is checked against server receipt) is documented
    later, in Phase 8/9, and needs owner review.
 
+**Session record (architectural direction APPROVED 2026-11-29).** Sessions
+are kept in a separate `study_sessions` record so that session counts are
+stable and auditable, including when offline answers arrive late. The
+exact schema is **PROPOSED** (`DATABASE_SCHEMA.md` §6) and is finalised
+before Phase 8. Two points need further validation before then: whether
+practice sessions are kept per track (proposal) or across tracks, and how
+late offline answers are handled. No database implementation is
+authorised in Phase 0.
+
 ### 8.2 Signals
 
 | Signal | Definition | Why |
@@ -440,7 +457,9 @@ weakest chapters **when sufficient evidence exists**:
 - Each one carries its confidence level and evidence. At Moderate or High
   it is called a "focus area"; at Low it is shown as "lowest so far — not
   yet a clear weakness", because the difference from the student's other
-  chapters is not yet statistically clear.
+  chapters is not yet statistically clear. (This Low-confidence wording is
+  PROPOSED. It must stay clearly distinct from the preliminary label below,
+  and is finalised before Phase 9.)
 - **Informative empty state** when not enough units are eligible: say how
   much more practice is needed and where, for example "Answer 6 more
   Electrostatics questions in another session to see this chapter's
@@ -450,9 +469,22 @@ weakest chapters **when sufficient evidence exists**:
   chapters, labelled "Preliminary — lowest so far, not a confirmed
   weakness". They never use weakness or "focus area" wording, never count
   as confirmed results, and never bypass the approved evidence
-  requirement. The minimum data needed before a chapter can appear in the
-  preliminary list is **OPEN** (proposal: at least 5 answered questions in
-  that chapter; not approved).
+  requirement.
+- **Separation (APPROVED 2026-11-29).** Preliminary results are displayed
+  separately from confirmed results and are never mixed or ranked with
+  them. (The earlier idea of showing "chapters closest to qualifying" was
+  removed; the owner approved that removal on 2026-11-29.)
+- **No automatic recommendations (APPROVED 2026-11-29).** Preliminary
+  results never automatically drive study recommendations.
+- **Minimum and safeguards — OPEN, resolve before Phase 9.** The minimum
+  data before a chapter can appear in the preliminary list is OPEN
+  (proposal: at least 5 distinct first-attempt answers in that chapter and
+  track; not approved). Proposed safeguards (PROPOSED, NOT APPROVED): the
+  preliminary label is always shown; each chapter shows its sample size
+  ("based on 5 questions"); neutral styling with no red or warning icons;
+  ordering adjusted for question difficulty rather than raw percentage;
+  the list appears only when at least 4 chapters in that subject meet the
+  minimum.
 
 Every label shows its evidence; no label is shown as a bare judgement.
 

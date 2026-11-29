@@ -99,7 +99,7 @@ for workers is a Phase 6 decision with a cost estimate.
 | questions | questions, options, answers, explanations, sources, review state | score attempts |
 | exams | exam templates, sections, attempts, responses, scoring | compute long-term analytics |
 | analytics | aggregates, mastery estimates, weakness detection | modify attempts |
-| recommendations | next-activity suggestions | call LLMs for ranking without cache |
+| recommendations | next-activity suggestions | call LLMs for ranking without cache; act automatically on preliminary (unconfirmed) results |
 | tutor | conversations, messages, tutor workflow | write to question bank |
 | ai | model gateway, embeddings, retrieval, verification clients | contain product logic |
 | ads | placements, flags, policy enforcement | read performance data |

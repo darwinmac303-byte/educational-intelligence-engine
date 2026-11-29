@@ -7,14 +7,14 @@ Phase 1 onwards.
 
 | Asset | Threat | Primary control |
 |---|---|---|
-| Student accounts | credential stuffing, session theft | Supabase Auth, rate limits, HTTP-only Secure SameSite cookies, optional MFA for admins (required) |
+| Student accounts | credential stuffing, session theft | Supabase Auth, rate limits, HTTP-only Secure SameSite cookies, MFA required for admin and reviewer accounts (ADR-003, Accepted 2026-11-29) |
 | Student data (minors) | unauthorised read | RLS on every user table, least-privilege roles |
 | Exam integrity | reading answers during exam, tampering with timer/score | answers hidden by RLS until submit; server-side timer and scoring |
 | Question bank & content | scraping, bulk theft | auth + rate limiting on content endpoints; no bulk export to students |
 | Service-role key | leak to client | server-only module, lint rule, secret scanning |
 | AI layer | prompt injection, data exfiltration, cost abuse | retrieved text treated as data, no tools with side effects in tutor, per-user quotas |
 | Admin functions | privilege escalation | `user_roles` not writable by users, server + RLS checks, audit log |
-| Content integrity | unreviewed or unlicensed content published; reviewer approving own work | workflow enforced by DB triggers and security-definer functions (`CONTENT_PIPELINE.md`), separation of duties, append-only hash-chained audit log |
+| Content integrity | unreviewed or unlicensed content published; reviewer approving own work | workflow enforced by DB triggers and security-definer functions (`CONTENT_PIPELINE.md`), separation of duties, append-only audit log (hash chaining PROPOSED, NOT APPROVED) |
 
 ## 2. Authentication
 

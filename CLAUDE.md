@@ -24,7 +24,7 @@ See `docs/PROGRESS.md` for the live status. The roadmap is in
 `docs/DEVELOPMENT_ROADMAP.md`. **Do not skip a phase's dependencies to make
 visible progress.** The owner reviews at the end of every phase.
 
-## 3. Stack (owner-preferred stack from the master specification; ADRs in `docs/DECISIONS.md` are Proposed until accepted individually)
+## 3. Stack (owner-preferred stack from the master specification; ADR-001, 002, 003, 004, 012 and 013 were accepted by the owner on 2026-11-29; every other ADR in `docs/DECISIONS.md` stays Proposed until accepted individually)
 
 | Layer | Choice |
 |---|---|
