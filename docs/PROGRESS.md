@@ -4,13 +4,13 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-11-29 (after the owner's final Phase 0 decisions)
+Last updated: 2026-11-29 (Phase 0 closed; PR #1 merged)
 
 ## Phase status
 
 | Phase | Status |
 |---|---|
-| P0 Discovery & architecture | In progress — ADR-001, 002, 003, 004, 012 and 013 accepted 2026-11-29; awaiting the owner's final review and explicit merge authorisation of PR #1 (not merged) |
+| P0 Discovery & architecture | **Complete** (2026-11-29) — owner's final review approved; PR #1 merged with the owner's explicit authorisation (merge commit `33aeaf6`). Documentation only. ADR-001, 002, 003, 004, 012 and 013 accepted 2026-11-29; all other ADRs Proposed |
 | P1 Dev environment & infrastructure | Planned |
 | P2 Supabase & DB foundation | Planned |
 | P3 Curriculum & knowledge | Planned |
@@ -85,6 +85,14 @@ Last updated: 2026-11-29 (after the owner's final Phase 0 decisions)
   above records when the documents were first changed. The open-decisions
   register now names the `exam_attempts.mode` column itself as PROPOSED
   (no owner decision yet).
+- 2026-11-29 — **Phase 0 closed.** Final checks passed: exactly six ADRs
+  Accepted (001, 002, 003, 004, 012, 013); ADR-017 and every other ADR
+  Proposed; every open decision has a resolution phase; the repository
+  holds documentation only (no application code, dependencies, database
+  tables or Supabase connection). PR #1 merged into `main` with the
+  owner's explicit authorisation; merge commit
+  `33aeaf6c29614193fd323e383c427bff2659bb15`. Phase 0.5 and Phase 1 not
+  started.
 - 2026-11-27 — `.gitignore` replaced with a Node/Next.js version (keeps
   Python entries for future `eval/` and `workers/`).
 
@@ -129,10 +137,16 @@ engineering decision; reviewers are needed before content is published
 the owner's approval to connect Vercel; Phase 2 needs approval to connect
 the existing Supabase project.
 
-## Next actions (only after the owner's explicit merge authorisation and go-ahead)
+## Next actions
 
-1. Phase 1 scaffold: Next.js + TS strict + Tailwind, folder structure, env
-   schema, Vitest/Playwright/Supabase CLI, CI.
-2. Connect the existing Supabase project as the development environment
-   (needs the project URL and anon key added to local env / Vercel by the
-   owner; the service-role key never goes in the repo).
+1. Phase 0.5 (AI feasibility and evaluation validation): a proposed
+   execution plan is with the owner for review. It is **not defined in the
+   roadmap and not started**; nothing is executed until the owner approves
+   the plan.
+2. Later, only after the owner's explicit go-ahead for Phase 1: Phase 1
+   scaffold (Next.js + TS strict + Tailwind, folder structure, env schema,
+   Vitest/Playwright/Supabase CLI, CI).
+3. Later, only with the owner's approval (Phase 2): connect the existing
+   Supabase project as the development environment (needs the project URL
+   and anon key added to local env / Vercel by the owner; the service-role
+   key never goes in the repo).
