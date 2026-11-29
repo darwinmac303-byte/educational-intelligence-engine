@@ -70,6 +70,13 @@ Last updated: 2026-11-29 (after the owner's final Phase 0 decisions)
   column list to match the existing practice design. Every open decision
   given a resolution phase (below). Documentation rechecked for
   contradictions.
+- 2026-11-29 — Corrections after the owner's diff review: the
+  recommendations-module wording in `SYSTEM_ARCHITECTURE.md` rewritten so
+  it states the approved rule positively (confirmed results only); the
+  remaining statements that presented Python as decided are labelled as
+  ADR-008 proposals; a preliminary-result test rule added to `TESTING.md`;
+  attempt, response and session handling documented in
+  `DATABASE_SCHEMA.md` §6.1 with its open Phase 8 details.
 - 2026-11-27 — `.gitignore` replaced with a Node/Next.js version (keeps
   Python entries for future `eval/` and `workers/`).
 
@@ -95,7 +102,7 @@ the owner's decision is needed; the item does not block earlier phases.
 | ADR-007, ADR-008 (NOT APPROVED), ADR-014 | Proposed | Phase 5 (ADR-008 also Phase 6) | `DECISIONS.md` |
 | Evaluation thresholds (Q9), α ≥ 0.70, ship rule and sample-size bullets, small-sample rule, the three evaluation configurations | OPEN / PROPOSED | Phase 5 | `AI_ARCHITECTURE.md` §3 |
 | ADR-005, ADR-006, ADR-016 | Proposed | Phase 8 | `DECISIONS.md` |
-| `study_sessions` exact schema, per-track sessions, late offline-answer handling | PROPOSED (direction APPROVED) | Phase 8 | `DATABASE_SCHEMA.md` §6 |
+| `study_sessions` exact schema, per-track sessions, late offline answers, implausible timestamps, where a practice attempt records its track, exam answers delivered after deadline plus grace, practice answers inside an exam window | PROPOSED / OPEN (direction APPROVED) | Phase 8 | `DATABASE_SCHEMA.md` §6.1 |
 | Constraints for `mode='practice'` attempts | PROPOSED | Phase 8 | `DATABASE_SCHEMA.md` §6 |
 | Grace window (30 s); supporting load criteria, ramp, 30 s recovery figure | PROPOSED | Phase 8 | `SYSTEM_ARCHITECTURE.md` §3.2, `TESTING.md` §5 |
 | Timestamp-validation method | OPEN | Phase 8/9 | `AI_ARCHITECTURE.md` §8.1 |

@@ -44,10 +44,13 @@ Status: **Planned** (Phase 0). Nothing in this document is implemented yet.
                  ┌──────── workers/ (Phase 3+) ─────────┐
                  │ ingestion · chunking · embedding     │
                  │ question validation · verification   │
-                 │ (Python: SymPy/NumPy sandbox)        │
+                 │ (Python sandbox: ADR-008 PROPOSED)   │
                  └──────────────────────────────────────┘
                  eval/ — offline model + retrieval evaluation harness
 ```
+
+The worker language is not decided: Python (SymPy/NumPy) for `workers/` and
+`eval/` is PROPOSED in ADR-008, which is NOT APPROVED.
 
 ## 3. Request paths
 
@@ -71,7 +74,9 @@ Status: **Planned** (Phase 0). Nothing in this document is implemented yet.
 - Timer shown to the student is derived from server `deadline_at`; the
   server rejects answers after the deadline plus a grace window
   (**PROPOSED: 30 seconds, NOT APPROVED**; finalised in Phase 8 and recorded
-  in an ADR).
+  in an ADR). How to treat an answer made before the deadline but delivered
+  after it (for example after a network outage) is OPEN for Phase 8
+  (`DATABASE_SCHEMA.md` §6.1).
 - Each answer keeps its answer-submission time separately from the time
   the server received it (APPROVED, 2026-11-28), so offline answers can be
   assigned to the right study session (`AI_ARCHITECTURE.md` §8.1).
@@ -98,12 +103,20 @@ for workers is a Phase 6 decision with a cost estimate.
 | curriculum | tracks, classes, subjects, chapters, topics, concepts, mappings | know about students |
 | questions | questions, options, answers, explanations, sources, review state | score attempts |
 | exams | exam templates, sections, attempts, responses, scoring | compute long-term analytics |
-| analytics | aggregates, mastery estimates, weakness detection | modify attempts |
-| recommendations | next-activity suggestions | call LLMs for ranking without cache; act automatically on preliminary (unconfirmed) results |
+| analytics | aggregates, mastery estimates, weakness detection; keeps preliminary results separate from confirmed results | modify attempts |
+| recommendations | next-activity suggestions, generated from confirmed results only (see the rule below) | call LLMs for ranking without cache |
 | tutor | conversations, messages, tutor workflow | write to question bank |
 | ai | model gateway, embeddings, retrieval, verification clients | contain product logic |
 | ads | placements, flags, policy enforcement | read performance data |
 | admin | review workflows, audit log | bypass audit |
+
+**Recommendations rule (APPROVED by the owner, 2026-11-29).** The
+recommendations module:
+- generates recommendations from confirmed results only;
+- never automatically uses preliminary results;
+- keeps preliminary analytics separate from confirmed results;
+- never bypasses the approved evidence requirements
+  (`PRODUCT_SPECIFICATION.md` §4.7).
 
 ## 5. Environments
 

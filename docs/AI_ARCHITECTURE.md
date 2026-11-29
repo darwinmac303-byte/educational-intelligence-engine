@@ -293,7 +293,8 @@ embedding or ranking.
 | Chemistry | Stoichiometry and equilibrium via numeric checks; balancing via linear algebra; reaction facts must be retrieved, not generated. |
 | Biology | Mostly factual: answers must be grounded in retrieved approved material with citations; no citation → `unverified`. NCERT-alignment matters for NEET. |
 
-The verifier runs in an isolated Python worker (no network, CPU/time
+The verifier runs in an isolated worker (Python is PROPOSED in ADR-008,
+NOT APPROVED; no network, CPU/time
 limits). It never executes code supplied by students. Self-consistency
 (sampling k answers) is used only for hard questions because it multiplies
 cost.
@@ -438,7 +439,7 @@ overall ability in the same track/subject by more than a margin
 
 | Confidence | Rule | What the student sees |
 |---|---|---|
-| Insufficient | Below the minimums in §8.4 | No label; diagnostic practice suggested |
+| Insufficient | Below the minimums in §8.4 | No label; a general prompt to practise more, based on missing evidence (not a recommendation driven by preliminary results) |
 | Low | Minimums met, but `P(weak)` < 0.70, or consistency SD > 0.25 | No weakness label; "keep practising" |
 | Moderate | `P(weak)` ≥ 0.70 and consistency SD ≤ 0.25 | "Likely focus area", with the evidence ("You got 6 of 18 medium questions right in Electrostatics over 3 sessions") |
 | High | `P(weak)` ≥ 0.90, `n` ≥ 2 × minimum, consistency SD ≤ 0.20 | "Focus area" |
@@ -463,7 +464,8 @@ weakest chapters **when sufficient evidence exists**:
 - **Informative empty state** when not enough units are eligible: say how
   much more practice is needed and where, for example "Answer 6 more
   Electrostatics questions in another session to see this chapter's
-  analysis".
+  analysis". This prompt is based on how much evidence is missing, not on
+  preliminary performance.
 - **Preliminary chapters (APPROVED 2026-11-28).** When evidence is
   insufficient, the panel may also show 3–4 preliminary lowest-performing
   chapters, labelled "Preliminary — lowest so far, not a confirmed

@@ -51,7 +51,7 @@ retrieval date and version. Nothing is entered from memory.
 ### 4.2 Dashboard (FR-DASH)
 Overall progress, subject-wise performance, weakest subject, 3–4 weakest
 chapters, recent results, accuracy %, time studied, recommended next
-activities, progress over time. **All figures computed from real attempts.**
+activities (from confirmed results only, §4.7), progress over time. **All figures computed from real attempts.**
 Below the minimum-evidence threshold a metric shows an empty state instead
 of a guess. "Weakest subject" and "weakest chapters" follow the weakness
 framework in §4.7: confirmed results appear only when the approved

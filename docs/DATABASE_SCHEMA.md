@@ -160,6 +160,68 @@ per track (proposal) or across tracks, and late offline-answer handling
 nearer session and the event is logged for the timestamp-validation
 review).
 
+### 6.1 Attempts, responses and study sessions (PROPOSED; finalised in Phase 8)
+
+Approved inputs: the session definition (`AI_ARCHITECTURE.md` §8.1,
+APPROVED 2026-11-28), separate `answered_at` and `received_at` (APPROVED
+2026-11-28) and the `study_sessions` direction (APPROVED 2026-11-29).
+Everything else in this subsection is PROPOSED or OPEN, and the exact
+schema is not final.
+
+1. **One practice attempt spanning several sessions (PROPOSED).** Session
+   membership is decided per response, not per attempt. An answer in a
+   practice attempt joins the student's open practice session for that
+   track if the previous answer's `answered_at` is no more than 30 minutes
+   earlier; otherwise it starts a new session. One practice attempt can
+   therefore span several sessions, and one practice session can include
+   answers from more than one practice attempt (two short sets done back to
+   back). Attempts and sessions are linked only through responses.
+2. **One exam attempt is exactly one session (rule APPROVED; mechanism
+   PROPOSED).** A `study_sessions` row with `kind='exam'` and a unique
+   `attempt_id` is created when the exam attempt starts and closed at
+   submission or auto-submission. Every response of that attempt carries
+   that session's id, whatever the gaps between answers. Starting or ending
+   the exam closes the student's open practice session. Proposed invariant,
+   enforced in the database: a response in an exam attempt always points at
+   that attempt's exam session.
+3. **Late offline answers (PROPOSED; validation method OPEN).** Session
+   assignment uses `answered_at`, never `received_at`, so the moment an
+   answer reaches the server does not decide its session. A late answer
+   joins the session whose time window contains its `answered_at`. Answers
+   that were genuinely made offline in a separate burst form their own
+   session, because that is what the student did; synchronisation timing
+   itself never creates, merges or splits sessions. Closed sessions are
+   never merged; a late answer that falls between two closed sessions joins
+   the nearer one and the event is logged. OPEN (Phase 8/9): the
+   timestamp-validation method, and what happens when `answered_at` is
+   implausible (after `received_at`, before the attempt started, or far in
+   the past).
+4. **Track-specific assignment (OPEN; proposal: per track).** Every attempt
+   belongs to one track (an exam attempt through its template). Proposal:
+   practice sessions are kept per student and track, so practising JEE Main
+   and CBSE in the same half hour gives two sessions, and an answer counts
+   toward a chapter only for the track of its attempt. OPEN (Phase 8):
+   per-track or cross-track sessions (needs owner validation), and where a
+   practice attempt without a template records its track (for example a
+   `track_id` on `exam_attempts`).
+5. **`attempt_responses.session_id` and `study_sessions` (PROPOSED).**
+   `session_id` is a foreign key to `study_sessions.id`: each response
+   belongs to exactly one session, and a session has many responses. The
+   server sets it in the same transaction as the answer upsert; the client
+   never supplies it. Once set from a response's first `answered_at`, it
+   does not change if the student later edits that answer in the same
+   attempt. `study_sessions` is derived data that can be rebuilt from the
+   responses; `attempt_responses` remains the source of truth.
+
+Also OPEN for Phase 8:
+- An exam answer whose `answered_at` is before the deadline but which
+  reaches the server after the deadline plus grace (for example after a
+  long network outage). The current design rejects it on server time
+  (`SYSTEM_ARCHITECTURE.md` §3.2, `TESTING.md` §3 scenario 4); this must be
+  reconciled with the approved zero-lost-answers criterion.
+- A practice answer whose `answered_at` falls inside an exam attempt's time
+  window (for example from a second device).
+
 ## 7. Analytics & recommendations
 
 | Table | Notes |

@@ -102,7 +102,7 @@ Rules:
 | Schema and completeness | Yes | Required fields per question type; options count; answer key present |
 | Rendering | Yes | Markdown and LaTeX compile; images exist and have alt text |
 | Answer-key consistency | Yes | MCQ-single has exactly one correct option; numeric answers fit the track's answer format (e.g. integer type) |
-| Computational verification | Yes for maths/physics/chemistry numericals | Verifier worker (SymPy, numeric, units) re-derives the answer from a machine-readable solution |
+| Computational verification | Yes for maths/physics/chemistry numericals | Verifier worker (SymPy, numeric, units; tooling per ADR-008, PROPOSED) re-derives the answer from a machine-readable solution |
 | Independent re-solve | Yes for `ai_generated`; advisory for others | A second model, with a different prompt and without the key, solves the question; it must match the key |
 | Ambiguity | Advisory | Re-solve with several samples; disagreement among samples flags possible ambiguity |
 | Exact duplicate | Yes | `content_hash` of the normalised stem and options |

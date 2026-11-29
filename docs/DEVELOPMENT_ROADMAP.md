@@ -83,7 +83,8 @@ per-answer cost. Depends on EIE-Bench reference answers being reviewed.
 ### P6 — RAG & intelligence
 - AI gateway, embedding job + cache, hybrid retrieval, reranking,
   retrieval eval in CI (offline fixtures).
-- Verifier worker (SymPy/units) and its hosting decision (ADR + cost).
+- Verifier worker (SymPy/units; language per ADR-008, PROPOSED) and its
+  hosting decision (ADR + cost).
 - Question generation pipeline with validation (drafts only).
 Exit: retrieval and answer-accuracy targets met on held-out set.
 
@@ -217,7 +218,7 @@ An *active student* is one who signs in at least once in the month.
 | Share routed to the small model | 70 % [E] | Easy and medium questions, follow-ups, "simpler" requests |
 | Response-cache hit rate | 30 % [E] | Bank-question explanations are reused across students; free-form questions rarely hit |
 | Verifier-triggered regeneration | +10 % calls [E] | One retry when verification fails |
-| Verifier compute (SymPy worker) | ≈ $0 marginal [E] | CPU-only, runs on worker hosting already budgeted |
+| Verifier compute (verifier worker; tooling per ADR-008, PROPOSED) | ≈ $0 marginal [E] | CPU-only, runs on worker hosting already budgeted |
 
 Blended per answer = 0.7 × $0.007 + 0.3 × $0.021 ≈ $0.0112.
 Per student = 50 answers × $0.0112 × (1 − 0.30 cache) × 1.10 retries ≈

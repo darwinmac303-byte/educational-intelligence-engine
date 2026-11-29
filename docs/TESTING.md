@@ -30,6 +30,11 @@ Status: **Planned** (Phase 0). Tooling is installed in Phase 1.
 - Every migration is tested up from an empty database.
 - The weakness framework is tested on simulated students with known
   abilities (`AI_ARCHITECTURE.md` §8.6).
+- Preliminary-result tests (rules APPROVED 2026-11-29): preliminary
+  chapters never appear in the confirmed list, never carry weakness or
+  "focus area" wording, and never create a recommendation; a chapter
+  reaches the confirmed list only after meeting the approved evidence
+  requirement.
 - Content workflow tests: an `ai_generated` item cannot reach `published`
   without two approvals by two different people, neither its author; an
   item without cleared rights cannot enter review; the audit log rejects
@@ -47,7 +52,9 @@ Status: **Planned** (Phase 0). Tooling is installed in Phase 1.
 3. Submit pressed twice / from two devices / racing the auto-submit job →
    exactly one result.
 4. Answer sent after deadline + grace (grace PROPOSED 30 s, NOT APPROVED)
-   → rejected, attempt auto-submitted.
+   → rejected, attempt auto-submitted. (Answers made before the deadline
+   but delivered after it are an OPEN Phase 8 case, `DATABASE_SCHEMA.md`
+   §6.1; this scenario will be updated once it is decided.)
 7. Session rules (`AI_ARCHITECTURE.md` §8.1): answers 29 and 31 minutes
    apart give one and two practice sessions; starting an exam ends the
    practice session; a session with no answers or only repeat answers
