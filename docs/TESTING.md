@@ -1,0 +1,148 @@
+# Testing Strategy
+
+Status: **Planned** (Phase 0). Tooling is installed in Phase 1.
+
+## 1. Layers
+
+| Layer | Tool | Scope | Runs |
+|---|---|---|---|
+| Static | `tsc --noEmit`, ESLint, Prettier | Whole repo | Every push (CI) |
+| Unit | Vitest | Pure functions, service logic with mocked DB/AI, scoring, mastery math | Every push |
+| Integration | Vitest + local Supabase | Services against a real Postgres; migrations apply cleanly | Every PR |
+| Database / RLS | pgTAP (`supabase test db`) | Every policy: owner can, other student cannot, anon cannot, admin can | Every PR touching migrations |
+| Auth | Playwright + Vitest | Sign-up, verify, login, reset, session expiry, role gating | Every PR |
+| API | Vitest (route handler tests) | Validation errors, authorisation, status codes | Every PR |
+| Exam engine | Vitest + Playwright | Autosave idempotency, out-of-order writes, refresh, offline then reconnect, deadline, double submit, concurrent submit, scoring per marking scheme | Every PR touching exams |
+| AI evaluation | `eval/` harness + EIE-Bench (`AI_ARCHITECTURE.md` §3) | Answer accuracy, step validity, explanation rubric, hallucination, curriculum alignment, latency, cost, retrieval recall | Offline fixtures in CI (no paid calls); live runs manually with approved budget |
+| E2E | Playwright | Core journeys on mobile and desktop viewports | Every PR (smoke), nightly (full) |
+| Accessibility | axe-core in Playwright | Key pages | Every PR |
+| Load | k6 (open source) | Exam start, answer-save, submit and auto-submit under 2,000 simulated students (§5) | Phase 8 (free, local) and Phase 12 (staging, needs approval) |
+
+## 2. Rules
+
+- A feature is **Tested** only when its tests exist, run in CI and pass.
+- Every bug fix adds a regression test.
+- No paid API calls in CI. AI tests use recorded fixtures; live evaluation
+  is a separate, manually triggered, budgeted job.
+- Test data is synthetic. No real student data in tests or fixtures.
+- Scoring logic gets table-driven tests per track's marking scheme,
+  including negative and partial marking.
+- Every migration is tested up from an empty database.
+- The weakness framework is tested on simulated students with known
+  abilities (`AI_ARCHITECTURE.md` §8.6).
+- Preliminary-result tests (rules APPROVED 2026-11-29): preliminary
+  chapters never appear in the confirmed list, never carry weakness or
+  "focus area" wording, and never create a recommendation; a chapter
+  reaches the confirmed list only after meeting the approved evidence
+  requirement.
+- Content workflow tests: an `ai_generated` item cannot reach `published`
+  without two approvals by two different people, neither its author; an
+  item without cleared rights cannot enter review; the audit log rejects
+  UPDATE and DELETE.
+- Ads tests: no ad code or ad network request on any lesson, tutor,
+  practice, pre-full-mock or exam route (asserted in E2E); ads appear only
+  on the dashboard and curriculum browsing when their switches are on; the
+  global kill switch removes every ad; ad requests for minors and unknown
+  ages are always non-personalised; no ad request carries academic data.
+
+## 3. Critical scenarios (must exist before Phase 8 exit)
+
+1. Student answers Q5, loses network, answers Q6–Q9, reconnects → all saved.
+2. Two tabs send conflicting answers → highest `client_seq` wins.
+3. Submit pressed twice / from two devices / racing the auto-submit job →
+   exactly one result.
+4. Answer sent after deadline + grace (grace PROPOSED 30 s, NOT APPROVED)
+   → rejected, attempt auto-submitted. (Answers made before the deadline
+   but delivered after it are an OPEN Phase 8 case, `DATABASE_SCHEMA.md`
+   §6.1; this scenario will be updated once it is decided.)
+7. Session rules (`AI_ARCHITECTURE.md` §8.1): answers 29 and 31 minutes
+   apart give one and two practice sessions; starting an exam ends the
+   practice session; a session with no answers or only repeat answers
+   does not count toward a chapter; answers made offline and synced later
+   stay in the session they were answered in (no sessions created,
+   merged or split by synchronisation).
+5. Student B requests Student A's attempt → 404/empty, never data.
+6. Answer key not readable during an in-progress attempt.
+
+## 4. Coverage
+
+Target ≥ 80 % line coverage on `src/server/`; coverage is a guide, the
+scenarios above are the requirement.
+
+## 5. Load-testing strategy (exam engine)
+
+**Objective:** 2,000 concurrent exam-takers. This is a design and testing
+objective. Until the tests below pass, the documented capacity is
+"unmeasured", and after they run it is whatever was measured.
+
+### 5.1 What is tested
+
+The exam hot path, because it is the only place where many students act at
+the same moment and data loss is unacceptable:
+
+1. **Start spike:** all virtual students start the same exam within 2
+   minutes (a scheduled mock at 10:00).
+2. **Steady state:** each student loads questions section by section and
+   saves an answer every 30–90 seconds (randomised), changes about 15 % of
+   answers, marks some for review, and occasionally refreshes the page.
+3. **Network faults:** 5 % of virtual students drop off for 30–120 seconds
+   and replay their queued saves on reconnect, sometimes out of order.
+4. **Submission storm:** 70 % of students submit in the last 3 minutes; the
+   rest are auto-submitted by the deadline job; 2 % press submit twice or
+   from two tabs.
+5. **Background load:** 200 additional users browsing dashboards and 50
+   tutor requests per minute (the AI provider is mocked with a fixed
+   latency so we test our system, not theirs, and spend nothing).
+
+### 5.2 Tools and environment
+
+- **k6** (open source, run locally or from a free CI runner) generates the
+  load through the real HTTP API. Scripts live in `tests/load/`. k6's paid
+  cloud service is not used.
+- A post-run **reconciliation script** compares every save the client
+  received an acknowledgement for with the rows in the database.
+- **Stage A (free):** local or CI Postgres with the same schema, to find
+  slow queries, missing indexes and lock contention early (Phase 8).
+- **Stage B (needs owner approval, estimated cost first):** a temporary
+  staging Supabase project on the planned production compute tier and a
+  Vercel preview deployment, for the full 2,000-user test (Phase 12).
+  Torn down afterwards. Test data is synthetic.
+- Ramp profile (PROPOSED, NOT APPROVED): 100 → 500 → 1,000 → 2,000 → 2,500 users, holding each step
+  for 10 minutes, then the 2,000-user scenario end to end for a 60-minute
+  compressed exam. The 2,500 step shows how much headroom exists.
+
+### 5.3 Acceptance criteria (all must hold at 2,000 users)
+
+**Critical criteria (owner-approved; a single failure fails the test, no
+trade-offs):**
+
+| Critical criterion | Target | How it is checked |
+|---|---|---|
+| **Zero lost answers** | 0 acknowledged saves missing or changed | Reconciliation script: every save the client got an acknowledgement for is present in the database with the same value (or a later value from a higher `client_seq`) |
+| **Idempotent saves** | Replaying any save 1–5 times leaves exactly one response row with the same final value | 10 % of virtual students deliberately resend saves; row counts and values compared |
+| **Exactly-once submission** | Every attempt has exactly one result, whether submitted once, twice, from two tabs, or by the auto-submit job racing a manual submit | Count of `attempt_results` per attempt = 1; scores identical to offline recomputation |
+| **Reliable recovery after network interruption** | 100 % of saves queued while offline reach the server within 30 s (the 30 s figure is PROPOSED, NOT APPROVED) of reconnecting, in the right order, and the student's screen matches the server state after a refresh | Network-fault cohort (§5.1 item 3) plus Playwright offline/online tests during the load run |
+
+Supporting criteria (**PROPOSED, NOT APPROVED; to be validated through
+testing**):
+
+| Measure | Target |
+|---|---|
+| Answer save latency (server) | p95 ≤ 300 ms, p99 ≤ 800 ms |
+| Question/section load | p95 ≤ 500 ms |
+| Exam start | p95 ≤ 1 s during the start spike |
+| Submit and scoring | p95 ≤ 1.5 s; all auto-submits done ≤ 2 minutes after the deadline |
+| HTTP error rate (5xx and timeouts) | < 0.1 % of requests, and every failed save succeeds on client retry |
+| Scoring correctness | 100 % match against an offline recomputation of every attempt |
+| Database CPU | ≤ 70 % sustained, ≤ 85 % peak |
+| Database connections | Pool never exhausted (pooler in transaction mode) |
+| Serverless functions | No throttling or cold-start error spikes on the hosting plan used |
+
+### 5.4 Reporting
+
+Each run produces a report in `docs/load-tests/` with: date, commit,
+environment and tier, scenario, results against every criterion, graphs,
+the bottleneck found, and the capacity statement ("passed at 2,000;
+degraded at 2,400 because …"). A failed criterion becomes a tracked work
+item; the target is not lowered silently. The test is re-run before beta
+and after any change to the exam hot path or the database tier.

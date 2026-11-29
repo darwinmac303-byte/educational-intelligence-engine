@@ -1,0 +1,324 @@
+# Architecture Decision Records
+
+Format: each ADR has Status (*Proposed*, *Accepted*, *Superseded*), Context,
+Decision, Consequences.
+
+**Acceptance rule (APPROVED by the owner, 2026-11-28):** an ADR becomes
+*Accepted* only through explicit owner approval of that ADR by its
+individual number. Approving or merging the Phase 0 PR does **not** accept
+any ADR. As of 2026-11-28 no ADR was Accepted; for the current status see
+the acceptance register below. Where
+the owner has approved a principle or a product requirement that an ADR
+implements, the ADR says so, but the ADR itself stays Proposed until
+accepted by number.
+
+**Acceptance register (updated 2026-11-29).** On 2026-11-29 the owner
+explicitly accepted six ADRs, each by its individual number. Each accepted
+ADR covers the decision as written below, which matches the wording the
+owner reviewed in the Phase 0 final review package (2026-11-28). Accepting
+an ADR does not by itself authorise starting a phase, adding dependencies,
+connecting services or spending money; those still need the owner's
+explicit go-ahead.
+
+| ADR | Status | Date | Approval |
+|---|---|---|---|
+| ADR-001 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-002 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-003 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-004 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-012 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-013 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-017 | Proposed, **NOT APPROVED** | 2026-11-29 | Owner asked for its full explanation first |
+| ADR-005 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted (ADR-008 explicitly NOT APPROVED, 2026-11-28) |
+
+---
+
+## ADR-001 — Modular monolith on Next.js
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-001 by
+number). Proposed 2026-11-27.
+**Context:** Small team, low budget, owner-preferred stack. Product has many
+modules but no proven need for independent scaling.
+**Decision:** One Next.js App Router application. All business logic lives
+in a `src/server/<module>/` service layer with module boundaries
+(`SYSTEM_ARCHITECTURE.md` §4). Route handlers, server actions and
+components only call the service layer. Modules talk to each other only
+through each module's public entry point, enforced by ESLint import rules.
+Heavy or long-running work goes to background jobs, never to request
+handlers.
+**Alternatives rejected:** microservices from day one (operational cost,
+no proven need); a separate API server such as NestJS/Express (second
+deployable, duplicated auth); business logic in the client and database
+only (rules scatter, hard to test and secure).
+**Consequences:** One deploy, one codebase, cheap. Boundaries must be
+enforced by convention and lint rules so modules can be extracted later.
+
+## ADR-002 — Supabase Postgres as the single data store, including vectors
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-002 by
+number). Proposed 2026-11-27.
+**Context:** Need relational data, auth, storage and vector search. Spec
+asks to avoid unnecessary infrastructure.
+**Decision:** Supabase Postgres with pgvector (HNSW), Postgres full-text
+search and pg_trgm for hybrid retrieval (combined by reciprocal-rank
+fusion); pg_cron and a jobs table for background work; the Supabase
+connection pooler for serverless connections. The schema changes only
+through migrations.
+**Alternatives rejected:** a dedicated vector database (extra cost and a
+sync problem); a separate queue such as Redis or SQS (extra
+infrastructure); Elasticsearch/OpenSearch (heavy and costly); another
+Postgres host (loses integrated Auth, Storage and RLS tooling).
+**Consequences:** One system to secure and back up; transactional
+consistency between content and embeddings. Revisit only if retrieval
+latency/recall misses targets at real corpus size. Connecting the owner's
+existing Supabase project remains a separate owner approval (Phase 2).
+
+## ADR-003 — Supabase Auth with SSR cookie sessions
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-003 by
+number). Proposed 2026-11-27.
+**Decision:** Supabase Auth via `@supabase/ssr`, with HTTP-only, Secure,
+SameSite cookies and session refresh in middleware. Email + password at
+launch; email verification required before exam or tutor access; MFA
+required for admin and reviewer accounts. Profiles live in `profiles`,
+linked to `auth.users`. Phone OTP is **not** part of this decision: it
+remains OPEN (`PRODUCT_SPECIFICATION.md` §7 Q6) and needs a cost estimate.
+**Alternatives rejected:** Auth.js/NextAuth (separate user store, no native
+`auth.uid()` in RLS); Clerk or Auth0 (paid per user, extra vendor);
+Firebase Auth (second vendor, awkward with RLS); custom auth (security
+risk).
+**Consequences:** RLS can use `auth.uid()` directly. A transactional email
+provider is needed before beta (cost estimate and owner approval at that
+time). SMS cost deferred.
+
+## ADR-004 — Defence-in-depth authorisation (service checks + RLS)
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-004 by
+number). Proposed 2026-11-27.
+**Decision:** RLS enabled on every table that holds user data, in the same
+migration that creates it; policies use `(select auth.uid())` and indexed
+`user_id` columns; roles come from `user_roles` via a security-definer
+`has_role()` with a pinned `search_path`. The service layer also checks
+permissions and validates input with Zod. The service-role client is
+confined to `src/server/` and used only for listed system operations
+(scoring, auto-submit, jobs). A CI test fails if any public table has RLS
+disabled; pgTAP tests prove one student cannot read another's data.
+**Alternatives rejected:** application checks only (single point of
+failure); RLS only (no validation layer, poor errors); a separate
+authorisation service such as OPA or Cerbos (unnecessary at this size).
+**Consequences:** Slightly more migration work; a bug in app code cannot
+leak another student's data.
+
+## ADR-005 — Exam data is data, not code
+**Status:** Proposed
+**Decision:** Exam patterns, sections and marking schemes are database rows
+with source references and effective dates. Attempts freeze their questions
+and marking rules at start.
+**Consequences:** Annual NTA/CBSE changes are content updates; historical
+results stay correct after rule changes.
+
+## ADR-006 — Exam answer persistence: idempotent upserts + client queue + server clock
+**Status:** Proposed
+**Decision:** Per-question upsert with client sequence numbers, local
+IndexedDB queue with retry, server-authoritative deadline, transactional
+idempotent submit in a Postgres function, cron auto-submit.
+**Consequences:** No lost answers on refresh or network loss; slightly more
+client complexity.
+
+## ADR-007 — Provider-agnostic AI gateway; no model chosen yet
+**Status:** Proposed
+**Decision:** All model calls via `src/server/ai` gateway (generate,
+stream, embed, rerank) with routing, caching and metering. Model selection
+deferred to Phase 5 evaluation on our own question set.
+**Consequences:** Can switch or mix providers; avoids lock-in from an early
+benchmark-driven choice.
+
+## ADR-008 — Python only for offline evaluation and verification workers
+**Status:** Proposed
+**Context:** SymPy and the scientific Python ecosystem are the best tools
+for symbolic/numeric verification; the app stack is TypeScript.
+**Owner status (2026-11-28):** NOT APPROVED yet; the owner asked for the
+full explanation first.
+**Decision (proposed):** TypeScript for the whole product (app, service
+layer, database access). Python only in two isolated places:
+`eval/` (offline model and retrieval evaluation, never deployed) and
+`workers/` (the computational verifier, and possibly ingestion). Workers
+never talk to students directly; they take jobs from the Postgres `jobs`
+table (or a small internal, authenticated HTTP endpoint) and write results
+back. Python code never holds the service-role key in a browser-facing
+place and is never imported by the Next.js app.
+**Alternatives considered:**
+1. *TypeScript only* — e.g. JavaScript computer-algebra libraries
+   (Math.js, Nerdamer, Algebrite) plus custom unit checks. One language,
+   simpler deployment; but these libraries are far less complete and less
+   proven for symbolic algebra, calculus, equation solving and units than
+   SymPy/NumPy/Pint, which raises the risk of wrong "verified" labels.
+2. *Hosted computation API* (e.g. a commercial maths engine). Strong
+   coverage; but a paid service per call, an external dependency, and
+   student questions leave our infrastructure.
+3. *Model tool-use only* (let the LLM run code in a provider sandbox).
+   Little to build; but verification would depend on the same provider as
+   the answer, costs rise, and results are harder to reproduce and audit.
+4. *Python for the whole backend.* Rejected: contradicts the approved
+   Next.js/TypeScript stack.
+**Implications:** Database — none beyond the `jobs` table and result
+columns already designed. AI — enables the "computed" confidence class
+and the verifier step of the tutor and question validation; without it,
+more answers stay "unverified". Scalability — verification runs
+asynchronously off the request path and scales by adding workers.
+Security — the verifier executes model-produced expressions, so it must
+run sandboxed (no network, CPU/time/memory limits) and never executes
+student-supplied code. Cost — needs a small always-available worker host
+from Phase 6 (estimate and approval at that time); evaluation runs
+locally for free. Operations — two toolchains, two dependency sets to
+patch, two test runners.
+**Required before:** Phase 5 (evaluation harness) and Phase 6 (verifier).
+Not needed for Phases 1–4.
+**Consequences:** Two languages, but each where it is strongest. Worker
+hosting decided in Phase 6 with a cost estimate.
+
+## ADR-009 — Structure-aware chunking and content-hash caching
+**Status:** Proposed
+**Decision:** Chunk by concept/definition/formula/example; every chunk and
+embedding keyed by content hash and model name; never re-embed unchanged
+content.
+
+## ADR-010 — Bayesian mastery with minimum-evidence thresholds
+**Status:** Proposed
+**Decision:** Difficulty-adjusted Bayesian ability estimates with
+credible intervals, combining accuracy, attempt count, difficulty, time,
+consistency and trend; minimum-evidence thresholds and four confidence
+levels; labels only at Moderate or High (`AI_ARCHITECTURE.md` §8). Rasch/
+IRT once items have ≥ 100 responses. *(Expanded 2026-11-27 after owner
+review.)*
+**Owner status:** only the chapter-level evidence threshold (about 15
+distinct questions across 3 sessions, APPROVED 2026-11-27), the session
+definition (APPROVED 2026-11-28) and preliminary "lowest so far" chapters
+(APPROVED 2026-11-29) are approved. On 2026-11-29 the owner also approved:
+the architectural direction of a separate `study_sessions` record (exact
+schema PROPOSED, finalised before Phase 8); keeping preliminary results
+separate from confirmed weaknesses; and that preliminary results never
+automatically drive study recommendations. The five-answer preliminary
+minimum and its safeguards stay OPEN (before Phase 9). All other
+thresholds, spans and cut-offs are proposals. The ADR itself remains
+Proposed.
+**Consequences:** No strong conclusions from small samples; honest empty
+states.
+
+## ADR-011 — Ads as an isolated, flag-controlled module
+**Status:** Proposed
+**Decision:** `ads` module renders only in allowed contexts checked server
+side; mandatory global and per-placement kill switches. Owner policy
+(2026-11-27): ads allowed only on the dashboard and curriculum browsing;
+none in lessons, tutor, practice, before full-length mocks, or during any
+exam; a limited pre-test placement for chapter/subject tests exists but
+is off until the owner enables it; all other pages have no ads until
+decided. No ad code is loaded on learning, practice or exam routes.
+Contextual-only ads for minors and unknown ages; no targeting based on
+performance or any academic data (`PRODUCT_SPECIFICATION.md` §4.8).
+*(Revised 2026-11-27 after owner decision.)*
+**Owner status:** the placement policy, no performance-based targeting,
+restrictions for minors and unknown ages, and the mandatory global and
+per-placement kill switches are APPROVED product requirements. The
+mechanisms (switches defaulting to off, contextual-only ads for minors,
+slot limits, caps, blocked categories) are proposals. The ADR itself
+remains Proposed.
+**Consequences:** Lower ad yield; protects learning experience and legal
+position.
+
+## ADR-012 — Testing toolchain
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-012 by
+number). Proposed 2026-11-27.
+**Decision:** Vitest (unit/integration), Playwright (E2E), pgTAP via the
+Supabase CLI (database/RLS), open-source k6 (load), recorded AI fixtures
+in CI (no paid model calls in CI), and GitHub Actions running typecheck,
+lint, unit tests and build on every PR.
+**Alternatives rejected:** Jest (slower, weaker ESM/TypeScript support);
+Cypress (Playwright already available); paid load-testing services (cost);
+app-level database tests only (cannot test RLS per role).
+**Consequences:** Accepting this ADR does not authorise adding these
+dependencies now. They are added in Phase 1, and only after the owner
+starts Phase 1.
+
+## ADR-013 — Discard earlier Python skeleton direction
+**Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-013 by
+number). Proposed 2026-11-27.
+**Context:** The repo was initialised with a Python `.gitignore`, and an
+earlier thread was briefly asked to scaffold Python.
+**Decision:** The product is Node/TypeScript per the owner's spec; the
+`.gitignore` is replaced with a Node/Next.js one (keeping Python entries for
+`eval/` and `workers/`).
+**Consequences:** The kept Python ignore entries are harmless but depend on
+ADR-008, which is NOT APPROVED; if ADR-008 is rejected, they are removed.
+
+## ADR-014 — EIE-Bench: our own benchmark decides the model
+**Status:** Proposed (2026-11-27, after owner review)
+**Context:** Public leaderboards do not reflect CBSE/JEE/NEET syllabus,
+notation, or explanation quality, and may be contaminated.
+**Decision:** Build EIE-Bench v1 (≈ 860 items across the four tracks, with
+human-reviewed reference answers, a 30/70 dev/test split and leakage
+controls). Measure mathematical correctness, scientific reasoning,
+explanation quality, hallucination, curriculum alignment, latency and
+cost with defined methods and statistics; choose per track/subject the
+cheapest configuration that meets the thresholds
+(`AI_ARCHITECTURE.md` §3).
+Results are reported per track, subject, difficulty and question type.
+The ≤ 0.5 % verified-answer error rate is an engineering target reported
+with `n` and a 95 % interval, never a guarantee.
+**Status update:** benchmark size approved by the owner, 2026-11-27.
+**Consequences:** Needs ≈ 1,700 reviewer item-reviews before Phase 5 can
+finish (reviewer staffing is handled separately by the owner and does not
+block Phases 1–4); gives a regression suite for every later change.
+
+## ADR-015 — Formal content pipeline with immutable origin and separation of duties
+**Status:** Proposed (2026-11-27)
+**Owner status (2026-11-28):** the pipeline and two independent approvals
+for AI-generated items are approved requirements; the **principle** of
+enforcing critical content-integrity and authorisation rules at the
+database level, in addition to application validation, is APPROVED. The
+ADR itself (including the boundaries below) remains Proposed.
+**Decision:** Seven-stage pipeline (`CONTENT_PIPELINE.md`) with four
+permanent origin classes, rights clearance before review, two approvals
+for AI-generated items, immutable versions, and an append-only audit log
+(blind-solve review and hash chaining are proposals).
+**Implementation boundaries (proposed):**
+- *Enforced in the database* (cannot be bypassed by any app bug):
+  `origin` cannot change after insert (trigger); `official_exam_ref` only
+  with `origin='official_exam'` (CHECK); publication requires
+  `rights_status='cleared'` and, for `ai_generated`, two `approve`
+  decisions by two different users, neither the author (trigger on the
+  state change); a reviewer cannot record a decision on their own item
+  (trigger); students can read only `published` content and never read
+  answer keys during an attempt (RLS); `review_decisions`,
+  `content_versions` and `audit_log` are append-only (no UPDATE/DELETE
+  grants); state changes only through security-definer workflow functions
+  with pinned `search_path`; role checks via `has_role()`.
+- *Enforced in the application service layer* (with the database as
+  backstop): input validation (Zod), checklist completeness, reason codes,
+  queue assignment and reviewer qualification matching, licence-expiry
+  scheduling, notifications, rendering checks, duplicate and similarity
+  scoring, verifier calls.
+- *Left to process and people:* the quality of a review, rights
+  decisions requiring legal judgement, reviewer staffing.
+- *Not enforced in the database:* anything requiring external calls or
+  heavy computation (model re-solve, embeddings), to keep transactions
+  short.
+**Consequences:** Slower publishing; much lower risk of wrong answers,
+copyright problems, or AI content being passed off as official.
+
+## ADR-016 — Capacity is measured, not assumed
+**Status:** Proposed (2026-11-27)
+**Decision:** 2,000 concurrent exam-takers is a design and test objective
+(approved by the owner 2026-11-27) with explicit acceptance criteria
+(`TESTING.md` §5). Zero lost answers, idempotent saves, exactly-once
+submission and reliable recovery after network interruptions are critical
+criteria that cannot be traded off. Open-source k6, free
+local Stage A in Phase 8, approved temporary staging Stage B in Phase 12.
+**Consequences:** No capacity claim in marketing or docs until a report
+exists.
+
+## ADR-017 — Cost figures carry their verification status
+**Status:** Proposed (2026-11-27)
+**Owner status (2026-11-29):** NOT APPROVED. The owner asked for its
+complete decision wording, alternatives, dependencies and implications
+for separate review. Until then the [E]/[V] labels in these documents are
+a documentation practice, not an accepted decision.
+**Decision:** Every cost figure is marked [E] estimate or [V] verified (with
+source link and date). Estimates are replaced by verified prices and
+measured usage at defined points (`DEVELOPMENT_ROADMAP.md` §3.5).

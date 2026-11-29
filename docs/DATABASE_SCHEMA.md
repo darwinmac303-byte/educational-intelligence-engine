@@ -1,0 +1,303 @@
+# Database Schema Design
+
+Status: **Planned** (Phase 0). No tables exist. This is the logical design
+that Phase 2 migrations will implement and refine. Column lists show the
+important fields, not every audit column.
+
+Conventions: `uuid` primary keys (`gen_random_uuid()`), `timestamptz`
+everywhere, `created_at`/`updated_at` on every table, snake_case, enums as
+Postgres enums only for values that are truly fixed (otherwise lookup
+tables), soft-delete only where history matters (`archived_at`).
+
+## 1. Entity-relationship overview
+
+```
+auth.users 1─1 profiles 1─* student_track_enrollments *─1 exam_tracks
+                                                             │
+education_boards 1─* exam_tracks 1─* exam_patterns 1─* pattern_sections
+                                       │
+            classes ─┐                 └─1 marking_schemes
+                     ▼
+subjects 1─* chapters 1─* topics 1─* concepts
+              │             │
+              ├─* chapter_track_map *─1 exam_tracks   (weight, objectives, syllabus_version_id)
+              └─────────────┴─* topic_track_map
+
+syllabus_versions *─1 exam_tracks   (source_id, academic_year, status)
+
+sources 1─* knowledge_documents 1─* knowledge_chunks (embedding vector)
+   │
+   └─* questions 1─* question_options
+          │  ├─1 question_answers (correct key / numeric value + tolerance)
+          │  ├─* explanations
+          │  ├─* question_concepts *─1 concepts
+          │  └─* question_track_map *─1 exam_tracks (difficulty per track)
+          │
+exam_templates 1─* exam_template_sections 1─* exam_template_questions
+      │
+      └─* exam_attempts 1─* attempt_questions (frozen snapshot)
+                │                 │
+                └─* attempt_responses (1 per attempt_question)
+                └─1 attempt_results
+
+student_concept_stats / student_chapter_stats / student_subject_stats (aggregates)
+recommendations
+ai_conversations 1─* ai_messages 1─* ai_message_citations *─1 knowledge_chunks
+ai_usage · ai_response_cache · embedding_cache
+ad_placements · ad_campaigns · feature_flags
+subscriptions (designed, not built)
+user_roles · audit_log · jobs · guardian_consents
+```
+
+## 2. Identity
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `profiles` | `id` (= `auth.users.id`), `display_name`, `class_level`, `date_of_birth`, `preferred_language`, `onboarding_completed_at` | Created by trigger on sign-up. DOB needed to determine minor status. |
+| `student_track_enrollments` | `user_id`, `track_id`, `target_year`, `is_primary` | A student may target JEE Main + JEE Advanced + CBSE together. |
+| `user_roles` | `user_id`, `role` (`student`,`contributor`,`reviewer`,`senior_reviewer`,`rights_manager`,`content_admin`,`super_admin`), `subject_ids`, `track_ids` (qualification scope), `granted_by`, `granted_at` | Read by RLS helper `has_role()`. Never editable by the user. Role semantics in `CONTENT_PIPELINE.md` §4.1. |
+| `guardian_consents` | `user_id`, `guardian_email`, `status`, `verified_at`, `method` | DPDP verifiable parental consent. |
+
+## 3. Curriculum
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `education_boards` | `code` (`CBSE`,`NTA`,`IIT_JAB`), `name`, `country` | Board/body that owns the track. International boards later. |
+| `exam_tracks` | `code` (`CBSE`,`JEE_MAIN`,`JEE_ADV`,`NEET_UG`), `board_id`, `name` | The four tracks. |
+| `classes` | `level` (9–12, `dropper`), `label` | |
+| `subjects` | `code`, `name` | Subjects are shared (Physics is Physics). Track relevance lives in maps. |
+| `chapters` | `subject_id`, `class_id`, `slug`, `name`, `sort_order` | |
+| `topics` | `chapter_id`, `slug`, `name`, `sort_order` | |
+| `concepts` | `topic_id`, `slug`, `name`, `summary`, `workflow_state` | Smallest teachable unit; mastery is tracked here. |
+| `syllabus_versions` | `track_id`, `academic_year`, `source_id`, `status` | Each official syllabus publication. |
+| `chapter_track_map` / `topic_track_map` | `chapter_id`/`topic_id`, `track_id`, `syllabus_version_id`, `weight`, `learning_objectives` (jsonb), `is_deleted_from_syllabus` | Where tracks stay separate: same chapter, different objectives and weight per track. |
+
+Why shared subject/chapter rows + maps rather than per-track copies: avoids
+duplicated content and duplicated questions, while the map table carries
+everything that differs per track. Chapter rows are only shared when the
+content genuinely matches; when a track teaches a chapter differently it
+gets its own row.
+
+## 4. Content provenance
+
+Full workflow: `CONTENT_PIPELINE.md`.
+
+| Table | Key columns |
+|---|---|
+| `sources` | `kind` (`official_syllabus`,`official_bulletin`,`official_paper`,`textbook`,`publisher`,`owner`,`model`), `title`, `publisher`, `url`, `file_hash`, `retrieved_at`, `version` |
+| `licences` | `source_id`, `licensor`, `scope` (jsonb: display, derivatives, ai_retrieval, ai_training), `allows_training`, `territory`, `starts_at`, `expires_at`, `document_path`, `status` |
+| `contributor_agreements` | `user_id`, `version`, `rights_terms`, `signed_at` |
+| `content_versions` | `entity_type`, `entity_id`, `version`, `snapshot` (jsonb), `change_note`, `author_id`, `created_at` — immutable |
+| `validation_reports` | `content_version_id`, `checks` (jsonb: name, passed, blocking, detail), `created_at` |
+| `review_tasks` | `content_version_id`, `assignee_id`, `stage` (`first_review`,`second_approval`), `status`, `due_at` |
+| `review_decisions` | `review_task_id`, `reviewer_id`, `blind_solve` (jsonb; used only if the PROPOSED blind-solve method is approved), `checklist` (jsonb), `decision` (`approve`,`request_changes`,`reject`), `reason_code`, `notes`, `created_at` — immutable |
+| `content_reports` | `entity_id`, `reported_by`, `kind` (`student_report`,`stats_flag`), `detail`, `status` |
+
+Every content item (question, explanation, knowledge document) has:
+- `origin` (`official_exam`, `licensed`, `owner_authored`, `ai_generated`)
+  — set at intake and never updatable (trigger blocks changes);
+- `human_edited` boolean; `generation_record` (jsonb: model, prompt
+  version, date) required when `origin = 'ai_generated'`;
+- `rights_status` (`pending`, `cleared`, `expired`, `withdrawn`);
+- `workflow_state` (`draft`, `submitted`, `validating`,
+  `validation_failed`, `in_review`, `changes_requested`, `reviewed`,
+  `approved`, `published`, `reopened`, `retired`, `rejected`);
+- `published_version` pointing at a row in `content_versions`.
+
+Constraints enforced in the database, not only in the app:
+- `official_exam_ref` is NULL unless `origin = 'official_exam'`.
+- `workflow_state = 'published'` requires `rights_status = 'cleared'`, and
+  for `ai_generated` at least two `approve` decisions by two different
+  reviewers, neither the author (checked by a trigger).
+- Students only read `published` content (RLS), except AI tutor output,
+  which is labelled with its confidence class.
+
+## 5. Question bank
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `questions` | `type` (`mcq_single`,`mcq_multi`,`numerical`,`integer`,`assertion_reason`,`matrix_match`,`subjective`), `stem` (Markdown + LaTeX), `media` (jsonb, Storage paths), `origin` (see §4), `official_exam_ref` (exam/year/shift, only if `origin='official_exam'`), `source_id`, `workflow_state`, `version`, `content_hash`, `stem_embedding vector` | `content_hash` + embedding support duplicate detection. |
+| `question_options` | `question_id`, `label`, `body`, `sort_order` | |
+| `question_answers` | `question_id`, `correct_option_ids uuid[]` or `numeric_value`, `tolerance`, `unit` | Separate table so RLS can hide answers during an exam. |
+| `explanations` | `question_id`, `body`, `method_label`, `source_id`, `workflow_state`, `verification` (jsonb: tool, result) | Multiple methods per question. |
+| `question_concepts` | `question_id`, `concept_id`, `is_primary` | |
+| `question_track_map` | `question_id`, `track_id`, `difficulty` (1–5), `difficulty_source` (`authored`,`calibrated`) | Difficulty is per track: an easy JEE Adv question may be hard for CBSE. |
+
+## 6. Exams
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `exam_patterns` | `track_id`, `effective_from`, `duration_minutes`, `source_id` | From official bulletins only. |
+| `pattern_sections` | `pattern_id`, `subject_id`, `question_type`, `count`, `attempt_limit` | e.g. "attempt any N of M". |
+| `marking_schemes` | `pattern_section_id`, `correct`, `incorrect`, `unattempted`, `partial_rule` (jsonb) | Data, not code. |
+| `exam_templates` | `kind` (`full_mock`,`subject`,`chapter`,`custom`), `track_id`, `pattern_id`, `title`, `published_at` | A reusable test definition. |
+| `exam_template_sections` / `exam_template_questions` | ordered question selection | |
+| `exam_attempts` | `user_id`, `template_id`, `mode` (`exam`,`practice`; default `exam`), `status` (`in_progress`,`submitted`,`expired`), `started_at`, `deadline_at`, `submitted_at`, `client_seq_high` | Partial unique index: one `in_progress` attempt per user per template. `mode` was added to this column list on 2026-11-29 to match the practice design below (it was described but missing). |
+| `attempt_questions` | `attempt_id`, `question_id`, `question_version`, `section_id`, `position`, `marking_snapshot` (jsonb) | Frozen at start. |
+| `attempt_responses` | `attempt_question_id` (unique), `selected_option_ids`, `numeric_answer`, `status` (`not_visited`,`visited`,`answered`,`marked`,`answered_marked`), `time_spent_ms`, `client_seq`, `answered_at` (answer-submission time on the device), `received_at` (server receipt time), `session_id`, `updated_at` | Idempotent upsert; ignore lower `client_seq`. `answered_at` and `received_at` are stored separately (APPROVED requirement, 2026-11-28); session assignment uses `answered_at` (`AI_ARCHITECTURE.md` §8.1). |
+| `attempt_results` | `attempt_id`, `score`, `max_score`, `correct`, `incorrect`, `unattempted`, `per_section` (jsonb), `scored_at`, `scoring_version` | Written once by the submit function. |
+
+Practice attempts reuse `exam_attempts` with `mode='practice'` (no
+deadline) so analytics has a single source of truth for responses. A
+practice *attempt* is not the same as a study *session*
+(`AI_ARCHITECTURE.md` §8.1): one practice attempt can span several
+sessions. The constraints that go with `mode` (for example, `deadline_at`
+null for practice, whether practice needs a template, and auto-submit
+applying only to `mode='exam'`) are PROPOSED and finalised in Phase 8.
+
+`study_sessions` — architectural direction **APPROVED 2026-11-29** (a
+separate record for reliable session tracking). The exact schema is
+**PROPOSED, NOT APPROVED** and is finalised before Phase 8; no database
+implementation is authorised yet. Proposed logical design: `user_id`,
+`track_id`, `kind` (`exam`,`practice`), `started_at`, `ended_at`,
+`attempt_id` (for exam sessions). It records sessions as defined in
+`AI_ARCHITECTURE.md` §8.1 (definition APPROVED 2026-11-28). Sessions are
+derived from `answered_at`, so late-arriving offline answers join the
+session they were answered in rather than creating, merging or splitting
+sessions. To validate before Phase 8: whether practice sessions are kept
+per track (proposal) or across tracks, and late offline-answer handling
+(proposal: closed sessions are never merged; a late answer joins the
+nearer session and the event is logged for the timestamp-validation
+review).
+
+### 6.1 Attempts, responses and study sessions (PROPOSED; finalised in Phase 8)
+
+Approved inputs: the session definition (`AI_ARCHITECTURE.md` §8.1,
+APPROVED 2026-11-28), separate `answered_at` and `received_at` (APPROVED
+2026-11-28) and the `study_sessions` direction (APPROVED 2026-11-29).
+Everything else in this subsection is PROPOSED or OPEN, and the exact
+schema is not final.
+
+1. **One practice attempt spanning several sessions (PROPOSED).** Session
+   membership is decided per response, not per attempt. An answer in a
+   practice attempt joins the student's open practice session for that
+   track if the previous answer's `answered_at` is no more than 30 minutes
+   earlier; otherwise it starts a new session. One practice attempt can
+   therefore span several sessions, and one practice session can include
+   answers from more than one practice attempt (two short sets done back to
+   back). Attempts and sessions are linked only through responses.
+2. **One exam attempt is exactly one session (rule APPROVED; mechanism
+   PROPOSED).** A `study_sessions` row with `kind='exam'` and a unique
+   `attempt_id` is created when the exam attempt starts and closed at
+   submission or auto-submission. Every response of that attempt carries
+   that session's id, whatever the gaps between answers. Starting or ending
+   the exam closes the student's open practice session. Proposed invariant,
+   enforced in the database: a response in an exam attempt always points at
+   that attempt's exam session.
+3. **Late offline answers (PROPOSED; validation method OPEN).** Session
+   assignment uses `answered_at`, never `received_at`, so the moment an
+   answer reaches the server does not decide its session. A late answer
+   joins the session whose time window contains its `answered_at`. Answers
+   that were genuinely made offline in a separate burst form their own
+   session, because that is what the student did; synchronisation timing
+   itself never creates, merges or splits sessions. Closed sessions are
+   never merged; a late answer that falls between two closed sessions joins
+   the nearer one and the event is logged. OPEN (Phase 8/9): the
+   timestamp-validation method, and what happens when `answered_at` is
+   implausible (after `received_at`, before the attempt started, or far in
+   the past).
+4. **Track-specific assignment (OPEN; proposal: per track).** Every attempt
+   belongs to one track (an exam attempt through its template). Proposal:
+   practice sessions are kept per student and track, so practising JEE Main
+   and CBSE in the same half hour gives two sessions, and an answer counts
+   toward a chapter only for the track of its attempt. OPEN (Phase 8):
+   per-track or cross-track sessions (needs owner validation), and where a
+   practice attempt without a template records its track (for example a
+   `track_id` on `exam_attempts`).
+5. **`attempt_responses.session_id` and `study_sessions` (PROPOSED).**
+   `session_id` is a foreign key to `study_sessions.id`: each response
+   belongs to exactly one session, and a session has many responses. The
+   server sets it in the same transaction as the answer upsert; the client
+   never supplies it. Once set from a response's first `answered_at`, it
+   does not change if the student later edits that answer in the same
+   attempt. `study_sessions` is derived data that can be rebuilt from the
+   responses; `attempt_responses` remains the source of truth.
+
+Also OPEN for Phase 8:
+- An exam answer whose `answered_at` is before the deadline but which
+  reaches the server after the deadline plus grace (for example after a
+  long network outage). The current design rejects it on server time
+  (`SYSTEM_ARCHITECTURE.md` §3.2, `TESTING.md` §3 scenario 4); this must be
+  reconciled with the approved zero-lost-answers criterion.
+- A practice answer whose `answered_at` falls inside an exam attempt's time
+  window (for example from a second device).
+
+## 7. Analytics & recommendations
+
+| Table | Notes |
+|---|---|
+| `student_concept_stats` | `user_id`, `concept_id`, `track_id`, `items_attempted`, `sessions`, `first_at`, `last_attempt_at`, `correct`, `expected_correct`, `performance_index`, `time_ratio_median`, `session_accuracy_sd`, `trend_slope`, `trend_ci_low`, `trend_ci_high`, `ability_mean`, `ability_ci_low`, `ability_ci_high`, `p_weak`, `confidence_level` (`insufficient`,`low`,`moderate`,`high`), `framework_version` — see `AI_ARCHITECTURE.md` §8 |
+| `student_chapter_stats`, `student_subject_stats` | Same shape, rolled up. Updated incrementally on attempt submit. |
+| `recommendations` | `user_id`, `kind`, `target_entity`, `reason` (jsonb: evidence), `score`, `expires_at`, `dismissed_at`. Generated from confirmed results only; preliminary results never create recommendations automatically (APPROVED 2026-11-29). |
+
+Raw `attempt_responses` remain the source of truth; stats tables can be
+rebuilt from them at any time.
+
+## 8. AI & knowledge
+
+| Table | Notes |
+|---|---|
+| `knowledge_documents` | `source_id`, `title`, `track_ids`, `subject_id`, `chapter_id`, `content_hash`, `version`, `workflow_state` |
+| `knowledge_chunks` | `document_id`, `ordinal`, `content`, `token_count`, `concept_ids uuid[]`, `metadata` (jsonb), `embedding vector(N)`, `embedding_model`, `content_tsv tsvector` |
+| `ai_conversations` | `user_id`, `track_id`, `title`, `created_at` |
+| `ai_messages` | `conversation_id`, `role`, `content`, `confidence_class`, `model`, `verification` (jsonb), `tokens_in`, `tokens_out` |
+| `ai_message_citations` | `message_id`, `chunk_id`, `rank` |
+| `ai_usage` | per-call cost/latency metering |
+| `ai_response_cache` | `prompt_hash`, `model`, `response`, `expires_at` |
+| `embedding_cache` | `content_hash`, `model`, `embedding` — never re-embed unchanged text |
+
+`N` (embedding dimensions) is fixed by the embedding model chosen in Phase 5.
+Changing models means a new column/table and a backfill job, not an in-place
+edit.
+
+## 9. Platform
+
+`ad_placements` (`slot`, `enabled`, `allowed_contexts`), `ad_campaigns`,
+`ad_contexts` (route group → context: `dashboard`, `curriculum_browse`,
+`lesson`, `practice`, `pre_test_chapter_subject`, `pre_full_mock`, `exam`,
+`other`; only `dashboard` and `curriculum_browse` can ever be enabled by
+default, `pre_test_chapter_subject` only by explicit owner decision, the
+rest are hard-coded off by a CHECK constraint), `ad_impressions` (aggregate counts only, no
+profiling of minors), `feature_flags` (`key`, `enabled`, `rules` jsonb),
+`subscriptions` (designed only), `audit_log` (`actor_id`, `action`,
+`entity`, `before`, `after`, `request_id`, `prev_hash` (only if the PROPOSED hash chain is approved), `at`; append-only),
+`jobs` (queue).
+
+## 10. Indexing strategy (initial)
+
+| Access pattern | Index |
+|---|---|
+| Student's attempts, newest first | `exam_attempts (user_id, started_at desc)` |
+| Live attempt lookup | partial unique `(user_id, template_id) where status='in_progress'` |
+| Expired attempts for auto-submit | partial `(deadline_at) where status='in_progress'` |
+| Questions by concept/track/difficulty | `question_concepts (concept_id)`, `question_track_map (track_id, difficulty)` |
+| Published content only | partial indexes `where workflow_state='published'` |
+| Vector search | HNSW on `knowledge_chunks.embedding` (cosine); filter columns `track_ids` (GIN), `subject_id` |
+| Keyword search | GIN on `content_tsv`; `pg_trgm` for formula/term fuzzy match |
+| Duplicate questions | unique `content_hash`; HNSW on `stem_embedding` |
+| Stats lookups | PK `(user_id, concept_id, track_id)` |
+
+All list endpoints use keyset pagination.
+
+## 11. Row Level Security (summary — detail in `SECURITY.md`)
+
+- Student-owned tables (`profiles`, enrollments, attempts, responses,
+  results, stats, recommendations, conversations, messages): `user_id =
+  auth.uid()` for select/insert/update; no delete by students.
+- `attempt_responses`: insert/update only while the parent attempt is
+  `in_progress` and before `deadline_at + grace` (grace window: PROPOSED
+  30 seconds, NOT APPROVED; finalised in Phase 8).
+- `question_answers`, `explanations`: readable by a student only through a
+  security-definer function after the relevant attempt is submitted, or in
+  practice mode after answering.
+- Curriculum/question tables: students read where
+  `workflow_state='published'`; contributors write their own drafts;
+  reviewers read items assigned to them; state changes only through
+  security-definer workflow functions that enforce the approval rules.
+- `user_roles`, `audit_log`, `ai_usage`, caches, `jobs`: no student access.
+
+## 12. Data that is deliberately *not* stored
+
+Raw passwords (Supabase Auth handles hashing), payment card data (future
+provider handles it), precise location, contacts, device identifiers for
+advertising.

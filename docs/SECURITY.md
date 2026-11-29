@@ -1,0 +1,118 @@
+# Security & Privacy
+
+Status: **Planned** (Phase 0). Policies here become requirements from
+Phase 1 onwards.
+
+## 1. Threat model (summary)
+
+| Asset | Threat | Primary control |
+|---|---|---|
+| Student accounts | credential stuffing, session theft | Supabase Auth, rate limits, HTTP-only Secure SameSite cookies, MFA required for admin and reviewer accounts (ADR-003, Accepted 2026-11-29) |
+| Student data (minors) | unauthorised read | RLS on every user table, least-privilege roles |
+| Exam integrity | reading answers during exam, tampering with timer/score | answers hidden by RLS until submit; server-side timer and scoring |
+| Question bank & content | scraping, bulk theft | auth + rate limiting on content endpoints; no bulk export to students |
+| Service-role key | leak to client | server-only module, lint rule, secret scanning |
+| AI layer | prompt injection, data exfiltration, cost abuse | retrieved text treated as data, no tools with side effects in tutor, per-user quotas |
+| Admin functions | privilege escalation | `user_roles` not writable by users, server + RLS checks, audit log |
+| Content integrity | unreviewed or unlicensed content published; reviewer approving own work | workflow enforced by DB triggers and security-definer functions (`CONTENT_PIPELINE.md`), separation of duties, append-only audit log (hash chaining PROPOSED, NOT APPROVED) |
+
+## 2. Authentication
+
+- Supabase Auth with `@supabase/ssr` cookie sessions; session refresh in
+  middleware.
+- Email verification required before exam/tutor access.
+- Password policy: min 8 chars, checked against leaked-password list
+  (Supabase setting).
+- Admin and reviewer accounts must use MFA.
+- Auth endpoints rate-limited (Supabase built-in + app-level).
+
+## 3. Authorisation
+
+- Defence in depth: service layer checks *and* RLS.
+- Every table has RLS enabled at creation; a migration test fails if any
+  public table has RLS disabled.
+- Roles from `user_roles` via a `security definer` helper `has_role(role)`
+  with a pinned `search_path`.
+- `security definer` functions are reviewed individually, set
+  `search_path = ''`, and validate their inputs.
+
+## 4. Secrets
+
+- `.env.local` for local development, never committed (`.gitignore`).
+- `.env.example` lists variable names only.
+- `NEXT_PUBLIC_*` only for the Supabase URL and anon key. The service-role
+  key and all model API keys are server-only and imported only from
+  `src/server/**` (enforced with an ESLint `no-restricted-imports` rule and
+  `import 'server-only'`).
+- Vercel environment variables per environment; production keys separate
+  from development keys.
+- GitHub secret scanning and push protection enabled.
+
+## 5. Input & web security
+
+- Zod validation on every route handler / server action input.
+- Parameterised queries only (supabase-js / SQL functions); no string-built
+  SQL.
+- Markdown/LaTeX rendered with sanitisation (no raw HTML from content or AI
+  output).
+- Security headers: CSP (nonce-based), HSTS, X-Content-Type-Options,
+  Referrer-Policy, frame-ancestors none.
+- CSRF: Server Actions' built-in origin check; route handlers that mutate
+  require same-origin and JSON content type.
+- Rate limiting: per-user and per-IP on auth, tutor, answer-save and
+  content endpoints. Start with a Postgres-backed limiter; move to an edge
+  KV store only if needed (ADR required).
+- File uploads (admin only): type/size allow-list, stored in private
+  Storage buckets, served via signed URLs.
+
+## 6. Exam integrity
+
+- Questions served one section at a time from the frozen
+  `attempt_questions`, never including answers.
+- Scoring only in a database function; the client never sends a score.
+- Server timestamp is authoritative; late answers rejected.
+- Basic anomaly signals (impossible answer speed, many tab switches)
+  recorded for review, not auto-punished.
+
+## 7. Privacy — India DPDP Act 2023
+
+The Digital Personal Data Protection Act applies. Key obligations we design
+for (to be confirmed with legal advice before public launch):
+
+- **Children (< 18):** verifiable parental/guardian consent before
+  processing; **no tracking, behavioural monitoring or targeted advertising
+  directed at children.** This directly constrains the ads module: ads
+  shown to minors (or users of unknown age) are contextual and
+  non-personalised only, with blocked categories and no use of academic
+  data (`PRODUCT_SPECIFICATION.md` §4.8). Ad code is never loaded on
+  lesson, tutor, practice or exam routes.
+- Notice and consent in clear language at sign-up; consent records stored.
+- Purpose limitation and data minimisation (see `DATABASE_SCHEMA.md` §12).
+- Right to access, correct and erase: self-service export and account
+  deletion (with retention exceptions documented).
+- Breach response plan before launch.
+- Retention (**PROPOSED, NOT APPROVED**, pending legal review): inactive
+  accounts reviewed after a defined period (proposal: 3 years); AI chat
+  logs retained 12 months unless the student deletes them;
+  analytics aggregated/anonymised for model improvement only with consent.
+- Model providers: only those contractually not training on our data;
+  minimise PII sent (no names/emails in prompts).
+
+## 8. Logging & audit
+
+- Structured logs without secrets, tokens, passwords or full PII.
+- `audit_log` for every admin/reviewer write, role change and data export.
+- AI usage logged with user ID for quota/cost, content logged only per the
+  retention policy.
+
+## 9. Dependency & supply chain
+
+- Lockfile committed; `npm audit` and Dependabot alerts in CI.
+- Minimal dependencies; new ones noted in the PR.
+- Pinned GitHub Actions by SHA.
+
+## 10. Security testing
+
+RLS test suite (pgTAP) for every policy, auth tests, API authorisation
+tests (student A cannot read student B), dependency scanning, and an
+OWASP Top 10 review in Phase 12 before beta.
