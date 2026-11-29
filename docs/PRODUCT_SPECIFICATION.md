@@ -57,7 +57,7 @@ of a guess. "Weakest subject" and "weakest chapters" follow the weakness
 framework in §4.7: confirmed results appear only when the approved
 evidence requirement is met; otherwise the panel shows an informative
 empty state, and may show preliminary "lowest so far" chapters that are
-clearly labelled as not confirmed (§4.7, APPROVED 2026-11-28).
+clearly labelled as not confirmed (§4.7, APPROVED 2026-11-29).
 
 ### 4.3 Curriculum (FR-CURR)
 Hierarchy: Track → Class → Subject → Chapter → Topic → Concept. Chapters and
@@ -120,7 +120,7 @@ Weakness detection (full method in `AI_ARCHITECTURE.md` §8) must:
 - when evidence is insufficient, show an informative empty state that
   says what is missing (for example "Answer 6 more Electrostatics
   questions in another session to see this chapter's analysis"), never a
-  guessed or confirmed weakness. **APPROVED (2026-11-28):** the dashboard
+  guessed or confirmed weakness. **APPROVED (2026-11-29):** the dashboard
   may also show 3–4 *preliminary* lowest-performing chapters, labelled
   "Preliminary — lowest so far, not a confirmed weakness". Preliminary
   chapters never use weakness wording and never bypass the approved
@@ -282,11 +282,12 @@ those outside this list, is in `PROGRESS.md`.
    Phase 5.*
 10. **Weakness evidence thresholds — PARTLY OPEN.** APPROVED 2026-11-27:
     chapter level, about 15 questions across 3 sessions. APPROVED
-    2026-11-28: the session definition (`AI_ARCHITECTURE.md` §8.1) and
-    preliminary "lowest so far" chapters (§4.7). OPEN: the concept and
-    subject levels, the 2-calendar-day span (revisit in Phase 9), the trend
-    rules, the confidence cut-offs and the five-answer preliminary minimum
-    with its safeguards (proposals in `AI_ARCHITECTURE.md` §8.4–8.5).
+    2026-11-28: the session definition (`AI_ARCHITECTURE.md` §8.1).
+    APPROVED 2026-11-29: preliminary "lowest so far" chapters (§4.7).
+    OPEN: the concept and subject levels, the 2-calendar-day span (revisit
+    in Phase 9), the trend rules, the confidence cut-offs and the
+    five-answer preliminary minimum with its safeguards (proposals in
+    `AI_ARCHITECTURE.md` §8.4–8.5).
     *Resolve before Phase 9.*
 11. **Load-test environment — OPEN.** The 2,000-user test needs a staging
     database on the same tier as production (estimated in

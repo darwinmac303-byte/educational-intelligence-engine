@@ -77,6 +77,14 @@ Last updated: 2026-11-29 (after the owner's final Phase 0 decisions)
   ADR-008 proposals; a preliminary-result test rule added to `TESTING.md`;
   attempt, response and session handling documented in
   `DATABASE_SCHEMA.md` §6.1 with its open Phase 8 details.
+- 2026-11-29 — Owner approved the corrections. At the owner's instruction
+  the approval date of preliminary "lowest so far" chapters is recorded as
+  2026-11-29 in `AI_ARCHITECTURE.md` §8.5; the same date is applied where
+  the other documents state it (`DECISIONS.md` ADR-010 owner status,
+  `PRODUCT_SPECIFICATION.md` §4.2, §4.7 and §7 Q10). The 2026-11-28 entry
+  above records when the documents were first changed. The open-decisions
+  register now names the `exam_attempts.mode` column itself as PROPOSED
+  (no owner decision yet).
 - 2026-11-27 — `.gitignore` replaced with a Node/Next.js version (keeps
   Python entries for future `eval/` and `workers/`).
 
@@ -103,7 +111,7 @@ the owner's decision is needed; the item does not block earlier phases.
 | Evaluation thresholds (Q9), α ≥ 0.70, ship rule and sample-size bullets, small-sample rule, the three evaluation configurations | OPEN / PROPOSED | Phase 5 | `AI_ARCHITECTURE.md` §3 |
 | ADR-005, ADR-006, ADR-016 | Proposed | Phase 8 | `DECISIONS.md` |
 | `study_sessions` exact schema, per-track sessions, late offline answers, implausible timestamps, where a practice attempt records its track, exam answers delivered after deadline plus grace, practice answers inside an exam window | PROPOSED / OPEN (direction APPROVED) | Phase 8 | `DATABASE_SCHEMA.md` §6.1 |
-| Constraints for `mode='practice'` attempts | PROPOSED | Phase 8 | `DATABASE_SCHEMA.md` §6 |
+| `exam_attempts.mode` column (added to the planned column list on 2026-11-29; not yet decided by the owner) and the constraints for `mode='practice'` attempts | PROPOSED | Phase 8 | `DATABASE_SCHEMA.md` §6 |
 | Grace window (30 s); supporting load criteria, ramp, 30 s recovery figure | PROPOSED | Phase 8 | `SYSTEM_ARCHITECTURE.md` §3.2, `TESTING.md` §5 |
 | Timestamp-validation method | OPEN | Phase 8/9 | `AI_ARCHITECTURE.md` §8.1 |
 | ADR-010 | Proposed | Phase 9 | `DECISIONS.md` |

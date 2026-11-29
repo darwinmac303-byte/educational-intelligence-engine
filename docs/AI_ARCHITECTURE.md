@@ -466,7 +466,7 @@ weakest chapters **when sufficient evidence exists**:
   Electrostatics questions in another session to see this chapter's
   analysis". This prompt is based on how much evidence is missing, not on
   preliminary performance.
-- **Preliminary chapters (APPROVED 2026-11-28).** When evidence is
+- **Preliminary chapters (APPROVED 2026-11-29).** When evidence is
   insufficient, the panel may also show 3–4 preliminary lowest-performing
   chapters, labelled "Preliminary — lowest so far, not a confirmed
   weakness". They never use weakness or "focus area" wording, never count

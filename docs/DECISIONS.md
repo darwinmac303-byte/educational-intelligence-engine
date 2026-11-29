@@ -190,7 +190,7 @@ review.)*
 **Owner status:** only the chapter-level evidence threshold (about 15
 distinct questions across 3 sessions, APPROVED 2026-11-27), the session
 definition (APPROVED 2026-11-28) and preliminary "lowest so far" chapters
-(APPROVED 2026-11-28) are approved. On 2026-11-29 the owner also approved:
+(APPROVED 2026-11-29) are approved. On 2026-11-29 the owner also approved:
 the architectural direction of a separate `study_sessions` record (exact
 schema PROPOSED, finalised before Phase 8); keeping preliminary results
 separate from confirmed weaknesses; and that preliminary results never
