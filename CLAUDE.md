@@ -24,7 +24,7 @@ See `docs/PROGRESS.md` for the live status. The roadmap is in
 `docs/DEVELOPMENT_ROADMAP.md`. **Do not skip a phase's dependencies to make
 visible progress.** The owner reviews at the end of every phase.
 
-## 3. Stack (owner-preferred stack from the master specification; ADR-001, 002, 003, 004, 012 and 013 were accepted by the owner on 2026-11-29; every other ADR in `docs/DECISIONS.md` stays Proposed until accepted individually)
+## 3. Stack (owner-preferred stack from the master specification; ADR-001, 002, 003, 004, 012 and 013 were accepted by the owner on 2026-11-29, and ADR-008 for `eval/` only on 2026-12-01; every other ADR in `docs/DECISIONS.md` stays Proposed until accepted individually)
 
 | Layer | Choice |
 |---|---|
@@ -37,7 +37,7 @@ visible progress.** The owner reviews at the end of every phase.
 | Validation | Zod at every trust boundary |
 | Tests | Vitest (unit/integration), Playwright (E2E), pgTAP (DB/RLS) |
 | Hosting | Vercel |
-| AI | Hosted foundation-model APIs behind a provider-agnostic gateway. Using Python in `eval/` and `workers/` for offline evaluation and symbolic verification is **PROPOSED, NOT APPROVED** (ADR-008) |
+| AI | Hosted foundation-model APIs behind a provider-agnostic gateway. Python 3.12 is **ACCEPTED for `eval/` only** (offline evaluation harness; ADR-008, 2026-12-01). Python in `workers/` or any other component is **PROPOSED, NOT APPROVED** |
 
 Adding any service, dependency or paid API requires a line in
 `docs/DECISIONS.md` explaining why.

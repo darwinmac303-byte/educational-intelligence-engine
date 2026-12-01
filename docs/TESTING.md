@@ -64,6 +64,17 @@ Status: **Planned** (Phase 0). Tooling is installed in Phase 1.
 5. Student B requests Student A's attempt → 404/empty, never data.
 6. Answer key not readable during an in-progress attempt.
 
+### Evaluation harness tests (`eval/`, Phase 0.5-A)
+
+The harness in `eval/` has its own Python test suite (pytest), separate from
+the application tests above, which are not affected. It runs with the
+network blocked and uses synthetic items and mock providers only, so it
+makes no paid calls. Line and branch coverage of `eval/eie_eval` must be at
+least 90 % (enforced by the test command). Ruff and strict mypy run with it.
+In CI it runs in `.github/workflows/eval.yml` on standard GitHub-hosted
+Ubuntu runners, only when `eval/`, `docs/eval/` or that workflow changes.
+How to run it locally: `eval/README.md`.
+
 ## 4. Coverage
 
 Target ≥ 80 % line coverage on `src/server/`; coverage is a guide, the

@@ -49,8 +49,10 @@ Status: **Planned** (Phase 0). Nothing in this document is implemented yet.
                  eval/ — offline model + retrieval evaluation harness
 ```
 
-The worker language is not decided: Python (SymPy/NumPy) for `workers/` and
-`eval/` is PROPOSED in ADR-008, which is NOT APPROVED.
+The worker language is not decided: Python (SymPy/NumPy) for `workers/` is
+PROPOSED in ADR-008 and NOT APPROVED. ADR-008 was accepted for `eval/` only
+on 2026-12-01: the offline evaluation harness there is Python 3.12, is never
+deployed and is never imported by the app (`docs/eval/HARNESS.md`).
 
 ## 3. Request paths
 

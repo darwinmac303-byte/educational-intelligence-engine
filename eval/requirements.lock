@@ -1,0 +1,33 @@
+# Exact versions for the EIE evaluation harness (eval/ only), Python 3.12.
+# Direct dependencies are the packages the owner approved on 2026-12-01
+# (pydantic, PyYAML, numpy, scipy, sympy, Pint; dev: pytest, pytest-cov,
+# ruff, mypy). Every other line is a dependency that one of them pulls in.
+# Regenerate with: .venv/bin/pip freeze | sort -f  (then restore this header)
+# CI installs from this file: pip install -r eval/requirements.lock
+annotated-types==0.8.0
+ast_serialize==0.13.1
+coverage==7.18.0
+flexcache==0.3
+flexparser==0.4
+iniconfig==2.3.1
+librt==0.17.0
+mpmath==1.3.0
+mypy==2.4.1
+mypy_extensions==1.2.0
+numpy==2.5.5
+packaging==26.4
+pathspec==1.1.1
+Pint==0.26.2
+platformdirs==4.14.9
+pluggy==1.7.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+Pygments==2.21.0
+pytest-cov==7.1.0
+pytest==9.2.0
+PyYAML==6.0.4
+ruff==0.17.6
+scipy==1.18.1
+sympy==1.14.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0

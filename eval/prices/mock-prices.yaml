@@ -1,0 +1,35 @@
+# MOCK prices. They exist only to test the cost path with the mock provider.
+# They are not real prices. The harness refuses them for any real provider.
+description: >-
+  MOCK prices for the mock provider. Not real provider prices. Costs computed
+  from them are labelled simulated and no money is spent.
+fx:
+  inr_per_usd: "88"
+  source: mock value for tests (not a verified exchange rate)
+  as_of: 2026-12-01
+  status: mock
+models:
+  - provider: mock
+    model: mock-model-a
+    currency: USD
+    input_per_mtok: "1.00"
+    output_per_mtok: "5.00"
+    reasoning_per_mtok: null
+    cache_read_per_mtok: "0.10"
+    cache_write_per_mtok: "1.25"
+    batch_multiplier: "0.5"
+    source_url: none (mock)
+    as_of: 2026-12-01
+    status: mock
+  - provider: mock
+    model: mock-model-b
+    currency: USD
+    input_per_mtok: "3.00"
+    output_per_mtok: "15.00"
+    reasoning_per_mtok: "15.00"
+    cache_read_per_mtok: null
+    cache_write_per_mtok: null
+    batch_multiplier: "0.5"
+    source_url: none (mock)
+    as_of: 2026-12-01
+    status: mock

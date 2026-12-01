@@ -4,13 +4,14 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-11-29 (Phase 0 closed; PR #1 merged)
+Last updated: 2026-12-01 (Phase 0.5-A tested; owner approved merging PR #4)
 
 ## Phase status
 
 | Phase | Status |
 |---|---|
 | P0 Discovery & architecture | **Complete** (2026-11-29) — owner's final review approved; PR #1 merged with the owner's explicit authorisation (merge commit `33aeaf6`). Documentation only. ADR-001, 002, 003, 004, 012 and 013 accepted 2026-11-29; all other ADRs Proposed |
+| P0.5 AI feasibility & evaluation validation | **0.5-A Tested** (2026-12-01): evaluation harness in `eval/`, synthetic items and mock providers only, ₹0; owner reviewed the completion report and approved merging PR #4 on 2026-12-01. 0.5-B: execution plan in preparation for owner approval, not started. 0.5-C to 0.5-E Proposed, not approved, not started |
 | P1 Dev environment & infrastructure | Planned |
 | P2 Supabase & DB foundation | Planned |
 | P3 Curriculum & knowledge | Planned |
@@ -98,6 +99,35 @@ Last updated: 2026-11-29 (Phase 0 closed; PR #1 merged)
   the `exam_attempts.mode` column stays documented in `DATABASE_SCHEMA.md`
   as PROPOSED; its final schema, constraints and implementation are not
   approved and are resolved in Phase 8.
+- 2026-12-01 — PR #3 (records the `exam_attempts.mode` owner decision as
+  PROPOSED) merged with the owner's explicit authorisation; merge commit
+  `747977d8d960af9500202c24a585b46361aa319e`.
+- 2026-12-01 — Owner approved revision 2 of the Phase 0.5 plan **for
+  milestone 0.5-A only** (decisions A0 to A3): Python 3.12 for `eval/` only
+  (ADR-008 accepted for `eval/` only; `workers/` and every other component
+  still NOT APPROVED); the free dependency list, installed in `eval/` only;
+  `eval/` inside this repository; GitHub Actions CI for the evaluation tests
+  only, on standard GitHub-hosted Ubuntu runners. Limits: ₹0, synthetic data
+  and mock providers only, no external API calls, no Supabase or Vercel, no
+  changes to `src/` or application configuration. 0.5-B to 0.5-E need
+  separate approval.
+- 2026-12-01 — **Phase 0.5-A implemented and tested** (separate PR, not
+  merged; awaiting the owner's review and explicit merge approval). The
+  `eval/` harness: provider interface, mock and replay providers,
+  reproducible and resumable runs, cost tracking with a spend cap, item and
+  result schemas, automatic scoring with per-track synthetic marking
+  schemes, verifier v0, statistics, per-track reports and a command line.
+  Tests run with the network blocked; coverage of `eval/eie_eval` is above
+  the 90 % minimum. Docs in `docs/eval/`; ADR-018 added as Proposed;
+  `.github/workflows/eval.yml` runs only for `eval/` changes. Nothing was
+  spent.
+- 2026-12-01 — Owner reviewed the 0.5-A completion report and approved
+  merging PR #4, on condition that the ADR-013 wording is clarified (done:
+  a dated clarification under ADR-013, with the accepted decision
+  unchanged), that the PR has no changes outside the reported scope, and
+  that all tests and CI checks are kept. Next: a detailed Phase 0.5-B
+  execution plan for the owner's approval; no 0.5-B implementation before
+  that approval.
 - 2026-11-27 — `.gitignore` replaced with a Node/Next.js version (keeps
   Python entries for future `eval/` and `workers/`).
 
@@ -120,7 +150,9 @@ the owner's decision is needed; the item does not block earlier phases.
 | Audit-log hash chain | PROPOSED | Phase 2 (`audit_log` is created then) | `CONTENT_PIPELINE.md` §4.6 |
 | ADR-009, ADR-015 | Proposed | Phase 3 | `DECISIONS.md` |
 | Content-review rules other than the two approvals for AI items (blind solve, senior reviewer, non-AI approval counts, edit rule, reviewer quality) | PROPOSED | Phase 4 | `CONTENT_PIPELINE.md` §4.3–4.7 |
-| ADR-007, ADR-008 (NOT APPROVED), ADR-014 | Proposed | Phase 5 (ADR-008 also Phase 6) | `DECISIONS.md` |
+| ADR-007, ADR-014, ADR-018 | Proposed | Phase 5 | `DECISIONS.md` |
+| ADR-008 for `workers/` (accepted for `eval/` only, 2026-12-01) | Proposed, NOT APPROVED | Phase 6 | `DECISIONS.md` |
+| Phase 0.5 milestones 0.5-B, 0.5-C, 0.5-D, 0.5-E | Proposed, NOT APPROVED | Each at its own checkpoint (0.5-B before benchmark preparation; 0.5-C before any paid API call) | `DEVELOPMENT_ROADMAP.md` P0.5 |
 | Evaluation thresholds (Q9), α ≥ 0.70, ship rule and sample-size bullets, small-sample rule, the three evaluation configurations | OPEN / PROPOSED | Phase 5 | `AI_ARCHITECTURE.md` §3 |
 | ADR-005, ADR-006, ADR-016 | Proposed | Phase 8 | `DECISIONS.md` |
 | `study_sessions` exact schema, per-track sessions, late offline answers, implausible timestamps, where a practice attempt records its track, exam answers delivered after deadline plus grace, practice answers inside an exam window | PROPOSED / OPEN (direction APPROVED) | Phase 8 | `DATABASE_SCHEMA.md` §6.1 |
@@ -144,10 +176,9 @@ the existing Supabase project.
 
 ## Next actions
 
-1. Phase 0.5 (AI feasibility and evaluation validation): a proposed
-   execution plan is with the owner for review. It is **not defined in the
-   roadmap and not started**; nothing is executed until the owner approves
-   the plan.
+1. Phase 0.5-B: a detailed execution plan goes to the owner for approval.
+   Nothing in 0.5-B is implemented before that approval. 0.5-C and later
+   milestones are not started; each needs its own approval.
 2. Later, only after the owner's explicit go-ahead for Phase 1: Phase 1
    scaffold (Next.js + TS strict + Tailwind, folder structure, env schema,
    Vitest/Playwright/Supabase CLI, CI).

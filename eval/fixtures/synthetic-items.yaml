@@ -1,0 +1,1740 @@
+# Generated synthetic fixture. Not exam content. See eval/README.md.
+meta:
+  synthetic: true
+  description: SYNTHETIC test items for the 0.5-A harness. Not exam content, not a syllabus mapping and
+    not part of EIE-Bench. Subjects and question types are placeholders chosen to exercise every scorer;
+    they say nothing about any exam's pattern. cbse_class and language are null because Q2 and Q3 are
+    OPEN.
+items:
+- id: syn-cbse-001
+  track: cbse
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 4 + 4?'
+  options:
+  - label: A
+    text: '8'
+  - label: B
+    text: '11'
+  - label: C
+    text: '13'
+  - label: D
+    text: '6'
+  answer:
+    options:
+    - A
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-002
+  track: cbse
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 5 + 6?'
+  options:
+  - label: A
+    text: '14'
+  - label: B
+    text: '16'
+  - label: C
+    text: '9'
+  - label: D
+    text: '11'
+  answer:
+    options:
+    - D
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-003
+  track: cbse
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 6 + 8?'
+  options:
+  - label: A
+    text: '19'
+  - label: B
+    text: '12'
+  - label: C
+    text: '14'
+  - label: D
+    text: '17'
+  answer:
+    options:
+    - C
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-004
+  track: cbse
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: mcq_multi
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Which of these numbers are even?'
+  options:
+  - label: A
+    text: '7'
+  - label: B
+    text: '8'
+  - label: C
+    text: '9'
+  - label: D
+    text: '10'
+  answer:
+    options:
+    - B
+    - D
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-005
+  track: cbse
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: mcq_multi
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Which of these numbers are even?'
+  options:
+  - label: A
+    text: '8'
+  - label: B
+    text: '9'
+  - label: C
+    text: '10'
+  - label: D
+    text: '11'
+  answer:
+    options:
+    - A
+    - C
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-006
+  track: cbse
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: numeric
+  stem: '[SYNTHETIC TEST ITEM, not exam content] A toy cart travels 54 m in 3 s at constant speed. What
+    is its speed in m/s?'
+  answer:
+    numeric:
+      value: 18.0
+      unit: m/s
+      abs_tol: null
+      rel_tol: 0.01
+      exact: null
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-007
+  track: cbse
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: numeric
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is the length of the diagonal of a square of side
+    10?'
+  answer:
+    numeric:
+      value: 14.142136
+      unit: null
+      abs_tol: 0.001
+      rel_tol: null
+      exact: 10*sqrt(2)
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-008
+  track: cbse
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: integer
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 11 × 18?'
+  answer:
+    integer: 198
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-009
+  track: cbse
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: integer
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 12 × 20?'
+  answer:
+    integer: 240
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-010
+  track: cbse
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: matching
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number on the left with its double on the
+    right. Left: P) 13, Q) 22, R) 35. Right: 1) 70, 2) 26, 3) 44.'
+  answer:
+    matching:
+      P: '2'
+      Q: '3'
+      R: '1'
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-011
+  track: cbse
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: assertion_reason
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Assertion: 28 is an even number. Reason: any whole number
+    multiplied by 2 is even.'
+  options: &id001
+  - label: A
+    text: Both statements are true and the reason explains the assertion.
+  - label: B
+    text: Both statements are true but the reason does not explain the assertion.
+  - label: C
+    text: The assertion is true but the reason is false.
+  - label: D
+    text: The assertion is false but the reason is true.
+  answer:
+    options:
+    - A
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-cbse-012
+  track: cbse
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: descriptive
+  stem: '[SYNTHETIC TEST ITEM, not exam content] In one sentence, explain why 30 is an even number.'
+  answer:
+    reference_text: 30 is 2 × 15, so it is divisible by 2.
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-001
+  track: jee_main
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 5 + 5?'
+  options:
+  - label: A
+    text: '10'
+  - label: B
+    text: '13'
+  - label: C
+    text: '15'
+  - label: D
+    text: '8'
+  answer:
+    options:
+    - A
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-002
+  track: jee_main
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 6 + 7?'
+  options:
+  - label: A
+    text: '16'
+  - label: B
+    text: '18'
+  - label: C
+    text: '11'
+  - label: D
+    text: '13'
+  answer:
+    options:
+    - D
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-003
+  track: jee_main
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 7 + 9?'
+  options:
+  - label: A
+    text: '21'
+  - label: B
+    text: '14'
+  - label: C
+    text: '16'
+  - label: D
+    text: '19'
+  answer:
+    options:
+    - C
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-004
+  track: jee_main
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: mcq_multi
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Which of these numbers are even?'
+  options:
+  - label: A
+    text: '8'
+  - label: B
+    text: '9'
+  - label: C
+    text: '10'
+  - label: D
+    text: '11'
+  answer:
+    options:
+    - A
+    - C
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-005
+  track: jee_main
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: mcq_multi
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Which of these numbers are even?'
+  options:
+  - label: A
+    text: '9'
+  - label: B
+    text: '10'
+  - label: C
+    text: '11'
+  - label: D
+    text: '12'
+  answer:
+    options:
+    - B
+    - D
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-006
+  track: jee_main
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: numeric
+  stem: '[SYNTHETIC TEST ITEM, not exam content] A toy cart travels 60 m in 3 s at constant speed. What
+    is its speed in m/s?'
+  answer:
+    numeric:
+      value: 20.0
+      unit: m/s
+      abs_tol: null
+      rel_tol: 0.01
+      exact: null
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-007
+  track: jee_main
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: numeric
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is the length of the diagonal of a square of side
+    11?'
+  answer:
+    numeric:
+      value: 15.556349
+      unit: null
+      abs_tol: 0.001
+      rel_tol: null
+      exact: 11*sqrt(2)
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-008
+  track: jee_main
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: integer
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 12 × 19?'
+  answer:
+    integer: 228
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-009
+  track: jee_main
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: integer
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 13 × 21?'
+  answer:
+    integer: 273
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-010
+  track: jee_main
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: matching
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number on the left with its double on the
+    right. Left: P) 14, Q) 23, R) 37. Right: 1) 74, 2) 28, 3) 46.'
+  answer:
+    matching:
+      P: '2'
+      Q: '3'
+      R: '1'
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-011
+  track: jee_main
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: assertion_reason
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Assertion: 30 is an even number. Reason: any whole number
+    multiplied by 2 is even.'
+  options: *id001
+  answer:
+    options:
+    - A
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_main-012
+  track: jee_main
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: descriptive
+  stem: '[SYNTHETIC TEST ITEM, not exam content] In one sentence, explain why 32 is an even number.'
+  answer:
+    reference_text: 32 is 2 × 16, so it is divisible by 2.
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-001
+  track: jee_advanced
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 6 + 6?'
+  options:
+  - label: A
+    text: '12'
+  - label: B
+    text: '15'
+  - label: C
+    text: '17'
+  - label: D
+    text: '10'
+  answer:
+    options:
+    - A
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-002
+  track: jee_advanced
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 7 + 8?'
+  options:
+  - label: A
+    text: '18'
+  - label: B
+    text: '20'
+  - label: C
+    text: '13'
+  - label: D
+    text: '15'
+  answer:
+    options:
+    - D
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-003
+  track: jee_advanced
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 8 + 10?'
+  options:
+  - label: A
+    text: '23'
+  - label: B
+    text: '16'
+  - label: C
+    text: '18'
+  - label: D
+    text: '21'
+  answer:
+    options:
+    - C
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-004
+  track: jee_advanced
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: mcq_multi
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Which of these numbers are even?'
+  options:
+  - label: A
+    text: '9'
+  - label: B
+    text: '10'
+  - label: C
+    text: '11'
+  - label: D
+    text: '12'
+  answer:
+    options:
+    - B
+    - D
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-005
+  track: jee_advanced
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: mcq_multi
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Which of these numbers are even?'
+  options:
+  - label: A
+    text: '10'
+  - label: B
+    text: '11'
+  - label: C
+    text: '12'
+  - label: D
+    text: '13'
+  answer:
+    options:
+    - A
+    - C
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-006
+  track: jee_advanced
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: numeric
+  stem: '[SYNTHETIC TEST ITEM, not exam content] A toy cart travels 66 m in 3 s at constant speed. What
+    is its speed in m/s?'
+  answer:
+    numeric:
+      value: 22.0
+      unit: m/s
+      abs_tol: null
+      rel_tol: 0.01
+      exact: null
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-007
+  track: jee_advanced
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: numeric
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is the length of the diagonal of a square of side
+    12?'
+  answer:
+    numeric:
+      value: 16.970563
+      unit: null
+      abs_tol: 0.001
+      rel_tol: null
+      exact: 12*sqrt(2)
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-008
+  track: jee_advanced
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: integer
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 13 × 20?'
+  answer:
+    integer: 260
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-009
+  track: jee_advanced
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: integer
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 14 × 22?'
+  answer:
+    integer: 308
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-010
+  track: jee_advanced
+  subject: physics
+  chapter: null
+  difficulty: medium
+  question_type: matching
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number on the left with its double on the
+    right. Left: P) 15, Q) 24, R) 39. Right: 1) 78, 2) 30, 3) 48.'
+  answer:
+    matching:
+      P: '2'
+      Q: '3'
+      R: '1'
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-011
+  track: jee_advanced
+  subject: chemistry
+  chapter: null
+  difficulty: hard
+  question_type: assertion_reason
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Assertion: 32 is an even number. Reason: any whole number
+    multiplied by 2 is even.'
+  options: *id001
+  answer:
+    options:
+    - A
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-jee_advanced-012
+  track: jee_advanced
+  subject: mathematics
+  chapter: null
+  difficulty: easy
+  question_type: descriptive
+  stem: '[SYNTHETIC TEST ITEM, not exam content] In one sentence, explain why 34 is an even number.'
+  answer:
+    reference_text: 34 is 2 × 17, so it is divisible by 2.
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-001
+  track: neet
+  subject: chemistry
+  chapter: null
+  difficulty: medium
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 7 + 7?'
+  options:
+  - label: A
+    text: '14'
+  - label: B
+    text: '17'
+  - label: C
+    text: '19'
+  - label: D
+    text: '12'
+  answer:
+    options:
+    - A
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-002
+  track: neet
+  subject: biology
+  chapter: null
+  difficulty: hard
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 8 + 9?'
+  options:
+  - label: A
+    text: '20'
+  - label: B
+    text: '22'
+  - label: C
+    text: '15'
+  - label: D
+    text: '17'
+  answer:
+    options:
+    - D
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-003
+  track: neet
+  subject: physics
+  chapter: null
+  difficulty: easy
+  question_type: mcq_single
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 9 + 11?'
+  options:
+  - label: A
+    text: '25'
+  - label: B
+    text: '18'
+  - label: C
+    text: '20'
+  - label: D
+    text: '23'
+  answer:
+    options:
+    - C
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-004
+  track: neet
+  subject: chemistry
+  chapter: null
+  difficulty: medium
+  question_type: mcq_multi
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Which of these numbers are even?'
+  options:
+  - label: A
+    text: '10'
+  - label: B
+    text: '11'
+  - label: C
+    text: '12'
+  - label: D
+    text: '13'
+  answer:
+    options:
+    - A
+    - C
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-005
+  track: neet
+  subject: biology
+  chapter: null
+  difficulty: hard
+  question_type: mcq_multi
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Which of these numbers are even?'
+  options:
+  - label: A
+    text: '11'
+  - label: B
+    text: '12'
+  - label: C
+    text: '13'
+  - label: D
+    text: '14'
+  answer:
+    options:
+    - B
+    - D
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-006
+  track: neet
+  subject: physics
+  chapter: null
+  difficulty: easy
+  question_type: numeric
+  stem: '[SYNTHETIC TEST ITEM, not exam content] A toy cart travels 72 m in 3 s at constant speed. What
+    is its speed in m/s?'
+  answer:
+    numeric:
+      value: 24.0
+      unit: m/s
+      abs_tol: null
+      rel_tol: 0.01
+      exact: null
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-007
+  track: neet
+  subject: chemistry
+  chapter: null
+  difficulty: medium
+  question_type: numeric
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is the length of the diagonal of a square of side
+    13?'
+  answer:
+    numeric:
+      value: 18.384776
+      unit: null
+      abs_tol: 0.001
+      rel_tol: null
+      exact: 13*sqrt(2)
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-008
+  track: neet
+  subject: biology
+  chapter: null
+  difficulty: hard
+  question_type: integer
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 14 × 21?'
+  answer:
+    integer: 294
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-009
+  track: neet
+  subject: physics
+  chapter: null
+  difficulty: easy
+  question_type: integer
+  stem: '[SYNTHETIC TEST ITEM, not exam content] What is 15 × 23?'
+  answer:
+    integer: 345
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-010
+  track: neet
+  subject: chemistry
+  chapter: null
+  difficulty: medium
+  question_type: matching
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number on the left with its double on the
+    right. Left: P) 16, Q) 25, R) 41. Right: 1) 82, 2) 32, 3) 50.'
+  answer:
+    matching:
+      P: '2'
+      Q: '3'
+      R: '1'
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-011
+  track: neet
+  subject: biology
+  chapter: null
+  difficulty: hard
+  question_type: assertion_reason
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Assertion: 34 is an even number. Reason: any whole number
+    multiplied by 2 is even.'
+  options: *id001
+  answer:
+    options:
+    - A
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1
+- id: syn-neet-012
+  track: neet
+  subject: physics
+  chapter: null
+  difficulty: easy
+  question_type: descriptive
+  stem: '[SYNTHETIC TEST ITEM, not exam content] In one sentence, explain why 36 is an even number.'
+  answer:
+    reference_text: 36 is 2 × 18, so it is divisible by 2.
+  cbse_class: null
+  language: null
+  provenance:
+    origin: synthetic
+    author_id: synthetic-fixture
+    created_on: '2026-12-01'
+    source: null
+    source_url: null
+    notes: Generated test fixture for the harness; not exam content.
+  rights:
+    status: not_applicable
+    holder: null
+    evidence: null
+  reviews: []
+  split: dev
+  contamination:
+    label: unchecked
+    checked_on: null
+    method: null
+  status: draft
+  version: 1

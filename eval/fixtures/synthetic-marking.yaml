@@ -1,0 +1,165 @@
+# SYNTHETIC marking schemes for tests. Not real exam marking schemes (those come in 0.5-B).
+description: SYNTHETIC marking schemes for harness tests only. Not real exam schemes.
+schemes:
+- track: cbse
+  synthetic: true
+  source: 'SYNTHETIC: invented for testing the harness. This is NOT this exam''s marking scheme; real
+    schemes are added in 0.5-B with their official source.'
+  rules:
+    mcq_single:
+      correct: '2'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+    mcq_multi:
+      correct: '2'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+    numeric:
+      correct: '2'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+    integer:
+      correct: '2'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+    matching:
+      correct: '2'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+    assertion_reason:
+      correct: '2'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+    descriptive:
+      correct: '5'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+- track: jee_main
+  synthetic: true
+  source: 'SYNTHETIC: invented for testing the harness. This is NOT this exam''s marking scheme; real
+    schemes are added in 0.5-B with their official source.'
+  rules:
+    mcq_single:
+      correct: '5'
+      incorrect: '-2'
+      unattempted: '0'
+      partial: none
+    mcq_multi:
+      correct: '5'
+      incorrect: '-2'
+      unattempted: '0'
+      partial: per_correct_option
+      partial_per_option: '1'
+    numeric:
+      correct: '5'
+      incorrect: '-2'
+      unattempted: '0'
+      partial: none
+    integer:
+      correct: '5'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+    matching:
+      correct: '5'
+      incorrect: '-2'
+      unattempted: '0'
+      partial: none
+    assertion_reason:
+      correct: '5'
+      incorrect: '-2'
+      unattempted: '0'
+      partial: none
+    descriptive:
+      correct: '5'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+- track: jee_advanced
+  synthetic: true
+  source: 'SYNTHETIC: invented for testing the harness. This is NOT this exam''s marking scheme; real
+    schemes are added in 0.5-B with their official source.'
+  rules:
+    mcq_single:
+      correct: '7'
+      incorrect: '-3'
+      unattempted: '0'
+      partial: none
+    mcq_multi:
+      correct: '7'
+      incorrect: '-3'
+      unattempted: '0'
+      partial: per_correct_option
+      partial_per_option: '2'
+    numeric:
+      correct: '7'
+      incorrect: '-3'
+      unattempted: '0'
+      partial: none
+    integer:
+      correct: '7'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+    matching:
+      correct: '7'
+      incorrect: '-3'
+      unattempted: '0'
+      partial: none
+    assertion_reason:
+      correct: '7'
+      incorrect: '-3'
+      unattempted: '0'
+      partial: none
+    descriptive:
+      correct: '7'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+- track: neet
+  synthetic: true
+  source: 'SYNTHETIC: invented for testing the harness. This is NOT this exam''s marking scheme; real
+    schemes are added in 0.5-B with their official source.'
+  rules:
+    mcq_single:
+      correct: '3'
+      incorrect: '-1'
+      unattempted: '0'
+      partial: none
+    mcq_multi:
+      correct: '3'
+      incorrect: '-1'
+      unattempted: '0'
+      partial: none
+    numeric:
+      correct: '3'
+      incorrect: '-1'
+      unattempted: '0'
+      partial: none
+    integer:
+      correct: '3'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
+    matching:
+      correct: '3'
+      incorrect: '-1'
+      unattempted: '0'
+      partial: none
+    assertion_reason:
+      correct: '3'
+      incorrect: '-1'
+      unattempted: '0'
+      partial: none
+    descriptive:
+      correct: '3'
+      incorrect: '0'
+      unattempted: '0'
+      partial: none
