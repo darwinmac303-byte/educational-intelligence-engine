@@ -72,4 +72,8 @@ models/
 *.ckpt
 eval/.cache/
 eval/results/raw/
+# Evaluation run output (results, manifests, reports) and coverage data
+eval/runs/
+.coverage
+coverage.xml
 data/raw/

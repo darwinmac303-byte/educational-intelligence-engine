@@ -1,0 +1,67 @@
+# EIE offline evaluation harness (Phase 0.5-A). Python 3.12, eval/ only (ADR-008,
+# accepted for eval/ only on 2026-12-01). Never imported by the application.
+[project]
+name = "eie-eval"
+version = "0.1.0"
+description = "Offline, provider-independent evaluation harness for EIE"
+requires-python = ">=3.12,<3.13"
+# Approved free dependencies (owner decision A2, 2026-12-01). Exact pins for
+# reproducibility; transitive pins are in requirements.lock.
+dependencies = [
+    "pydantic==2.14.4",
+    "PyYAML==6.0.4",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "sympy==1.14.0",
+    "Pint==0.26.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["eie_eval"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [".venv", "runs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "S", "PL", "RUF"]
+ignore = [
+    "PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLR2004",  # complexity counts; checked in review
+    "S101",  # assert is used for internal invariants and in tests
+    "S603", "S607",  # the only subprocess call is a fixed `git` command for the run manifest
+    "RUF001", "RUF002",  # en dashes and × in text and docstrings are intended
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S311", "E501", "PLC0415"]
+"fixtures/*" = ["E501", "S311"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["eie_eval"]
+
+[[tool.mypy.overrides]]
+module = ["yaml", "scipy", "scipy.*", "sympy", "sympy.*"]
+ignore_missing_imports = true

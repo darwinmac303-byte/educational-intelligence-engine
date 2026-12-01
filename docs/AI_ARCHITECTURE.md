@@ -53,6 +53,13 @@ explains them well, stays grounded, and does it fast and cheaply enough.
 The same framework is reused after launch as a regression suite whenever a
 model, prompt, retrieval setting or verifier changes.
 
+**Harness (Phase 0.5-A, 2026-12-01).** The tool that runs this framework is
+the offline harness in `eval/` (ADR-018, Proposed). How it works, the item
+schema and the statistical methods are in `docs/eval/HARNESS.md`,
+`docs/eval/ITEM_SCHEMA.md` and `docs/eval/STATISTICS.md`. It implements the
+methods below but does not change any rule or threshold in this section;
+the PROPOSED and OPEN items here stay as they are.
+
 ### 3.1 Candidate pool
 
 | Category | Candidates | Why consider |

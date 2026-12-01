@@ -1,0 +1,53 @@
+# Evaluation harness checks (Phase 0.5-A). Runs ONLY for changes to eval/,
+# docs/eval/ or this file, on standard GitHub-hosted Ubuntu runners.
+# No secrets, no model calls, no network access during tests, no deployment.
+# It does not build, test or deploy the application.
+name: eval
+
+on:
+  pull_request:
+    paths:
+      - "eval/**"
+      - "docs/eval/**"
+      - ".github/workflows/eval.yml"
+  push:
+    branches: [main]
+    paths:
+      - "eval/**"
+      - "docs/eval/**"
+      - ".github/workflows/eval.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    name: lint, types and tests (eval/ only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: eval
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: eval/requirements.lock
+      - name: Install pinned packages
+        run: python -m pip install -r requirements.lock
+      - name: Lint
+        run: ruff check .
+      - name: Format check
+        run: ruff format --check .
+      - name: Type check (strict)
+        run: mypy
+      - name: Tests with coverage (fails below 90 %)
+        run: python -m pytest --cov=eie_eval --cov-report=term-missing

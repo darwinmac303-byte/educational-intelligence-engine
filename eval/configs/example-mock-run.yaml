@@ -1,0 +1,30 @@
+# Example run: the synthetic items through the mock provider.
+# Nothing here calls a network service or spends money; costs are simulated
+# from mock prices and the spend cap is checked against those simulated costs.
+run_name: example-mock-run
+items: ../fixtures/synthetic-items.yaml
+marking: ../fixtures/synthetic-marking.yaml
+prices: ../prices/mock-prices.yaml
+output_dir: ../runs
+seed: 20261201
+tracks: null
+provider:
+  name: mock
+  model: mock-model-a
+  options:
+    accuracy: 0.7
+    unparseable_rate: 0.05
+    timeout_rate: 0.05
+    rate_limit_rate: 0.02
+    latency_ms: 900
+    latency_jitter_ms: 300
+    output_tokens: [80, 400]
+    reasoning_tokens: [0, 0]
+generation:
+  max_output_tokens: 1024
+  temperature: 0.0
+batch: false
+spend_cap_inr: "25"
+max_retries: 2
+retry_backoff_s: 0
+small_sample_threshold: 30

@@ -31,6 +31,22 @@ P5–P7 (AI track) and P8–P9 (exam track) can run in parallel once P4 is done.
 Deliverables: CLAUDE.md, all docs in `docs/`, `.gitignore` for Node.
 Exit: owner approves architecture, stack and open decisions.
 
+### P0.5 — AI feasibility & evaluation validation
+Added 2026-12-01 when the owner approved revision 2 of the Phase 0.5 plan
+**for milestone 0.5-A only**. Each milestone has its own owner checkpoint;
+nothing in a later milestone starts without its own approval.
+
+| Milestone | Scope | Status |
+|---|---|---|
+| 0.5-A Evaluation infrastructure | Provider-independent harness in `eval/`, synthetic items and mock providers only, ₹0 (`docs/eval/`) | **Approved 2026-12-01; implemented and tested; PR awaiting owner review** |
+| 0.5-B Benchmark preparation | Syllabus maps, blueprint, original items, review workflow, rights policy; no paid API | Proposed, not approved |
+| 0.5-C Pilot | 160 items (40 per track), real provider adapters, first paid API runs under a cap | Proposed, not approved |
+| 0.5-D Pilot review | Pilot report, re-costing, scale decision | Proposed, not approved |
+| 0.5-E Full experiments | Only if 0.5-D decides to scale | Proposed, not approved |
+
+0.5-A and 0.5-B do not depend on each other. Phase 0.5 does not start Phase
+1 and does not touch `src/`, Supabase or Vercel.
+
 ### P1 — Dev environment & infrastructure
 - Next.js (App Router) + TS strict + Tailwind + ESLint + Prettier scaffold.
 - Folder structure from CLAUDE.md §4; `server-only` boundaries; env schema
@@ -73,6 +89,8 @@ hidden by RLS.
 ### P5 — Foundation model evaluation
 - `eval/` harness: provider-agnostic runner, automatic scoring, grading
   tools for reviewers, statistics and report (`AI_ARCHITECTURE.md` §3).
+  Phase 5 builds on the harness from Phase 0.5-A (`docs/eval/HARNESS.md`)
+  and adds what is still missing, such as reviewer grading tools.
 - Run candidates on the eval set — **paid API usage; owner approves a
   budget first** (estimate in §3).
 - Choose embedding model by retrieval recall; write ADR for model routing.

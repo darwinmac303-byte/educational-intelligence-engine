@@ -12,8 +12,10 @@ the owner has approved a principle or a product requirement that an ADR
 implements, the ADR says so, but the ADR itself stays Proposed until
 accepted by number.
 
-**Acceptance register (updated 2026-11-29).** On 2026-11-29 the owner
-explicitly accepted six ADRs, each by its individual number. Each accepted
+**Acceptance register (updated 2026-12-01).** On 2026-11-29 the owner
+explicitly accepted six ADRs, each by its individual number. On 2026-12-01
+the owner accepted ADR-008 for `eval/` only (see ADR-008 for the exact
+scope). Each accepted
 ADR covers the decision as written below, which matches the wording the
 owner reviewed in the Phase 0 final review package (2026-11-28). Accepting
 an ADR does not by itself authorise starting a phase, adding dependencies,
@@ -28,8 +30,10 @@ explicit go-ahead.
 | ADR-004 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
 | ADR-012 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
 | ADR-013 | **Accepted** | 2026-11-29 | Owner, explicit approval by number |
+| ADR-008 | **Accepted for `eval/` only**; Proposed for `workers/` and everything else | 2026-12-01 | Owner, explicit approval by number, limited to `eval/` (Phase 0.5 decision A1) |
 | ADR-017 | Proposed, **NOT APPROVED** | 2026-11-29 | Owner asked for its full explanation first |
-| ADR-005 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted (ADR-008 explicitly NOT APPROVED, 2026-11-28) |
+| ADR-018 | Proposed | 2026-12-01 | Owner asked for it to be added as Proposed, not Accepted |
+| ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
 
@@ -130,12 +134,18 @@ deferred to Phase 5 evaluation on our own question set.
 benchmark-driven choice.
 
 ## ADR-008 — Python only for offline evaluation and verification workers
-**Status:** Proposed
+**Status:** **Accepted for `eval/` only** (2026-12-01, explicit owner
+approval, Phase 0.5 decision A1). For `workers/` and every other component
+it remains **Proposed, NOT APPROVED**.
+**Owner decision (2026-12-01), verbatim:** "Approve Python 3.12 for the
+evaluation harness inside eval/ only. Accept ADR-008 for eval/ only. This
+does NOT approve Python for workers/ or any other application component.
+The main application remains TypeScript/Next.js."
 **Context:** SymPy and the scientific Python ecosystem are the best tools
 for symbolic/numeric verification; the app stack is TypeScript.
-**Owner status (2026-11-28):** NOT APPROVED yet; the owner asked for the
-full explanation first.
-**Decision (proposed):** TypeScript for the whole product (app, service
+**Owner status (2026-11-28, superseded for `eval/` on 2026-12-01):** NOT
+APPROVED yet; the owner asked for the full explanation first.
+**Decision (accepted for `eval/` only; the `workers/` part is still proposed):** TypeScript for the whole product (app, service
 layer, database access). Python only in two isolated places:
 `eval/` (offline model and retrieval evaluation, never deployed) and
 `workers/` (the computational verifier, and possibly ingestion). Workers
@@ -322,3 +332,57 @@ a documentation practice, not an accepted decision.
 **Decision:** Every cost figure is marked [E] estimate or [V] verified (with
 source link and date). Estimates are replaced by verified prices and
 measured usage at defined points (`DEVELOPMENT_ROADMAP.md` §3.5).
+
+## ADR-018 — Provider-independent evaluation harness
+**Status:** Proposed (2026-12-01). The owner asked for this ADR to be added
+as Proposed, not Accepted. The harness it describes was built in Phase
+0.5-A under the owner's approval of that milestone; accepting the ADR is a
+separate decision.
+**Context:** Phase 5 must choose models by measuring them on EIE-Bench, per
+track, with defensible statistics and costs (ADR-014, `AI_ARCHITECTURE.md`
+§3). The measurement tool has to exist, and be trusted, before any paid
+model call, and it must not favour any provider.
+**Decision:** An offline Python 3.12 harness in `eval/` (ADR-008, accepted
+for `eval/` only), documented in `docs/eval/`:
+1. One provider interface with normalised usage (output tokens exclude
+   reasoning tokens, which are counted separately) and timing. The core
+   imports no provider SDK; adapters register themselves. Answer keys are
+   given only to the mock provider.
+2. Reproducible runs: a YAML config with a hash; a manifest with input
+   hashes, versions and git commit; append-only JSONL results; resume never
+   calls an item twice.
+3. Costs in `Decimal` from a price file in which every price carries its
+   source, date and status (mock, estimate or verified). Mock prices are
+   refused for real providers. A spend meter reserves the worst case before
+   each call and stops before the cap.
+4. Automatic scoring per question type with each track's own marking
+   scheme from a data file; unparseable answers counted separately;
+   descriptive answers go to human grading.
+5. Verifier v0 returning verified, mismatch or not checkable, which never
+   executes model output.
+6. Reports per track (never pooled), per subject, difficulty and type, each
+   figure with `n` and Wilson and Clopper–Pearson intervals.
+**Alternatives considered:** a third-party evaluation framework (adds a
+large dependency and its own provider clients, and makes per-track marking
+and cost controls harder to audit); writing the harness in TypeScript
+(possible, but the symbolic and unit checks need SymPy and Pint; see
+ADR-008); provider-hosted evaluation tools (tie the measurement to one
+provider).
+**Dependencies (approved by the owner on 2026-12-01, decision A2; free and
+open source; installed in `eval/` only, never in the application):**
+pydantic (schemas and validation), PyYAML (config and item files, safe
+loader only), numpy (bootstrap resampling), scipy (exact intervals and
+binomial tests), sympy (symbolic equivalence), Pint (units). Development
+only: pytest and pytest-cov (tests and the 90 % coverage gate), ruff (lint
+and format), mypy (strict type checks). Exact versions, including the
+packages they pull in, are pinned in `eval/requirements.lock`. ADR-012
+names Vitest for application tests; pytest is used only for `eval/`.
+**CI (approved by the owner on 2026-12-01, decision A3):**
+`.github/workflows/eval.yml` runs lint, type checks and the eval tests on
+standard GitHub-hosted `ubuntu-latest` runners, only when `eval/`,
+`docs/eval/` or the workflow itself changes. It has read-only repository
+permissions, uses no secrets, and makes no model calls.
+**Consequences:** Phase 5 builds on this harness instead of starting one.
+Adding a real provider (Phase 0.5-C onwards, each with its own approval)
+means one adapter file, with no change to the runner, scorers or reports.
+Two toolchains exist in the repository (ADR-008).
