@@ -93,6 +93,11 @@ Last updated: 2026-11-29 (Phase 0 closed; PR #1 merged)
   owner's explicit authorisation; merge commit
   `33aeaf6c29614193fd323e383c427bff2659bb15`. Phase 0.5 and Phase 1 not
   started.
+- 2026-11-29 — PR #2 (Phase 0 status update) merged with the owner's
+  explicit authorisation; merge commit `e7af851`. Owner decision recorded:
+  the `exam_attempts.mode` column stays documented in `DATABASE_SCHEMA.md`
+  as PROPOSED; its final schema, constraints and implementation are not
+  approved and are resolved in Phase 8.
 - 2026-11-27 — `.gitignore` replaced with a Node/Next.js version (keeps
   Python entries for future `eval/` and `workers/`).
 
@@ -119,7 +124,7 @@ the owner's decision is needed; the item does not block earlier phases.
 | Evaluation thresholds (Q9), α ≥ 0.70, ship rule and sample-size bullets, small-sample rule, the three evaluation configurations | OPEN / PROPOSED | Phase 5 | `AI_ARCHITECTURE.md` §3 |
 | ADR-005, ADR-006, ADR-016 | Proposed | Phase 8 | `DECISIONS.md` |
 | `study_sessions` exact schema, per-track sessions, late offline answers, implausible timestamps, where a practice attempt records its track, exam answers delivered after deadline plus grace, practice answers inside an exam window | PROPOSED / OPEN (direction APPROVED) | Phase 8 | `DATABASE_SCHEMA.md` §6.1 |
-| `exam_attempts.mode` column (added to the planned column list on 2026-11-29; not yet decided by the owner) and the constraints for `mode='practice'` attempts | PROPOSED | Phase 8 | `DATABASE_SCHEMA.md` §6 |
+| `exam_attempts.mode` column (owner, 2026-11-29: keep the proposed design documented; final schema, constraints and implementation not approved) and the constraints for `mode='practice'` attempts | PROPOSED | Phase 8 | `DATABASE_SCHEMA.md` §6 |
 | Grace window (30 s); supporting load criteria, ramp, 30 s recovery figure | PROPOSED | Phase 8 | `SYSTEM_ARCHITECTURE.md` §3.2, `TESTING.md` §5 |
 | Timestamp-validation method | OPEN | Phase 8/9 | `AI_ARCHITECTURE.md` §8.1 |
 | ADR-010 | Proposed | Phase 9 | `DECISIONS.md` |
