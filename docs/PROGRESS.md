@@ -4,14 +4,14 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-12-01 (Phase 0.5-A implemented and tested; PR awaiting owner review)
+Last updated: 2026-12-01 (Phase 0.5-A tested; owner approved merging PR #4)
 
 ## Phase status
 
 | Phase | Status |
 |---|---|
 | P0 Discovery & architecture | **Complete** (2026-11-29) — owner's final review approved; PR #1 merged with the owner's explicit authorisation (merge commit `33aeaf6`). Documentation only. ADR-001, 002, 003, 004, 012 and 013 accepted 2026-11-29; all other ADRs Proposed |
-| P0.5 AI feasibility & evaluation validation | **0.5-A Tested** (2026-12-01): evaluation harness in `eval/`, synthetic items and mock providers only, ₹0; PR awaiting owner review and merge approval. 0.5-B to 0.5-E Proposed, not approved, not started |
+| P0.5 AI feasibility & evaluation validation | **0.5-A Tested** (2026-12-01): evaluation harness in `eval/`, synthetic items and mock providers only, ₹0; owner reviewed the completion report and approved merging PR #4 on 2026-12-01. 0.5-B: execution plan in preparation for owner approval, not started. 0.5-C to 0.5-E Proposed, not approved, not started |
 | P1 Dev environment & infrastructure | Planned |
 | P2 Supabase & DB foundation | Planned |
 | P3 Curriculum & knowledge | Planned |
@@ -121,6 +121,13 @@ Last updated: 2026-12-01 (Phase 0.5-A implemented and tested; PR awaiting owner 
   the 90 % minimum. Docs in `docs/eval/`; ADR-018 added as Proposed;
   `.github/workflows/eval.yml` runs only for `eval/` changes. Nothing was
   spent.
+- 2026-12-01 — Owner reviewed the 0.5-A completion report and approved
+  merging PR #4, on condition that the ADR-013 wording is clarified (done:
+  a dated clarification under ADR-013, with the accepted decision
+  unchanged), that the PR has no changes outside the reported scope, and
+  that all tests and CI checks are kept. Next: a detailed Phase 0.5-B
+  execution plan for the owner's approval; no 0.5-B implementation before
+  that approval.
 - 2026-11-27 — `.gitignore` replaced with a Node/Next.js version (keeps
   Python entries for future `eval/` and `workers/`).
 
@@ -169,8 +176,8 @@ the existing Supabase project.
 
 ## Next actions
 
-1. Phase 0.5-A: the owner reviews the implementation PR. It is merged
-   only with the owner's explicit authorisation. 0.5-B and later
+1. Phase 0.5-B: a detailed execution plan goes to the owner for approval.
+   Nothing in 0.5-B is implemented before that approval. 0.5-C and later
    milestones are not started; each needs its own approval.
 2. Later, only after the owner's explicit go-ahead for Phase 1: Phase 1
    scaffold (Next.js + TS strict + Tailwind, folder structure, env schema,

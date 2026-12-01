@@ -38,8 +38,8 @@ nothing in a later milestone starts without its own approval.
 
 | Milestone | Scope | Status |
 |---|---|---|
-| 0.5-A Evaluation infrastructure | Provider-independent harness in `eval/`, synthetic items and mock providers only, ₹0 (`docs/eval/`) | **Approved 2026-12-01; implemented and tested; PR awaiting owner review** |
-| 0.5-B Benchmark preparation | Syllabus maps, blueprint, original items, review workflow, rights policy; no paid API | Proposed, not approved |
+| 0.5-A Evaluation infrastructure | Provider-independent harness in `eval/`, synthetic items and mock providers only, ₹0 (`docs/eval/`) | **Approved 2026-12-01; implemented and tested; merge approved by the owner 2026-12-01** |
+| 0.5-B Benchmark preparation | Syllabus maps, blueprint, original items, review workflow, rights policy; no paid API | Execution plan requested by the owner 2026-12-01; not approved, not started |
 | 0.5-C Pilot | 160 items (40 per track), real provider adapters, first paid API runs under a cap | Proposed, not approved |
 | 0.5-D Pilot review | Pilot report, re-costing, scale decision | Proposed, not approved |
 | 0.5-E Full experiments | Only if 0.5-D decides to scale | Proposed, not approved |

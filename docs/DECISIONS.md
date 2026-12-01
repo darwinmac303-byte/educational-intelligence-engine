@@ -256,6 +256,14 @@ earlier thread was briefly asked to scaffold Python.
 `eval/` and `workers/`).
 **Consequences:** The kept Python ignore entries are harmless but depend on
 ADR-008, which is NOT APPROVED; if ADR-008 is rejected, they are removed.
+**Clarification (2026-12-01, added at the owner's request; the accepted
+decision and consequence above are unchanged):** The consequence above was
+written while ADR-008 was NOT APPROVED. On 2026-12-01 the owner accepted
+ADR-008 for `eval/` only. Read together: the Python ignore entries now serve
+`eval/`, where Python is approved, so they stay. For `workers/` they still
+depend on ADR-008, which remains NOT APPROVED there. If ADR-008 is rejected
+for `workers/`, only entries that serve `workers/` alone would be removed.
+The product itself remains Node/TypeScript.
 
 ## ADR-014 — EIE-Bench: our own benchmark decides the model
 **Status:** Proposed (2026-11-27, after owner review)
