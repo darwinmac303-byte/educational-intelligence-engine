@@ -25,7 +25,7 @@ const reportPath =
     : `reports/release-check-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.md`;
 
 const sh = (cmd) =>
-  spawnSync("bash", ["-lc", cmd], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  spawnSync("bash", ["-c", cmd], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 const supabaseUp = () =>
   sh("npx --no-install supabase status -o env 2>/dev/null | grep -q '^API_URL=\"http://127.0.0.1'")
     .status === 0;
@@ -40,6 +40,10 @@ const steps = [
   { name: "Guardrail and hook tests", cmd: "node --test scripts/guardrails/*.test.mjs" },
   { name: "Claude Code config", cmd: "node scripts/guardrails/check-claude-config.mjs" },
   { name: "Data validation", cmd: "npm run --silent data:validate" },
+  {
+    name: "Question seed matches fixtures",
+    cmd: "npm run --silent questions:seed && git diff --exit-code -- supabase/seed/questions.sql",
+  },
   { name: "Typecheck", cmd: "npm run --silent typecheck" },
   { name: "Lint", cmd: "npm run --silent lint" },
   { name: "Format", cmd: "npm run --silent format:check" },
@@ -52,7 +56,11 @@ if (mode === "full") {
     { name: "Build", cmd: "npm run --silent build" },
     {
       name: "Eval harness (ruff, mypy, pytest ≥90 % coverage)",
-      cmd: "cd eval && PY=$( [ -x .venv/bin/python ] && echo .venv/bin/python || echo python3.12 ) && $PY -m ruff check . && $PY -m ruff format --check . && $PY -m mypy && $PY -m pytest -q --cov=eie_eval",
+      get cmd() {
+        const found = python312() ?? "python3.12";
+        const py = found.includes("/") ? path.resolve(found) : found;
+        return `cd eval && ${py} -m ruff check . && ${py} -m ruff format --check . && ${py} -m mypy && ${py} -m pytest -q --cov=eie_eval`;
+      },
       needs: () =>
         python312() ? null : "Python 3.12 not found (run `bash scripts/dev/eval-env.sh`)",
     },
@@ -62,11 +70,6 @@ if (mode === "full") {
       needs: dbNeeds,
     },
     { name: "RLS and schema tests (pgTAP)", cmd: "npx supabase test db", needs: dbNeeds },
-    {
-      name: "Question seed matches fixtures",
-      cmd: "npm run --silent questions:seed && git diff --exit-code -- supabase/seed/questions.sql",
-      needs: dbNeeds,
-    },
     {
       name: "Generated types up to date",
       cmd: "npm run --silent db:types && git diff --exit-code -- src/lib/database.types.ts",
@@ -125,7 +128,7 @@ const md = [
   "",
   `- Commit: \`${head("git rev-parse --short HEAD")}\` on \`${head("git branch --show-current") || "detached"}\`${head("git status --porcelain") ? " (uncommitted changes present)" : ""}`,
   `- Run at: ${new Date().toISOString()}`,
-  `- Node ${process.version}; ${head("uname -sr")}`,
+  `- Node ${head("node --version")}; ${head("python3.12 --version 2>&1 || true")}; ${head("uname -sr")}`,
   `- Result: **${verdict}** (${count("PASS")} passed, ${count("FAIL")} failed, ${count("SKIPPED")} skipped)`,
   "",
   "Passing checks show the code passes the tests that exist; they are not a claim of",

@@ -8,7 +8,6 @@
       "Bash(npm run format:check)",
       "Bash(npm test)",
       "Bash(npm test *)",
-      "Bash(npm run test *)",
       "Bash(npm run test:*)",
       "Bash(npm run check *)",
       "Bash(npm run check:*)",
@@ -26,13 +25,15 @@
       "Bash(npx supabase status *)",
       "Bash(node scripts/*)",
       "Bash(node --test *)",
-      "Bash(bash scripts/dev/*)",
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
       "Bash(git show *)",
       "Bash(git branch *)",
-      "Bash(git worktree list)"
+      "Bash(git worktree list)",
+      "Bash(bash scripts/dev/db-local.sh status)",
+      "Bash(bash scripts/dev/eval-env.sh *)",
+      "Bash(bash scripts/dev/eval-env.sh)"
     ],
     "ask": ["Bash(npm install *)", "Bash(npm i *)", "Bash(pip install *)"],
     "deny": [

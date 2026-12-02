@@ -21,12 +21,12 @@ die() { echo "db-local: $*" >&2; exit 1; }
 
 for var in SUPABASE_DB_URL DATABASE_URL; do
   val="${!var:-}"
-  if [[ -n "$val" && ! "$val" =~ @(127\.0\.0\.1|localhost)[:/] ]]; then
+  if [[ -n "$val" && ! "$val" =~ ^postgres(ql)?://[^@/]*@(127\.0\.0\.1|localhost)(:[0-9]+)?/ ]]; then
     die "$var points to a non-local database; unset it. This script only touches the local stack."
   fi
 done
 
-local_api() { npx --no-install supabase status -o env 2>/dev/null | sed -n 's/^API_URL="\(.*\)"$/\1/p'; }
+local_api() { { npx --no-install supabase status -o env 2>/dev/null || true; } | sed -n 's/^API_URL="\(.*\)"$/\1/p'; }
 
 require_local() {
   local api
@@ -38,7 +38,8 @@ require_local() {
 cmd="${1:-status}"
 case "$cmd" in
   status)
-    if api="$(local_api)" && [[ -n "$api" ]]; then echo "local Supabase is running at $api"; else echo "local Supabase is not running"; exit 3; fi
+    api="$(local_api)"
+    if [[ -n "$api" ]]; then echo "local Supabase is running at $api"; else echo "local Supabase is not running"; exit 3; fi
     ;;
   start)
     command -v docker >/dev/null || die "Docker is required for the local stack."
@@ -50,7 +51,7 @@ case "$cmd" in
     ;;
   fresh)
     command -v docker >/dev/null || die "Docker is required for the local stack."
-    local_api >/dev/null && [[ -n "$(local_api)" ]] || npx --no-install supabase start -x "$SERVICES_OFF"
+    [[ -n "$(local_api)" ]] || npx --no-install supabase start -x "$SERVICES_OFF"
     require_local
     npx --no-install supabase db reset --local
     npx --no-install supabase test db

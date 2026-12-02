@@ -1,5 +1,5 @@
 /** Shared plumbing for the EIE Claude Code hooks (docs/CLAUDE_CODE.md). */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { git } from "../../scripts/guardrails/git.mjs";
 
@@ -15,6 +15,17 @@ export function readInput() {
 export function repoRoot(input) {
   const cwd = input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   return (git(["rev-parse", "--show-toplevel"], cwd) ?? cwd).trim();
+}
+
+/**
+ * Repository root that contains a file: the git top level of its nearest
+ * existing directory. Correct for files inside other worktrees, which have
+ * their own top level.
+ */
+export function rootForFile(file, input) {
+  let dir = path.dirname(path.isAbsolute(file) ? file : path.join(repoRoot(input), file));
+  while (!existsSync(dir) && path.dirname(dir) !== dir) dir = path.dirname(dir);
+  return (git(["rev-parse", "--show-toplevel"], dir) ?? repoRoot(input)).trim();
 }
 
 export function relativeTo(root, file) {

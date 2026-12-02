@@ -51,6 +51,45 @@ test("commands: blocks destructive deletes and secret reads, asks for paid APIs"
   assert.equal(checkCommand("curl https://api.openai.com/v1/chat")?.decision, "ask");
 });
 
+test("commands: review findings (quoting, bare pushes on main, rm forms, messages)", () => {
+  const onMain = { currentBranch: "main", repoRoot: "/work/eie" };
+  const onFeat = { currentBranch: "claude/x", repoRoot: "/work/eie" };
+  const r = (c, ctx = onFeat) => checkCommand(c, ctx)?.rule ?? null;
+  assert.equal(r("git push", onMain), "push-to-main");
+  assert.equal(r("git push origin HEAD", onMain), "push-to-main");
+  assert.equal(r("git checkout main && git merge feat && git push"), "push-to-main");
+  assert.equal(r('git push origin "main"'), "push-to-main");
+  assert.equal(r("git push origin 'main'"), "push-to-main");
+  assert.equal(r("git push --mirror"), "push-to-main");
+  assert.equal(r("git push --all origin"), "push-to-main");
+  assert.equal(r("git push -uf origin claude/x"), "force-push");
+  assert.equal(r("git push"), null);
+  assert.equal(r("git push origin claude/x 2>&1 | tail -2"), null);
+  assert.equal(r("grep -rn vercel docs src"), null);
+  assert.equal(r("git log --grep vercel"), null);
+  assert.equal(r("echo vercel"), null);
+  assert.equal(r("rm -rf -- ."), "destructive-delete");
+  assert.equal(r("rm --recursive --force ."), "destructive-delete");
+  assert.equal(r("rm -rf ./.git"), "destructive-delete");
+  assert.equal(r('rm -rf "$HOME"'), "destructive-delete");
+  assert.equal(r("rm -rf /work/eie"), "destructive-delete");
+  assert.equal(r("rm -rf /work"), "destructive-delete");
+  assert.equal(r("rm -rf dist ."), "destructive-delete");
+  assert.equal(r("rm -rf /work/eie/.next /work/eie/coverage"), null);
+  assert.equal(r("find . -delete"), "destructive-delete");
+  assert.equal(r("find .next -name '*.map' -delete"), null);
+  assert.equal(r("git clean -nx"), null);
+  assert.equal(r("git commit -m 'fix -n flag'"), null);
+  assert.equal(r('git commit -m "add --no-verify docs"'), null);
+  assert.equal(r("git commit -nm x"), "skip-hooks");
+  assert.equal(r("cat .env.local"), "read-secrets");
+  assert.equal(r("less .env.production"), "read-secrets");
+  assert.equal(r("source .env"), "read-secrets");
+  assert.equal(r("cat src/keyboard.key.ts"), null);
+  assert.equal(r("cat certs/server.pem"), "read-secrets");
+  assert.equal(r("grep -n NEXT_PUBLIC .env.example"), null);
+});
+
 test("commands: everyday engineering is allowed", () => {
   for (const c of [
     "npm run typecheck && npm run lint && npm test",
@@ -164,6 +203,16 @@ test("hook scripts: deny with PreToolUse JSON, stay silent when allowed", () => 
     }),
   );
   assert.match(gen.hookSpecificOutput.permissionDecisionReason, /db:types/);
+  // A file in another worktree is judged against that worktree's own root.
+  const wt = mkdtempSync(path.join(tmpdir(), "eie-wt-"));
+  execFileSync("git", ["init", "-q"], { cwd: wt });
+  const other = JSON.parse(
+    hook("pre-write.mjs", {
+      tool_name: "Edit",
+      tool_input: { file_path: path.join(wt, "supabase/seed/questions.sql"), new_string: "x" },
+    }),
+  );
+  assert.match(other.hookSpecificOutput.permissionDecisionReason, /generated/);
   assert.equal(
     hook("pre-write.mjs", {
       tool_name: "Write",

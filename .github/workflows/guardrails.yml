@@ -1,6 +1,6 @@
 # Guardrails (Claude Code environment, docs/CLAUDE_CODE.md). Runs on every PR,
 # whatever it touches, on standard GitHub-hosted Ubuntu runners. Node built-ins
-# only: no npm install, no secrets, no network beyond git fetch, no deployment.
+# only: no npm install, no secrets, no deployment.
 name: guardrails
 
 on:
@@ -36,6 +36,6 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: |
-          git fetch --no-tags origin main "$BASE_REF"
-          node scripts/guardrails/check-pr.mjs --base "origin/$BASE_REF"
+        # fetch-depth: 0 already fetched every branch (incl. main and the PR
+        # base) as origin/*; credentials are not persisted, so no extra fetch.
+        run: node scripts/guardrails/check-pr.mjs --base "origin/$BASE_REF"

@@ -7,14 +7,14 @@
 import { findSecrets } from "../../scripts/guardrails/secrets.mjs";
 import { checkWritePath } from "../../scripts/guardrails/files.mjs";
 import { existsOnRef, mainRef } from "../../scripts/guardrails/git.mjs";
-import { decide, readInput, relativeTo, repoRoot } from "./lib.mjs";
+import { decide, readInput, relativeTo, rootForFile } from "./lib.mjs";
 
 const input = readInput();
 const t = input.tool_input ?? {};
 const file = t.file_path ?? t.notebook_path;
 if (!file) process.exit(0);
 
-const root = repoRoot(input);
+const root = rootForFile(String(file), input);
 const rel = relativeTo(root, String(file));
 const ref = mainRef(root);
 const pathProblem = checkWritePath(rel, { existsOnMain: (p) => existsOnRef(ref, p, root) });

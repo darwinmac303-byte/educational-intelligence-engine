@@ -25,13 +25,17 @@ All hooks are Node scripts (no extra dependencies). The rules live in
 | Event | Script | Does |
 |---|---|---|
 | SessionStart | `session-start.mjs` | Tells Claude the branch, and whether `node_modules` / `.env.local` are missing (new worktrees) |
-| PreToolUse `Bash` | `pre-bash.mjs` → `commands.mjs` | **Denies**: PR merges (`gh pr merge`, merge/auto-merge API), pushes to `main`, force pushes (except `--force-with-lease`), `--no-verify`, hosted Supabase (`link`, `db push`, `--linked`, `--project-ref`, `--db-url`), deploys (Vercel and others), cloud/GPU instance creation, `rm -r` of the repo/migrations/docs/src, `git clean -x`, reading `.env`/`supabase/.env`/keys. **Asks**: calls to hosted model APIs (cost), `npm publish` |
+| PreToolUse `Bash` | `pre-bash.mjs` → `commands.mjs` | **Denies**: PR merges (`gh pr merge`, merge/auto-merge API), pushes to `main`, force pushes (except `--force-with-lease`), `--no-verify`, hosted Supabase (`link`, `db push`, `--linked`, `--project-ref`, `--db-url`), deploys (Vercel and others), cloud/GPU instance creation, `rm -r` / `find -delete` of the repo, a parent of it, `.git`, migrations, docs, src, eval or scripts, `git clean -x` (dry runs allowed), reading any `.env*` except `.env.example`, or key files. Commands are split into simple commands and tokenised with quotes removed, so commit messages and grep patterns do not trigger rules; a bare `git push` is judged against the current branch (and a `git checkout main` earlier in the same line). **Asks**: calls to hosted model APIs (cost), `npm publish` |
 | PreToolUse `Edit\|Write\|MultiEdit\|NotebookEdit` | `pre-write.mjs` → `files.mjs`, `secrets.mjs` | **Denies**: content that looks like a secret (rule named, value never echoed); `.env` files other than `.env.example`/`.env.local`, keys, model weights; `eval/**/private/**` and `*.private.*` (real benchmark material stays in the owner's private repo); hand edits of generated files (`questions.sql`, `curriculum.sql`, `database.types.ts`, `package-lock.json`); badly named migrations; edits of migrations already on `main` |
 | PostToolUse `Edit\|Write\|MultiEdit` | `post-format.mjs` | Formats the written file with Prettier (Ruff for `eval/` Python); reports syntax errors back to Claude |
 | Stop | `stop-check.mjs` | Before finishing, scans uncommitted files for secrets and enforces the mechanical doc duties (migration → `DATABASE_SCHEMA.md` + pgTAP test; dependency change → `DECISIONS.md`). Blocks once, never loops |
 
 Permissions in the same file pre-approve routine read/test commands and deny
-the same dangerous commands as a second layer.
+the same dangerous commands as a second layer. Resetting or stopping the local
+database (`db-local.sh reset|fresh|stop`) is not pre-approved, so it prompts.
+Hook files resolve the repository from the file being written, so files in
+other worktrees get that worktree's rules. The applied-migration check uses the
+local `origin/main`; fetch it to keep the check current (CI always does).
 
 **Limits.** Pattern matching catches honest mistakes; it is not a security
 boundary (e.g. a command built at runtime can evade it). The real controls
@@ -85,8 +89,8 @@ All use `model: inherit` so no agent silently picks a more expensive model.
 
 | Command | What |
 |---|---|
-| `npm run check:quick` | Guardrails, config, data validation, typecheck, lint, format, unit tests → `reports/release-check-*.md` |
-| `npm run check:full` | Quick + build, eval harness, DB lint, pgTAP, seed/type drift, integration, engine eval vs baseline, E2E; each prerequisite missing → SKIPPED with the reason, never PASS |
+| `npm run check:quick` | Guardrails, config, data validation, question-seed drift, typecheck, lint, format, unit tests → `reports/release-check-*.md` |
+| `npm run check:full` | Quick + build, eval harness, DB lint, pgTAP, type drift, integration, engine eval vs baseline, E2E; each prerequisite missing → SKIPPED with the reason, never PASS |
 | `npm run guardrails` | Changed-file checks vs `origin/main` + Claude config validation |
 | `npm run data:validate` | Question fixtures (schema, recomputed keys, no official claims), syllabus maps, eval fixtures |
 | `npm run db:fresh` / `db:status` | `scripts/dev/db-local.sh`: local-only stack start, reset, pgTAP, types, `.env.local`; refuses non-local URLs |

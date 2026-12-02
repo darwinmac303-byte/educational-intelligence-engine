@@ -8,12 +8,12 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { readInput, relativeTo, repoRoot } from "./lib.mjs";
+import { readInput, relativeTo, rootForFile } from "./lib.mjs";
 
 const input = readInput();
 const file = input.tool_input?.file_path;
 if (!file || !existsSync(file)) process.exit(0);
-const root = repoRoot(input);
+const root = rootForFile(file, input);
 const rel = relativeTo(root, file);
 if (rel.startsWith("..")) process.exit(0);
 
