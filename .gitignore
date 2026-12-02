@@ -84,3 +84,6 @@ reports/
 # Claude Code: personal settings and native worktrees (docs/CLAUDE_CODE.md)
 .claude/settings.local.json
 .claude/worktrees/
+
+# Extraction output (manifests hold extracted text; never committed)
+content/work/

@@ -34,7 +34,10 @@
     "db:fresh": "bash scripts/dev/db-local.sh fresh",
     "db:status": "bash scripts/dev/db-local.sh status",
     "eval:engine": "mkdir -p reports && node scripts/evaluate-engine.ts > reports/engine-eval.json && node scripts/dev/eval-compare.mjs eval/engine/results/latest.json reports/engine-eval.json",
-    "eval:harness": "bash scripts/dev/eval-env.sh"
+    "eval:harness": "bash scripts/dev/eval-env.sh",
+    "content:check": "node scripts/content-check.ts",
+    "content:ingest": "node scripts/content-ingest.ts",
+    "content:export": "node scripts/content-export.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

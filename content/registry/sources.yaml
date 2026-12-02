@@ -1,0 +1,207 @@
+# EIE source registry. Canonical list of every work EIE holds, plans to
+# hold, or has decided it cannot use, with the licences that govern it.
+# Schema and checks: src/server/content/registry.ts (npm run content:check).
+# Policy: docs/CONTENT_PIPELINE.md §6.
+#
+# Rules:
+# - A source permits a use only if its tier allows it AND an `active`
+#   licence below lists it. No licence = nothing permitted, not even storage.
+# - Free availability online is not permission (CONTENT_PIPELINE.md §0).
+# - Licence terms are never edited once decided: add a new licence code.
+# - Signed agreements stay in the private store; cite path + SHA-256 only.
+# - metadata_verified: false means title/edition/year/ISBN have not been
+#   checked against the work itself; do not cite them as fact.
+# - Every entry below without an active licence is a PLANNING record. No
+#   content from these works is in this repository or in any EIE database.
+registry_version: 1
+sources:
+  # ---------------------------------------------------------------------------
+  # Official public documents (rights decision pending; see docs §6.2)
+  # ---------------------------------------------------------------------------
+  - code: ncert-textbooks-class11-12-pcmb
+    kind: textbook
+    material: textbook
+    tier: restricted
+    title: NCERT textbooks, Classes XI-XII (Physics, Chemistry, Mathematics, Biology)
+    publisher: National Council of Educational Research and Training (NCERT)
+    url: https://ncert.nic.in/textbook.php
+    subjects: [physics, chemistry, mathematics, biology]
+    tracks: [CBSE, JEE_MAIN, JEE_ADV, NEET_UG]
+    class_levels: [11, 12]
+    metadata_verified: false
+    licences: []
+    notes: >-
+      Free to read online, but NCERT asserts copyright and has publicly warned
+      against unauthorised reproduction (NCERT press release, 24 June 2026,
+      https://ncert.nic.in/pdf/announcement/notices/NCERT_Press_Release_book_sst.pdf).
+      No open licence found. Restricted until NCERT grants written permission.
+      Curriculum mapping uses the official syllabi instead, which are already
+      registered with their hashes (supabase/seed/curriculum.sql).
+
+  - code: cbse-sample-papers-marking-schemes
+    kind: official_paper
+    material: sample_paper
+    tier: official_public
+    title: CBSE Sample Question Papers and Marking Schemes, Classes XI-XII
+    publisher: Central Board of Secondary Education (CBSE)
+    url: https://cbseacademic.nic.in/
+    subjects: [physics, chemistry, mathematics, biology]
+    tracks: [CBSE]
+    class_levels: [12]
+    metadata_verified: false
+    licences: []
+    notes: >-
+      Owner has been asked for these files (pending). Reuse terms not
+      published; a rights decision is needed before storing them. Copyright
+      Act s.52(1)(i) covers reproduction in the course of instruction and in
+      examinations; whether that covers a commercial platform is a legal
+      question, not an engineering one.
+
+  - code: nta-jee-main-past-papers
+    kind: official_paper
+    material: previous_paper
+    tier: official_public
+    title: JEE (Main) question papers and final answer keys
+    publisher: National Testing Agency (NTA)
+    url: https://jeemain.nta.nic.in/
+    subjects: [physics, chemistry, mathematics]
+    tracks: [JEE_MAIN]
+    metadata_verified: false
+    licences: []
+    notes: Reuse terms not published. Needs a written legal check (CONTENT_PIPELINE.md §1, official_exam).
+
+  - code: nta-neet-ug-past-papers
+    kind: official_paper
+    material: previous_paper
+    tier: official_public
+    title: NEET (UG) question papers and final answer keys
+    publisher: National Testing Agency (NTA)
+    url: https://neet.nta.nic.in/
+    subjects: [physics, chemistry, biology]
+    tracks: [NEET_UG]
+    metadata_verified: false
+    licences: []
+    notes: Reuse terms not published. Needs a written legal check.
+
+  - code: jee-advanced-past-papers
+    kind: official_paper
+    material: previous_paper
+    tier: official_public
+    title: JEE (Advanced) question papers and answer keys
+    publisher: Joint Admission Board / organising IIT
+    url: https://jeeadv.ac.in/
+    subjects: [physics, chemistry, mathematics]
+    tracks: [JEE_ADV]
+    metadata_verified: false
+    licences: []
+    notes: Reuse terms not published. Needs a written legal check.
+
+  # ---------------------------------------------------------------------------
+  # Openly published, but NOT licensed for a commercial product
+  # ---------------------------------------------------------------------------
+  - code: openstax-university-physics-v1
+    kind: textbook
+    material: textbook
+    tier: restricted
+    title: University Physics Volume 1
+    publisher: OpenStax (Rice University)
+    url: https://openstax.org/books/university-physics-volume-1/pages/preface
+    subjects: [physics]
+    tracks: [JEE_MAIN, JEE_ADV, NEET_UG]
+    metadata_verified: false
+    licences:
+      - code: openstax-up1-cc-by-nc-sa
+        basis: open_licence
+        status: draft
+        licence_name: CC BY-NC-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        licensor: OpenStax (Rice University)
+        permitted_uses: []
+        conditions:
+          - non-commercial only
+          - share-alike
+          - "the book's preface states it may not be used to train large language models without OpenStax's prior written permission"
+        notes: >-
+          Checked 2026-12-02 on the book's preface and
+          https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks.
+          Commercial use needs OpenStax's content reuse request. Left as a
+          draft (grants nothing) until the owner decides whether to ask.
+
+  - code: ck12-flexbooks
+    kind: textbook
+    material: textbook
+    tier: restricted
+    title: CK-12 FlexBooks and practice
+    publisher: CK-12 Foundation
+    url: https://help.ck12.org/hc/en-us/articles/50990257420955-CK-12-Materials-License
+    subjects: [physics, chemistry, mathematics, biology]
+    metadata_verified: false
+    licences:
+      - code: ck12-materials-licence
+        basis: open_licence
+        status: refused
+        licence_name: CK-12 Curriculum Materials License
+        licence_url: https://help.ck12.org/hc/en-us/articles/50990257420955-CK-12-Materials-License
+        licensor: CK-12 Foundation
+        permitted_uses: []
+        decided_by: engineering (policy screen)
+        decided_on: 2026-12-02
+        notes: >-
+          The licence prohibits commercial use, use by for-profit tutoring
+          businesses, and building or training AI/ML models. Not usable by
+          EIE without a separate agreement. Recorded as refused so nobody
+          imports it by mistake.
+
+  - code: khan-academy-content
+    kind: textbook
+    material: other
+    tier: restricted
+    title: Khan Academy videos and exercises
+    publisher: Khan Academy
+    url: https://support.khanacademy.org/hc/en-us/articles/202262954-Can-I-use-Khan-Academy-s-videos-name-materials-links-
+    metadata_verified: false
+    licences:
+      - code: khan-cc-by-nc-sa
+        basis: open_licence
+        status: refused
+        licence_name: CC BY-NC-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        licensor: Khan Academy
+        permitted_uses: []
+        decided_by: engineering (policy screen)
+        decided_on: 2026-12-02
+        notes: Non-commercial only; Khan Academy counts use in a paid or ad-supported product as commercial.
+
+  # ---------------------------------------------------------------------------
+  # Internal and synthetic
+  # ---------------------------------------------------------------------------
+  - code: eie-owner-authored
+    kind: owner
+    material: question_bank
+    tier: internal
+    title: EIE original questions and explanations (owner-authored)
+    publisher: EIE
+    subjects: [physics, chemistry, mathematics, biology]
+    tracks: [CBSE, JEE_MAIN, JEE_ADV, NEET_UG]
+    metadata_verified: true
+    licences:
+      - code: eie-owner-authored-v1
+        basis: owner_authored
+        status: draft
+        licence_name: Owner-authored content
+        licensor: EIE owner
+        permitted_uses: [store, display, derive_questions, ai_retrieval, model_evaluation]
+        notes: >-
+          Draft until the owner confirms rights in their own authored items
+          (and contributor agreements exist for anyone else who writes).
+          AI training and external sharing are left out until decided.
+
+  - code: synthetic-fixtures
+    kind: owner
+    material: other
+    tier: synthetic
+    title: Synthetic test material generated for EIE tests
+    publisher: EIE (synthetic)
+    metadata_verified: true
+    licences: []
+    notes: Test fixtures only. Never published, never training data (tier ceiling).

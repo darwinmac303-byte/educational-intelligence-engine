@@ -36,6 +36,7 @@ explicit go-ahead.
 | ADR-020 | Proposed | 2026-12-02 | Phase 1 toolchain record; not accepted |
 | ADR-021 | Proposed | 2026-12-02 | Curriculum model (M2); not accepted |
 | ADR-025 | Proposed | 2026-12-02 | Claude Code engineering environment; not accepted |
+| ADR-026 | Proposed | 2026-12-02 | Knowledge infrastructure (content tiers, per-use licences); not accepted |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -565,3 +566,31 @@ other scripts use packages already in `package.json` and `eval/requirements.lock
 protection, the owner's merge, and keeping production credentials out of AI
 sessions remain the real controls. Details: `docs/CLAUDE_CODE.md`.
 
+
+## ADR-026 — Knowledge infrastructure: tiers, per-use licences, open-source extraction
+**Status:** Proposed (2026-12-02).
+**Context:** The owner asked for a legally compliant way to ingest
+textbooks, modules, question banks and notes as EIE acquires rights, with
+public, licensed, restricted and internal content kept apart, and nothing
+unauthorised reaching question banks, training data or retrieval.
+Research (`CONTENT_ACQUISITION.md`) found no large commercially usable
+open corpus: OpenStax is now CC BY-NC-SA with an LLM-training restriction,
+CK-12 and Khan Academy are non-commercial, NCERT asserts copyright.
+**Decision:**
+1. Every source has a tier (ceiling) and zero or more licences, each
+   granting named uses. Permission = tier allows AND an active, in-date
+   licence lists the use. Enforced in SQL (`source_permits`, triggers on
+   documents and questions, `segments_for_use`) and mirrored in
+   TypeScript for offline tools. Default is nothing.
+2. The registry is a reviewed YAML file in the repository; the database
+   mirrors it. Agreements are cited by private-store path and hash only.
+3. Extraction uses free open-source command-line tools (Poppler, GPL;
+   Tesseract, Apache-2.0) invoked with execFile; **no new npm
+   dependency**. CI installs them from Ubuntu packages (free runners).
+4. Retrieval through a hosted model also needs `external_share`.
+5. Extracted text stays out of git (`content/work/` ignored).
+**Consequences:** Nothing third-party is usable until the owner records
+rights decisions. Python OCR/layout tools (e.g. image-to-LaTeX models)
+are not used: Python outside `eval/` is not approved and such models need
+compute. Business logic for content lives in `src/server/content/`;
+`workers/` is still not created.

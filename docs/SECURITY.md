@@ -122,3 +122,15 @@ for (to be confirmed with legal advice before public launch):
 RLS test suite (pgTAP) for every policy, auth tests, API authorisation
 tests (student A cannot read student B), dependency scanning, and an
 OWASP Top 10 review in Phase 12 before beta.
+
+## Content rights (2026-12-02, ADR-026 Proposed)
+
+Licences, source documents and extracted segments are readable only by
+content staff and rights managers; students and visitors have no access.
+Only rights managers (and super admins) create licences or change a
+source's tier. Rights checks run in the database (`source_permits` and
+triggers), so a service bug or a hand-built manifest cannot store,
+publish or export content its licence does not cover. Signed agreements
+are never in git; the registry cites their private-store path and
+SHA-256. Extraction tools are run with `execFile` and fixed arguments
+(no shell). Details: `CONTENT_PIPELINE.md` §6.

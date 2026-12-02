@@ -37,8 +37,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Install free OCR and PDF tools (Poppler, Tesseract) for the extraction tests
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng
       - run: npm run typecheck
       - run: npm run lint
+      - name: Source registry and licences are consistent
+        run: npm run content:check
       - run: npm run format:check
       - run: npm test
       - name: Data validation (fixtures, syllabus maps, content policy)

@@ -104,6 +104,7 @@ for workers is a Phase 6 decision with a cost estimate.
 | auth | profiles, roles, consent | touch exam data |
 | curriculum | tracks, classes, subjects, chapters, topics, concepts, mappings | know about students |
 | questions | questions, options, answers, explanations, sources, review state | score attempts |
+| content (`src/server/content`) | source registry, licences, content tiers, extraction pipeline, rights-filtered exports (`CONTENT_PIPELINE.md` §6) | publish questions directly; release any segment except through `segments_for_use` / `exportSegments` |
 | exams | exam templates, sections, attempts, responses, scoring | compute long-term analytics |
 | analytics | aggregates, mastery estimates, weakness detection; keeps preliminary results separate from confirmed results | modify attempts |
 | recommendations | next-activity suggestions, generated from confirmed results only (see the rule below) | call LLMs for ranking without cache |
