@@ -1,5 +1,5 @@
-import { evaluateNode } from "./expr/evaluate";
-import { freeVariables, parse, type Node } from "./expr/parser";
+import { evaluateNode } from "./expr/evaluate.ts";
+import { freeVariables, parse, type Node } from "./expr/parser.ts";
 
 export type Equivalence = "equivalent" | "not_equivalent" | "undetermined";
 

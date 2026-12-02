@@ -72,6 +72,10 @@ jobs:
           else
             echo "eval/syllabus/*.yaml not on this branch; seed provenance is recorded in its header"
           fi
+      - name: Question fixtures are verified and the seed matches them
+        run: |
+          npm run questions:seed
+          git diff --exit-code -- supabase/seed/questions.sql
       - name: Generated types are up to date
         run: |
           npm run db:types

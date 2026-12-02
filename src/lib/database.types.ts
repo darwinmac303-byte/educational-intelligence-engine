@@ -252,6 +252,51 @@ export type Database = {
           },
         ];
       };
+      explanations: {
+        Row: {
+          body: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          method_label: string | null;
+          question_id: string;
+          reference_solution: Json | null;
+          updated_at: string;
+          workflow_state: Database["public"]["Enums"]["workflow_state"];
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          method_label?: string | null;
+          question_id: string;
+          reference_solution?: Json | null;
+          updated_at?: string;
+          workflow_state?: Database["public"]["Enums"]["workflow_state"];
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          method_label?: string | null;
+          question_id?: string;
+          reference_solution?: Json | null;
+          updated_at?: string;
+          workflow_state?: Database["public"]["Enums"]["workflow_state"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "explanations_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       feature_flags: {
         Row: {
           created_at: string;
@@ -319,6 +364,215 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "classes";
             referencedColumns: ["level"];
+          },
+        ];
+      };
+      question_answers: {
+        Row: {
+          key: NonNullable<Json>;
+          question_id: string;
+          updated_at: string;
+          verification: Database["public"]["Enums"]["verification_status"];
+          verification_detail: string | null;
+          verified_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          key: NonNullable<Json>;
+          question_id: string;
+          updated_at?: string;
+          verification?: Database["public"]["Enums"]["verification_status"];
+          verification_detail?: string | null;
+          verified_at?: string | null;
+        };
+        Update: {
+          key?: NonNullable<Json>;
+          question_id?: string;
+          updated_at?: string;
+          verification?: Database["public"]["Enums"]["verification_status"];
+          verification_detail?: string | null;
+          verified_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_answers_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: true;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      question_options: {
+        Row: {
+          body: string;
+          id: string;
+          label: string;
+          question_id: string;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          id?: string;
+          label: string;
+          question_id: string;
+          sort_order?: number;
+        };
+        Update: {
+          body?: string;
+          id?: string;
+          label?: string;
+          question_id?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_options_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      question_topics: {
+        Row: {
+          classified_by: Database["public"]["Enums"]["classification_source"];
+          is_primary: boolean;
+          question_id: string;
+          score: number | null;
+          topic_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          classified_by: Database["public"]["Enums"]["classification_source"];
+          is_primary?: boolean;
+          question_id: string;
+          score?: number | null;
+          topic_id: string;
+        };
+        Update: {
+          classified_by?: Database["public"]["Enums"]["classification_source"];
+          is_primary?: boolean;
+          question_id?: string;
+          score?: number | null;
+          topic_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_topics_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "question_topics_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      question_track_map: {
+        Row: {
+          difficulty: number;
+          difficulty_source: Database["public"]["Enums"]["difficulty_source"];
+          question_id: string;
+          track_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          difficulty: number;
+          difficulty_source: Database["public"]["Enums"]["difficulty_source"];
+          question_id: string;
+          track_id: string;
+        };
+        Update: {
+          difficulty?: number;
+          difficulty_source?: Database["public"]["Enums"]["difficulty_source"];
+          question_id?: string;
+          track_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_track_map_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "question_track_map_track_id_fkey";
+            columns: ["track_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_tracks";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      questions: {
+        Row: {
+          code: string;
+          content_hash: string;
+          created_at: string;
+          created_by: string | null;
+          generation_record: Json | null;
+          id: string;
+          official_exam_ref: Json | null;
+          origin: Database["public"]["Enums"]["content_origin"];
+          rights_status: Database["public"]["Enums"]["rights_status"];
+          source_id: string | null;
+          stem: string;
+          type: Database["public"]["Enums"]["question_type"];
+          updated_at: string;
+          version: number;
+          workflow_state: Database["public"]["Enums"]["workflow_state"];
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          content_hash: string;
+          created_at?: string;
+          created_by?: string | null;
+          generation_record?: Json | null;
+          id?: string;
+          official_exam_ref?: Json | null;
+          origin: Database["public"]["Enums"]["content_origin"];
+          rights_status?: Database["public"]["Enums"]["rights_status"];
+          source_id?: string | null;
+          stem: string;
+          type: Database["public"]["Enums"]["question_type"];
+          updated_at?: string;
+          version?: number;
+          workflow_state?: Database["public"]["Enums"]["workflow_state"];
+        };
+        Update: {
+          code?: string;
+          content_hash?: string;
+          created_at?: string;
+          created_by?: string | null;
+          generation_record?: Json | null;
+          id?: string;
+          official_exam_ref?: Json | null;
+          origin?: Database["public"]["Enums"]["content_origin"];
+          rights_status?: Database["public"]["Enums"]["rights_status"];
+          source_id?: string | null;
+          stem?: string;
+          type?: Database["public"]["Enums"]["question_type"];
+          updated_at?: string;
+          version?: number;
+          workflow_state?: Database["public"]["Enums"]["workflow_state"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "questions_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "sources";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -745,7 +999,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      ingest_question: { Args: { payload: Json }; Returns: string };
     };
     Enums: {
       app_role:
@@ -756,6 +1010,13 @@ export type Database = {
         | "rights_manager"
         | "content_admin"
         | "super_admin";
+      classification_source: "author" | "engine" | "reviewer";
+      content_origin:
+        "official_exam" | "licensed" | "owner_authored" | "ai_generated" | "synthetic_fixture";
+      difficulty_source: "heuristic" | "authored" | "calibrated";
+      question_type:
+        "mcq_single" | "mcq_multi" | "numerical" | "integer" | "assertion_reason" | "subjective";
+      rights_status: "pending" | "cleared" | "expired" | "withdrawn";
       source_kind:
         | "official_syllabus"
         | "official_bulletin"
@@ -765,6 +1026,20 @@ export type Database = {
         | "owner"
         | "model";
       syllabus_status: "draft" | "confirmed" | "superseded" | "retired";
+      verification_status: "verified" | "consistent_with_key" | "unverified" | "key_mismatch";
+      workflow_state:
+        | "draft"
+        | "submitted"
+        | "validating"
+        | "validation_failed"
+        | "in_review"
+        | "changes_requested"
+        | "reviewed"
+        | "approved"
+        | "published"
+        | "reopened"
+        | "retired"
+        | "rejected";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -885,6 +1160,24 @@ export const Constants = {
         "content_admin",
         "super_admin",
       ],
+      classification_source: ["author", "engine", "reviewer"],
+      content_origin: [
+        "official_exam",
+        "licensed",
+        "owner_authored",
+        "ai_generated",
+        "synthetic_fixture",
+      ],
+      difficulty_source: ["heuristic", "authored", "calibrated"],
+      question_type: [
+        "mcq_single",
+        "mcq_multi",
+        "numerical",
+        "integer",
+        "assertion_reason",
+        "subjective",
+      ],
+      rights_status: ["pending", "cleared", "expired", "withdrawn"],
       source_kind: [
         "official_syllabus",
         "official_bulletin",
@@ -895,6 +1188,21 @@ export const Constants = {
         "model",
       ],
       syllabus_status: ["draft", "confirmed", "superseded", "retired"],
+      verification_status: ["verified", "consistent_with_key", "unverified", "key_mismatch"],
+      workflow_state: [
+        "draft",
+        "submitted",
+        "validating",
+        "validation_failed",
+        "in_review",
+        "changes_requested",
+        "reviewed",
+        "approved",
+        "published",
+        "reopened",
+        "retired",
+        "rejected",
+      ],
     },
   },
 } as const;

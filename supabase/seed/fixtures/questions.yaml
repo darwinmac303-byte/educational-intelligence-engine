@@ -1,0 +1,472 @@
+# SYNTHETIC FIXTURE QUESTIONS: non-production seed data (CLAUDE.md §4).
+#
+# Written by an AI assistant on 2026-12-02 so the platform and engine can be
+# built and tested locally. They are NOT reviewed, NOT official exam
+# questions, and can never be published (the database blocks it). Every
+# answer with a `solution` is recomputed by the engine when the seed is
+# built, and the build fails if a key disagrees with the computation.
+# Items with no `solution` are conceptual: their keys are recorded as
+# `unverified` and must be checked by a human reviewer before any real use.
+#
+# Track mappings are explicit per track (CLAUDE.md §5.4). JEE Advanced has no
+# syllabus loaded yet, so nothing maps to it.
+generated_by: "AI assistant (Claude), EIE local development fixtures"
+generated_on: "2026-12-02"
+questions:
+  # ---------------------------------------------------------------- Physics
+  - code: fx-phy-kin-01
+    type: numerical
+    stem: "A ball is projected from level ground with a speed of 20 m/s at 30° above the horizontal. Taking g = 10 m/s², find its horizontal range in metres."
+    key: { type: numerical, value: 34.64, unit: m, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { u: 20, theta: 30, g: 10 }
+      steps:
+        - { name: R, expr: "u^2 * sin(rad(2*theta)) / g", unit: m, explanation: "Range R = u² sin 2θ / g." }
+      answer: R
+    explanation: "R = u² sin 2θ / g = 400 × sin 60° / 10 ≈ 34.64 m."
+    tracks: { CBSE: cbse-phy-11-c03-t02, JEE_MAIN: jm-phy-u02-c1-t02, NEET_UG: neet-phy-u02-c1-t01 }
+
+  - code: fx-phy-kin-02
+    type: mcq_single
+    stem: "A car starts from rest and accelerates uniformly to 72 km/h in 10 s. How far does it travel in this time?"
+    options: { A: "50 m", B: "100 m", C: "200 m", D: "360 m" }
+    key: { type: mcq_single, correct: B }
+    solution:
+      parameters: { v_kmh: 72, t: 10 }
+      steps:
+        - { name: v, expr: "v_kmh * 1000 / 3600", unit: m/s }
+        - { name: a, expr: "v / t", unit: m/s^2 }
+        - { name: s, expr: "a t^2 / 2", unit: m, explanation: "s = ½at² from rest." }
+      answer: s
+      optionValues: { A: 50, B: 100, C: 200, D: 360 }
+    explanation: "72 km/h = 20 m/s, so a = 2 m/s² and s = ½ × 2 × 10² = 100 m."
+    tracks: { CBSE: cbse-phy-11-c02-t01, JEE_MAIN: jm-phy-u02-c1-t01, NEET_UG: neet-phy-u02-c1-t01 }
+
+  - code: fx-phy-lom-01
+    type: mcq_single
+    stem: "Blocks of mass 2 kg and 3 kg are in contact on a frictionless horizontal surface. A horizontal force of 10 N pushes the 2 kg block, which pushes the 3 kg block. What is the contact force between the blocks?"
+    options: { A: "4 N", B: "6 N", C: "10 N", D: "2 N" }
+    key: { type: mcq_single, correct: B }
+    solution:
+      parameters: { F: 10, m1: 2, m2: 3 }
+      steps:
+        - { name: a, expr: "F / (m1 + m2)", unit: m/s^2 }
+        - { name: N, expr: "m2 a", unit: N, explanation: "Only the contact force accelerates the 3 kg block." }
+      answer: N
+      optionValues: { A: 4, B: 6, C: 10, D: 2 }
+    explanation: "a = 10/5 = 2 m/s²; the contact force accelerates the 3 kg block: 3 × 2 = 6 N."
+    tracks: { CBSE: cbse-phy-11-c04-t01, JEE_MAIN: jm-phy-u03-c1-t01, NEET_UG: neet-phy-u03-c1-t01 }
+
+  - code: fx-phy-lom-02
+    type: numerical
+    stem: "A 5 kg block on a horizontal floor is pulled by a horizontal force of 20 N. The coefficient of kinetic friction is 0.2 and g = 10 m/s². Find the acceleration of the block in m/s²."
+    key: { type: numerical, value: 2, unit: m/s^2, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { F: 20, m: 5, mu: 0.2, g: 10 }
+      steps:
+        - { name: f, expr: "mu m g", unit: N, explanation: "Kinetic friction." }
+        - { name: a, expr: "(F - f) / m", unit: m/s^2 }
+      answer: a
+    explanation: "Friction = 0.2 × 5 × 10 = 10 N, so a = (20 − 10)/5 = 2 m/s²."
+    tracks: { CBSE: cbse-phy-11-c04-t03, JEE_MAIN: jm-phy-u03-c1-t02, NEET_UG: neet-phy-u03-c1-t02 }
+
+  - code: fx-phy-wep-01
+    type: integer
+    stem: "How much work, in joules, is needed to increase the speed of a 2 kg body from 3 m/s to 5 m/s?"
+    key: { type: integer, value: 16 }
+    solution:
+      parameters: { m: 2, u: 3, v: 5 }
+      steps:
+        - { name: W, expr: "m (v^2 - u^2) / 2", unit: J, explanation: "Work–energy theorem." }
+      answer: W
+    explanation: "W = ½m(v² − u²) = ½ × 2 × (25 − 9) = 16 J."
+    tracks: { CBSE: cbse-phy-11-c05-t01, JEE_MAIN: jm-phy-u04-c1-t01, NEET_UG: neet-phy-u04-c1-t01 }
+
+  - code: fx-phy-wep-02
+    type: numerical
+    stem: "A spring of spring constant 200 N/m is compressed by 10 cm. Find the elastic potential energy stored, in joules."
+    key: { type: numerical, value: 1, unit: J, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { k: 200, x: 0.1 }
+      steps:
+        - { name: U, expr: "k x^2 / 2", unit: J }
+      answer: U
+    explanation: "U = ½kx² = ½ × 200 × 0.1² = 1 J."
+    tracks: { CBSE: cbse-phy-11-c05-t02, JEE_MAIN: jm-phy-u04-c1-t02, NEET_UG: neet-phy-u04-c1-t02 }
+
+  - code: fx-phy-grav-01
+    type: numerical
+    stem: "A planet has mass 6 × 10^24 kg and radius 6.4 × 10^6 m. Taking G = 6.67 × 10^-11 N m² kg^-2, find the escape speed from its surface in km/s."
+    key: { type: numerical, value: 11.18, unit: km/s, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { M: 6e24, R: 6.4e6, G: 6.67e-11 }
+      steps:
+        - { name: v, expr: "sqrt(2 G M / R)", unit: m/s }
+        - { name: v_kms, expr: "v / 1000", unit: km/s }
+      answer: v_kms
+    explanation: "v = √(2GM/R) ≈ 1.118 × 10⁴ m/s ≈ 11.18 km/s."
+    tracks: { CBSE: cbse-phy-11-c07-t02, JEE_MAIN: jm-phy-u06-c1-t01, NEET_UG: neet-phy-u06-c1-t02 }
+
+  - code: fx-phy-cur-01
+    type: numerical
+    stem: "Resistors of 6 Ω and 3 Ω are connected in parallel, and the combination is connected in series with a 4 Ω resistor across an ideal 12 V battery. Find the current drawn from the battery in amperes."
+    key: { type: numerical, value: 2, unit: A, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { R1: 6, R2: 3, R3: 4, V: 12 }
+      steps:
+        - { name: Rp, expr: "R1 R2 / (R1 + R2)", unit: ohm }
+        - { name: I, expr: "V / (Rp + R3)", unit: A }
+      answer: I
+    explanation: "The parallel pair is 2 Ω, the total is 6 Ω, so I = 12/6 = 2 A."
+    tracks: { CBSE: cbse-phy-12-c03-t01, JEE_MAIN: jm-phy-u12-c1-t01, NEET_UG: neet-phy-u12-c1-t02 }
+
+  - code: fx-phy-cur-02
+    type: mcq_single
+    stem: "A cell of emf 2 V and internal resistance 0.5 Ω is connected to an external resistor of 3.5 Ω. What is the potential difference across the terminals of the cell?"
+    options: { A: "2.0 V", B: "1.75 V", C: "1.5 V", D: "0.25 V" }
+    key: { type: mcq_single, correct: B }
+    solution:
+      parameters: { E: 2, r: 0.5, R: 3.5 }
+      steps:
+        - { name: I, expr: "E / (R + r)", unit: A }
+        - { name: V, expr: "E - I r", unit: V }
+      answer: V
+      optionValues: { A: 2.0, B: 1.75, C: 1.5, D: 0.25 }
+    explanation: "I = 2/4 = 0.5 A, so V = 2 − 0.5 × 0.5 = 1.75 V."
+    tracks: { CBSE: cbse-phy-12-c03-t01, JEE_MAIN: jm-phy-u12-c1-t02, NEET_UG: neet-phy-u12-c1-t03 }
+
+  - code: fx-phy-es-01
+    type: numerical
+    stem: "Two point charges of +2 μC and +3 μC are 0.3 m apart in vacuum. Taking 1/(4πε₀) = 9 × 10^9 N m² C^-2, find the magnitude of the force between them in newtons."
+    key: { type: numerical, value: 0.6, unit: N, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { k: 9e9, q1: 2e-6, q2: 3e-6, r: 0.3 }
+      steps:
+        - { name: F, expr: "k q1 q2 / r^2", unit: N, explanation: "Coulomb's law." }
+      answer: F
+    explanation: "F = 9 × 10⁹ × 6 × 10⁻¹² / 0.09 = 0.6 N."
+    tracks: { CBSE: cbse-phy-12-c01-t01, JEE_MAIN: jm-phy-u11-c1-t01, NEET_UG: neet-phy-u11-c1-t01 }
+
+  - code: fx-phy-es-02
+    type: integer
+    stem: "A 4 μF capacitor is charged to 50 V. Find the energy stored in it, in millijoules."
+    key: { type: integer, value: 5 }
+    solution:
+      parameters: { C: 4e-6, V: 50 }
+      steps:
+        - { name: U, expr: "C V^2 / 2", unit: J }
+        - { name: U_mJ, expr: "U * 1000", unit: mJ }
+      answer: U_mJ
+    explanation: "U = ½CV² = ½ × 4 × 10⁻⁶ × 2500 = 5 × 10⁻³ J = 5 mJ."
+    tracks: { CBSE: cbse-phy-12-c02-t02, JEE_MAIN: jm-phy-u11-c1-t05, NEET_UG: neet-phy-u11-c1-t05 }
+
+  - code: fx-phy-opt-01
+    type: numerical
+    stem: "An object is placed 30 cm in front of a thin convex lens of focal length 20 cm. Find the distance of the image from the lens in centimetres."
+    key: { type: numerical, value: 60, unit: cm, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { f: 20, u: -30 }
+      steps:
+        - { name: v, expr: "1 / (1/f + 1/u)", unit: cm, explanation: "Lens formula 1/v − 1/u = 1/f (Cartesian signs)." }
+      answer: v
+    explanation: "1/v = 1/20 − 1/30 = 1/60, so the real image is 60 cm behind the lens."
+    tracks: { CBSE: cbse-phy-12-c09-t01, JEE_MAIN: jm-phy-u16-c1-t01, NEET_UG: neet-phy-u16-c1-t01 }
+
+  - code: fx-phy-th-01
+    type: integer
+    stem: "A gas absorbs 500 J of heat and does 200 J of work on its surroundings. Find the change in its internal energy, in joules."
+    key: { type: integer, value: 300 }
+    solution:
+      parameters: { Q: 500, W: 200 }
+      steps:
+        - { name: dU, expr: "Q - W", unit: J, explanation: "First law: ΔU = Q − W (W done by the gas)." }
+      answer: dU
+    explanation: "ΔU = Q − W = 500 − 200 = 300 J."
+    tracks: { CBSE: cbse-phy-11-c11-t01, JEE_MAIN: jm-phy-u08-c1-t01, NEET_UG: neet-phy-u08-c1-t01 }
+
+  - code: fx-phy-osc-01
+    type: numerical
+    stem: "Find the time period, in seconds, of a simple pendulum of length 1 m where g = 9.8 m/s²."
+    key: { type: numerical, value: 2.007, unit: s, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { L: 1, g: 9.8 }
+      steps:
+        - { name: T, expr: "2 pi sqrt(L / g)", unit: s }
+      answer: T
+    explanation: "T = 2π√(L/g) = 2π√(1/9.8) ≈ 2.007 s."
+    tracks: { CBSE: cbse-phy-11-c13-t02, JEE_MAIN: jm-phy-u10-c1-t01, NEET_UG: neet-phy-u10-c1-t02 }
+
+  # -------------------------------------------------------------- Chemistry
+  - code: fx-che-mole-01
+    type: numerical
+    stem: "How many moles of carbon dioxide are present in 4.4 g of CO₂? (Molar mass of CO₂ = 44 g/mol)"
+    key: { type: numerical, value: 0.1, unit: mol, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { m: 4.4, M: 44 }
+      steps:
+        - { name: n, expr: "m / M", unit: mol }
+      answer: n
+    explanation: "n = 4.4 / 44 = 0.1 mol."
+    tracks: { CBSE: cbse-che-11-u01-c1-t01, JEE_MAIN: jm-che-u01-c1-t01, NEET_UG: neet-che-u01-c1-t01 }
+
+  - code: fx-che-sol-01
+    type: numerical
+    stem: "4 g of NaOH (molar mass 40 g/mol) is dissolved in water and the solution is made up to 250 mL. Find its molarity."
+    key: { type: numerical, value: 0.4, unit: M, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { m: 4, M: 40, V_mL: 250 }
+      steps:
+        - { name: n, expr: "m / M", unit: mol }
+        - { name: c, expr: "n / (V_mL / 1000)", unit: M }
+      answer: c
+    explanation: "0.1 mol in 0.25 L gives 0.4 mol/L."
+    tracks: { CBSE: cbse-che-12-u01-c1-t01, JEE_MAIN: jm-che-u05-c1-t01, NEET_UG: neet-che-u05-c1-t01 }
+
+  - code: fx-che-eq-01
+    type: integer
+    stem: "What is the pH of a 0.001 M solution of HCl at 25 °C? Assume complete dissociation."
+    key: { type: integer, value: 3 }
+    solution:
+      parameters: { c: 0.001 }
+      steps:
+        - { name: pH, expr: "-log(c)" }
+      answer: pH
+    explanation: "[H⁺] = 10⁻³ M, so pH = 3."
+    tracks: { CBSE: cbse-che-11-u06-c1-t01, JEE_MAIN: jm-che-u06-c1-t04, NEET_UG: neet-che-u06-c1-t04 }
+
+  - code: fx-che-eq-02
+    type: integer
+    stem: "What is the pH of a 0.01 M solution of NaOH at 25 °C (Kw = 1 × 10^-14)? Assume complete dissociation."
+    key: { type: integer, value: 12 }
+    solution:
+      parameters: { c: 0.01, pKw: 14 }
+      steps:
+        - { name: pOH, expr: "-log(c)" }
+        - { name: pH, expr: "pKw - pOH" }
+      answer: pH
+    explanation: "pOH = 2, so pH = 14 − 2 = 12."
+    tracks: { CBSE: cbse-che-11-u06-c1-t01, JEE_MAIN: jm-che-u06-c1-t04, NEET_UG: neet-che-u06-c1-t04 }
+
+  - code: fx-che-kin-01
+    type: numerical
+    stem: "A first-order reaction has a rate constant of 0.0693 min^-1. Find its half-life in minutes."
+    key: { type: numerical, value: 10, unit: min, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { k: 0.0693 }
+      steps:
+        - { name: t_half, expr: "ln(2) / k", unit: min }
+      answer: t_half
+    explanation: "t½ = ln 2 / k = 0.693 / 0.0693 ≈ 10 min."
+    tracks: { CBSE: cbse-che-12-u03-c1-t01, JEE_MAIN: jm-che-u08-c1-t01, NEET_UG: neet-che-u08-c1-t02 }
+
+  - code: fx-che-th-01
+    type: numerical
+    stem: "For a reaction, ΔH = −40 kJ/mol and ΔS = −100 J mol^-1 K^-1. Find ΔG at 300 K in kJ/mol."
+    key: { type: numerical, value: -10, unit: kJ/mol, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { dH: -40, dS: -0.1, T: 300 }
+      steps:
+        - { name: dG, expr: "dH - T dS", unit: kJ/mol, explanation: "ΔG = ΔH − TΔS, with ΔS in kJ." }
+      answer: dG
+    explanation: "ΔG = −40 − 300 × (−0.100) = −10 kJ/mol."
+    tracks: { CBSE: cbse-che-11-u05-c1-t01, JEE_MAIN: jm-che-u04-c1-t03, NEET_UG: neet-che-u04-c1-t04 }
+
+  - code: fx-che-elec-01
+    type: numerical
+    stem: "Given E°(Cu²⁺/Cu) = +0.34 V and E°(Zn²⁺/Zn) = −0.76 V, find the standard emf of the Daniell cell in volts."
+    key: { type: numerical, value: 1.1, unit: V, tolerance: { rel: 0.01 } }
+    solution:
+      parameters: { Ec: 0.34, Ea: -0.76 }
+      steps:
+        - { name: E, expr: "Ec - Ea", unit: V, explanation: "E°cell = E°cathode − E°anode." }
+      answer: E
+    explanation: "E° = 0.34 − (−0.76) = 1.10 V."
+    tracks: { CBSE: cbse-che-12-u02-c1-t01, JEE_MAIN: jm-che-u07-c1-t03, NEET_UG: neet-che-u07-c1-t03 }
+
+  # ------------------------------------------------------------ Mathematics
+  - code: fx-mat-quad-01
+    type: mcq_single
+    stem: "If α and β are the roots of x² − 5x + 6 = 0, what is α² + β²?"
+    options: { A: "13", B: "25", C: "37", D: "1" }
+    key: { type: mcq_single, correct: A }
+    solution:
+      parameters: { b: -5, c: 6 }
+      steps:
+        - { name: s, expr: "-b", explanation: "Sum of roots." }
+        - { name: p, expr: "c", explanation: "Product of roots." }
+        - { name: q, expr: "s^2 - 2 p" }
+      answer: q
+      optionValues: { A: 13, B: 25, C: 37, D: 1 }
+    explanation: "α + β = 5 and αβ = 6, so α² + β² = 25 − 12 = 13."
+    tracks: { CBSE: cbse-mat-11-u02-c01-t01, JEE_MAIN: jm-mat-u02-c1-t01 }
+
+  - code: fx-mat-seq-01
+    type: integer
+    stem: "Find the sum of the first 20 terms of the arithmetic progression 3, 7, 11, …"
+    key: { type: integer, value: 820 }
+    solution:
+      parameters: { a: 3, d: 4, n: 20 }
+      steps:
+        - { name: S, expr: "n (2a + (n - 1) d) / 2" }
+      answer: S
+    explanation: "S = 20/2 × (6 + 19 × 4) = 10 × 82 = 820."
+    tracks: { CBSE: cbse-mat-11-u02-c05-t01, JEE_MAIN: jm-mat-u06-c1-t01 }
+
+  - code: fx-mat-seq-02
+    type: numerical
+    stem: "Find the sum to infinity of the geometric progression 6, 3, 3/2, …"
+    key: { type: numerical, value: 12, tolerance: { rel: 0.001 } }
+    solution:
+      parameters: { a: 6, r: 0.5 }
+      steps:
+        - { name: S, expr: "a / (1 - r)" }
+      answer: S
+    explanation: "S∞ = a/(1 − r) = 6/0.5 = 12."
+    tracks: { CBSE: cbse-mat-11-u02-c05-t01, JEE_MAIN: jm-mat-u06-c1-t01 }
+
+  - code: fx-mat-pc-01
+    type: integer
+    stem: "In how many ways can a committee of 3 be chosen from 7 people?"
+    key: { type: integer, value: 35 }
+    solution:
+      parameters: { n: 7, r: 3 }
+      steps:
+        - { name: C, expr: "n (n - 1) (n - 2) / (3 * 2 * 1)", explanation: "⁷C₃ = 7·6·5 / 3!" }
+      answer: C
+    explanation: "⁷C₃ = (7 × 6 × 5)/(3 × 2 × 1) = 35."
+    tracks: { CBSE: cbse-mat-11-u02-c03-t01, JEE_MAIN: jm-mat-u04-c1-t01 }
+
+  - code: fx-mat-bin-01
+    type: integer
+    stem: "Find the coefficient of x² in the expansion of (1 + 2x)^5."
+    key: { type: integer, value: 40 }
+    solution:
+      parameters: { n: 5, a: 2 }
+      steps:
+        - { name: C52, expr: "n (n - 1) / 2" }
+        - { name: coeff, expr: "C52 a^2" }
+      answer: coeff
+    explanation: "⁵C₂ × 2² = 10 × 4 = 40."
+    tracks: { CBSE: cbse-mat-11-u02-c04-t01, JEE_MAIN: jm-mat-u05-c1-t01 }
+
+  - code: fx-mat-prob-01
+    type: mcq_single
+    stem: "Two fair dice are thrown. What is the probability that the sum of the numbers shown is 7?"
+    options: { A: "1/6", B: "1/12", C: "5/36", D: "7/36" }
+    key: { type: mcq_single, correct: A }
+    solution:
+      parameters: { favourable: 6, total: 36 }
+      steps:
+        - { name: P, expr: "favourable / total", explanation: "(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)." }
+      answer: P
+      optionValues: { A: 0.1666667, B: 0.0833333, C: 0.1388889, D: 0.1944444 }
+    explanation: "6 of the 36 equally likely outcomes give 7, so P = 1/6."
+    tracks: { CBSE: cbse-mat-11-u05-c02-t01, JEE_MAIN: jm-mat-u13-c1-t01 }
+
+  - code: fx-mat-int-01
+    type: numerical
+    stem: "Evaluate the definite integral of (3x² + 2x) with respect to x from x = 0 to x = 1."
+    key: { type: numerical, value: 2, tolerance: { rel: 0.001 } }
+    solution:
+      parameters: { a: 0, b: 1 }
+      steps:
+        - { name: F_b, expr: "b^3 + b^2", explanation: "Antiderivative x³ + x²." }
+        - { name: F_a, expr: "a^3 + a^2" }
+        - { name: I, expr: "F_b - F_a" }
+      answer: I
+    explanation: "[x³ + x²] from 0 to 1 = 2."
+    tracks: { CBSE: cbse-mat-12-u03-c03-t03, JEE_MAIN: jm-mat-u08-c1-t03 }
+
+  - code: fx-mat-det-01
+    type: integer
+    stem: "Find the determinant of the matrix [[2, 3], [1, 4]]."
+    key: { type: integer, value: 5 }
+    solution:
+      parameters: { a: 2, b: 3, c: 1, d: 4 }
+      steps:
+        - { name: D, expr: "a d - b c" }
+      answer: D
+    explanation: "2 × 4 − 3 × 1 = 5."
+    tracks: { CBSE: cbse-mat-12-u02-c02-t01, JEE_MAIN: jm-mat-u03-c1-t01 }
+
+  - code: fx-mat-line-01
+    type: numerical
+    stem: "Find the perpendicular distance of the point (3, 4) from the line 3x + 4y − 5 = 0."
+    key: { type: numerical, value: 4, tolerance: { rel: 0.001 } }
+    solution:
+      parameters: { A: 3, B: 4, C: -5, x0: 3, y0: 4 }
+      steps:
+        - { name: d, expr: "abs(A x0 + B y0 + C) / sqrt(A^2 + B^2)" }
+      answer: d
+    explanation: "|9 + 16 − 5| / 5 = 4."
+    tracks: { CBSE: cbse-mat-11-u03-c01-t01, JEE_MAIN: jm-mat-u10-c1-t02 }
+
+  # ---------------------------------------------------------------- Biology
+  - code: fx-bio-gen-01
+    type: mcq_single
+    stem: "In a monohybrid cross Tt × Tt, where T (tall) is completely dominant over t (dwarf), what fraction of the offspring is expected to be tall?"
+    options: { A: "1/4", B: "1/2", C: "3/4", D: "1" }
+    key: { type: mcq_single, correct: C }
+    solution:
+      parameters: { p_tt: 0.25 }
+      steps:
+        - { name: p_tall, expr: "1 - p_tt", explanation: "Only tt (probability ½ × ½) is dwarf." }
+      answer: p_tall
+      optionValues: { A: 0.25, B: 0.5, C: 0.75, D: 1 }
+    explanation: "Genotypes TT : Tt : tt = 1 : 2 : 1, so 3/4 are tall."
+    tracks: { CBSE: cbse-bio-12-c04-t01, NEET_UG: neet-bio-u07-c1-t01 }
+
+  - code: fx-bio-gen-02
+    type: numerical
+    stem: "In a dihybrid cross AaBb × AaBb with independent assortment, what is the probability that an offspring has the genotype aabb? Give the answer as a decimal."
+    key: { type: numerical, value: 0.0625, tolerance: { abs: 0.001 } }
+    solution:
+      parameters: { p_aa: 0.25, p_bb: 0.25 }
+      steps:
+        - { name: p, expr: "p_aa p_bb", explanation: "Independent genes multiply." }
+      answer: p
+    explanation: "P(aa) × P(bb) = ¼ × ¼ = 1/16 = 0.0625."
+    tracks: { CBSE: cbse-bio-12-c04-t01, NEET_UG: neet-bio-u07-c1-t01 }
+
+  - code: fx-bio-mol-01
+    type: integer
+    stem: "A double-stranded DNA molecule contains 30% adenine. What percentage of its bases is guanine?"
+    key: { type: integer, value: 20 }
+    solution:
+      parameters: { A: 30 }
+      steps:
+        - { name: T, expr: "A", explanation: "Chargaff's rule: A = T." }
+        - { name: G, expr: "(100 - A - T) / 2", explanation: "G = C share the rest." }
+      answer: G
+    explanation: "A = T = 30%, leaving 40% for G + C, so G = 20%."
+    tracks: { CBSE: cbse-bio-12-c05-t01, NEET_UG: neet-bio-u07-c1-t02 }
+
+  - code: fx-bio-resp-01
+    type: mcq_single
+    stem: "What is the net gain of ATP from glycolysis for one molecule of glucose, counting only ATP made by substrate-level phosphorylation?"
+    options: { A: "2", B: "4", C: "36", D: "38" }
+    key: { type: mcq_single, correct: A }
+    solution:
+      parameters: { made: 4, used: 2 }
+      steps:
+        - { name: net, expr: "made - used", explanation: "4 ATP formed, 2 ATP consumed in the preparatory phase." }
+      answer: net
+      optionValues: { A: 2, B: 4, C: 36, D: 38 }
+    explanation: "Glycolysis forms 4 ATP and uses 2, a net gain of 2 ATP."
+    tracks: { CBSE: cbse-bio-11-c12-t01, NEET_UG: neet-bio-u04-c1-t03 }
+
+  - code: fx-bio-photo-01
+    type: mcq_single
+    stem: "Where in the chloroplast do the reactions of the Calvin cycle take place?"
+    options: { A: "Thylakoid membrane", B: "Stroma", C: "Thylakoid lumen", D: "Outer membrane" }
+    key: { type: mcq_single, correct: B }
+    explanation: "The Calvin cycle (carbon fixation) takes place in the stroma."
+    tracks: { CBSE: cbse-bio-11-c11-t01, NEET_UG: neet-bio-u04-c1-t01 }
+
+  - code: fx-bio-cell-01
+    type: mcq_single
+    stem: "In which stage of mitosis do sister chromatids separate and move towards opposite poles?"
+    options: { A: "Prophase", B: "Metaphase", C: "Anaphase", D: "Telophase" }
+    key: { type: mcq_single, correct: C }
+    explanation: "Centromeres split in anaphase and the chromatids move to opposite poles."
+    tracks: { CBSE: cbse-bio-11-c10-t01, NEET_UG: neet-bio-u03-c1-t03 }

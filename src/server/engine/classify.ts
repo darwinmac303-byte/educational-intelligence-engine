@@ -7,6 +7,8 @@
  * approved (docs/AI_ARCHITECTURE.md §2).
  */
 
+import { expandQuery } from "./lexicon.ts";
+
 export type SyllabusEntry = {
   readonly subjectCode: string;
   readonly chapterCode: string;
@@ -32,7 +34,8 @@ const STOPWORDS = new Set(
     "a an and are as at be by for from has have in is it its of on or that the this to was were will with " +
     "which what when where who whose how find calculate determine value given if then than its their there " +
     "these those into such use using also can may one two three only per each its about between under over " +
-    "show prove let ii iii iv unit chapter topics topic"
+    "show prove let ii iii iv unit chapter topics topic number write word answer give following correct " +
+    "statement true false option options take"
   ).split(" "),
 );
 
@@ -53,13 +56,18 @@ export function stem(word: string): string {
   return word;
 }
 
+/** Light stemming, then truncation to 7 characters ("projected"/"projectile" → "project"). */
+export function normaliseTerm(word: string): string {
+  return stem(word).slice(0, 7);
+}
+
 export function tokenize(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, " ")
     .split(/[\s-]+/)
     .filter((w) => w.length > 1 && !STOPWORDS.has(w) && !/^\d+$/.test(w))
-    .map(stem);
+    .map(normaliseTerm);
 }
 
 type Doc = { entry: SyllabusEntry; tf: Map<string, number>; length: number };
@@ -106,7 +114,7 @@ export function classify(
   const k1 = 1.2;
   const b = 0.75;
   const n = index.docs.length;
-  const query = [...new Set(tokenize(text))];
+  const query = [...new Set(tokenize(expandQuery(text)))];
 
   const scored = index.docs
     .filter((d) => !opts.subjectCode || d.entry.subjectCode === opts.subjectCode)
@@ -141,7 +149,10 @@ export function classify(
   }));
 
   const top = ranked[0];
-  if (!top || top.score < (opts.minScore ?? 3)) return { status: "abstained", candidates };
+  // One shared word is not evidence: require two distinct matching terms.
+  if (!top || top.score < (opts.minScore ?? 3) || top.matched.length < 2) {
+    return { status: "abstained", candidates };
+  }
   const second = ranked[1];
   if (second && top.score < second.score * (opts.minMargin ?? 1.15))
     return { status: "ambiguous", candidates };

@@ -459,3 +459,31 @@ under units by class; JEE (Main) and NEET list units only, with no class.
 **Consequences:** Cross-track sharing of chapters (for question reuse) is
 a later curation step. Adding a board or track needs rows, not code.
 
+
+## ADR-022 — Intelligence Engine core: computation first, model optional
+**Status:** Proposed (2026-12-02, Phase 1 milestone M3).
+**Context:** The owner asked for a real engine, not an LLM wrapper, and the
+₹0 constraint means no paid model is connected.
+**Decision:**
+1. `src/server/engine/` is a separate module with one entry point
+   (`index.ts`). It has no database handle and imports nothing from the
+   platform; the platform calls it through `createEngine()`.
+2. Answers are checked by computation: a safe expression parser (no
+   `eval`), SI units with dimension checks, tolerances, integer rounding,
+   and symbolic equivalence by evaluation at random points.
+3. Questions may carry an executable reference solution (parameters and
+   named steps). The engine recomputes the answer, and intake rejects a key
+   that disagrees (`key_mismatch`).
+4. Syllabus classification is BM25 over the official topic text plus a
+   curated concept lexicon; it abstains or reports ambiguity rather than
+   guess. Difficulty starts as a labelled heuristic and is replaced by a
+   Rasch calibration once real responses exist.
+5. A model provider is an interface (`SolverProvider`). The default is
+   `NullProvider`; anything a provider returns is verified against the key
+   and labelled `unverified` when it cannot be.
+6. Synthetic fixture questions (origin `synthetic_fixture`) exist for
+   local development only; the database prevents publishing them.
+**Consequences:** No new dependencies. Questions without a reference
+solution stay `unverified` until a reviewer checks them. Classification
+quality is limited by lexical matching until an embedding model is
+approved.

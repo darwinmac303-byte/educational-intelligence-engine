@@ -25,11 +25,10 @@ export type Node =
   | { readonly kind: "call"; readonly fn: string; readonly args: readonly Node[] };
 
 export class ExprError extends Error {
-  constructor(
-    message: string,
-    public readonly position: number,
-  ) {
+  readonly position: number;
+  constructor(message: string, position: number) {
     super(message);
+    this.position = position;
     this.name = "ExprError";
   }
 }

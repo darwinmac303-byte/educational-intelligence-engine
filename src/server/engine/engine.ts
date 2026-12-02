@@ -3,18 +3,18 @@ import {
   type Classification,
   type ClassifyOptions,
   type SyllabusIndex,
-} from "./classify";
-import { estimateDifficulty, type DifficultyEstimate } from "./difficulty";
-import { NullProvider, type ProviderQuestion, type SolverProvider } from "./provider";
-import { solveWithReference } from "./solve";
+} from "./classify.ts";
+import { estimateDifficulty, type DifficultyEstimate } from "./difficulty.ts";
+import { NullProvider, type ProviderQuestion, type SolverProvider } from "./provider.ts";
+import { solveWithReference } from "./solve.ts";
 import type {
   AnswerKey,
   CandidateAnswer,
   ReferenceSolution,
   SolveResult,
   Verification,
-} from "./types";
-import { verifyAnswer } from "./verify";
+} from "./types.ts";
+import { verifyAnswer } from "./verify.ts";
 
 export type EngineQuestion = ProviderQuestion & {
   readonly key: AnswerKey | null;

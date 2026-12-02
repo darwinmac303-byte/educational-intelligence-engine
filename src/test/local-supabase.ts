@@ -62,3 +62,12 @@ export async function createSignedInUser(fullName?: string): Promise<TestUser> {
 export async function deleteUser(id: string): Promise<void> {
   await adminClient().auth.admin.deleteUser(id);
 }
+
+/** Grants a role to a test user (local stack only; service role bypasses RLS here by design). */
+export async function grantRole(
+  userId: string,
+  role: Database["public"]["Enums"]["app_role"],
+): Promise<void> {
+  const { error } = await adminClient().from("user_roles").insert({ user_id: userId, role });
+  if (error) throw new Error(`grantRole failed: ${error.message}`);
+}

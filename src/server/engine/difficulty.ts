@@ -1,4 +1,4 @@
-import type { QuestionType, ReferenceSolution } from "./types";
+import type { QuestionType, ReferenceSolution } from "./types.ts";
 
 /**
  * Difficulty on the 1–5 scale used by question_track_map.

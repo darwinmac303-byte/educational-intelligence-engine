@@ -3,7 +3,7 @@
  * engine exchange (docs/AI_ARCHITECTURE.md §2; owner directive 2026-12-02:
  * the platform talks to the engine only through defined interfaces).
  */
-import type { Tolerance } from "./numeric";
+import type { Tolerance } from "./numeric.ts";
 
 export type QuestionType =
   | "mcq_single"

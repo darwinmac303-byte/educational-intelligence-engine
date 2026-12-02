@@ -1,8 +1,8 @@
-import { evaluateNode } from "./expr/evaluate";
-import { ExprError, parse } from "./expr/parser";
-import { withinTolerance } from "./numeric";
-import type { AnswerKey, CandidateAnswer, ReferenceSolution, SolveResult } from "./types";
-import { verifyAnswer } from "./verify";
+import { evaluateNode } from "./expr/evaluate.ts";
+import { ExprError, parse } from "./expr/parser.ts";
+import { withinTolerance } from "./numeric.ts";
+import type { AnswerKey, CandidateAnswer, ReferenceSolution, SolveResult } from "./types.ts";
+import { verifyAnswer } from "./verify.ts";
 
 export class ReferenceSolutionError extends Error {
   constructor(message: string) {

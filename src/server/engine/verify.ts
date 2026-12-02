@@ -1,9 +1,9 @@
-import { ExprError, parse } from "./expr/parser";
-import { evaluate } from "./expr/evaluate";
-import { DEFAULT_TOLERANCE, roundHalfAwayFromZero, withinTolerance } from "./numeric";
-import { equivalent } from "./symbolic";
-import type { AnswerKey, CandidateAnswer, Verification } from "./types";
-import { parseQuantity, parseUnit, sameDimension } from "./units";
+import { ExprError, parse } from "./expr/parser.ts";
+import { evaluate } from "./expr/evaluate.ts";
+import { DEFAULT_TOLERANCE, roundHalfAwayFromZero, withinTolerance } from "./numeric.ts";
+import { equivalent } from "./symbolic.ts";
+import type { AnswerKey, CandidateAnswer, Verification } from "./types.ts";
+import { parseQuantity, parseUnit, sameDimension } from "./units.ts";
 
 const norm = (s: string) => s.trim().toUpperCase();
 

@@ -1,4 +1,4 @@
-import type { CandidateAnswer, QuestionType } from "./types";
+import type { CandidateAnswer, QuestionType } from "./types.ts";
 
 /**
  * A reasoning model behind the engine. The engine never trusts a provider's
@@ -43,7 +43,10 @@ export class NullProvider implements SolverProvider {
 /** Returns pre-set answers by question id. For tests and dry runs only. */
 export class ScriptedProvider implements SolverProvider {
   readonly id = "scripted";
-  constructor(private readonly answers: ReadonlyMap<string, CandidateAnswer>) {}
+  private readonly answers: ReadonlyMap<string, CandidateAnswer>;
+  constructor(answers: ReadonlyMap<string, CandidateAnswer>) {
+    this.answers = answers;
+  }
   async solve(q: ProviderQuestion): Promise<ProviderResult> {
     const answer = this.answers.get(q.id);
     return answer

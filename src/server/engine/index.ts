@@ -1,21 +1,22 @@
 // Public entry point of the EIE Intelligence Engine. The platform imports
 // only from here. The engine imports nothing from the platform modules.
-export { createEngine, type Engine, type EngineQuestion } from "./engine";
+export { createEngine, type Engine, type EngineQuestion } from "./engine.ts";
 export {
   buildIndex,
+  classify,
   type Classification,
   type SyllabusEntry,
   type SyllabusIndex,
-} from "./classify";
+} from "./classify.ts";
 export {
   calibrate,
   estimateDifficulty,
   expectedCorrectForLevel,
   levelFromLogit,
-} from "./difficulty";
-export { NullProvider, ScriptedProvider, type SolverProvider } from "./provider";
-export { runReferenceSolution, solveWithReference } from "./solve";
-export { verifyAnswer } from "./verify";
-export { equivalent } from "./symbolic";
-export { parseQuantity, parseUnit } from "./units";
-export type * from "./types";
+} from "./difficulty.ts";
+export { NullProvider, ScriptedProvider, type SolverProvider } from "./provider.ts";
+export { runReferenceSolution, solveWithReference } from "./solve.ts";
+export { verifyAnswer } from "./verify.ts";
+export { equivalent } from "./symbolic.ts";
+export { parseQuantity, parseUnit } from "./units.ts";
+export type * from "./types.ts";

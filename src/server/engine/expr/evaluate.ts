@@ -1,4 +1,4 @@
-import { ExprError, FUNCTIONS, parse, type Node } from "./parser";
+import { ExprError, FUNCTIONS, parse, type Node } from "./parser.ts";
 
 export type Scope = Readonly<Record<string, number>>;
 

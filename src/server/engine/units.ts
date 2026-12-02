@@ -1,4 +1,4 @@
-import { ExprError, parse, type Node } from "./expr/parser";
+import { ExprError, parse, type Node } from "./expr/parser.ts";
 
 /**
  * Units and dimensional analysis. A unit is a scale factor to SI plus a
