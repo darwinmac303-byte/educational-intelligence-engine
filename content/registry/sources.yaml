@@ -187,14 +187,24 @@ sources:
     licences:
       - code: eie-owner-authored-v1
         basis: owner_authored
-        status: draft
+        status: active
         licence_name: Owner-authored content
         licensor: EIE owner
         permitted_uses: [store, display, derive_questions, ai_retrieval, model_evaluation]
+        conditions:
+          - covers only content independently authored by the owner for EIE
+          - excludes any item that incorporates third-party copyrighted material
+          - every item keeps its own provenance and ownership record
+        decided_by: owner (CA-5, project chat message cmsg_01Uzs1TTmGhP8xXZMno9eUXSW8XC453F5U9ZhufbzeLVmD)
+        decided_on: 2026-12-02
         notes: >-
-          Draft until the owner confirms rights in their own authored items
-          (and contributor agreements exist for anyone else who writes).
-          AI training and external sharing are left out until decided.
+          Owner confirmed ownership on 2026-12-02 (CA-5, approved with
+          conditions). Commissioned content is NOT covered: each
+          commissioned author needs a written ownership or licence agreement,
+          recorded as its own contributor_agreement licence with evidence
+          path and SHA-256. AI training and external sharing (sending text
+          to a hosted model API) are not yet granted; they need a separate
+          owner decision.
 
   - code: synthetic-fixtures
     kind: owner

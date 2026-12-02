@@ -131,9 +131,19 @@ describe("the committed registry", () => {
   });
   it("permits nothing for any third-party source today", () => {
     for (const s of registry.sources) {
-      if (s.tier === "synthetic") continue;
+      if (s.tier === "synthetic" || s.tier === "internal") continue;
       expect([s.code, permittedUses(toSourceRights(s))]).toEqual([s.code, []]);
     }
+  });
+  it("grants owner-authored content only what CA-5 covers (no training, no external sharing)", () => {
+    const owner = registry.sources.find((s) => s.code === "eie-owner-authored");
+    expect(owner && permittedUses(toSourceRights(owner), "2026-12-02")).toEqual([
+      "store",
+      "display",
+      "derive_questions",
+      "ai_retrieval",
+      "model_evaluation",
+    ]);
   });
   it("has a valid publishers file in which nobody is licensed", () => {
     const p = publishersFileSchema.parse(

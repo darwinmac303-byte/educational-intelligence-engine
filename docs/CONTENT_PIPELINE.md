@@ -35,6 +35,32 @@ trail) on the normal schedule; it does not wait for reviewers. Without
 reviewers, content simply stays unpublished, which the system already
 handles.
 
+### 0.1 Sourcing priority and ownership (owner decisions CA-1 and CA-5, 2026-12-02)
+
+**APPROVED (CA-1):** sourcing priority is (1) original content authored by
+the owner or commissioned for EIE, with documented rights; (2) official
+CBSE, NTA (JEE Main, NEET) and JEE Advanced papers, only after legal
+review confirms the permitted uses; (3) third-party content obtained
+through explicit licensing agreements. Intellectual property rights are
+never compromised for content volume.
+
+**APPROVED WITH CONDITIONS (CA-5):** the owner owns original content
+independently authored by the owner for EIE, provided it incorporates no
+third-party copyrighted material. Consequences, enforced as follows:
+- The registry licence `eie-owner-authored-v1` is active for store,
+  display, derive_questions, ai_retrieval and model_evaluation. AI
+  training and external sharing are not granted yet.
+- An owner-authored item that quotes or adapts third-party material is
+  not covered; it must cite that material's own source and licence, or be
+  rewritten.
+- Commissioned content needs a written ownership or licensing agreement
+  with each author, recorded as a `contributor_agreement` licence with its
+  evidence path and SHA-256 (the registry check rejects an agreement
+  without them). Until then commissioned items permit nothing.
+- Every item keeps its provenance and ownership record: origin, author
+  (`created_by`), source and licence, and for derived items the segment it
+  came from (`derived_from_segment_id`).
+
 ## 1. Content origin classes
 
 Every content item (question, explanation, learning material, knowledge
