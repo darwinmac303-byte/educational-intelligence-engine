@@ -134,3 +134,15 @@ publish or export content its licence does not cover. Signed agreements
 are never in git; the registry cites their private-store path and
 SHA-256. Extraction tools are run with `execFile` and fixed arguments
 (no shell). Details: `CONTENT_PIPELINE.md` §6.
+
+Hardening (2026-12-02 stabilisation, `20261202220000_rights_hardening.sql`):
+provenance cannot be rewritten after storage (a document cannot move to a
+more permissive source, a segment cannot move between documents, a decided
+licence cannot go back to draft), a published question's rights are
+re-checked whenever its source changes, and a question whose stem copies
+stored text must name the segment it came from. Residual risks: a person
+with content-admin rights can still register a file under the wrong source
+at upload time, and can paraphrase stored text; both need the human review
+in the content pipeline. The YAML registry used by the offline tools is
+authorised by PR review, so `content/registry/` should have the owner as
+code owner.

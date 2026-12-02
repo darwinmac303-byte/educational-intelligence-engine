@@ -1535,7 +1535,11 @@ export type Database = {
         Returns: Json;
       };
       segments_for_use: {
-        Args: { max_rows?: number; u: Database["public"]["Enums"]["content_use"] };
+        Args: {
+          max_rows?: number;
+          self_hosted?: boolean;
+          u: Database["public"]["Enums"]["content_use"];
+        };
         Returns: {
           attribution: string;
           chapter_id: string;

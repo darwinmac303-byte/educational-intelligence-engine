@@ -94,11 +94,12 @@ insert into public.source_segments (document_id, ordinal, kind, content, content
 select d.id, 0, 'question', 'Segment from ' || d.storage_path, md5(d.storage_path) || md5(d.storage_path), 1
 from public.source_documents d where d.sha256 in (repeat('2', 64), repeat('3', 64));
 
-select is((select count(*)::int from public.segments_for_use('ai_retrieval') where source_code like 't-%'), 1,
+-- Self-hosted retrieval: l-open does not list external_share (08 covers hosted).
+select is((select count(*)::int from public.segments_for_use('ai_retrieval', 1000, true) where source_code like 't-%'), 1,
   'retrieval sees only the open segment');
-select is((select source_code from public.segments_for_use('ai_retrieval') where source_code like 't-%'), 't-open',
+select is((select source_code from public.segments_for_use('ai_retrieval', 1000, true) where source_code like 't-%'), 't-open',
   'the retrievable segment is from the open source');
-select is((select attribution from public.segments_for_use('ai_retrieval') where source_code = 't-open'),
+select is((select attribution from public.segments_for_use('ai_retrieval', 1000, true) where source_code = 't-open'),
   'Open book, Open Press, CC BY 4.0', 'retrieval rows carry the attribution the licence requires');
 select is_empty($$ select 1 from public.segments_for_use('ai_training') where source_code like 't-%' $$,
   'no segment is exportable for training');
