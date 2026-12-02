@@ -1,0 +1,88 @@
+{
+  "generated_at": "2026-12-02T15:46:27.669Z",
+  "seed": 7,
+  "docs": 6,
+  "note": "Generated single-column Helvetica documents; an upper bound, not real-book accuracy.",
+  "results": {
+    "text_layer": {
+      "pages": 12,
+      "character_error_rate_mean": 0.0065,
+      "character_error_rate_max": 0.0162,
+      "question_recall": 1,
+      "question_precision": 1,
+      "options_exact_rate": 1,
+      "answer_key_link_rate": 1,
+      "question_type_accuracy": 1,
+      "formula_recall": 1,
+      "formula_precision": 1,
+      "counts": {
+        "questions_gt": 48,
+        "question_segments": 48,
+        "questions_found": 48,
+        "mcq_gt": 10,
+        "options_exact": 10,
+        "keyed_gt": 32,
+        "answers_linked": 32,
+        "type_correct": 48,
+        "formulas_gt": 12,
+        "formulas_found": 12,
+        "formula_spans": 12,
+        "formula_spans_true": 12
+      }
+    },
+    "ocr_150dpi": {
+      "pages": 12,
+      "character_error_rate_mean": 0.0086,
+      "character_error_rate_max": 0.0216,
+      "ocr_confidence_mean": 95.4,
+      "question_recall": 1,
+      "question_precision": 1,
+      "options_exact_rate": 1,
+      "answer_key_link_rate": 0.8438,
+      "question_type_accuracy": 0.9375,
+      "formula_recall": 0.5,
+      "formula_precision": 0.5,
+      "counts": {
+        "questions_gt": 48,
+        "question_segments": 48,
+        "questions_found": 48,
+        "mcq_gt": 10,
+        "options_exact": 10,
+        "keyed_gt": 32,
+        "answers_linked": 27,
+        "type_correct": 45,
+        "formulas_gt": 12,
+        "formulas_found": 6,
+        "formula_spans": 12,
+        "formula_spans_true": 6
+      }
+    },
+    "ocr_300dpi": {
+      "pages": 12,
+      "character_error_rate_mean": 0.0085,
+      "character_error_rate_max": 0.0216,
+      "ocr_confidence_mean": 94.9333,
+      "question_recall": 1,
+      "question_precision": 1,
+      "options_exact_rate": 1,
+      "answer_key_link_rate": 0.875,
+      "question_type_accuracy": 0.9583,
+      "formula_recall": 0.5,
+      "formula_precision": 0.5,
+      "counts": {
+        "questions_gt": 48,
+        "question_segments": 48,
+        "questions_found": 48,
+        "mcq_gt": 10,
+        "options_exact": 10,
+        "keyed_gt": 32,
+        "answers_linked": 28,
+        "type_correct": 46,
+        "formulas_gt": 12,
+        "formulas_found": 6,
+        "formula_spans": 12,
+        "formula_spans_true": 6
+      }
+    }
+  }
+}

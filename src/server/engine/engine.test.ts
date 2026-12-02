@@ -1,3 +1,4 @@
+import { buildIndex as _bi, classifyHierarchical, classifySubject } from "./classify";
 import { describe, expect, it } from "vitest";
 import { buildIndex, type SyllabusEntry } from "./classify";
 import { calibrate, estimateDifficulty, levelFromLogit } from "./difficulty";
@@ -184,5 +185,62 @@ describe("difficulty", () => {
     const hard = fit.items.get("hard")!.b;
     expect(hard).toBeGreaterThan(easy);
     expect(levelFromLogit(hard)).toBeGreaterThan(levelFromLogit(easy));
+  });
+});
+
+
+describe("subject-first classification", () => {
+  const entries = [
+    {
+      subjectCode: "physics",
+      chapterCode: "p1",
+      chapterName: "Laws of Motion",
+      unitName: "Mechanics",
+      topicCode: "p1-t1",
+      topicText: "Newton's laws, force, momentum, friction",
+    },
+    {
+      subjectCode: "physics",
+      chapterCode: "p2",
+      chapterName: "Current Electricity",
+      unitName: "Electricity",
+      topicCode: "p2-t1",
+      topicText: "Ohm's law, resistance, potential difference",
+    },
+    {
+      subjectCode: "chemistry",
+      chapterCode: "c1",
+      chapterName: "Redox Reactions",
+      unitName: "Physical",
+      topicCode: "c1-t1",
+      topicText: "oxidation number, balancing redox reactions",
+    },
+    {
+      subjectCode: "biology",
+      chapterCode: "b1",
+      chapterName: "Body Fluids and Circulation",
+      unitName: "Physiology",
+      topicCode: "b1-t1",
+      topicText: "blood, heart, circulation, blood pressure",
+    },
+  ];
+  const index = _bi(entries);
+  it("abstains on text with no syllabus evidence", () => {
+    expect(classifySubject(index, "banana smoothie recipe").status).toBe("abstained");
+  });
+  it("uses units as subject evidence", () => {
+    const r = classifySubject(
+      index,
+      "A force of 10 N acts on a body; find the friction and momentum change.",
+    );
+    expect(r.candidates[0]?.subjectCode).toBe("physics");
+  });
+  it("picks the chapter inside the chosen subject", () => {
+    const r = classifyHierarchical(
+      index,
+      "Balance the redox reaction and find the oxidation number of Mn in KMnO4.",
+    );
+    expect(r.subject.candidates[0]?.subjectCode).toBe("chemistry");
+    expect(r.candidates[0]?.chapterCode).toBe("c1");
   });
 });

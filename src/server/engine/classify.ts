@@ -158,3 +158,82 @@ export function classify(
     return { status: "ambiguous", candidates };
   return { status: "classified", candidates };
 }
+
+export type SubjectClassification = {
+  readonly status: "classified" | "ambiguous" | "abstained";
+  readonly candidates: readonly { readonly subjectCode: string; readonly score: number }[];
+};
+
+/**
+ * Notation that only one subject uses. Words are left to BM25; these catch
+ * what tokenising throws away (units after numbers, chemical formulas,
+ * calculus notation).
+ */
+const SUBJECT_CUES: readonly { subject: string; pattern: RegExp }[] = [
+  {
+    subject: "physics",
+    pattern: /\d\s*(?:m\/s2?|m s-?[12]|km\/h|N|J|kJ|W|kW|Hz|V|mV|A|mA|Ω|ohm|T|Pa|eV|MeV|dB|kg)\b/,
+  },
+  {
+    subject: "chemistry",
+    pattern:
+      /\b(?=[A-Za-z]*\d)(?:[A-Z][a-z]?\d*){2,}\b|\bpH\b|\bmol(?:\s|\/|$)|\b\d+(?:\.\d+)?\s*M\b/,
+  },
+  {
+    subject: "mathematics",
+    pattern:
+      /dy\/dx|d\/dx|∫|\blim\b|\b(?:sin|cos|tan|cot|sec|cosec)\s*(?:\^|\(|[a-zθ])|\bx\s*\^\s*\d|\bf\(x\)/,
+  },
+];
+
+/**
+ * Which subject a question belongs to, from the same index: the summed score
+ * of its three best chapters, plus a bonus when subject-specific notation
+ * appears. Abstains without evidence; ambiguous when the runner-up is close.
+ */
+export function classifySubject(index: SyllabusIndex, text: string): SubjectClassification {
+  const perChapter = classify(index, text, { topK: Number.MAX_SAFE_INTEGER, minScore: 0 });
+  const totals = new Map<string, number[]>();
+  for (const c of perChapter.candidates) {
+    const list = totals.get(c.subjectCode) ?? [];
+    list.push(c.score);
+    totals.set(c.subjectCode, list);
+  }
+  const subjects = new Set(index.docs.map((d) => d.entry.subjectCode));
+  const scored = [...subjects].map((s) => {
+    const top = (totals.get(s) ?? []).sort((a, b) => b - a).slice(0, 3);
+    let score = top.reduce((x, y) => x + y, 0);
+    for (const cue of SUBJECT_CUES) if (cue.subject === s && cue.pattern.test(text)) score += 4;
+    return { subjectCode: s, score: Math.round(score * 1000) / 1000 };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  const [top, second] = scored;
+  if (!top || top.score < 3) return { status: "abstained", candidates: scored };
+  if (second && top.score < second.score * 1.25) return { status: "ambiguous", candidates: scored };
+  return { status: "classified", candidates: scored };
+}
+
+/**
+ * Subject first, then chapter within that subject. When the subject is not
+ * clear, the chapter result can be at most "ambiguous".
+ */
+export function classifyHierarchical(
+  index: SyllabusIndex,
+  text: string,
+  opts: ClassifyOptions = {},
+): Classification & { readonly subject: SubjectClassification } {
+  const subject = classifySubject(index, text);
+  const best = subject.candidates[0];
+  if (subject.status === "abstained" || !best) {
+    return { ...classify(index, text, opts), status: "abstained", subject };
+  }
+  const within = classify(index, text, { ...opts, subjectCode: best.subjectCode });
+  return {
+    ...within,
+    status:
+      subject.status === "ambiguous" && within.status === "classified"
+        ? "ambiguous"
+        : within.status,
+    subject,
+  };
+}

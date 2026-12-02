@@ -4,6 +4,9 @@ export { createEngine, type Engine, type EngineQuestion } from "./engine.ts";
 export {
   buildIndex,
   classify,
+  classifyHierarchical,
+  classifySubject,
+  type SubjectClassification,
   type Classification,
   type SyllabusEntry,
   type SyllabusIndex,
