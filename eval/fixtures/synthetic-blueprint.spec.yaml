@@ -1,0 +1,35 @@
+# SYNTHETIC blueprint spec for tests of `bench draw-chapters` and `bench coverage`.
+# It uses the synthetic maps in fixtures/synthetic-syllabus/. Not the pilot blueprint.
+blueprint_id: synthetic-v1
+benchmark_version: synthetic
+benchmark_set: A
+split: dev
+synthetic: true
+seed: 20261201
+difficulty_shares: {easy: 0.3, medium: 0.4, hard: 0.3}
+limits:
+  max_per_chapter: 2
+  max_per_unit: 3
+  min_per_type: 1
+  tolerance: 1
+  max_descriptive: {cbse: 2}
+tracks:
+- track: cbse
+  map_id: syn-cbse
+  items: 12
+  subjects: {mathematics: 4, physics: 4, chemistry: 4}
+  class_levels: [11, 12]
+- track: jee_main
+  map_id: syn-jee_main
+  items: 12
+  subjects: {mathematics: 4, physics: 4, chemistry: 4}
+- track: jee_advanced
+  map_id: syn-jee_advanced
+  items: 13
+  subjects: {mathematics: 5, physics: 4, chemistry: 4}
+- track: neet
+  map_id: syn-neet
+  items: 12
+  subjects: {physics: 3, chemistry: 3, biology: 6}
+notes:
+- SYNTHETIC test spec.

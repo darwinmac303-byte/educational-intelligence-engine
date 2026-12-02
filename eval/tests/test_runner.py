@@ -11,7 +11,7 @@ import yaml
 from eie_eval.config import ConfigError, load_config
 from eie_eval.runner import RunError, rescore, run
 from eie_eval.schema.result import Outcome, read_results
-from tests.conftest import valid_item
+from tests.conftest import meta, valid_item
 
 
 def _results_bytes(run_dir: Path) -> bytes:
@@ -165,7 +165,7 @@ def test_track_filter(write_config: Any) -> None:
 def _write_items(tmp_path: Path, items: list[dict[str, Any]], synthetic: bool = False) -> Path:
     path = tmp_path / "items.yaml"
     path.write_text(
-        yaml.safe_dump({"meta": {"synthetic": synthetic, "description": "test"}, "items": items}),
+        yaml.safe_dump({"meta": meta(synthetic), "items": items}),
         encoding="utf-8",
     )
     return path

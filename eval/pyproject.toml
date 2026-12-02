@@ -54,7 +54,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S311", "E501", "PLC0415"]
-"fixtures/*" = ["E501", "S311"]
+"fixtures/*" = ["E501", "S311", "E402"]
 
 [tool.mypy]
 python_version = "3.12"

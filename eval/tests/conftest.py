@@ -78,7 +78,10 @@ def write_config(tmp_path: Path) -> Any:
 
 
 def valid_item(**changes: Any) -> dict[str, Any]:
-    """A valid, frozen, non-synthetic item (for schema tests only)."""
+    """A valid, frozen, non-synthetic schema v2 item (for schema tests only).
+
+    Its syllabus references point at the synthetic test maps."""
+    accept = {"decision": "accept", "reviewed_on": "2026-12-01", "answer_given": "B"}
     item: dict[str, Any] = {
         "id": "jm-phy-0001",
         "track": "jee_main",
@@ -91,14 +94,48 @@ def valid_item(**changes: Any) -> dict[str, Any]:
         "answer": {"options": ["B"]},
         "cbse_class": None,
         "language": None,
-        "provenance": {"origin": "original", "author_id": "author-1", "created_on": "2026-12-01"},
-        "rights": {"status": "owned"},
+        "provenance": {
+            "origin": "original",
+            "author_id": "author-1",
+            "created_on": "2026-12-01",
+            "originality_declaration": True,
+            "ai_assistance": "none",
+        },
+        "rights": {"status": "owned", "register_id": "RR-0001"},
         "reviews": [
-            {"reviewer_id": "rev-1", "decision": "accept", "reviewed_on": "2026-12-01"},
-            {"reviewer_id": "rev-2", "decision": "accept", "reviewed_on": "2026-12-01"},
+            {"reviewer_id": "rev-1", **accept, "answer_matches_key": True},
+            {"reviewer_id": "rev-2", **accept, "answer_matches_key": True},
         ],
         "split": "test",
-        "contamination": {"label": "clean", "checked_on": "2026-12-01", "method": "unit test"},
+        "contamination": {
+            "label": "clean",
+            "checked_on": "2026-12-01",
+            "method": "unit test",
+            "content_hash": "0" * 64,
+            "web_check": {
+                "checked_by": "author-1",
+                "checked_on": "2026-12-01",
+                "queries": ["first query", "second query"],
+                "result": "no_match",
+            },
+        },
         "status": "frozen",
+        "benchmark_set": "A",
+        "family_id": "fam-jm-phy-0001",
+        "skill": "conceptual",
+        "expected_solve_minutes": 2,
+        "reference_solution": "A worked solution written for this unit test.",
+        "syllabus_ref": {
+            "map_id": "syn-jee_main",
+            "unit": "syn-physics-u1",
+            "chapter": "syn-physics-c1",
+        },
+        "pattern_ref": "syn-pat-mcq_single",
+        "marking_ref": "syn-mark-all",
     }
     return deep_merge(item, changes)
+
+
+def meta(synthetic: bool = False, **changes: Any) -> dict[str, Any]:
+    """Item-file meta for schema v2."""
+    return {"synthetic": synthetic, "description": "test", "schema_version": 2, **changes}
