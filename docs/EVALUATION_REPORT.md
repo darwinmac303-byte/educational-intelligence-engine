@@ -1,0 +1,143 @@
+# EIE evaluation report (M7, first complete implementation)
+
+Date: 2026-12-02. Branch `claude/project-thread-4yro22-m7`, stacked on M6.
+Everything here ran on the development container against a **local**
+Supabase stack. No model, no paid service, no hosted project. Raw output:
+`eval/engine/results/latest.json`, produced by `node scripts/evaluate-engine.ts`.
+
+**Read this first.** These numbers describe small, synthetic, self-written
+test sets. They are evidence about the engine's behaviour, not accuracy
+claims about real exam questions, and nothing here is production ready.
+
+## 1. Test suite
+
+| Suite | Result |
+|---|---|
+| Typecheck, lint, format | pass |
+| Unit (Vitest) | 118 passed, 24 skipped (the skipped ones are the integration tests, run below) |
+| Integration against local Supabase (`src/server`) | 112 passed, 15 files |
+| Database and RLS (pgTAP) | 98 passed, 6 files |
+| E2E (Playwright, mobile and desktop) | 22 passed |
+
+Per track: the integration suite answers every fixture question for CBSE,
+JEE Main and NEET in practice mode and checks that the database grade and the
+engine's verification agree on each one. JEE Main exam mode is scored +4/−1
+after submission. CBSE exam mode is refused because no official pattern is
+loaded. JEE Advanced is refused because it has no syllabus or questions.
+
+## 2. Measurements
+
+### 2.1 Answer verification (held-out verifier cases from the EIE-Bench harness)
+
+40 known-wrong and 18 known-right cases (numeric, integer, symbolic, MCQ consistency).
+
+| Mode | False accepts | Known-right verified | Agreement with expected outcome |
+|---|---|---|---|
+| Student mode (bare number read in the key's unit) | 1 of 40 | 18 of 18 | 38 of 40 |
+| Model mode (`requireUnit`, new in M7) | **0 of 40** | 18 of 18 | 39 of 40 |
+
+- The one student-mode false accept is "12" for a key of 12 m/s. That is
+  intended for students, who see the unit beside the box, but it was wrong for
+  model output. **Fixed:** the engine now checks provider answers with
+  `requireUnit`.
+- The remaining disagreement: "0.5 m" against a unitless key returns
+  `not_checkable` where the fixture expects `mismatch`. It is conservative (not
+  a false accept) and left as is.
+
+### 2.2 Reference solutions catch wrong keys
+
+All 34 fixtures with a reference solution reproduce their key. 119 mutated
+keys (scaled numeric values, off-by-one integers, every wrong MCQ option)
+were all flagged `key_mismatch` (**119 of 119**). Two fixtures (biology,
+conceptual) have no computable solution and stay `unverified`.
+
+### 2.3 Hallucination resistance
+
+- A scripted provider that answers all 36 fixtures wrongly: 0 verified
+  (23 `key_mismatch`, 13 `unverified` because the answer had no unit).
+- The null provider (the default at ₹0) returns `unverified`, never an answer.
+- Parser fuzz, 20,000 random inputs: 0 crashes other than typed parse errors,
+  slowest input 1.3 ms, 5,000-deep nesting rejected in 0.02 ms.
+
+### 2.4 Syllabus classification
+
+The classifier was frozen before the held-out set (49 new stems, 3 off-syllabus)
+was written. "Precision" is accuracy on the items it chose to classify.
+
+| Track | Held-out top-1 | Top-3 | Classified | Precision when classified | Off-syllabus wrongly placed |
+|---|---|---|---|---|---|
+| CBSE | 24/46 (52 %) | 41/46 (89 %) | 34/46 | 22/34 (65 %) | 0/3 |
+| JEE Main | 25/37 (68 %) | 32/37 (86 %) | 31/37 | 22/31 (71 %) | 3/12 |
+| NEET | 23/36 (64 %) | 31/36 (86 %) | 29/36 | 22/29 (76 %) | 2/13 |
+
+On the 36 development fixtures it was tuned on, top-1 is 87–92 %. **The gap
+to 52–68 % held-out is overfitting.** Typical errors cross subjects: fluid flow
+and elasticity placed in biology, thermal expansion and RMS speed in maths,
+radioactive half-life in chemical kinetics, and adjacent chapters (rolling
+vs. laws of motion, redox vs. equilibrium).
+
+What protects students today: automatic placement only happens when the
+classifier is confident. It is recorded as `classified_by = engine`, and no
+question can be published without human review.
+
+### 2.5 Weakness detection (AI_ARCHITECTURE §8.6, simulation, seed 42, 200 students)
+
+| Items per chapter | False positive at Moderate+ | Recall at High (truly weak) | Recall at High (clearly weak) |
+|---|---|---|---|
+| 32 | 1.9 % | 24 % | 37 % |
+| 48 | 2.1 % | 35 % | 57 % |
+| 64 | 0.8 % | 41 % | 64 % |
+| 96 | 0.7 % | 51 % | 79 % |
+
+The FP target (≤ 5 %) is met. The 70 % recall target is met only for clearly
+weak chapters at about 6× the minimum evidence. Simulated data cannot
+validate the model on real students.
+
+### 2.6 Latency (single process, development container, not a capacity figure)
+
+Per call: unit-aware numeric verification 0.008 ms, symbolic equivalence
+0.014 ms, reference solution 0.005 ms, classification 0.062 ms. API p50/p95
+were **not measured** in M7. No load test exists, so there is no capacity
+claim (CLAUDE.md §5.7).
+
+## 3. What works
+
+- Computation-based verification with units, symbolic equivalence and MCQ
+  consistency, with no false accepts in model mode on the held-out cases.
+- Reference solutions that catch every wrong key in the mutation test.
+- Grading in SQL, in agreement with the engine on every fixture. Practice
+  and exam flows per track, with time limits enforced on the server.
+- RLS on every user table. Students write only through security-definer
+  functions.
+- Honest empty states and abstention: weak evidence produces "not enough
+  evidence", not a guess.
+
+## 4. What does not work yet, and weaknesses
+
+1. **Classifier accuracy** on unseen questions (52–68 % top-1) is too low to
+   place questions without review. Lexical BM25 has no notion of subject
+   context.
+2. **No solver at ₹0.** The engine verifies and checks keys, but cannot solve
+   a new question without a reference solution. Model-backed solving is
+   blocked on approval of a provider.
+3. **Content volume.** 36 synthetic fixtures. There is no real question bank,
+   no CBSE paper pattern and no JEE Advanced content.
+4. **Weakness recall** is below target at realistic evidence levels, and the
+   thresholds are provisional.
+5. **Evaluation sets are small and self-written.** The held-out classifier set
+   has 49 items, so ±10 points is within noise. The verifier cases are 58.
+6. **Not measured:** API latency under load, the Google OAuth round trip, and
+   behaviour on a hosted Supabase project.
+
+## 5. Prioritised improvements
+
+1. Restrict classification by subject. Ask for the subject at ingest, or
+   predict it first, then pick the chapter within it. Re-measure on a **new**
+   held-out set: the current one has now been seen.
+2. Approve a solver provider (local or hosted, cost decision for the owner)
+   and run it through the existing `requireUnit` verification and EIE-Bench
+   gates.
+3. Grow the reviewed question bank through the content pipeline.
+4. Gather real (consented) response data before tightening the weakness
+   thresholds, then re-run §8.6.
+5. Load-test the API routes on a free tier before stating any capacity figure.

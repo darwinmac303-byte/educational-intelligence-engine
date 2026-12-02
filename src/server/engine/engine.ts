@@ -68,7 +68,7 @@ export function createEngine(deps: { provider?: SolverProvider } = {}): Engine {
           detail: "No key to check against.",
         };
       }
-      const check = verifyAnswer(question.key, result.answer);
+      const check = verifyAnswer(question.key, result.answer, { requireUnit: true });
       return {
         confidence:
           check.status === "correct"

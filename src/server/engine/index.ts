@@ -16,7 +16,7 @@ export {
 } from "./difficulty.ts";
 export { NullProvider, ScriptedProvider, type SolverProvider } from "./provider.ts";
 export { runReferenceSolution, solveWithReference } from "./solve.ts";
-export { verifyAnswer } from "./verify.ts";
+export { verifyAnswer, type VerifyOptions } from "./verify.ts";
 export { equivalent } from "./symbolic.ts";
 export { parseQuantity, parseUnit } from "./units.ts";
 export type * from "./types.ts";
@@ -29,3 +29,4 @@ export {
   type UnitStats,
   type WeaknessReport,
 } from "./weakness.ts";
+export { checkOptionConsistency, type ConsistencyOutcome } from "./consistency.ts";

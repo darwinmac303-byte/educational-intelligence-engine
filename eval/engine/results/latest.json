@@ -1,0 +1,246 @@
+{
+  "generated_at": "2026-12-02T11:22:49.698Z",
+  "verifier_student_mode": {
+    "perKind": {
+      "numeric": {
+        "total": 20,
+        "falseAccepts": 1,
+        "agree": 18,
+        "rightTotal": 9,
+        "rightVerified": 9
+      },
+      "integer": {
+        "total": 6,
+        "falseAccepts": 0,
+        "agree": 6,
+        "rightTotal": 2,
+        "rightVerified": 2
+      },
+      "symbolic": {
+        "total": 8,
+        "falseAccepts": 0,
+        "agree": 8,
+        "rightTotal": 4,
+        "rightVerified": 4
+      },
+      "mcq_consistency": {
+        "total": 6,
+        "falseAccepts": 0,
+        "agree": 6,
+        "rightTotal": 3,
+        "rightVerified": 3
+      }
+    },
+    "disagreements": [
+      "numeric: {\"key\":{\"value\":12,\"unit\":\"m/s\",\"rel_tol\":0.01},\"answer\":\"12\",\"expect\":\"not_checkable\"} -> verified",
+      "numeric: {\"key\":{\"value\":0.5,\"abs_tol\":0.001},\"answer\":\"0.5 m\",\"expect\":\"mismatch\"} -> not_checkable"
+    ]
+  },
+  "verifier_model_mode_requireUnit": {
+    "perKind": {
+      "numeric": {
+        "total": 20,
+        "falseAccepts": 0,
+        "agree": 19,
+        "rightTotal": 9,
+        "rightVerified": 9
+      },
+      "integer": {
+        "total": 6,
+        "falseAccepts": 0,
+        "agree": 6,
+        "rightTotal": 2,
+        "rightVerified": 2
+      },
+      "symbolic": {
+        "total": 8,
+        "falseAccepts": 0,
+        "agree": 8,
+        "rightTotal": 4,
+        "rightVerified": 4
+      },
+      "mcq_consistency": {
+        "total": 6,
+        "falseAccepts": 0,
+        "agree": 6,
+        "rightTotal": 3,
+        "rightVerified": 3
+      }
+    },
+    "disagreements": [
+      "numeric: {\"key\":{\"value\":0.5,\"abs_tol\":0.001},\"answer\":\"0.5 m\",\"expect\":\"mismatch\"} -> not_checkable"
+    ]
+  },
+  "reference_solutions": {
+    "fixtures": 36,
+    "withSolution": 34,
+    "verified": 34,
+    "mutants": 119,
+    "caught": 119,
+    "missed": []
+  },
+  "provider_guard": {
+    "wrongProviderAnswers": 36,
+    "outcomes": {
+      "unverified": 13,
+      "key_mismatch": 23
+    },
+    "nullProvider": "unverified"
+  },
+  "parser_fuzz": {
+    "inputs": 20000,
+    "parsed": 582,
+    "exprErrors": 19418,
+    "otherErrors": 0,
+    "maxMsPerInput": 0.486,
+    "deepNestingMs": 0.02
+  },
+  "classifier": {
+    "dev_fixtures_tuned_on": {
+      "per": {
+        "CBSE": {
+          "n": 36,
+          "top1": 33,
+          "top3": 35,
+          "classified": 32,
+          "classifiedCorrect": 31,
+          "abstainedOrAmbiguous": 4,
+          "offSyllabus": 0,
+          "offSyllabusConfident": 0
+        },
+        "JEE_MAIN": {
+          "n": 30,
+          "top1": 26,
+          "top3": 30,
+          "classified": 27,
+          "classifiedCorrect": 24,
+          "abstainedOrAmbiguous": 3,
+          "offSyllabus": 0,
+          "offSyllabusConfident": 0
+        },
+        "NEET_UG": {
+          "n": 27,
+          "top1": 24,
+          "top3": 27,
+          "classified": 25,
+          "classifiedCorrect": 22,
+          "abstainedOrAmbiguous": 2,
+          "offSyllabus": 0,
+          "offSyllabusConfident": 0
+        }
+      },
+      "errors": [
+        "NEET_UG wrong: \"An object is placed 30 cm in front of a thin conve\" -> neet-phy-u20-c1 (want neet-phy-u16-c1)",
+        "JEE_MAIN wrong: \"4 g of NaOH (molar mass 40 g/mol) is dissolved in \" -> jm-che-u06-c1 (want jm-che-u05-c1)",
+        "NEET_UG wrong: \"4 g of NaOH (molar mass 40 g/mol) is dissolved in \" -> neet-che-u06-c1 (want neet-che-u05-c1)",
+        "CBSE wrong: \"Given E°(Cu²⁺/Cu) = +0.34 V and E°(Zn²⁺/Zn) = −0.7\" -> cbse-phy-12-c03 (want cbse-che-12-u02-c1)",
+        "JEE_MAIN wrong: \"Given E°(Cu²⁺/Cu) = +0.34 V and E°(Zn²⁺/Zn) = −0.7\" -> jm-phy-u12-c1 (want jm-che-u07-c1)",
+        "NEET_UG wrong: \"Given E°(Cu²⁺/Cu) = +0.34 V and E°(Zn²⁺/Zn) = −0.7\" -> neet-phy-u12-c1 (want neet-che-u07-c1)",
+        "JEE_MAIN wrong: \"Two fair dice are thrown. What is the probability \" -> jm-phy-u02-c1 (want jm-mat-u13-c1)"
+      ]
+    },
+    "heldout": {
+      "per": {
+        "CBSE": {
+          "n": 46,
+          "top1": 24,
+          "top3": 41,
+          "classified": 34,
+          "classifiedCorrect": 22,
+          "abstainedOrAmbiguous": 12,
+          "offSyllabus": 3,
+          "offSyllabusConfident": 0
+        },
+        "JEE_MAIN": {
+          "n": 37,
+          "top1": 25,
+          "top3": 32,
+          "classified": 31,
+          "classifiedCorrect": 22,
+          "abstainedOrAmbiguous": 6,
+          "offSyllabus": 12,
+          "offSyllabusConfident": 3
+        },
+        "NEET_UG": {
+          "n": 36,
+          "top1": 23,
+          "top3": 31,
+          "classified": 29,
+          "classifiedCorrect": 22,
+          "abstainedOrAmbiguous": 7,
+          "offSyllabus": 13,
+          "offSyllabusConfident": 2
+        }
+      },
+      "errors": [
+        "CBSE wrong: \"A wire of length 2 m is stretched by 1 mm under a \" -> cbse-bio-12-c04 (want cbse-phy-11-c08)",
+        "CBSE wrong: \"Water flows through a horizontal pipe whose cross-\" -> cbse-bio-12-c04 (want cbse-phy-11-c09)",
+        "NEET_UG wrong: \"Water flows through a horizontal pipe whose cross-\" -> neet-bio-u07-c1 (want neet-phy-u07-c1)",
+        "CBSE wrong: \"A metal rod of length 1 m is heated from 20 °C to \" -> cbse-mat-11-u02-c04 (want cbse-phy-11-c10)",
+        "JEE_MAIN wrong: \"A metal rod of length 1 m is heated from 20 °C to \" -> jm-mat-u05-c1 (want jm-phy-u07-c1)",
+        "CBSE wrong: \"A solid sphere rolls without slipping down an incl\" -> cbse-phy-11-c05 (want cbse-phy-11-c06)",
+        "JEE_MAIN wrong: \"A solid sphere rolls without slipping down an incl\" -> jm-phy-u04-c1 (want jm-phy-u05-c1)",
+        "NEET_UG wrong: \"A solid sphere rolls without slipping down an incl\" -> neet-phy-u04-c1 (want neet-phy-u05-c1)",
+        "CBSE wrong: \"Calculate the root mean square speed of oxygen mol\" -> cbse-mat-11-u02-c01 (want cbse-phy-11-c12)",
+        "JEE_MAIN wrong: \"Calculate the root mean square speed of oxygen mol\" -> jm-mat-u02-c1 (want jm-phy-u09-c1)",
+        "CBSE wrong: \"The half-life of a radioactive sample is 5 days. W\" -> cbse-che-12-u03-c1 (want cbse-phy-12-c13)",
+        "JEE_MAIN wrong: \"The half-life of a radioactive sample is 5 days. W\" -> jm-che-u08-c1 (want jm-phy-u18-c1)",
+        "NEET_UG wrong: \"The half-life of a radioactive sample is 5 days. W\" -> neet-che-u08-c1 (want neet-phy-u18-c1)",
+        "JEE_MAIN wrong: \"Why does a p-n junction diode conduct in forward b\" -> jm-phy-u20-c1 (want jm-phy-u19-c1)",
+        "NEET_UG wrong: \"Why does a p-n junction diode conduct in forward b\" -> neet-phy-u20-c1 (want neet-phy-u19-c1)",
+        "CBSE wrong: \"Arrange F, Cl, Br and I in order of increasing ele\" -> cbse-che-11-u05-c1 (want cbse-che-11-u03-c1)",
+        "CBSE wrong: \"Balance the redox reaction between permanganate an\" -> cbse-che-11-u06-c1 (want cbse-che-11-u07-c1)",
+        "JEE_MAIN wrong: \"Balance the redox reaction between permanganate an\" -> jm-che-u06-c1 (want jm-che-u07-c1)",
+        "NEET_UG wrong: \"Balance the redox reaction between permanganate an\" -> neet-che-u06-c1 (want neet-che-u07-c1)",
+        "JEE_MAIN wrong: \"Explain why haloarenes are less reactive than halo\" -> jm-che-u17-c1 (want jm-che-u16-c1)",
+        "NEET_UG wrong: \"Explain why haloarenes are less reactive than halo\" -> neet-che-u17-c1 (want neet-che-u16-c1)",
+        "CBSE wrong: \"Why is phenol more acidic than ethanol? Explain wi\" -> cbse-che-11-u06-c1 (want cbse-che-12-u07-c1)",
+        "JEE_MAIN wrong: \"Why is phenol more acidic than ethanol? Explain wi\" -> jm-che-u06-c1 (want jm-che-u17-c1)",
+        "NEET_UG wrong: \"Why is phenol more acidic than ethanol? Explain wi\" -> neet-che-u06-c1 (want neet-che-u17-c1)",
+        "CBSE wrong: \"Arrange methylamine, dimethylamine and aniline in \" -> cbse-mat-11-u02-c03 (want cbse-che-12-u09-c1)",
+        "JEE_MAIN wrong: \"Arrange methylamine, dimethylamine and aniline in \" -> jm-mat-u04-c1 (want jm-che-u18-c1)",
+        "NEET_UG off-syllabus classified: \"Solve the differential equation dy/dx = y/x with y\" -> neet-che-u07-c1",
+        "CBSE wrong: \"Find the angle between the vectors 2i + j − k and \" -> cbse-mat-12-u04-c02 (want cbse-mat-12-u04-c01)",
+        "NEET_UG off-syllabus classified: \"Find the shortest distance between two skew lines \" -> neet-phy-u02-c1",
+        "JEE_MAIN off-syllabus classified: \"Explain how a nerve impulse is transmitted across \" -> jm-che-u10-c1",
+        "CBSE wrong: \"Explain the role of restriction enzymes and plasmi\" -> cbse-bio-12-c05 (want cbse-bio-12-c09)",
+        "JEE_MAIN off-syllabus classified: \"Explain the role of restriction enzymes and plasmi\" -> jm-mat-u12-c1",
+        "JEE_MAIN off-syllabus classified: \"Which hormone is secreted by the beta cells of the\" -> jm-phy-u19-c1"
+      ]
+    }
+  },
+  "weakness_validation": {
+    "32": {
+      "falsePositiveRate": 0.01933404940923738,
+      "recallAtHigh": 0.241635687732342,
+      "recallAtHighClearlyWeak": 0.37142857142857144
+    },
+    "48": {
+      "falsePositiveRate": 0.021141649048625793,
+      "recallAtHigh": 0.35039370078740156,
+      "recallAtHighClearlyWeak": 0.5688073394495413
+    },
+    "64": {
+      "falsePositiveRate": 0.007616974972796518,
+      "recallAtHigh": 0.4092526690391459,
+      "recallAtHighClearlyWeak": 0.64
+    },
+    "96": {
+      "falsePositiveRate": 0.006521739130434782,
+      "recallAtHigh": 0.5107142857142857,
+      "recallAtHighClearlyWeak": 0.7857142857142857
+    }
+  },
+  "timings_ms_per_call": {
+    "verify numeric with units": 0.006,
+    "verify expression (symbolic)": 0.013,
+    "solve reference solution": 0.006,
+    "classify (JEE Main index)": 0.045,
+    "build JEE Main index": 0.003
+  },
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "note": "Single-process timings on the development container; not a capacity measurement."
+  }
+}

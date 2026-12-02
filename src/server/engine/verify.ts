@@ -15,7 +15,20 @@ function textOf(c: CandidateAnswer): string | null {
  * Checks a candidate answer against a key by computation, never by
  * trusting the candidate's own claims (CLAUDE.md §5.6).
  */
-export function verifyAnswer(key: AnswerKey, candidate: CandidateAnswer): Verification {
+export type VerifyOptions = {
+  /**
+   * When the key has a unit, a bare number is not evidence that the answerer
+   * knew the unit, so it is "not_checkable" instead of being read in the
+   * key's unit. Use it for model output; students see the unit beside the box.
+   */
+  readonly requireUnit?: boolean;
+};
+
+export function verifyAnswer(
+  key: AnswerKey,
+  candidate: CandidateAnswer,
+  opts: VerifyOptions = {},
+): Verification {
   switch (key.type) {
     case "mcq_single": {
       const picked = candidate.type === "choice" ? candidate.selected : [textOf(candidate) ?? ""];
@@ -70,6 +83,13 @@ export function verifyAnswer(key: AnswerKey, candidate: CandidateAnswer): Verifi
           const hasUnit = /[A-Za-zΩμµ]/.test(
             text.replace(/[eE][+-]?\d+/, "").replace(/×\s*10|x\s*10/, ""),
           );
+          if (!hasUnit && opts.requireUnit) {
+            return {
+              status: "not_checkable",
+              method: "numeric_with_units",
+              detail: "No unit was given.",
+            };
+          }
           if (!hasUnit) {
             // A bare number is read in the key's unit.
             return {
