@@ -188,7 +188,6 @@ describe("difficulty", () => {
   });
 });
 
-
 describe("subject-first classification", () => {
   const entries = [
     {

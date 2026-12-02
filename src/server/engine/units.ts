@@ -162,3 +162,11 @@ export function parseQuantity(src: string): Quantity {
   const unit = parseUnit(m[3] ?? "");
   return { value, unit, si: value * unit.scale };
 }
+
+/**
+ * Whether an answer's text carries a unit (letters other than an exponent's
+ * "e" or a "× 10" multiplier). Grading and verification share this rule.
+ */
+export function hasUnitText(text: string): boolean {
+  return /[A-Za-zΩμµ°]/.test(text.replace(/[eE][+-]?\d+/g, "").replace(/×\s*10|x\s*10/g, ""));
+}

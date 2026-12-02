@@ -21,7 +21,8 @@ export { NullProvider, ScriptedProvider, type SolverProvider } from "./provider.
 export { runReferenceSolution, solveWithReference } from "./solve.ts";
 export { verifyAnswer, type VerifyOptions } from "./verify.ts";
 export { equivalent } from "./symbolic.ts";
-export { parseQuantity, parseUnit } from "./units.ts";
+export { hasUnitText, parseQuantity, parseUnit, sameDimension } from "./units.ts";
+export { evaluate as evaluateExpression } from "./expr/evaluate.ts";
 export type * from "./types.ts";
 export {
   analyseTrack,

@@ -18,6 +18,8 @@ import { parse as parseYaml } from "yaml";
 import {
   buildIndex,
   classify,
+  classifyHierarchical,
+  classifySubject,
   type SyllabusEntry,
   type SyllabusIndex,
 } from "../src/server/engine/classify.ts";
@@ -372,6 +374,79 @@ const heldout = parseYaml(readFileSync("eval/engine/classifier-heldout.yaml", "u
 };
 const held = scoreSet(heldout.items.map((i) => ({ text: i.stem, labels: i.labels })));
 out.classifier = { dev_fixtures_tuned_on: dev, heldout: held };
+
+// ---------------------------------------- 5b. Blind v2 set: subject, then chapter
+{
+  type V2 = {
+    id: string;
+    stem: string;
+    subject: string;
+    tricky?: boolean;
+    off_syllabus?: boolean;
+    labels: Record<string, string | string[]>;
+  };
+  const v2 = parseYaml(readFileSync("eval/engine/classifier-v2.yaml", "utf8")) as { items: V2[] };
+  const res: Record<string, Record<string, number>> = {};
+  const errors: string[] = [];
+  for (const t of tracks) {
+    const r: Record<string, number> = {};
+    const inc = (k: string) => (r[k] = (r[k] ?? 0) + 1);
+    for (const it of v2.items) {
+      const label = it.labels[t];
+      if (label === undefined) continue;
+      const subj = classifySubject(indexes[t]!, it.stem);
+      const flat = classify(indexes[t]!, it.stem);
+      const hier = classifyHierarchical(indexes[t]!, it.stem);
+      if (label === "none") {
+        inc("none_items");
+        if (flat.status === "classified") inc("none_flat_confident");
+        if (hier.status === "classified") inc("none_hier_confident");
+        continue;
+      }
+      const ok = Array.isArray(label) ? label : [label];
+      inc("n");
+      if (it.tricky) inc("tricky_n");
+      if (subj.candidates[0]?.subjectCode === it.subject) {
+        inc("subject_top1");
+        if (it.tricky) inc("tricky_subject_top1");
+      }
+      if (subj.status === "classified") {
+        inc("subject_classified");
+        if (subj.candidates[0]?.subjectCode === it.subject) inc("subject_classified_correct");
+      }
+      for (const [name, c] of [
+        ["flat", flat],
+        ["hier", hier],
+      ] as const) {
+        const top = c.candidates[0]?.chapterCode;
+        const right = !!top && ok.includes(top);
+        if (right) {
+          inc(`${name}_top1`);
+          if (it.tricky) inc(`tricky_${name}_top1`);
+        }
+        if (c.candidates.slice(0, 3).some((x) => ok.includes(x.chapterCode))) inc(`${name}_top3`);
+        if (c.status === "classified") {
+          inc(`${name}_classified`);
+          if (right) inc(`${name}_classified_correct`);
+        }
+        if (name === "hier" && !right)
+          errors.push(
+            `${t} ${it.id} -> ${top ?? "-"} (want ${ok.join("|")}; subject ${subj.candidates[0]?.subjectCode}/${it.subject})`,
+          );
+      }
+      // Chapter accuracy when the subject is given (as at ingest, where the source names its subject).
+      const given = classify(indexes[t]!, it.stem, { subjectCode: it.subject });
+      if (given.candidates[0] && ok.includes(given.candidates[0].chapterCode))
+        inc("subject_given_top1");
+    }
+    res[t] = r;
+  }
+  out.classifier_v2_blind = {
+    file_sha256: "see eval/engine/classifier-v2.sha256",
+    per_track: res,
+    hierarchical_errors: errors,
+  };
+}
 
 // ------------------------------------------------------- 6. Weakness (§8.6)
 out.weakness_validation = Object.fromEntries(

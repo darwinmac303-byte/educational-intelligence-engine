@@ -13,6 +13,8 @@ export function safeRedirectPath(candidate: string | null | undefined): string {
   try {
     const url = new URL(candidate, "http://placeholder.invalid");
     if (url.origin !== "http://placeholder.invalid") return DEFAULT_PATH;
+    // Dot segments normalise to a protocol-relative path ("/.//evil" -> "//evil").
+    if (url.pathname.startsWith("//")) return DEFAULT_PATH;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return DEFAULT_PATH;

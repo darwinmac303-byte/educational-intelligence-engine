@@ -774,6 +774,42 @@ export type Database = {
           },
         ];
       };
+      question_reviews: {
+        Row: {
+          created_at: string;
+          decision: Database["public"]["Enums"]["review_decision"];
+          id: string;
+          notes: string | null;
+          question_id: string;
+          reviewer: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decision: Database["public"]["Enums"]["review_decision"];
+          id?: string;
+          notes?: string | null;
+          question_id: string;
+          reviewer?: string;
+        };
+        Update: {
+          created_at?: string;
+          decision?: Database["public"]["Enums"]["review_decision"];
+          id?: string;
+          notes?: string | null;
+          question_id?: string;
+          reviewer?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_reviews_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       question_topics: {
         Row: {
           classified_by: Database["public"]["Enums"]["classification_source"];
@@ -1631,6 +1667,7 @@ export type Database = {
       question_type:
         "mcq_single" | "mcq_multi" | "numerical" | "integer" | "assertion_reason" | "subjective";
       response_status: "visited" | "answered" | "marked" | "answered_marked";
+      review_decision: "approve" | "request_changes" | "reject";
       rights_status: "pending" | "cleared" | "expired" | "withdrawn";
       segment_kind:
         | "chapter_heading"
@@ -1839,6 +1876,7 @@ export const Constants = {
         "subjective",
       ],
       response_status: ["visited", "answered", "marked", "answered_marked"],
+      review_decision: ["approve", "request_changes", "reject"],
       rights_status: ["pending", "cleared", "expired", "withdrawn"],
       segment_kind: [
         "chapter_heading",

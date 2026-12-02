@@ -40,9 +40,10 @@ describe("verifyAnswer", () => {
     );
   });
 
-  it("checks integers by rounding", () => {
+  it("checks integers; a non-integer entry is wrong", () => {
     expect(verifyAnswer({ type: "integer", value: 12 }, text("12")).status).toBe("correct");
-    expect(verifyAnswer({ type: "integer", value: 12 }, text("11.6")).status).toBe("correct");
+    expect(verifyAnswer({ type: "integer", value: 12 }, text("11.6")).status).toBe("incorrect");
+    expect(verifyAnswer({ type: "integer", value: 11.5 }, text("12")).status).toBe("correct");
     expect(verifyAnswer({ type: "integer", value: 12 }, text("13")).status).toBe("incorrect");
     expect(verifyAnswer({ type: "integer", value: 12 }, text("twelve")).status).toBe("unparseable");
   });

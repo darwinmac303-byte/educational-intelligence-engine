@@ -22,6 +22,9 @@ describe("safeRedirectPath", () => {
     ["/dash\nboard"],
     ["javascript:alert(1)"],
     ["/" + "a".repeat(600)],
+    ["/.//evil.example"],
+    ["/a/..//evil.example"],
+    ["/%2e//evil.example"],
   ])("falls back to /dashboard for %j", (input) => {
     expect(safeRedirectPath(input)).toBe("/dashboard");
   });

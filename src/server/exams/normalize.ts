@@ -1,5 +1,10 @@
-import { evaluate } from "../engine/expr/evaluate.ts";
-import { parseQuantity, parseUnit, sameDimension } from "../engine/units.ts";
+import {
+  evaluateExpression as evaluate,
+  hasUnitText,
+  parseQuantity,
+  parseUnit,
+  sameDimension,
+} from "@/server/engine";
 
 /**
  * Turns what a student typed or picked into the canonical form the database
@@ -31,9 +36,7 @@ export function normalizeAnswer(
   if (text === "") return { ok: true, normalized: null };
   if (text.length > 100) return { ok: false, message: "That answer is too long." };
 
-  const hasUnit = /[A-Za-zΩμµ°]/.test(
-    text.replace(/[eE][+-]?\d+/g, "").replace(/×\s*10|x\s*10/g, ""),
-  );
+  const hasUnit = hasUnitText(text);
   try {
     if (hasUnit && answerUnit) {
       const q = parseQuantity(text);

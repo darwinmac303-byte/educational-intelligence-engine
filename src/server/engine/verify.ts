@@ -3,7 +3,7 @@ import { evaluate } from "./expr/evaluate.ts";
 import { DEFAULT_TOLERANCE, roundHalfAwayFromZero, withinTolerance } from "./numeric.ts";
 import { equivalent } from "./symbolic.ts";
 import type { AnswerKey, CandidateAnswer, Verification } from "./types.ts";
-import { parseQuantity, parseUnit, sameDimension } from "./units.ts";
+import { hasUnitText, parseQuantity, parseUnit, sameDimension } from "./units.ts";
 
 const norm = (s: string) => s.trim().toUpperCase();
 
@@ -64,11 +64,11 @@ export function verifyAnswer(
       } catch {
         return { status: "unparseable", method: "integer_rounding", detail: "Enter a number." };
       }
+      // The answerer must give an integer; a non-integer is wrong, not rounded.
+      if (Math.abs(value - Math.round(value)) > 1e-9)
+        return { status: "incorrect", method: "integer_rounding", detail: "Not an integer." };
       return {
-        status:
-          roundHalfAwayFromZero(value) === roundHalfAwayFromZero(key.value)
-            ? "correct"
-            : "incorrect",
+        status: Math.round(value) === roundHalfAwayFromZero(key.value) ? "correct" : "incorrect",
         method: "integer_rounding",
       };
     }
@@ -80,9 +80,7 @@ export function verifyAnswer(
         try {
           const q = parseQuantity(text);
           const expected = parseUnit(key.unit);
-          const hasUnit = /[A-Za-zΩμµ]/.test(
-            text.replace(/[eE][+-]?\d+/, "").replace(/×\s*10|x\s*10/, ""),
-          );
+          const hasUnit = hasUnitText(text);
           if (!hasUnit && opts.requireUnit) {
             return {
               status: "not_checkable",

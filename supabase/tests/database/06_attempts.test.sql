@@ -11,8 +11,8 @@ insert into auth.users (id, aud, role, email, raw_user_meta_data, created_at, up
 select is(private.grade('{"type":"mcq_single","correct":"B"}', '{"selected":["b"]}'), true, 'mcq single, case-insensitive');
 select is(private.grade('{"type":"mcq_single","correct":"B"}', '{"selected":["A","B"]}'), false, 'mcq single with two picks is wrong');
 select is(private.grade('{"type":"mcq_multi","correct":["A","C"]}', '{"selected":["C","A"]}'), true, 'mcq multi, order-free');
-select is(private.grade('{"type":"integer","value":12}', '{"value":11.5}'), true, 'integer rounds half away from zero');
-select is(private.grade('{"type":"integer","value":12}', '{"value":11.4}'), false, 'integer rounding');
+select is(private.grade('{"type":"integer","value":11.5}', '{"value":12}'), true, 'an integer key rounds half away from zero');
+select is(private.grade('{"type":"integer","value":12}', '{"value":11.6}'), false, 'a non-integer entry is wrong, not rounded for the student');
 select is(private.grade('{"type":"numerical","value":9.81,"tolerance":{"rel":0.01}}', '{"value":9.8}'), true, 'numerical within tolerance');
 select is(private.grade('{"type":"numerical","value":9.81}', '{"value":9.5}'), false, 'numerical default 1% tolerance');
 select is(private.grade('{"type":"numerical","value":0,"tolerance":{"abs":0.01}}', '{"value":0.005}'), true, 'absolute tolerance');
