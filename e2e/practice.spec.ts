@@ -20,7 +20,10 @@ test("practice: answer a question and see the verified answer", async ({ page })
     await page.getByLabel("Number of questions").fill("3");
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page).toHaveURL(/\/attempts\/[0-9a-f-]{36}$/);
-    await expect(page.getByText(/\+4 correct, -1 wrong/)).toBeVisible();
+    // NEET MCQs carry +4/-1; its numerical items use the labelled practice marking.
+    await expect(
+      page.getByText(/\+4 correct, -1 wrong|\(unofficial practice marking\)/),
+    ).toBeVisible();
 
     const firstOption = page.getByRole("radio").first();
     if (await firstOption.count()) await firstOption.check();
