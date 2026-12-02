@@ -38,7 +38,9 @@ describe("formulas", () => {
     expect(toEngineSyntax("a + ) b")).toBeNull();
   });
   it("finds equations inside prose and marks the parseable ones checkable", () => {
-    const spans = extractFormulas(normaliseText("the time to fall a height h from rest is t = √(2h/g)."));
+    const spans = extractFormulas(
+      normaliseText("the time to fall a height h from rest is t = √(2h/g)."),
+    );
     expect(spans).toHaveLength(1);
     expect(spans[0]?.checkable).toBe(true);
     expect(spans[0]?.expressions).toEqual(["t", "sqrt(2h/g)"]);
@@ -111,7 +113,9 @@ describe("question type", () => {
       "assertion_reason",
     );
     expect(classifyQuestionType("Calculate the distance.", undefined, "24").type).toBe("integer");
-    expect(classifyQuestionType("Calculate the distance.", undefined, "2.5").type).toBe("numerical");
+    expect(classifyQuestionType("Calculate the distance.", undefined, "2.5").type).toBe(
+      "numerical",
+    );
     expect(classifyQuestionType("Prove that energy is conserved.", undefined, undefined).type).toBe(
       "subjective",
     );

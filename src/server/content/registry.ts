@@ -188,7 +188,8 @@ export function checkRegistry(registry: Registry): RegistryIssue[] {
         add(severity, `${l.code}: ${message}`);
       if (licenceCodes.has(l.code)) addL("error", "duplicate licence code");
       licenceCodes.add(l.code);
-      if (l.status === "active" && !l.decided_on) addL("error", "an active licence needs decided_on");
+      if (l.status === "active" && !l.decided_on)
+        addL("error", "an active licence needs decided_on");
       if (l.status === "active" && !l.decided_by)
         addL("error", "an active licence needs decided_by");
       if (l.status === "refused" && l.permitted_uses.length > 0)

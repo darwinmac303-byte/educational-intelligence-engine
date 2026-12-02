@@ -26,7 +26,10 @@ export type SyncReport = {
  * change is applied (terms are immutable in the database: a change of terms
  * must be a new licence code in the registry).
  */
-export async function syncRegistry(client: UserClient, registry: Registry): Promise<Result<SyncReport>> {
+export async function syncRegistry(
+  client: UserClient,
+  registry: Registry,
+): Promise<Result<SyncReport>> {
   let sourcesAdded = 0;
   let licencesAdded = 0;
   let licenceStatusChanges = 0;
@@ -98,7 +101,10 @@ export async function syncRegistry(client: UserClient, registry: Registry): Prom
         if (error) return dbError("content.sync_licence_failed", error.code);
         licencesAdded++;
       } else if (have.status !== l.status) {
-        const { error } = await client.from("licences").update({ status: l.status }).eq("id", have.id);
+        const { error } = await client
+          .from("licences")
+          .update({ status: l.status })
+          .eq("id", have.id);
         if (error) return dbError("content.sync_licence_status_failed", error.code);
         licenceStatusChanges++;
       } else unchanged++;
@@ -142,7 +148,10 @@ export async function loadManifest(
     .single();
   if (dErr) {
     if (dErr.code === "42501")
-      return err("forbidden", "The source does not permit storing this document, or you cannot load content.");
+      return err(
+        "forbidden",
+        "The source does not permit storing this document, or you cannot load content.",
+      );
     if (dErr.code === "23505") return err("conflict", "This document is already loaded.");
     return dbError("content.load_document_failed", dErr.code);
   }

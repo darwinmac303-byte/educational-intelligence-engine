@@ -29,21 +29,31 @@ const { values } = parseArgs({
   },
 });
 if (!values.source || !values.file) {
-  console.error("usage: node scripts/content-ingest.ts --source <code> --file <path> [--out dir] [--tracks A,B] [--no-ocr]");
+  console.error(
+    "usage: node scripts/content-ingest.ts --source <code> --file <path> [--out dir] [--tracks A,B] [--no-ocr]",
+  );
   process.exit(2);
 }
 const registry = parseRegistry(parse(readFileSync(values.registry, "utf8")));
 const source = sourceIndex(registry).get(values.source);
 if (!source) {
-  console.error(`Source ${values.source} is not in ${values.registry}. Register it (with its licence) first.`);
+  console.error(
+    `Source ${values.source} is not in ${values.registry}. Register it (with its licence) first.`,
+  );
   process.exit(2);
 }
 const syllabi = values.tracks ? await localTrackIndexes(values.tracks.split(",")) : undefined;
 try {
   const started = Date.now();
-  const manifest = ingestFile(source, values.file, { ocr: !values["no-ocr"], ...(syllabi ? { syllabi } : {}) });
+  const manifest = ingestFile(source, values.file, {
+    ocr: !values["no-ocr"],
+    ...(syllabi ? { syllabi } : {}),
+  });
   mkdirSync(values.out, { recursive: true });
-  const outPath = join(values.out, `${source.code}.${manifest.document.sha256.slice(0, 12)}.manifest.json`);
+  const outPath = join(
+    values.out,
+    `${source.code}.${manifest.document.sha256.slice(0, 12)}.manifest.json`,
+  );
   writeFileSync(outPath, `${JSON.stringify(manifest, null, 2)}\n`);
   const ocrPages = manifest.pages.filter((p) => p.method === "ocr").length;
   console.log(

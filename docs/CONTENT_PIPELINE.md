@@ -230,3 +230,108 @@ See `DATABASE_SCHEMA.md` §4: `licences`, `contributor_agreements`,
 `content_versions`, `review_tasks`, `review_decisions`,
 `validation_reports`, `content_reports`, and the extended role set in
 `user_roles`.
+
+## 6. Knowledge infrastructure (Implemented 2026-12-02; ADR-025 Proposed)
+
+How third-party and internal material enters EIE, and how the system stops
+content without rights from reaching students, retrieval or training.
+Acquisition strategy and publisher research: `CONTENT_ACQUISITION.md`.
+
+### 6.1 Source registry
+
+`content/registry/sources.yaml` lists every work EIE holds, plans to hold,
+or has refused: publisher, authors, title, edition, year, ISBN (check digit
+verified), URL, subjects, tracks, classes, optional table of contents,
+`metadata_verified`, and its licences. `content/registry/publishers.yaml`
+records publisher-level licensing status (no content). `npm run
+content:check` validates both in CI. The database mirrors the registry in
+`public.sources` (new columns) and `public.licences`, synced by
+`syncRegistry` (rights managers only).
+
+### 6.2 Tiers and uses
+
+Each source has one **tier** (set only by a rights manager):
+
+| Tier | Meaning | Most a licence can grant |
+|---|---|---|
+| `open` | Openly licensed for commercial use | every use |
+| `official_public` | Official public documents | every use except AI training |
+| `licensed` | Under a signed agreement | every use |
+| `restricted` | Rights unclear, non-commercial, or reference only | `store`, `model_evaluation` |
+| `internal` | Owner-authored or contributor content | every use |
+| `synthetic` | Generated test material | every use except AI training and external sharing |
+
+Uses, each granted separately by a licence: `store`, `display`,
+`derive_questions`, `ai_retrieval`, `ai_training`, `model_evaluation`,
+`external_share`. **A use is permitted only if the tier allows it AND an
+active, in-date licence for the source lists it.** No licence means
+nothing, not even storage. The rule is implemented once in SQL
+(`public.source_permits`) and mirrored in TypeScript
+(`src/server/content/policy.ts`); both are tested against the same table.
+
+Registry checks: a non-commercial licence forces the `restricted` tier; a
+no-derivatives licence cannot permit `derive_questions`; AI training is
+never inferred from an open licence (it needs a recorded rights decision);
+agreements need their evidence path and SHA-256 (the document itself stays
+in the private store); licence terms are immutable once decided (a change
+is a new licence).
+
+### 6.3 Gates (enforced in the database)
+
+- A document can be stored only if its source permits `store`.
+- A question can be derived from a segment only if the segment's source
+  permits `derive_questions`; it can be published only if its source
+  permits `display` (and the derivation is still permitted).
+- `licensed` and `official_exam` questions must name their source.
+- `retire_questions_without_rights()` retires published questions whose
+  licence expired or was withdrawn (to be scheduled daily).
+- `segments_for_use(use)` is the only read path for downstream systems
+  (retrieval indexing, training exports, evaluation sets); it returns only
+  segments whose source permits that use, with the attribution text the
+  licence requires. Students cannot read licences, documents or segments.
+- Offline exports (`npm run content:export`) re-check the current
+  registry, not the manifest's snapshot. Retrieval also requires
+  `external_share` while models are hosted APIs, because retrieved text is
+  sent to the provider.
+
+### 6.4 Extraction pipeline
+
+`npm run content:ingest -- --source <code> --file <pdf|txt|md>`:
+
+1. Rights gate (`store`) before the file is read.
+2. Text layer with Poppler `pdftotext`; pages with no text layer are
+   rendered (`pdftoppm`, 300 dpi) and OCR'd with Tesseract, with mean word
+   confidence recorded. Without Tesseract they are marked `needs_ocr`.
+3. Normalisation: superscripts/subscripts kept as `^`/`_` (before Unicode
+   normalisation, which would turn x² into x2), ligatures, hyphenation,
+   running headers/footers and page numbers removed.
+4. Structure: chapters (pattern or registry table of contents), numbered
+   sections, exercise headings, numbered questions, worked examples,
+   solutions, inline and stacked options, answer keys applied per chapter.
+5. Formulas: equation spans found in text, converted to LaTeX and to the
+   engine's expression syntax; parseable ones are marked `checkable`.
+6. Classification: question type, heuristic difficulty, and chapter
+   suggestions per track from the existing BM25 syllabus classifier
+   (chapter-level text and per question). All are suggestions with their
+   method recorded; a reviewer confirms mappings (§2 stage ③).
+7. Output: a manifest (git-ignored `content/work/`) with document hash,
+   tool versions, per-page method, and per-segment provenance (pages,
+   rule, content hash). `loadManifest` stores it; the database re-checks
+   rights.
+
+Known limits: two-line fractions, matrices and diagrams cannot be
+recovered from a text layer (an image-to-LaTeX model would be needed;
+none is approved); two-column layouts depend on Poppler's reading order;
+structure rules are tuned on synthetic layouts only and need per-publisher
+tuning (via the registry table of contents) once real licensed material
+exists. Accuracy on real books has **not** been measured: no licensed book
+is available.
+
+### 6.5 Adding a new source
+
+1. Add the work to `content/registry/sources.yaml` with tier and licence
+   (rights manager decision; evidence in the private store).
+2. `npm run content:check`.
+3. `npm run content:ingest -- --source <code> --file <path> --tracks ...`.
+4. Review the manifest; load it with `loadManifest` (content admin).
+5. Derive or import questions through the normal review workflow (§2).

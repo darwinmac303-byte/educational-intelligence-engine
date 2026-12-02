@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -26,15 +26,14 @@ export type ToolInfo = { readonly name: string; readonly version: string | null 
 const RUN_OPTS = { encoding: "utf8" as const, maxBuffer: 256 * 1024 * 1024, timeout: 120_000 };
 
 function versionOf(cmd: string, args: string[]): string | null {
-  try {
-    const out = execFileSync(cmd, args, { ...RUN_OPTS, stdio: ["ignore", "pipe", "pipe"] });
-    return out.split("\n")[0]?.trim() || null;
-  } catch (e) {
-    // pdftotext -v prints to stderr and may exit 0 or 99 depending on version.
-    const stderr = (e as { stderr?: string }).stderr;
-    if (typeof stderr === "string" && stderr.trim()) return stderr.split("\n")[0]?.trim() ?? null;
-    return null;
-  }
+  // Some tools (pdftotext -v) print their version to stderr.
+  const r = spawnSync(cmd, args, { encoding: "utf8", timeout: 10_000 });
+  if (r.error) return null;
+  const first = `${r.stdout ?? ""}\n${r.stderr ?? ""}`
+    .split("\n")
+    .map((l) => l.trim())
+    .find((l) => l.length > 0);
+  return first ?? null;
 }
 
 export function detectTools(): {

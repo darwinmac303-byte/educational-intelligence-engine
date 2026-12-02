@@ -26,7 +26,8 @@ function assemble(objects: PdfObject[]): Buffer {
   return Buffer.concat(parts);
 }
 
-const escapePdf = (s: string) => s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+const escapePdf = (s: string) =>
+  s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 
 function stream(dict: string, data: Buffer): Buffer {
   return Buffer.concat([
@@ -38,7 +39,12 @@ function stream(dict: string, data: Buffer): Buffer {
 
 export type PdfPage =
   | { readonly kind: "text"; readonly lines: readonly string[] }
-  | { readonly kind: "image"; readonly width: number; readonly height: number; readonly gray: Buffer };
+  | {
+      readonly kind: "image";
+      readonly width: number;
+      readonly height: number;
+      readonly gray: Buffer;
+    };
 
 /** Page size is A4 (595 × 842 pt). Text pages use 11 pt Helvetica, 15 pt leading. */
 export function buildPdf(pages: readonly PdfPage[]): Buffer {

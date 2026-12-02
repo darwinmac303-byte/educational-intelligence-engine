@@ -73,7 +73,8 @@ export function normaliseText(text: string): string {
     .join("\n");
 }
 
-const pageKey = (line: string) => line.replace(/\d+/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
+const pageKey = (line: string) =>
+  line.replace(/\d+/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
 
 /**
  * Removes running headers and footers: lines that recur (ignoring numbers)

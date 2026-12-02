@@ -162,7 +162,11 @@ export function buildManifest(
         const suggestions: Record<string, ChapterSuggestion> = {};
         const text = `${content} ${Object.values(options ?? {}).join(" ")}`;
         for (const [track, index] of Object.entries(opts.syllabi)) {
-          suggestions[track] = suggestChapter(index, text, source.subjects.length === 1 ? source.subjects[0] : undefined);
+          suggestions[track] = suggestChapter(
+            index,
+            text,
+            source.subjects.length === 1 ? source.subjects[0] : undefined,
+          );
         }
         metadata.chapterSuggestions = suggestions;
       }
@@ -189,7 +193,11 @@ export function buildManifest(
       const text = (chapterText.get(seg.chapterLabel) ?? []).join(" ").slice(0, 20000);
       const suggestions: Record<string, ChapterSuggestion> = {};
       for (const [track, index] of Object.entries(opts.syllabi)) {
-        suggestions[track] = suggestChapter(index, text, source.subjects.length === 1 ? source.subjects[0] : undefined);
+        suggestions[track] = suggestChapter(
+          index,
+          text,
+          source.subjects.length === 1 ? source.subjects[0] : undefined,
+        );
       }
       seg.metadata.chapterSuggestions = suggestions;
     }
@@ -223,7 +231,11 @@ export function buildManifest(
 }
 
 /** Full pipeline from a file on disk. */
-export function ingestFile(source: SourceEntry, path: string, opts: PipelineOptions = {}): Manifest {
+export function ingestFile(
+  source: SourceEntry,
+  path: string,
+  opts: PipelineOptions = {},
+): Manifest {
   // Check rights before reading the file at all.
   if (!permits(toSourceRights(source), "store", opts.onDate ?? today())) {
     throw new RightsError(

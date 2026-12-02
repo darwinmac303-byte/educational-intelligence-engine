@@ -25,7 +25,10 @@
     "test:integration": "SUPABASE_INTEGRATION=1 vitest run src/server",
     "test:e2e": "playwright test",
     "questions:seed": "node scripts/build-question-seed.ts && prettier --check supabase/seed/fixtures/questions.yaml",
-    "curriculum:seed": "node scripts/build-curriculum-seed.ts eval/syllabus/cbse.yaml eval/syllabus/jee_main.yaml eval/syllabus/neet.yaml"
+    "curriculum:seed": "node scripts/build-curriculum-seed.ts eval/syllabus/cbse.yaml eval/syllabus/jee_main.yaml eval/syllabus/neet.yaml",
+    "content:check": "node scripts/content-check.ts",
+    "content:ingest": "node scripts/content-ingest.ts",
+    "content:export": "node scripts/content-export.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

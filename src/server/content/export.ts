@@ -73,7 +73,10 @@ export function exportSegments(
     for (const r of g.refused) {
       const k = r.item.m.source.code;
       const prev = refusedBySource[k];
-      refusedBySource[k] = { segments: (prev?.segments ?? 0) + 1, reason: prev?.reason ?? r.reason };
+      refusedBySource[k] = {
+        segments: (prev?.segments ?? 0) + 1,
+        reason: prev?.reason ?? r.reason,
+      };
     }
     items = g.allowed;
   }

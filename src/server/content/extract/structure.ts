@@ -10,12 +10,7 @@
  */
 
 export type SegmentKind =
-  | "chapter_heading"
-  | "section_heading"
-  | "text"
-  | "question"
-  | "solution"
-  | "answer_key";
+  "chapter_heading" | "section_heading" | "text" | "question" | "solution" | "answer_key";
 
 export type RawSegment = {
   kind: SegmentKind;
@@ -35,7 +30,8 @@ const EXERCISE_RE =
   /^(?:exercises?|questions?|problems?|practice(?:\s+questions)?|mcqs?|multiple choice questions|objective questions|exemplar problems?)\b/i;
 const ANSWER_KEY_RE = /^(?:answer\s*key|answers?)\s*:?\s*$/i;
 const NUMBERED_RE = /^(?:q(?:uestion)?\.?\s*)?(\d{1,3})\s*[.)]\s+(.+)$/i;
-const EXAMPLE_RE = /^(example|illustration|worked example|solved example)\s+(\d{1,3}(?:\.\d{1,3})?)\s*[:.]?\s*(.*)$/i;
+const EXAMPLE_RE =
+  /^(example|illustration|worked example|solved example)\s+(\d{1,3}(?:\.\d{1,3})?)\s*[:.]?\s*(.*)$/i;
 const SOLUTION_RE = /^(?:solution|sol|ans(?:wer)?|explanation)\s*[:.]\s*(.*)$/i;
 const OPTION_START_RE = /^\(?([a-dA-D1-4])[).]\s+(.+)$/;
 const QUESTION_CUE =
@@ -78,7 +74,10 @@ export function parseAnswerKey(text: string): Map<number, string> {
 
 type Page = { readonly page: number; readonly text: string };
 
-export function detectStructure(pages: readonly Page[], toc: readonly TocEntry[] = []): RawSegment[] {
+export function detectStructure(
+  pages: readonly Page[],
+  toc: readonly TocEntry[] = [],
+): RawSegment[] {
   const tocTitles = new Map(toc.map((t) => [norm(t.title), t]));
   const segments: RawSegment[] = [];
   let chapter: string | null = null;
@@ -92,7 +91,12 @@ export function detectStructure(pages: readonly Page[], toc: readonly TocEntry[]
     if (current && current.lines.join("").trim()) segments.push(current);
     current = null;
   };
-  const open = (kind: SegmentKind, page: number, first: string, metadata: Record<string, unknown>) => {
+  const open = (
+    kind: SegmentKind,
+    page: number,
+    first: string,
+    metadata: Record<string, unknown>,
+  ) => {
     flush();
     current = {
       kind,
@@ -177,7 +181,11 @@ export function detectStructure(pages: readonly Page[], toc: readonly TocEntry[]
       }
 
       const sol = SOLUTION_RE.exec(line);
-      if (sol && current && ((current as RawSegment).kind === "question" || (current as RawSegment).kind === "solution")) {
+      if (
+        sol &&
+        current &&
+        ((current as RawSegment).kind === "question" || (current as RawSegment).kind === "solution")
+      ) {
         const q = current as RawSegment;
         const forNumber = q.kind === "question" ? q.metadata.number : q.metadata.for;
         open("solution", page, sol[1] ?? "", { rule: "solution_marker", for: forNumber });
@@ -193,7 +201,10 @@ export function detectStructure(pages: readonly Page[], toc: readonly TocEntry[]
         continue;
       }
 
-      if (current && ((current as RawSegment).kind === "question" || (current as RawSegment).kind === "solution")) {
+      if (
+        current &&
+        ((current as RawSegment).kind === "question" || (current as RawSegment).kind === "solution")
+      ) {
         const seg = current as RawSegment;
         seg.lines.push(line);
         seg.pageEnd = page;

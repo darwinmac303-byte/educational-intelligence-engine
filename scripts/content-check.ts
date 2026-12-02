@@ -33,7 +33,10 @@ if (!publishers.success) {
 console.log(`${SOURCES}: ${registry.sources.length} sources`);
 for (const s of registry.sources) {
   const uses = permittedUses(toSourceRights(s));
-  console.log(`  ${s.code.padEnd(40)} ${s.tier.padEnd(16)} ${uses.length ? uses.join(", ") : "(nothing permitted)"}`);
+  console.log(
+    `  ${s.code.padEnd(40)} ${s.tier.padEnd(16)} ${uses.length ? uses.join(", ") : "(nothing permitted)"}`,
+  );
 }
-if (publishers.success) console.log(`${PUBLISHERS}: ${publishers.data.publishers.length} publishers, none licensed`);
+if (publishers.success)
+  console.log(`${PUBLISHERS}: ${publishers.data.publishers.length} publishers, none licensed`);
 process.exit(failed ? 1 : 0);

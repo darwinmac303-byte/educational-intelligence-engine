@@ -24,13 +24,20 @@ export function classifyQuestionType(
       return { type: "mcq_multi", reason: "options with more than one correct answer" };
     return { type: "mcq_single", reason: `${optionCount} options` };
   }
-  if (/\bprove\b|\bshow that\b|\bderive\b|\bexplain\b|\bdescribe\b|\bdistinguish\b|\bdraw\b/i.test(stem))
+  if (
+    /\bprove\b|\bshow that\b|\bderive\b|\bexplain\b|\bdescribe\b|\bdistinguish\b|\bdraw\b/i.test(
+      stem,
+    )
+  )
     return { type: "subjective", reason: "asks for a proof, derivation or explanation" };
   if (answer && /^-?\d+$/.test(answer))
     return { type: "integer", reason: "answer key is an integer" };
   if (/\bnearest integer\b|\binteger value\b/i.test(stem))
     return { type: "integer", reason: "asks for an integer" };
-  if ((answer && /^-?\d+(\.\d+)?$/.test(answer)) || /\b(find|calculate|compute|determine|evaluate)\b/i.test(stem))
+  if (
+    (answer && /^-?\d+(\.\d+)?$/.test(answer)) ||
+    /\b(find|calculate|compute|determine|evaluate)\b/i.test(stem)
+  )
     return { type: "numerical", reason: "asks for a computed value" };
   return { type: "subjective", reason: "no options or numeric cue" };
 }

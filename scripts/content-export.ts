@@ -26,8 +26,16 @@ const { values, positionals } = parseArgs({
   },
 });
 const use = values.use as ContentUse | undefined;
-if (!use || !CONTENT_USES.includes(use) || use === "store" || !values.out || positionals.length === 0) {
-  console.error("usage: node scripts/content-export.ts --use <purpose> --out <file.jsonl> <manifest.json>...");
+if (
+  !use ||
+  !CONTENT_USES.includes(use) ||
+  use === "store" ||
+  !values.out ||
+  positionals.length === 0
+) {
+  console.error(
+    "usage: node scripts/content-export.ts --use <purpose> --out <file.jsonl> <manifest.json>...",
+  );
   process.exit(2);
 }
 const registry = parseRegistry(parse(readFileSync(values.registry, "utf8")));
@@ -35,7 +43,10 @@ const manifests = positionals.map((p) => JSON.parse(readFileSync(p, "utf8")) as 
 const report = exportSegments(manifests, registry, use, {
   selfHostedRetrieval: values["self-hosted-retrieval"],
 });
-writeFileSync(values.out, report.rows.map((r) => JSON.stringify(r)).join("\n") + (report.rows.length ? "\n" : ""));
+writeFileSync(
+  values.out,
+  report.rows.map((r) => JSON.stringify(r)).join("\n") + (report.rows.length ? "\n" : ""),
+);
 console.log(
   JSON.stringify(
     {

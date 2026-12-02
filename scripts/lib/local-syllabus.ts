@@ -4,7 +4,11 @@
  */
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
-import { buildIndex, type SyllabusEntry, type SyllabusIndex } from "../../src/server/engine/classify.ts";
+import {
+  buildIndex,
+  type SyllabusEntry,
+  type SyllabusIndex,
+} from "../../src/server/engine/classify.ts";
 
 function localDb() {
   const status = execFileSync("npx", ["supabase", "status", "-o", "json"], { encoding: "utf8" });
@@ -17,7 +21,9 @@ function localDb() {
   return createClient(API_URL, ANON_KEY, { auth: { persistSession: false } });
 }
 
-export async function localTrackIndexes(tracks: readonly string[]): Promise<Record<string, SyllabusIndex>> {
+export async function localTrackIndexes(
+  tracks: readonly string[],
+): Promise<Record<string, SyllabusIndex>> {
   const db = localDb();
   const out: Record<string, SyllabusIndex> = {};
   for (const track of tracks) {

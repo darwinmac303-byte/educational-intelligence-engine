@@ -132,6 +132,14 @@ create trigger sources_guard_tier_insert before insert on public.sources
 create trigger sources_guard_tier_update before update of tier on public.sources
   for each row execute function private.guard_source_tier();
 
+-- Rights managers register sources too (content admins already can, via the
+-- curriculum policies). Policies are permissive, so either role suffices.
+create policy "Rights managers insert sources" on public.sources
+  for insert to authenticated with check ((select private.can_manage_rights()));
+create policy "Rights managers update sources" on public.sources
+  for update to authenticated
+  using ((select private.can_manage_rights())) with check ((select private.can_manage_rights()));
+
 -- ---------------------------------------------------------------------------
 -- 3. Licences: one row per grant of rights. A licence's terms never change
 --    after it becomes active; a change is a new licence row. Only its status
