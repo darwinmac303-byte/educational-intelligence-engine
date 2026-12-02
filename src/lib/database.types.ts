@@ -515,6 +515,87 @@ export type Database = {
         };
         Relationships: [];
       };
+      licences: {
+        Row: {
+          attribution: string | null;
+          basis: Database["public"]["Enums"]["licence_basis"];
+          code: string;
+          conditions: string[];
+          created_at: string;
+          decided_by: string | null;
+          decided_on: string | null;
+          evidence_path: string | null;
+          evidence_sha256: string | null;
+          expires_on: string | null;
+          id: string;
+          licence_name: string;
+          licence_url: string | null;
+          licensor: string;
+          notes: string | null;
+          permitted_uses: Database["public"]["Enums"]["content_use"][];
+          source_id: string;
+          starts_on: string | null;
+          status: Database["public"]["Enums"]["licence_status"];
+          territory: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attribution?: string | null;
+          basis: Database["public"]["Enums"]["licence_basis"];
+          code: string;
+          conditions?: string[];
+          created_at?: string;
+          decided_by?: string | null;
+          decided_on?: string | null;
+          evidence_path?: string | null;
+          evidence_sha256?: string | null;
+          expires_on?: string | null;
+          id?: string;
+          licence_name: string;
+          licence_url?: string | null;
+          licensor: string;
+          notes?: string | null;
+          permitted_uses?: Database["public"]["Enums"]["content_use"][];
+          source_id: string;
+          starts_on?: string | null;
+          status?: Database["public"]["Enums"]["licence_status"];
+          territory?: string;
+          updated_at?: string;
+        };
+        Update: {
+          attribution?: string | null;
+          basis?: Database["public"]["Enums"]["licence_basis"];
+          code?: string;
+          conditions?: string[];
+          created_at?: string;
+          decided_by?: string | null;
+          decided_on?: string | null;
+          evidence_path?: string | null;
+          evidence_sha256?: string | null;
+          expires_on?: string | null;
+          id?: string;
+          licence_name?: string;
+          licence_url?: string | null;
+          licensor?: string;
+          notes?: string | null;
+          permitted_uses?: Database["public"]["Enums"]["content_use"][];
+          source_id?: string;
+          starts_on?: string | null;
+          status?: Database["public"]["Enums"]["licence_status"];
+          territory?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "licences_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       marking_schemes: {
         Row: {
           applies_to: Database["public"]["Enums"]["question_type"][];
@@ -773,6 +854,7 @@ export type Database = {
           content_hash: string;
           created_at: string;
           created_by: string | null;
+          derived_from_segment_id: string | null;
           generation_record: Json | null;
           id: string;
           official_exam_ref: Json | null;
@@ -791,6 +873,7 @@ export type Database = {
           content_hash: string;
           created_at?: string;
           created_by?: string | null;
+          derived_from_segment_id?: string | null;
           generation_record?: Json | null;
           id?: string;
           official_exam_ref?: Json | null;
@@ -808,6 +891,7 @@ export type Database = {
           content_hash?: string;
           created_at?: string;
           created_by?: string | null;
+          derived_from_segment_id?: string | null;
           generation_record?: Json | null;
           id?: string;
           official_exam_ref?: Json | null;
@@ -822,6 +906,13 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: "questions_derived_from_segment_id_fkey";
+            columns: ["derived_from_segment_id"];
+            isOneToOne: false;
+            referencedRelation: "source_segments";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "questions_source_id_fkey";
             columns: ["source_id"];
             isOneToOne: false;
@@ -830,53 +921,198 @@ export type Database = {
           },
         ];
       };
+      source_documents: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          extraction_status: Database["public"]["Enums"]["extraction_status"];
+          extractor: NonNullable<Json>;
+          id: string;
+          mime_type: string;
+          pages: number | null;
+          sha256: string;
+          size_bytes: number;
+          source_id: string;
+          storage_path: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          extraction_status?: Database["public"]["Enums"]["extraction_status"];
+          extractor?: NonNullable<Json>;
+          id?: string;
+          mime_type: string;
+          pages?: number | null;
+          sha256: string;
+          size_bytes: number;
+          source_id: string;
+          storage_path: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          extraction_status?: Database["public"]["Enums"]["extraction_status"];
+          extractor?: NonNullable<Json>;
+          id?: string;
+          mime_type?: string;
+          pages?: number | null;
+          sha256?: string;
+          size_bytes?: number;
+          source_id?: string;
+          storage_path?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "source_documents_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      source_segments: {
+        Row: {
+          chapter_id: string | null;
+          chapter_label: string | null;
+          content: string;
+          content_hash: string;
+          created_at: string;
+          document_id: string;
+          id: string;
+          kind: Database["public"]["Enums"]["segment_kind"];
+          mapping: Database["public"]["Enums"]["mapping_status"];
+          metadata: NonNullable<Json>;
+          ordinal: number;
+          page_end: number | null;
+          page_start: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id?: string | null;
+          chapter_label?: string | null;
+          content: string;
+          content_hash: string;
+          created_at?: string;
+          document_id: string;
+          id?: string;
+          kind: Database["public"]["Enums"]["segment_kind"];
+          mapping?: Database["public"]["Enums"]["mapping_status"];
+          metadata?: NonNullable<Json>;
+          ordinal: number;
+          page_end?: number | null;
+          page_start?: number | null;
+        };
+        Update: {
+          chapter_id?: string | null;
+          chapter_label?: string | null;
+          content?: string;
+          content_hash?: string;
+          created_at?: string;
+          document_id?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["segment_kind"];
+          mapping?: Database["public"]["Enums"]["mapping_status"];
+          metadata?: NonNullable<Json>;
+          ordinal?: number;
+          page_end?: number | null;
+          page_start?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "source_segments_chapter_id_fkey";
+            columns: ["chapter_id"];
+            isOneToOne: false;
+            referencedRelation: "chapters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "source_segments_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "source_documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       sources: {
         Row: {
+          authors: string[];
           code: string;
           created_at: string;
+          edition: string | null;
           exam_cycle: string | null;
           id: string;
+          isbn: string | null;
           kind: Database["public"]["Enums"]["source_kind"];
+          language: string;
+          material: Database["public"]["Enums"]["material_type"] | null;
           notes: string | null;
           pages: number | null;
+          publication_year: number | null;
           publisher: string;
           retrieved_on: string | null;
           sha256: string | null;
           size_bytes: number | null;
+          subject_codes: string[];
+          tier: Database["public"]["Enums"]["content_tier"];
           title: string;
+          track_codes: string[];
           updated_at: string;
           url: string | null;
         };
         ComputedFields: never;
         Insert: {
+          authors?: string[];
           code: string;
           created_at?: string;
+          edition?: string | null;
           exam_cycle?: string | null;
           id?: string;
+          isbn?: string | null;
           kind: Database["public"]["Enums"]["source_kind"];
+          language?: string;
+          material?: Database["public"]["Enums"]["material_type"] | null;
           notes?: string | null;
           pages?: number | null;
+          publication_year?: number | null;
           publisher: string;
           retrieved_on?: string | null;
           sha256?: string | null;
           size_bytes?: number | null;
+          subject_codes?: string[];
+          tier: Database["public"]["Enums"]["content_tier"];
           title: string;
+          track_codes?: string[];
           updated_at?: string;
           url?: string | null;
         };
         Update: {
+          authors?: string[];
           code?: string;
           created_at?: string;
+          edition?: string | null;
           exam_cycle?: string | null;
           id?: string;
+          isbn?: string | null;
           kind?: Database["public"]["Enums"]["source_kind"];
+          language?: string;
+          material?: Database["public"]["Enums"]["material_type"] | null;
           notes?: string | null;
           pages?: number | null;
+          publication_year?: number | null;
           publisher?: string;
           retrieved_on?: string | null;
           sha256?: string | null;
           size_bytes?: number | null;
+          subject_codes?: string[];
+          tier?: Database["public"]["Enums"]["content_tier"];
           title?: string;
+          track_codes?: string[];
           updated_at?: string;
           url?: string | null;
         };
@@ -1285,6 +1521,7 @@ export type Database = {
           subject_code: string;
         }[];
       };
+      retire_questions_without_rights: { Args: { on_date?: string }; Returns: number };
       save_response: {
         Args: {
           p_answered_at?: string;
@@ -1296,6 +1533,24 @@ export type Database = {
           p_time_spent_ms?: number;
         };
         Returns: Json;
+      };
+      segments_for_use: {
+        Args: { max_rows?: number; u: Database["public"]["Enums"]["content_use"] };
+        Returns: {
+          attribution: string;
+          chapter_id: string;
+          content: string;
+          content_hash: string;
+          kind: Database["public"]["Enums"]["segment_kind"];
+          page_start: number;
+          segment_id: string;
+          source_code: string;
+          tier: Database["public"]["Enums"]["content_tier"];
+        }[];
+      };
+      source_permits: {
+        Args: { on_date?: string; sid: string; u: Database["public"]["Enums"]["content_use"] };
+        Returns: boolean;
       };
       start_attempt: {
         Args: {
@@ -1309,6 +1564,13 @@ export type Database = {
         Returns: string;
       };
       submit_attempt: { Args: { p_attempt: string }; Returns: Json };
+      tier_allows: {
+        Args: {
+          t: Database["public"]["Enums"]["content_tier"];
+          u: Database["public"]["Enums"]["content_use"];
+        };
+        Returns: boolean;
+      };
     };
     Enums: {
       app_role:
@@ -1324,11 +1586,52 @@ export type Database = {
       classification_source: "author" | "engine" | "reviewer";
       content_origin:
         "official_exam" | "licensed" | "owner_authored" | "ai_generated" | "synthetic_fixture";
+      content_tier:
+        "open" | "official_public" | "licensed" | "restricted" | "internal" | "synthetic";
+      content_use:
+        | "store"
+        | "display"
+        | "derive_questions"
+        | "ai_retrieval"
+        | "ai_training"
+        | "model_evaluation"
+        | "external_share";
       difficulty_source: "heuristic" | "authored" | "calibrated";
+      extraction_status: "pending" | "extracted" | "needs_ocr" | "failed";
+      licence_basis:
+        | "open_licence"
+        | "official_terms"
+        | "publisher_agreement"
+        | "contributor_agreement"
+        | "owner_authored"
+        | "public_domain"
+        | "synthetic";
+      licence_status: "draft" | "active" | "expired" | "withdrawn" | "refused";
+      mapping_status: "unmapped" | "suggested" | "confirmed" | "rejected";
+      material_type:
+        | "textbook"
+        | "module"
+        | "question_bank"
+        | "solutions"
+        | "notes"
+        | "previous_paper"
+        | "sample_paper"
+        | "marking_scheme"
+        | "syllabus"
+        | "bulletin"
+        | "other";
       question_type:
         "mcq_single" | "mcq_multi" | "numerical" | "integer" | "assertion_reason" | "subjective";
       response_status: "visited" | "answered" | "marked" | "answered_marked";
       rights_status: "pending" | "cleared" | "expired" | "withdrawn";
+      segment_kind:
+        | "chapter_heading"
+        | "section_heading"
+        | "text"
+        | "question"
+        | "solution"
+        | "answer_key"
+        | "formula";
       source_kind:
         | "official_syllabus"
         | "official_bulletin"
@@ -1482,7 +1785,42 @@ export const Constants = {
         "ai_generated",
         "synthetic_fixture",
       ],
+      content_tier: ["open", "official_public", "licensed", "restricted", "internal", "synthetic"],
+      content_use: [
+        "store",
+        "display",
+        "derive_questions",
+        "ai_retrieval",
+        "ai_training",
+        "model_evaluation",
+        "external_share",
+      ],
       difficulty_source: ["heuristic", "authored", "calibrated"],
+      extraction_status: ["pending", "extracted", "needs_ocr", "failed"],
+      licence_basis: [
+        "open_licence",
+        "official_terms",
+        "publisher_agreement",
+        "contributor_agreement",
+        "owner_authored",
+        "public_domain",
+        "synthetic",
+      ],
+      licence_status: ["draft", "active", "expired", "withdrawn", "refused"],
+      mapping_status: ["unmapped", "suggested", "confirmed", "rejected"],
+      material_type: [
+        "textbook",
+        "module",
+        "question_bank",
+        "solutions",
+        "notes",
+        "previous_paper",
+        "sample_paper",
+        "marking_scheme",
+        "syllabus",
+        "bulletin",
+        "other",
+      ],
       question_type: [
         "mcq_single",
         "mcq_multi",
@@ -1493,6 +1831,15 @@ export const Constants = {
       ],
       response_status: ["visited", "answered", "marked", "answered_marked"],
       rights_status: ["pending", "cleared", "expired", "withdrawn"],
+      segment_kind: [
+        "chapter_heading",
+        "section_heading",
+        "text",
+        "question",
+        "solution",
+        "answer_key",
+        "formula",
+      ],
       source_kind: [
         "official_syllabus",
         "official_bulletin",

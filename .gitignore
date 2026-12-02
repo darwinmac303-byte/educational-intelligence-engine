@@ -77,3 +77,6 @@ eval/runs/
 .coverage
 coverage.xml
 data/raw/
+
+# Extraction output (manifests hold extracted text; never committed)
+content/work/

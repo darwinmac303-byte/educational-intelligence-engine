@@ -1,0 +1,84 @@
+# Commercial publishers and coaching institutes: licensing status only.
+# NO content from any of them is held by EIE. Nobody at EIE has contacted
+# them; contacting a publisher is an external commitment that needs the
+# owner's approval. "Checked" fields were read on the date given; anything
+# else is marked unverified.
+# Analysis and options: docs/CONTENT_ACQUISITION.md.
+registry_version: 1
+checked_on: 2026-12-02
+publishers:
+  - name: Cengage India (Cengage Group)
+    known_for: JEE Physics, Chemistry and Mathematics series (Tewani and others)
+    status: not_licensed
+    public_terms: No open licence. Reuse requests go to Cengage Global IP Optimization.
+    permission_route: https://www.cengagegroup.com/permissions/ (fastest route stated as Copyright Clearance Center, https://www.copyright.com/)
+    route_verified: true
+    ai_terms: not stated publicly
+    notes: Excerpt permission via CCC is per-use; a catalogue licence for a product needs a direct agreement.
+
+  - name: McGraw Hill Education (India)
+    known_for: JEE and NEET preparation titles
+    status: not_licensed
+    public_terms: Permission to photocopy or republish excerpts by written request with title, edition, pages, purpose and distribution.
+    permission_route: https://www.mheducation.co.in/copyright-permissions
+    route_verified: true
+    ai_terms: not stated publicly
+
+  - name: Physics Wallah (PW)
+    known_for: Coaching platform; PW publication books and modules
+    status: not_licensed
+    public_terms: Website terms allow personal, non-commercial use only; derivative works prohibited without permission.
+    permission_route: https://www.pw.live/terms-and-conditions (support contact listed there)
+    route_verified: true
+    ai_terms: not stated publicly
+    notes: A direct competitor; licensing is possible in principle but unlikely to be offered cheaply.
+
+  - name: ALLEN Career Institute
+    known_for: Coaching modules for JEE and NEET
+    status: not_licensed
+    public_terms: Public notice asserts copyright in study material and trademarks and warns against unauthorised use.
+    permission_route: https://www.allen.ac.in/ALLEN-Material-Copyright-Trademark-Public-Notice.pdf (legal department contact listed there)
+    route_verified: true
+    ai_terms: not stated publicly
+    notes: Direct competitor. Modules are distributed to enrolled students; no public licensing programme found.
+
+  - name: Arihant Publications
+    known_for: JEE and NEET books (including DC Pandey physics series)
+    status: not_licensed
+    public_terms: unverified (no rights or permissions page found)
+    permission_route: unverified
+    route_verified: false
+    ai_terms: unknown
+
+  - name: Narayana Group
+    known_for: Coaching material
+    status: not_licensed
+    public_terms: unverified
+    permission_route: unverified
+    route_verified: false
+    ai_terms: unknown
+
+  - name: Aakash Educational Services
+    known_for: Coaching modules for NEET and JEE
+    status: not_licensed
+    public_terms: unverified
+    permission_route: unverified
+    route_verified: false
+    ai_terms: unknown
+
+  - name: MTG Learning Media
+    known_for: NCERT-based objective books, magazines
+    status: not_licensed
+    public_terms: unverified
+    permission_route: unverified
+    route_verified: false
+    ai_terms: unknown
+
+  - name: Disha Publication
+    known_for: Previous-year paper compilations, practice books
+    status: not_licensed
+    public_terms: unverified
+    permission_route: unverified
+    route_verified: false
+    ai_terms: unknown
+    notes: Previous-year compilations mix official questions (rights unclear) with the publisher's own solutions (publisher's copyright).
