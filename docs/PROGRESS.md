@@ -16,7 +16,7 @@ platform work.
 | New Phase 1 milestone | Status |
 |---|---|
 | M1 Foundation: Next.js app, local Supabase, Google + email sign-in, profiles, roles, track enrolments, audit log, feature flags, RLS, app CI | **Tested** locally (2026-12-02): 31 pgTAP checks, 48 unit tests, 7 integration tests, 8 E2E tests (mobile + desktop), typecheck, lint, build. PR open, not merged. Google sign-in tested up to Supabase Auth; the round trip to Google needs the owner's OAuth client |
-| M2 Curriculum: subjects, chapters, topics, concepts, track maps, syllabus versions, sources; read APIs | Planned |
+| M2 Curriculum: sources, shared subjects/chapters/topics, per-track syllabus versions, units and track maps, RLS, seed from the official-source syllabus maps, services, `/api/v1/curriculum/*`, `/curriculum` pages | **Tested** locally (2026-12-02): 54 pgTAP checks, 57 unit tests, 40 integration tests, 16 E2E tests (incl. M1 regression). Stacked PR on M1, not merged. CBSE 2026-27, JEE (Main) 2027 and NEET (UG) 2026 loaded as **draft** (not yet confirmed by the owner); JEE (Advanced) has no syllabus version (documents not collected). Concepts and the admin interface are not built yet |
 | M3 Question bank: questions, options, answers hidden by RLS, explanations, provenance and review state | Planned |
 | M4 Storage buckets and policies; guardian consent (after the age-policy decision) | Planned |
 

@@ -142,3 +142,16 @@ for analytics → 4. move heavy aggregates to materialised views/cron →
 5. Redis-class cache for hot reads → 6. split workers into a separate
 service → 7. dedicated vector store only if pgvector recall/latency fails
 targets at our corpus size.
+
+## 8. Public curriculum API (v1, Phase 1 M2)
+
+Read-only JSON, `{ data }` or `{ error: { code, message } }` with the HTTP
+status from the service error code. RLS applies; no sign-in needed.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/v1/curriculum/tracks` | Each track with its syllabus versions, status and known gaps |
+| `GET /api/v1/curriculum/tracks/{TRACK}/syllabus[?version=CODE]` | The current (or named) version as subject → class → unit → chapter → topic, with sources and counts |
+| `GET /api/v1/curriculum/subjects` | Shared subjects and the tracks that use each |
+| `GET /api/v1/curriculum/chapters/{code}` | A chapter, its topics and every syllabus version that maps it |
+

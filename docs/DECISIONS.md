@@ -34,6 +34,7 @@ explicit go-ahead.
 | ADR-017 | Proposed, **NOT APPROVED** | 2026-11-29 | Owner asked for its full explanation first |
 | ADR-018 | Proposed | 2026-12-01 | Owner asked for it to be added as Proposed, not Accepted |
 | ADR-020 | Proposed | 2026-12-02 | Phase 1 toolchain record; not accepted |
+| ADR-021 | Proposed | 2026-12-02 | Curriculum model (M2); not accepted |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -417,7 +418,8 @@ by `package-lock.json`:
 - Development: `typescript` 5.9 (strict), `tailwindcss` 4 with
   `@tailwindcss/postcss`, `eslint` 9 with `eslint-config-next`, `prettier`,
   `vitest` (ADR-012), `@playwright/test` (ADR-012), and the `supabase` CLI
-  (local stack, migrations, pgTAP via `supabase test db`, type generation).
+  (local stack, migrations, pgTAP via `supabase test db`, type generation),
+  and `yaml` (reads the syllabus maps when building the curriculum seed; M2).
 **Conventions:** services take a Supabase client acting as the user, so RLS
 applies to every query; there is no service-role client until a listed
 system operation needs one (ADR-004). Database types are generated from
@@ -427,4 +429,33 @@ stale. Integration and E2E tests run only against a local stack.
 release); Jest (rejected in ADR-012); hand-written database types (drift).
 **Consequences:** One Node toolchain for the app, separate from the Python
 toolchain in `eval/` (ADR-008).
+
+## ADR-021 — Curriculum: shared catalogue plus per-version track syllabi
+**Status:** Proposed (2026-12-02, Phase 1 milestone M2).
+**Context:** The owner asked for Track → Class → Subject → Unit → Chapter →
+Topic, separate track mappings, versions per exam cycle, shared subjects
+without duplication, and room for more boards and an admin interface.
+The official documents group content differently: CBSE lists chapters
+under units by class; JEE (Main) and NEET list units only, with no class.
+**Decision:**
+1. A shared catalogue (`subjects`, `chapters`, `topics`) and a
+   track-specific layer per syllabus version (`syllabus_versions` →
+   `syllabus_units` → `chapter_track_map` → `topic_track_map`). Units belong
+   to a version because each track groups chapters its own way.
+2. A chapter is shared by two tracks only through an explicit mapping row;
+   nothing is merged because names match. The seed shares no chapters.
+3. Composite foreign keys keep a mapping's unit, version, subject, chapter
+   and topic consistent. Every unit and chapter mapping cites its source
+   and page; official sources need a URL, SHA-256 and retrieval date.
+4. Versions are `draft` until the owner confirms them. A confirmed version
+   is frozen by trigger; a corrected syllabus is a new version. One version
+   per track is current. Each version lists its known gaps.
+5. Everyone can read the curriculum; only `content_admin` and
+   `super_admin` write it (RLS), and their writes are audited, so an admin
+   interface can be added without schema changes.
+6. The seed is generated from the source-cited syllabus maps that
+   EIE-Bench also uses (`eval/syllabus/*.yaml`), so there is one extraction
+   of each document.
+**Consequences:** Cross-track sharing of chapters (for question reuse) is
+a later curation step. Adding a board or track needs rows, not code.
 

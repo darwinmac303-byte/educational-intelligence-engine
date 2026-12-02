@@ -62,6 +62,16 @@ jobs:
         run: npx supabase db lint --level warning --fail-on warning
       - name: RLS and schema tests (pgTAP)
         run: npx supabase test db
+      - name: Curriculum seed matches the syllabus maps
+        # The maps live in eval/syllabus/ (added by the EIE-Bench work); skip
+        # the check on branches that do not have them yet.
+        run: |
+          if [ -f eval/syllabus/cbse.yaml ]; then
+            npm run curriculum:seed
+            git diff --exit-code -- supabase/seed/
+          else
+            echo "eval/syllabus/*.yaml not on this branch; seed provenance is recorded in its header"
+          fi
       - name: Generated types are up to date
         run: |
           npm run db:types
