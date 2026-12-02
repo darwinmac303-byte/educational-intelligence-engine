@@ -17,7 +17,9 @@ export function jsonResult<T>(
     );
   }
   const cache = init.cacheSeconds
-    ? `public, max-age=0, s-maxage=${init.cacheSeconds}, stale-while-revalidate=${init.cacheSeconds}`
+    ? // private: responses come from the caller's session and RLS, so they can
+      // differ by role and must not sit in a shared cache.
+      `private, max-age=${init.cacheSeconds}`
     : "no-store";
   return NextResponse.json({ data: result.value }, { headers: { "Cache-Control": cache } });
 }

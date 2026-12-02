@@ -47,21 +47,11 @@ export async function enrollInTrack(
   }
   const { trackId, targetYear, isPrimary } = parsed.data;
 
-  if (isPrimary) {
-    // Only one primary track per student (unique index); demote the old one first.
-    const { error: demoteError } = await client
-      .from("student_track_enrollments")
-      .update({ is_primary: false })
-      .eq("is_primary", true);
-    if (demoteError) {
-      log("error", "enrollment.demote_failed", { code: demoteError.code });
-      return err("internal", "Could not save your exam track.");
-    }
-  }
-
+  // Insert first (never primary), so a failed insert cannot leave the
+  // student without a primary track; then move the primary flag.
   const { data, error } = await client
     .from("student_track_enrollments")
-    .insert({ track_id: trackId, target_year: targetYear ?? null, is_primary: isPrimary })
+    .insert({ track_id: trackId, target_year: targetYear ?? null, is_primary: false })
     .select("id")
     .single();
   if (error) {
@@ -74,6 +64,35 @@ export async function enrollInTrack(
     }
     log("error", "enrollment.insert_failed", { code: error.code });
     return err("internal", "Could not save your exam track.");
+  }
+
+  if (isPrimary) {
+    const { data: previous } = await client
+      .from("student_track_enrollments")
+      .select("id")
+      .eq("is_primary", true)
+      .maybeSingle();
+    // Only one primary track per student (unique index): demote, then promote.
+    const demote = await client
+      .from("student_track_enrollments")
+      .update({ is_primary: false })
+      .eq("is_primary", true);
+    const promote = demote.error
+      ? demote
+      : await client
+          .from("student_track_enrollments")
+          .update({ is_primary: true })
+          .eq("id", data.id);
+    if (promote.error) {
+      if (previous) {
+        await client
+          .from("student_track_enrollments")
+          .update({ is_primary: true })
+          .eq("id", previous.id);
+      }
+      log("error", "enrollment.primary_failed", { code: promote.error.code });
+      return err("internal", "Enrolled, but could not make this your main track.");
+    }
   }
   return ok({ id: data.id });
 }

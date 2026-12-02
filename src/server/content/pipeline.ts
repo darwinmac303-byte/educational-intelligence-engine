@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { basename, extname } from "node:path";
-import type { SyllabusIndex } from "../engine/classify.ts";
+import type { SyllabusIndex } from "../engine/index.ts";
 import {
   classifyQuestionType,
   heuristicDifficulty,

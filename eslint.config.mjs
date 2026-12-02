@@ -49,4 +49,24 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // The platform uses the Intelligence Engine only through its public entry
+    // point (src/server/engine/index.ts), so the boundary stays explicit.
+    files: ["src/server/**/*.ts"],
+    ignores: ["src/server/engine/**", "src/server/**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "(^|/)engine/(?!index(\\.ts)?$).+",
+              message:
+                "Import the engine from its entry point (engine/index.ts or @/server/engine).",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

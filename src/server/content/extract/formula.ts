@@ -1,4 +1,4 @@
-import { parse as parseExpr } from "../../engine/expr/parser.ts";
+import { parseExpression as parseExpr } from "../../engine/index.ts";
 
 /**
  * Mathematical formula extraction from extracted text.

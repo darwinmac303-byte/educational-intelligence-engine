@@ -9,7 +9,14 @@ const LABEL: Record<UnitStats["confidence"], string> = {
 };
 
 function evidence(u: UnitStats): string {
-  return `${u.correct} of ${u.items} right over ${u.sessions} session${u.sessions === 1 ? "" : "s"} (an average student would get about ${Math.round(u.expectedCorrect)})`;
+  // No comparison with "an average student": the difficulty labels are not
+  // calibrated on real students yet, so such a number would be invented.
+  return `${u.correct} of ${u.items} right over ${u.sessions} session${u.sessions === 1 ? "" : "s"}`;
+}
+
+/** Subject codes are lower-case words ("physics"); show them as names. */
+function displayName(code: string): string {
+  return code.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 /** Confirmed and preliminary results are shown separately and never mixed (AI_ARCHITECTURE §8.5). */
@@ -71,7 +78,8 @@ export function AnalysisPanel({
 
       {report.weakestSubject ? (
         <p>
-          Lowest subject so far: <span className="font-medium">{report.weakestSubject.name}</span> (
+          Lowest subject so far:{" "}
+          <span className="font-medium">{displayName(report.weakestSubject.name)}</span> (
           {LABEL[report.weakestSubject.confidence]}).
         </p>
       ) : null}

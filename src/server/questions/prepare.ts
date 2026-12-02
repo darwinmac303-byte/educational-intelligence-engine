@@ -1,7 +1,5 @@
 import { createHash } from "node:crypto";
-import { estimateDifficulty } from "../engine/difficulty.ts";
-import { solveWithReference } from "../engine/solve.ts";
-import type { SolveConfidence } from "../engine/types.ts";
+import { estimateDifficulty, solveWithReference, type SolveConfidence } from "../engine/index.ts";
 import type { QuestionInput } from "./schemas.ts";
 
 /**

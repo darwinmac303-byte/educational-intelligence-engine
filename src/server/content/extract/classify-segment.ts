@@ -1,6 +1,5 @@
-import { classify, type SyllabusIndex } from "../../engine/classify.ts";
-import { estimateDifficulty } from "../../engine/difficulty.ts";
-import type { QuestionType } from "../../engine/types.ts";
+import { classify, estimateDifficulty, type SyllabusIndex } from "../../engine/index.ts";
+import type { QuestionType } from "../../engine/index.ts";
 
 /**
  * Question metadata from an extracted question: its type, a provisional

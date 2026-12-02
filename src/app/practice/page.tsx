@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -18,7 +19,7 @@ const selectClass = "min-h-11 rounded-md border border-line bg-surface px-3 py-2
 export default async function PracticePage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ failed?: string }>;
 }) {
   const client = await createUserClient();
   const user = await getSessionUser(client);
@@ -29,8 +30,8 @@ export default async function PracticePage({
     listAttempts(client),
     searchParams,
   ]);
-  // Only messages the attempt service wrote reach here; cap the length anyway.
-  const error = params.error ? params.error.slice(0, 200) : undefined;
+  // The message comes from a cookie set by startAttemptAction, never from the URL.
+  const error = params.failed ? (await cookies()).get("eie_practice_error")?.value : undefined;
 
   return (
     <div className="flex flex-col gap-6">

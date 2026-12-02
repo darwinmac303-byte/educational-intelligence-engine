@@ -4,7 +4,7 @@ import type { Database } from "@/lib/database.types";
 import { getPublicEnv } from "@/lib/env";
 
 /** Paths that need a signed-in user. Everything else is public. */
-const PROTECTED_PREFIXES = ["/dashboard"] as const;
+const PROTECTED_PREFIXES = ["/dashboard", "/practice", "/attempts"] as const;
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));

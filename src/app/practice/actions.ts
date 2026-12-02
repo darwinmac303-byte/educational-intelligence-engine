@@ -1,9 +1,12 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/server/auth";
 import { startAttempt } from "@/server/exams";
 import { createUserClient } from "@/server/supabase/server";
+
+const PRACTICE_ERROR_COOKIE = "eie_practice_error";
 
 function opt(v: FormDataEntryValue | null): string | undefined {
   const s = v?.toString().trim() ?? "";
@@ -22,6 +25,17 @@ export async function startAttemptAction(formData: FormData): Promise<void> {
     count: opt(formData.get("count")) ?? 10,
     ...(mode === "exam" ? { durationMinutes: opt(formData.get("durationMinutes")) } : {}),
   });
-  if (!result.ok) redirect(`/practice?error=${encodeURIComponent(result.error.message)}`);
+  if (!result.ok) {
+    // The message travels in a short-lived cookie, not the URL, so a crafted
+    // link cannot put arbitrary text on the page.
+    (await cookies()).set(PRACTICE_ERROR_COOKIE, result.error.message.slice(0, 200), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/practice",
+      maxAge: 30,
+    });
+    redirect("/practice?failed=1");
+  }
   redirect(`/attempts/${result.value.id}`);
 }
