@@ -146,12 +146,15 @@ def now_utc() -> str:
 def write_report(
     report: BenchReport, directory: Path, stem: str | None = None
 ) -> tuple[Path, Path]:
-    """Write ``<stem>.json`` and ``<stem>.md`` into ``directory``."""
+    """Write ``<stem>.json`` and ``<stem>.md`` into ``directory``, never over an
+    earlier report (a second report in the same second gets ``-2``, ``-3``, …)."""
     directory.mkdir(parents=True, exist_ok=True)
     stamp = report.created_at.replace(":", "").replace("+0000", "Z").replace("+00:00", "Z")
-    stem = stem or f"{report.kind}-{stamp}"
-    json_path = directory / f"{stem}.json"
-    md_path = directory / f"{stem}.md"
+    base = stem or f"{report.kind}-{stamp}"
+    json_path, md_path, n = directory / f"{base}.json", directory / f"{base}.md", 1
+    while json_path.exists() or md_path.exists():
+        n += 1
+        json_path, md_path = directory / f"{base}-{n}.json", directory / f"{base}-{n}.md"
     json_path.write_text(json.dumps(report.to_dict(), indent=2, sort_keys=False) + "\n", "utf-8")
     md_path.write_text(report.to_markdown(), encoding="utf-8")
     return json_path, md_path

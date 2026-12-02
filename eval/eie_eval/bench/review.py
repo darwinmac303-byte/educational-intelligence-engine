@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from eie_eval.bench.check import INACTIVE, Placed
 from eie_eval.bench.findings import BenchReport, Finding, error, now_utc, warning
@@ -72,10 +72,26 @@ class FormEntry(_Strict):
     minutes: float | None = Field(default=None, ge=0)
     # Filled after opening the key sheet.
     self_assessed_match: bool | None = None  # descriptive items only
-    checklist: ReviewChecklist | None = None
+    # Every question of the review checklist; a blank form has them all null.
+    checklist: dict[str, bool | None] | None = None
     decision: ReviewDecision | None = None
     reason_code: ReasonCode | None = None
     notes: str | None = None
+
+    @model_validator(mode="after")
+    def _checklist_questions(self) -> FormEntry:
+        if self.checklist is not None and set(self.checklist) != set(ReviewChecklist.model_fields):
+            raise ValueError("checklist must list exactly the review checklist questions")
+        return self
+
+    @property
+    def complete(self) -> bool:
+        return (
+            self.answer_given is not None
+            and self.decision is not None
+            and self.checklist is not None
+            and None not in self.checklist.values()
+        )
 
 
 class ReviewForm(_Strict):
@@ -260,7 +276,7 @@ def load_forms(directory: Path) -> tuple[list[ReviewForm], list[Finding]]:
 
 
 def _review(form: ReviewForm, entry: FormEntry, match: bool | None) -> Review | None:
-    if entry.answer_given is None or entry.decision is None or form.reviewed_on is None:
+    if not entry.complete or form.reviewed_on is None:
         return None
     data: dict[str, Any] = {
         "reviewer_id": form.reviewer_id,
@@ -270,7 +286,7 @@ def _review(form: ReviewForm, entry: FormEntry, match: bool | None) -> Review | 
         "minutes": entry.minutes,
         "role": form.role,
         "answer_matches_key": match,
-        "checklist": entry.checklist,
+        "checklist": ReviewChecklist.model_validate(entry.checklist),
         "reason_code": entry.reason_code,
         "notes": entry.notes,
     }

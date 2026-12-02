@@ -514,7 +514,9 @@ class Item(_Strict):
                 "frozen items need two accepting reviews by different reviewers whose blind "
                 "answers match the key, or an independent adjudicator's accept after two reviews"
             )
-        if self.rights.status not in SETTLED_RIGHTS:
+        # Synthetic items always carry not_applicable rights (checked above), so the
+        # rights rule applies to real items only; the dry run (B10) freezes synthetic ones.
+        if not self.is_synthetic and self.rights.status not in SETTLED_RIGHTS:
             raise ValueError("frozen items need settled rights")
         if self.contamination.label is ContaminationLabel.UNCHECKED:
             raise ValueError("frozen items need a contamination check")

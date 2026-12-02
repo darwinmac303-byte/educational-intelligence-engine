@@ -327,6 +327,8 @@ def test_reports_never_contain_item_text(tmp_path: Path) -> None:
         assert MARKER not in text
         assert str(root) not in text
     assert json.loads(json_path.read_text())["ok"] is False
+    again, _ = write_report(report, root / "reports")
+    assert again.name == json_path.name.replace(".json", "-2.json")
 
 
 def test_register_problems(tmp_path: Path) -> None:
