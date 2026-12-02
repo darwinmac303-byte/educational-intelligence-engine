@@ -40,6 +40,123 @@ export type Database = {
         };
         Relationships: [];
       };
+      chapter_track_map: {
+        Row: {
+          chapter_id: string;
+          created_at: string;
+          id: string;
+          is_deleted_from_syllabus: boolean;
+          learning_objectives: NonNullable<Json>;
+          sort_order: number;
+          source_id: string | null;
+          source_page: number | null;
+          source_section: string | null;
+          subject_id: string;
+          unit_id: string;
+          updated_at: string;
+          version_id: string;
+          weight: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          created_at?: string;
+          id?: string;
+          is_deleted_from_syllabus?: boolean;
+          learning_objectives?: NonNullable<Json>;
+          sort_order?: number;
+          source_id?: string | null;
+          source_page?: number | null;
+          source_section?: string | null;
+          subject_id: string;
+          unit_id: string;
+          updated_at?: string;
+          version_id: string;
+          weight?: number | null;
+        };
+        Update: {
+          chapter_id?: string;
+          created_at?: string;
+          id?: string;
+          is_deleted_from_syllabus?: boolean;
+          learning_objectives?: NonNullable<Json>;
+          sort_order?: number;
+          source_id?: string | null;
+          source_page?: number | null;
+          source_section?: string | null;
+          subject_id?: string;
+          unit_id?: string;
+          updated_at?: string;
+          version_id?: string;
+          weight?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chapter_track_map_chapter_id_subject_id_fkey";
+            columns: ["chapter_id", "subject_id"];
+            isOneToOne: false;
+            referencedRelation: "chapters";
+            referencedColumns: ["id", "subject_id"];
+          },
+          {
+            foreignKeyName: "chapter_track_map_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "sources";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "chapter_track_map_unit_id_version_id_subject_id_fkey";
+            columns: ["unit_id", "version_id", "subject_id"];
+            isOneToOne: false;
+            referencedRelation: "syllabus_units";
+            referencedColumns: ["id", "version_id", "subject_id"];
+          },
+          {
+            foreignKeyName: "chapter_track_map_version_id_fkey";
+            columns: ["version_id"];
+            isOneToOne: false;
+            referencedRelation: "syllabus_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      chapters: {
+        Row: {
+          code: string;
+          created_at: string;
+          id: string;
+          name: string;
+          subject_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          subject_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          subject_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chapters_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       classes: {
         Row: {
           created_at: string;
@@ -205,6 +322,58 @@ export type Database = {
           },
         ];
       };
+      sources: {
+        Row: {
+          code: string;
+          created_at: string;
+          exam_cycle: string | null;
+          id: string;
+          kind: Database["public"]["Enums"]["source_kind"];
+          notes: string | null;
+          pages: number | null;
+          publisher: string;
+          retrieved_on: string | null;
+          sha256: string | null;
+          size_bytes: number | null;
+          title: string;
+          updated_at: string;
+          url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          exam_cycle?: string | null;
+          id?: string;
+          kind: Database["public"]["Enums"]["source_kind"];
+          notes?: string | null;
+          pages?: number | null;
+          publisher: string;
+          retrieved_on?: string | null;
+          sha256?: string | null;
+          size_bytes?: number | null;
+          title: string;
+          updated_at?: string;
+          url?: string | null;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          exam_cycle?: string | null;
+          id?: string;
+          kind?: Database["public"]["Enums"]["source_kind"];
+          notes?: string | null;
+          pages?: number | null;
+          publisher?: string;
+          retrieved_on?: string | null;
+          sha256?: string | null;
+          size_bytes?: number | null;
+          title?: string;
+          updated_at?: string;
+          url?: string | null;
+        };
+        Relationships: [];
+      };
       student_track_enrollments: {
         Row: {
           created_at: string;
@@ -240,6 +409,302 @@ export type Database = {
             columns: ["track_id"];
             isOneToOne: false;
             referencedRelation: "exam_tracks";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      subjects: {
+        Row: {
+          code: string;
+          created_at: string;
+          id: string;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      syllabus_units: {
+        Row: {
+          class_level: string | null;
+          code: string;
+          created_at: string;
+          id: string;
+          name: string;
+          sort_order: number;
+          source_id: string | null;
+          source_page: number | null;
+          source_section: string | null;
+          subject_id: string;
+          updated_at: string;
+          version_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          class_level?: string | null;
+          code: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          sort_order?: number;
+          source_id?: string | null;
+          source_page?: number | null;
+          source_section?: string | null;
+          subject_id: string;
+          updated_at?: string;
+          version_id: string;
+        };
+        Update: {
+          class_level?: string | null;
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          sort_order?: number;
+          source_id?: string | null;
+          source_page?: number | null;
+          source_section?: string | null;
+          subject_id?: string;
+          updated_at?: string;
+          version_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "syllabus_units_class_level_fkey";
+            columns: ["class_level"];
+            isOneToOne: false;
+            referencedRelation: "classes";
+            referencedColumns: ["level"];
+          },
+          {
+            foreignKeyName: "syllabus_units_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "sources";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "syllabus_units_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "syllabus_units_version_id_fkey";
+            columns: ["version_id"];
+            isOneToOne: false;
+            referencedRelation: "syllabus_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      syllabus_version_sources: {
+        Row: {
+          source_id: string;
+          version_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          source_id: string;
+          version_id: string;
+        };
+        Update: {
+          source_id?: string;
+          version_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "syllabus_version_sources_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "sources";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "syllabus_version_sources_version_id_fkey";
+            columns: ["version_id"];
+            isOneToOne: false;
+            referencedRelation: "syllabus_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      syllabus_versions: {
+        Row: {
+          code: string;
+          confirmed_by: string | null;
+          confirmed_on: string | null;
+          created_at: string;
+          description: string | null;
+          exam_cycle: string;
+          id: string;
+          is_current: boolean;
+          known_gaps: string[];
+          notes: string[];
+          status: Database["public"]["Enums"]["syllabus_status"];
+          track_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          confirmed_by?: string | null;
+          confirmed_on?: string | null;
+          created_at?: string;
+          description?: string | null;
+          exam_cycle: string;
+          id?: string;
+          is_current?: boolean;
+          known_gaps?: string[];
+          notes?: string[];
+          status?: Database["public"]["Enums"]["syllabus_status"];
+          track_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          confirmed_by?: string | null;
+          confirmed_on?: string | null;
+          created_at?: string;
+          description?: string | null;
+          exam_cycle?: string;
+          id?: string;
+          is_current?: boolean;
+          known_gaps?: string[];
+          notes?: string[];
+          status?: Database["public"]["Enums"]["syllabus_status"];
+          track_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "syllabus_versions_track_id_fkey";
+            columns: ["track_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_tracks";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      topic_track_map: {
+        Row: {
+          chapter_id: string;
+          chapter_map_id: string;
+          created_at: string;
+          id: string;
+          is_deleted_from_syllabus: boolean;
+          sort_order: number;
+          topic_id: string;
+          updated_at: string;
+          version_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          chapter_map_id: string;
+          created_at?: string;
+          id?: string;
+          is_deleted_from_syllabus?: boolean;
+          sort_order?: number;
+          topic_id: string;
+          updated_at?: string;
+          version_id: string;
+        };
+        Update: {
+          chapter_id?: string;
+          chapter_map_id?: string;
+          created_at?: string;
+          id?: string;
+          is_deleted_from_syllabus?: boolean;
+          sort_order?: number;
+          topic_id?: string;
+          updated_at?: string;
+          version_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "topic_track_map_chapter_map_chapter_fkey";
+            columns: ["chapter_map_id", "chapter_id"];
+            isOneToOne: false;
+            referencedRelation: "chapter_track_map";
+            referencedColumns: ["id", "chapter_id"];
+          },
+          {
+            foreignKeyName: "topic_track_map_chapter_map_fkey";
+            columns: ["chapter_map_id", "version_id"];
+            isOneToOne: false;
+            referencedRelation: "chapter_track_map";
+            referencedColumns: ["id", "version_id"];
+          },
+          {
+            foreignKeyName: "topic_track_map_topic_id_chapter_id_fkey";
+            columns: ["topic_id", "chapter_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
+            referencedColumns: ["id", "chapter_id"];
+          },
+          {
+            foreignKeyName: "topic_track_map_version_id_fkey";
+            columns: ["version_id"];
+            isOneToOne: false;
+            referencedRelation: "syllabus_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      topics: {
+        Row: {
+          chapter_id: string;
+          code: string;
+          created_at: string;
+          id: string;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          code: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          chapter_id?: string;
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "topics_chapter_id_fkey";
+            columns: ["chapter_id"];
+            isOneToOne: false;
+            referencedRelation: "chapters";
             referencedColumns: ["id"];
           },
         ];
@@ -291,6 +756,15 @@ export type Database = {
         | "rights_manager"
         | "content_admin"
         | "super_admin";
+      source_kind:
+        | "official_syllabus"
+        | "official_bulletin"
+        | "official_paper"
+        | "textbook"
+        | "publisher"
+        | "owner"
+        | "model";
+      syllabus_status: "draft" | "confirmed" | "superseded" | "retired";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -411,6 +885,16 @@ export const Constants = {
         "content_admin",
         "super_admin",
       ],
+      source_kind: [
+        "official_syllabus",
+        "official_bulletin",
+        "official_paper",
+        "textbook",
+        "publisher",
+        "owner",
+        "model",
+      ],
+      syllabus_status: ["draft", "confirmed", "superseded", "retired"],
     },
   },
 } as const;
