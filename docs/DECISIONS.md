@@ -35,6 +35,9 @@ explicit go-ahead.
 | ADR-018 | Proposed | 2026-12-01 | Owner asked for it to be added as Proposed, not Accepted |
 | ADR-020 | Proposed | 2026-12-02 | Phase 1 toolchain record; not accepted |
 | ADR-021 | Proposed | 2026-12-02 | Curriculum model (M2); not accepted |
+| ADR-022 | Proposed | 2026-12-02 | Engine core: computation first (M3); not accepted |
+| ADR-023 | Proposed | 2026-12-02 | Grading in the database (M5); not accepted |
+| ADR-024 | Proposed | 2026-12-02 | Weakness detection rules (M6); not accepted |
 | ADR-025 | Proposed | 2026-12-02 | Claude Code engineering environment; not accepted |
 | ADR-026 | Proposed | 2026-12-02 | Knowledge infrastructure (content tiers, per-use licences); not accepted |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
