@@ -155,10 +155,11 @@ Details: `docs/CLAUDE_CODE.md`. In short:
   what one produced (subject validators re-solve blind; `code-reviewer`
   reviews diffs it did not write). Disagreements are settled by computation or
   a cited source, never by vote.
-- **Hooks enforce** the rules in §5 and §6 that can be checked mechanically
+- **Hooks catch** common breaches of the rules in §5 and §6 that can be checked mechanically
   (no merges, pushes to main, deploys, hosted-DB commands, secrets, hand edits
-  of generated files or applied migrations; doc duties at Stop). Do not work
-  around a hook; if one is wrong, fix the guardrail and its test in a PR.
+  of generated files or applied migrations; doc duties at Stop). They fail
+  open and are not a security boundary; branch protection, RLS and CI are.
+  Do not work around a hook; if one is wrong, fix the guardrail and its test in a PR.
 - Before opening or updating a PR: `npm run check:quick`; at milestones
   `npm run check:full`, and report SKIPPED checks as not run.
 

@@ -5,7 +5,7 @@
  * that are already on main.
  */
 import { findSecrets } from "../../scripts/guardrails/secrets.mjs";
-import { checkWritePath } from "../../scripts/guardrails/files.mjs";
+import { checkWritePath, guardrailSelfEdit } from "../../scripts/guardrails/files.mjs";
 import { existsOnRef, mainRef } from "../../scripts/guardrails/git.mjs";
 import { decide, readInput, relativeTo, rootForFile } from "./lib.mjs";
 
@@ -19,6 +19,7 @@ const rel = relativeTo(root, String(file));
 const ref = mainRef(root);
 const pathProblem = checkWritePath(rel, { existsOnMain: (p) => existsOnRef(ref, p, root) });
 if (pathProblem) decide("deny", pathProblem);
+const selfEdit = guardrailSelfEdit(rel);
 
 const text = [
   t.content,
@@ -36,3 +37,4 @@ if (secrets.length > 0) {
     `The new content for ${rel} looks like it contains a secret (${what}). Secrets never go in the repository (CLAUDE.md §5.8); read them from the environment. If this is a deliberate test fixture, build the string at runtime or mark the line with "secret-scan: allow".`,
   );
 }
+if (selfEdit) decide("ask", selfEdit);

@@ -14,6 +14,18 @@ export const GENERATED = {
   "package-lock.json": "change dependencies with npm (and record why in docs/DECISIONS.md)",
 };
 
+/** The guardrails themselves: changing them needs the person's confirmation. */
+export function guardrailSelfEdit(relPath) {
+  if (
+    relPath === ".claude/settings.json" ||
+    relPath.startsWith(".claude/hooks/") ||
+    relPath.startsWith("scripts/guardrails/") ||
+    relPath === ".github/workflows/guardrails.yml"
+  )
+    return `${relPath} is part of the guardrails; changing it needs the owner's confirmation (docs/CLAUDE_CODE.md).`;
+  return null;
+}
+
 export const MIGRATION_NAME = /^supabase\/migrations\/\d{14}_[a-z0-9_]+\.sql$/;
 
 /**

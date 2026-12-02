@@ -2,6 +2,7 @@
 name: e2e-tester
 description: Frontend and end-to-end tester. Use to exercise student journeys in Playwright on mobile and desktop, check accessibility (keyboard, labels, contrast), honest empty states, track separation in the UI and the no-ads rules, and to write or fix E2E specs. May edit files under e2e/ only.
 tools: Read, Grep, Glob, Bash, Edit, Write
+# Edit/Write are for e2e/ only; the guardrail hooks apply to it like any session.
 model: inherit
 skills: [frontend-experience]
 color: green

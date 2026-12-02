@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkCommand } from "./commands.mjs";
+import { checkCommand, writeTargets } from "./commands.mjs";
 import { checkWritePath, dependenciesChanged, docDuties } from "./files.mjs";
 import { findSecrets, forbiddenPath } from "./secrets.mjs";
 
@@ -88,6 +88,75 @@ test("commands: review findings (quoting, bare pushes on main, rm forms, message
   assert.equal(r("cat src/keyboard.key.ts"), null);
   assert.equal(r("cat certs/server.pem"), "read-secrets");
   assert.equal(r("grep -n NEXT_PUBLIC .env.example"), null);
+});
+
+test("commands: stabilisation audit bypasses are closed", () => {
+  const ctx = { currentBranch: "claude/x", repoRoot: "/work/eie" };
+  const r = (c) => checkCommand(c, ctx)?.rule ?? null;
+  const d = (c) => checkCommand(c, ctx)?.decision ?? null;
+  for (const c of [
+    "gh -R o/r pr merge 1",
+    "gh api graphql -f query='mutation{mergePullRequest(input:{}){x}}'",
+    'bash -c "gh pr merge 1"',
+    "eval gh pr merge 1",
+    "sudo -u me gh pr merge 1",
+    "timeout 60 gh pr merge 1",
+    "xargs gh pr merge",
+  ])
+    assert.equal(r(c), "merge", c);
+  for (const c of [
+    "sh -c 'git push origin main'",
+    "/usr/bin/git push origin main",
+    "\\git push origin main",
+    "nice -n 5 git push origin main",
+    "git push --repo=origin main",
+  ])
+    assert.equal(r(c), "push-to-main", c);
+  for (const c of ["env FOO=1 vercel --prod", "npx vercel@latest --prod", "pnpm dlx vercel"])
+    assert.equal(r(c), "deploy", c);
+  for (const c of [
+    "npx supabase@latest db push",
+    "supabase --workdir . db push",
+    "psql postgresql://u:p@db.abc.supabase.co:5432/postgres",
+    "curl https://api.supabase.com/v1/projects",
+  ])
+    assert.equal(r(c), "hosted-supabase", c);
+  for (const c of ["grep KEY .env.local", "< .env.local cat", "cat .env*", "cat .en?.local"])
+    assert.equal(r(c), "read-secrets", c);
+  assert.equal(r("$(echo git) push origin main"), "obfuscated-command");
+  assert.equal(r("rm -rf supabase/migrations/*"), "destructive-delete");
+  assert.equal(d("rm -rf src/server"), "ask");
+  assert.equal(d("echo Z2l0 | base64 -d | sh"), "ask");
+  assert.equal(d("cd ../main && git push origin HEAD"), "ask");
+  assert.equal(d("curl https://API.ANTHROPIC.COM/v1/messages"), "ask");
+  assert.equal(d("node -e \"fetch('https://api.anthropic.com/v1')\""), "ask");
+  // Still allowed
+  for (const c of [
+    "supabase db push --local",
+    "x=$(date); echo $x",
+    "for f in $(ls); do echo $f; done",
+    "git commit -m 'mention supabase.co and $(date)'",
+    "cat > .env.local <<EOF",
+  ])
+    assert.equal(r(c), null, c);
+  assert.deepEqual(
+    writeTargets("echo x > src/lib/database.types.ts; sed -i s/a/b/ f.sql; cat a | tee b; cp a c"),
+    ["src/lib/database.types.ts", "f.sql", "b", "c"],
+  );
+});
+
+test("secrets: audit additions", () => {
+  const rules = (t) => findSecrets(t).map((f) => f.rule);
+  const k = (p, n) => p + "A".repeat(n);
+  assert.ok(rules(k("sk-proj-ab_cd-", 40)).includes("OpenAI-style API key"));
+  assert.ok(rules(k("sk_live_", 24)).includes("Stripe secret key"));
+  assert.ok(
+    rules("postgresql://postgres:" + "hunter2x" + "@db.abc.supabase.co:5432/postgres").includes(
+      "database URL with password",
+    ),
+  );
+  assert.deepEqual(rules("postgresql://postgres:postgres@127.0.0.1:54322/postgres"), []);
+  assert.ok(rules("JWT_SECRET=" + "k".repeat(32)).length > 0);
 });
 
 test("commands: everyday engineering is allowed", () => {

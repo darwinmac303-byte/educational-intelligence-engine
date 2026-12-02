@@ -15,7 +15,21 @@ const PATTERNS = [
     re: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/,
   },
   { rule: "Anthropic API key", re: /\bsk-ant-[A-Za-z0-9_-]{20,}/ },
-  { rule: "OpenAI-style API key", re: /\bsk-(?:proj-|svcacct-)?[A-Za-z0-9]{32,}/ },
+  { rule: "OpenAI-style API key", re: /\bsk-(?!ant-)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}/ },
+  { rule: "Stripe secret key", re: /\b(?:sk|rk)_live_[A-Za-z0-9]{20,}/ },
+  {
+    rule: "AWS secret access key assignment",
+    re: /aws_secret_access_key\s*[:=]\s*["']?[A-Za-z0-9/+]{40}\b/i,
+  },
+  {
+    // A Postgres URL with an inline password for a non-local host.
+    rule: "database URL with password",
+    re: /\bpostgres(?:ql)?:\/\/[^:/\s@]+:(?!\$\{|<|password@|postgres@)[^@\s]{3,}@(?!(?:127\.0\.0\.1|localhost|db|host\.docker\.internal)[:/])/i,
+  },
+  {
+    rule: "JWT or service-role secret assignment",
+    re: /\b(?:JWT_SECRET|SERVICE_ROLE_KEY|SUPABASE_JWT_SECRET)\s*[:=]\s*["']?(?!["']|\s|$|<|\$\{|process\.env|your-|xxx)[A-Za-z0-9._\/+=-]{20,}/,
+  },
   { rule: "AWS access key id", re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/ },
   { rule: "Google API key", re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
   { rule: "Google OAuth client secret", re: /\bGOCSPX-[A-Za-z0-9_-]{20,}/ },

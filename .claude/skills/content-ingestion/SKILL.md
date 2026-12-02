@@ -35,7 +35,7 @@ automated checks §3). This skill is the checklist for doing it.
 1. Register the source before touching its content (publisher, author, subject,
    edition, year, URL, licence, permissions, permitted uses). Official syllabi and
    bulletins are *source documents* (URL, retrieval date, file hash), not content.
-2. Record rights evidence. Unknown → `rights_pending`; stop there.
+2. Record rights evidence. Unknown → `rights_status = pending`; stop there. Register the source and its licence in `content/registry/sources.yaml` (`npm run content:check`), extract with `npm run content:ingest`, and export only through `npm run content:export` / `segments_for_use` (ADR-026). Only a rights manager changes `rights_status`; publishing needs an approval from someone other than the author (`question_reviews`).
 3. Extract (text, LaTeX for formulae, figures with alt text, chapter boundaries)
    into a structured, reviewable intermediate (YAML/JSON), keeping page references.
    Flag low-confidence OCR for human review rather than guessing symbols.
