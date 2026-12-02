@@ -23,9 +23,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/" className="text-lg font-bold text-brand-strong">
               EIE
             </Link>
-            <Link href="/dashboard" className="text-sm font-medium underline">
-              Dashboard
-            </Link>
+            <div className="flex gap-4">
+              <Link href="/curriculum" className="text-sm font-medium underline">
+                Curriculum
+              </Link>
+              <Link href="/dashboard" className="text-sm font-medium underline">
+                Dashboard
+              </Link>
+            </div>
           </nav>
         </header>
         <main id="main" className="mx-auto max-w-3xl px-4 py-8">
