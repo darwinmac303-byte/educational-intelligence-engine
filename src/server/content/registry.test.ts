@@ -64,6 +64,40 @@ describe("registry checks", () => {
       "l1: a no-derivatives licence cannot permit deriving questions",
     );
   });
+  it("keeps an open licence from granting a use the assessment says needs permission", () => {
+    const s = sourceWith({
+      code: "nc",
+      tier: "open",
+      licences: [licence({ permitted_uses: ["store", "display"] })],
+      use_assessment: {
+        checked_on: "2026-12-02",
+        uses: {
+          display: { status: "needs_permission", basis: "NonCommercial", legal_review: false },
+        },
+      },
+    });
+    expect(errors(reg(s))).toContain(
+      "l1: grants display, which the assessment says needs separate permission",
+    );
+  });
+  it("requires legal review for any use classified as unclear", () => {
+    expect(() =>
+      parseRegistry({
+        registry_version: 1,
+        sources: [
+          {
+            ...sourceWith({ code: "u" }),
+            use_assessment: {
+              checked_on: "2026-12-02",
+              uses: {
+                store: { status: "unclear_pending_legal_review", basis: "x", legal_review: false },
+              },
+            },
+          },
+        ],
+      }),
+    ).toThrow(/legal review/);
+  });
   it("never infers AI training or third-party AI processing from any grant", () => {
     for (const [code, tier, basis] of [
       ["by", "open", "open_licence"],
@@ -174,6 +208,24 @@ describe("the committed registry", () => {
       "ai_retrieval",
       "model_evaluation",
     ]);
+  });
+  it("classifies every OpenStax use separately, and the classification grants nothing", () => {
+    const openstax = registry.sources.filter((s) => s.code.startsWith("openstax-"));
+    expect(openstax).toHaveLength(8);
+    for (const s of openstax) {
+      const uses = s.use_assessment?.uses ?? {};
+      // The seven uses the owner listed, each with its own status.
+      expect(uses).toMatchObject({
+        display: { status: "needs_permission" },
+        link_reference: { status: "allowed_without_licence" },
+        short_quotation: { status: "unclear_pending_legal_review", legal_review: true },
+        store: { status: "unclear_pending_legal_review", legal_review: true },
+        ai_retrieval: { status: "needs_permission", legal_review: true },
+        third_party_ai_processing: { status: "needs_permission", legal_review: true },
+        ai_training: { status: "prohibited_without_permission" },
+      });
+      expect(permittedUses(toSourceRights(s), "2026-12-02")).toEqual([]);
+    }
   });
   it("has a valid publishers file in which nobody is licensed", () => {
     const p = publishersFileSchema.parse(

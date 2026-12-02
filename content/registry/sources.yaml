@@ -102,8 +102,10 @@ sources:
   # OpenStax: each title checked separately on its own preface on
   # 2026-12-02 (owner asked not to assume identical terms). All eight
   # prefaces state CC BY-NC-SA 4.0 and an express AI clause; the Calculus
-  # volumes word the licence differently. Reading of public terms only;
-  # for professional legal review, not a settled conclusion.
+  # volumes word the licence differently, which does not change any
+  # classification below. Each title carries its own per-use assessment
+  # (owner, 2026-12-02: classify each use individually). Reading of public
+  # terms only; for professional legal review, not a settled conclusion.
 
   - code: openstax-university-physics-v1
     kind: textbook
@@ -116,6 +118,49 @@ sources:
     subjects: [physics]
     tracks: [JEE_MAIN, JEE_ADV, NEET_UG]
     metadata_verified: false
+    use_assessment:
+      checked_on: 2026-12-02
+      uses:
+        display:
+          status: needs_permission
+          basis: Commercial reproduction and display. The licence is NonCommercial and the preface says commercial entities must contact OpenStax; EIE is a paid platform.
+          legal_review: false
+        link_reference:
+          status: allowed_without_licence
+          basis: Linking to openstax.org and citing title, authors, edition and URL reproduces no content. Do not use OpenStax or Rice names or logos to suggest endorsement (excluded from the licence).
+          legal_review: false
+        short_quotation:
+          status: unclear_pending_legal_review
+          basis: CC BY-NC-SA 4.0 s.2(a)(2) leaves statutory exceptions intact. Whether fair dealing under Copyright Act 1957 s.52 covers short quotations on a commercial platform is a legal question.
+          legal_review: true
+        store:
+          status: unclear_pending_legal_review
+          basis: Internal extraction and storage. The licence allows non-commercial reproduction; whether a commercial company's internal copy counts as commercial use, or as ingestion under the preface's AI clause, is a legal question.
+          legal_review: true
+        derive_questions:
+          status: unclear_pending_legal_review
+          basis: Writing new questions from the book may be an adaptation (NonCommercial, ShareAlike) or use of unprotected ideas; where the line falls is a legal question.
+          legal_review: true
+        ai_retrieval:
+          status: needs_permission
+          basis: Retrieval returns book text to paying students (commercial reproduction), and the preface bars ingestion into generative AI offerings without written permission. Whether the AI clause binds beyond the CC licence is for legal review.
+          legal_review: true
+        third_party_ai_processing:
+          status: needs_permission
+          basis: Sending book text to an external AI provider falls within the preface's restriction on ingestion into LLMs or generative AI offerings, and is part of a commercial service.
+          legal_review: true
+        model_evaluation:
+          status: unclear_pending_legal_review
+          basis: Internal evaluation shows nothing to students, but feeding text to a model may be ingestion under the preface's AI clause.
+          legal_review: true
+        ai_training:
+          status: prohibited_without_permission
+          basis: The preface states the book may not be used in the training of large language models without OpenStax's prior written permission.
+          legal_review: false
+        external_share:
+          status: needs_permission
+          basis: Redistribution by a commercial party is outside the NonCommercial licence.
+          legal_review: false
     licences:
       - code: openstax-up1-cc-by-nc-sa
         basis: open_licence
@@ -132,10 +177,11 @@ sources:
           - share-alike
         notes: >-
           Verified individually on https://openstax.org/books/university-physics-volume-1/pages/preface
-          (page citation date 2016-09-19). Grants nothing: EIE is commercial and
-          the AI clause covers retrieval through generative AI offerings as
-          well as training. Using it needs OpenStax's written permission
-          (content reuse request, drafted under CA-3, not sent). Whether
+          (page citation date 2016-09-19). Grants nothing until each use is
+          decided: see use_assessment (one status per use). Uses that need
+          permission need OpenStax's written permission (content reuse
+          request, drafted under CA-3, not sent); unclear uses wait for
+          professional legal review. Whether
           older CC BY editions can be relied on is for professional legal
           review.
 
@@ -150,6 +196,49 @@ sources:
     subjects: [physics]
     tracks: [JEE_MAIN, JEE_ADV, NEET_UG]
     metadata_verified: false
+    use_assessment:
+      checked_on: 2026-12-02
+      uses:
+        display:
+          status: needs_permission
+          basis: Commercial reproduction and display. The licence is NonCommercial and the preface says commercial entities must contact OpenStax; EIE is a paid platform.
+          legal_review: false
+        link_reference:
+          status: allowed_without_licence
+          basis: Linking to openstax.org and citing title, authors, edition and URL reproduces no content. Do not use OpenStax or Rice names or logos to suggest endorsement (excluded from the licence).
+          legal_review: false
+        short_quotation:
+          status: unclear_pending_legal_review
+          basis: CC BY-NC-SA 4.0 s.2(a)(2) leaves statutory exceptions intact. Whether fair dealing under Copyright Act 1957 s.52 covers short quotations on a commercial platform is a legal question.
+          legal_review: true
+        store:
+          status: unclear_pending_legal_review
+          basis: Internal extraction and storage. The licence allows non-commercial reproduction; whether a commercial company's internal copy counts as commercial use, or as ingestion under the preface's AI clause, is a legal question.
+          legal_review: true
+        derive_questions:
+          status: unclear_pending_legal_review
+          basis: Writing new questions from the book may be an adaptation (NonCommercial, ShareAlike) or use of unprotected ideas; where the line falls is a legal question.
+          legal_review: true
+        ai_retrieval:
+          status: needs_permission
+          basis: Retrieval returns book text to paying students (commercial reproduction), and the preface bars ingestion into generative AI offerings without written permission. Whether the AI clause binds beyond the CC licence is for legal review.
+          legal_review: true
+        third_party_ai_processing:
+          status: needs_permission
+          basis: Sending book text to an external AI provider falls within the preface's restriction on ingestion into LLMs or generative AI offerings, and is part of a commercial service.
+          legal_review: true
+        model_evaluation:
+          status: unclear_pending_legal_review
+          basis: Internal evaluation shows nothing to students, but feeding text to a model may be ingestion under the preface's AI clause.
+          legal_review: true
+        ai_training:
+          status: prohibited_without_permission
+          basis: The preface states the book may not be used in the training of large language models without OpenStax's prior written permission.
+          legal_review: false
+        external_share:
+          status: needs_permission
+          basis: Redistribution by a commercial party is outside the NonCommercial licence.
+          legal_review: false
     licences:
       - code: openstax-up2-cc-by-nc-sa
         basis: open_licence
@@ -166,10 +255,11 @@ sources:
           - share-alike
         notes: >-
           Verified individually on https://openstax.org/books/university-physics-volume-2/pages/preface
-          (page citation date 2016-10-06). Grants nothing: EIE is commercial and
-          the AI clause covers retrieval through generative AI offerings as
-          well as training. Using it needs OpenStax's written permission
-          (content reuse request, drafted under CA-3, not sent). Whether
+          (page citation date 2016-10-06). Grants nothing until each use is
+          decided: see use_assessment (one status per use). Uses that need
+          permission need OpenStax's written permission (content reuse
+          request, drafted under CA-3, not sent); unclear uses wait for
+          professional legal review. Whether
           older CC BY editions can be relied on is for professional legal
           review.
 
@@ -184,6 +274,49 @@ sources:
     subjects: [physics]
     tracks: [JEE_MAIN, JEE_ADV, NEET_UG]
     metadata_verified: false
+    use_assessment:
+      checked_on: 2026-12-02
+      uses:
+        display:
+          status: needs_permission
+          basis: Commercial reproduction and display. The licence is NonCommercial and the preface says commercial entities must contact OpenStax; EIE is a paid platform.
+          legal_review: false
+        link_reference:
+          status: allowed_without_licence
+          basis: Linking to openstax.org and citing title, authors, edition and URL reproduces no content. Do not use OpenStax or Rice names or logos to suggest endorsement (excluded from the licence).
+          legal_review: false
+        short_quotation:
+          status: unclear_pending_legal_review
+          basis: CC BY-NC-SA 4.0 s.2(a)(2) leaves statutory exceptions intact. Whether fair dealing under Copyright Act 1957 s.52 covers short quotations on a commercial platform is a legal question.
+          legal_review: true
+        store:
+          status: unclear_pending_legal_review
+          basis: Internal extraction and storage. The licence allows non-commercial reproduction; whether a commercial company's internal copy counts as commercial use, or as ingestion under the preface's AI clause, is a legal question.
+          legal_review: true
+        derive_questions:
+          status: unclear_pending_legal_review
+          basis: Writing new questions from the book may be an adaptation (NonCommercial, ShareAlike) or use of unprotected ideas; where the line falls is a legal question.
+          legal_review: true
+        ai_retrieval:
+          status: needs_permission
+          basis: Retrieval returns book text to paying students (commercial reproduction), and the preface bars ingestion into generative AI offerings without written permission. Whether the AI clause binds beyond the CC licence is for legal review.
+          legal_review: true
+        third_party_ai_processing:
+          status: needs_permission
+          basis: Sending book text to an external AI provider falls within the preface's restriction on ingestion into LLMs or generative AI offerings, and is part of a commercial service.
+          legal_review: true
+        model_evaluation:
+          status: unclear_pending_legal_review
+          basis: Internal evaluation shows nothing to students, but feeding text to a model may be ingestion under the preface's AI clause.
+          legal_review: true
+        ai_training:
+          status: prohibited_without_permission
+          basis: The preface states the book may not be used in the training of large language models without OpenStax's prior written permission.
+          legal_review: false
+        external_share:
+          status: needs_permission
+          basis: Redistribution by a commercial party is outside the NonCommercial licence.
+          legal_review: false
     licences:
       - code: openstax-up3-cc-by-nc-sa
         basis: open_licence
@@ -200,10 +333,11 @@ sources:
           - share-alike
         notes: >-
           Verified individually on https://openstax.org/books/university-physics-volume-3/pages/preface
-          (page citation date 2016-09-29). Grants nothing: EIE is commercial and
-          the AI clause covers retrieval through generative AI offerings as
-          well as training. Using it needs OpenStax's written permission
-          (content reuse request, drafted under CA-3, not sent). Whether
+          (page citation date 2016-09-29). Grants nothing until each use is
+          decided: see use_assessment (one status per use). Uses that need
+          permission need OpenStax's written permission (content reuse
+          request, drafted under CA-3, not sent); unclear uses wait for
+          professional legal review. Whether
           older CC BY editions can be relied on is for professional legal
           review.
 
@@ -219,6 +353,49 @@ sources:
     subjects: [chemistry]
     tracks: [JEE_MAIN, JEE_ADV, NEET_UG]
     metadata_verified: false
+    use_assessment:
+      checked_on: 2026-12-02
+      uses:
+        display:
+          status: needs_permission
+          basis: Commercial reproduction and display. The licence is NonCommercial and the preface says commercial entities must contact OpenStax; EIE is a paid platform.
+          legal_review: false
+        link_reference:
+          status: allowed_without_licence
+          basis: Linking to openstax.org and citing title, authors, edition and URL reproduces no content. Do not use OpenStax or Rice names or logos to suggest endorsement (excluded from the licence).
+          legal_review: false
+        short_quotation:
+          status: unclear_pending_legal_review
+          basis: CC BY-NC-SA 4.0 s.2(a)(2) leaves statutory exceptions intact. Whether fair dealing under Copyright Act 1957 s.52 covers short quotations on a commercial platform is a legal question.
+          legal_review: true
+        store:
+          status: unclear_pending_legal_review
+          basis: Internal extraction and storage. The licence allows non-commercial reproduction; whether a commercial company's internal copy counts as commercial use, or as ingestion under the preface's AI clause, is a legal question.
+          legal_review: true
+        derive_questions:
+          status: unclear_pending_legal_review
+          basis: Writing new questions from the book may be an adaptation (NonCommercial, ShareAlike) or use of unprotected ideas; where the line falls is a legal question.
+          legal_review: true
+        ai_retrieval:
+          status: needs_permission
+          basis: Retrieval returns book text to paying students (commercial reproduction), and the preface bars ingestion into generative AI offerings without written permission. Whether the AI clause binds beyond the CC licence is for legal review.
+          legal_review: true
+        third_party_ai_processing:
+          status: needs_permission
+          basis: Sending book text to an external AI provider falls within the preface's restriction on ingestion into LLMs or generative AI offerings, and is part of a commercial service.
+          legal_review: true
+        model_evaluation:
+          status: unclear_pending_legal_review
+          basis: Internal evaluation shows nothing to students, but feeding text to a model may be ingestion under the preface's AI clause.
+          legal_review: true
+        ai_training:
+          status: prohibited_without_permission
+          basis: The preface states the book may not be used in the training of large language models without OpenStax's prior written permission.
+          legal_review: false
+        external_share:
+          status: needs_permission
+          basis: Redistribution by a commercial party is outside the NonCommercial licence.
+          legal_review: false
     licences:
       - code: openstax-chem2e-cc-by-nc-sa
         basis: open_licence
@@ -235,10 +412,11 @@ sources:
           - share-alike
         notes: >-
           Verified individually on https://openstax.org/books/chemistry-2e/pages/preface
-          (page citation date 2019-02-14). Grants nothing: EIE is commercial and
-          the AI clause covers retrieval through generative AI offerings as
-          well as training. Using it needs OpenStax's written permission
-          (content reuse request, drafted under CA-3, not sent). Whether
+          (page citation date 2019-02-14). Grants nothing until each use is
+          decided: see use_assessment (one status per use). Uses that need
+          permission need OpenStax's written permission (content reuse
+          request, drafted under CA-3, not sent); unclear uses wait for
+          professional legal review. Whether
           older CC BY editions can be relied on is for professional legal
           review.
 
@@ -254,6 +432,49 @@ sources:
     subjects: [biology]
     tracks: [NEET_UG]
     metadata_verified: false
+    use_assessment:
+      checked_on: 2026-12-02
+      uses:
+        display:
+          status: needs_permission
+          basis: Commercial reproduction and display. The licence is NonCommercial and the preface says commercial entities must contact OpenStax; EIE is a paid platform.
+          legal_review: false
+        link_reference:
+          status: allowed_without_licence
+          basis: Linking to openstax.org and citing title, authors, edition and URL reproduces no content. Do not use OpenStax or Rice names or logos to suggest endorsement (excluded from the licence).
+          legal_review: false
+        short_quotation:
+          status: unclear_pending_legal_review
+          basis: CC BY-NC-SA 4.0 s.2(a)(2) leaves statutory exceptions intact. Whether fair dealing under Copyright Act 1957 s.52 covers short quotations on a commercial platform is a legal question.
+          legal_review: true
+        store:
+          status: unclear_pending_legal_review
+          basis: Internal extraction and storage. The licence allows non-commercial reproduction; whether a commercial company's internal copy counts as commercial use, or as ingestion under the preface's AI clause, is a legal question.
+          legal_review: true
+        derive_questions:
+          status: unclear_pending_legal_review
+          basis: Writing new questions from the book may be an adaptation (NonCommercial, ShareAlike) or use of unprotected ideas; where the line falls is a legal question.
+          legal_review: true
+        ai_retrieval:
+          status: needs_permission
+          basis: Retrieval returns book text to paying students (commercial reproduction), and the preface bars ingestion into generative AI offerings without written permission. Whether the AI clause binds beyond the CC licence is for legal review.
+          legal_review: true
+        third_party_ai_processing:
+          status: needs_permission
+          basis: Sending book text to an external AI provider falls within the preface's restriction on ingestion into LLMs or generative AI offerings, and is part of a commercial service.
+          legal_review: true
+        model_evaluation:
+          status: unclear_pending_legal_review
+          basis: Internal evaluation shows nothing to students, but feeding text to a model may be ingestion under the preface's AI clause.
+          legal_review: true
+        ai_training:
+          status: prohibited_without_permission
+          basis: The preface states the book may not be used in the training of large language models without OpenStax's prior written permission.
+          legal_review: false
+        external_share:
+          status: needs_permission
+          basis: Redistribution by a commercial party is outside the NonCommercial licence.
+          legal_review: false
     licences:
       - code: openstax-bio2e-cc-by-nc-sa
         basis: open_licence
@@ -270,10 +491,11 @@ sources:
           - share-alike
         notes: >-
           Verified individually on https://openstax.org/books/biology-2e/pages/preface
-          (page citation date 2018-03-28). Grants nothing: EIE is commercial and
-          the AI clause covers retrieval through generative AI offerings as
-          well as training. Using it needs OpenStax's written permission
-          (content reuse request, drafted under CA-3, not sent). Whether
+          (page citation date 2018-03-28). Grants nothing until each use is
+          decided: see use_assessment (one status per use). Uses that need
+          permission need OpenStax's written permission (content reuse
+          request, drafted under CA-3, not sent); unclear uses wait for
+          professional legal review. Whether
           older CC BY editions can be relied on is for professional legal
           review.
 
@@ -288,6 +510,49 @@ sources:
     subjects: [mathematics]
     tracks: [JEE_MAIN, JEE_ADV]
     metadata_verified: false
+    use_assessment:
+      checked_on: 2026-12-02
+      uses:
+        display:
+          status: needs_permission
+          basis: Commercial reproduction and display. The licence is NonCommercial and the preface says commercial entities must contact OpenStax; EIE is a paid platform.
+          legal_review: false
+        link_reference:
+          status: allowed_without_licence
+          basis: Linking to openstax.org and citing title, authors, edition and URL reproduces no content. Do not use OpenStax or Rice names or logos to suggest endorsement (excluded from the licence).
+          legal_review: false
+        short_quotation:
+          status: unclear_pending_legal_review
+          basis: CC BY-NC-SA 4.0 s.2(a)(2) leaves statutory exceptions intact. Whether fair dealing under Copyright Act 1957 s.52 covers short quotations on a commercial platform is a legal question.
+          legal_review: true
+        store:
+          status: unclear_pending_legal_review
+          basis: Internal extraction and storage. The licence allows non-commercial reproduction; whether a commercial company's internal copy counts as commercial use, or as ingestion under the preface's AI clause, is a legal question.
+          legal_review: true
+        derive_questions:
+          status: unclear_pending_legal_review
+          basis: Writing new questions from the book may be an adaptation (NonCommercial, ShareAlike) or use of unprotected ideas; where the line falls is a legal question.
+          legal_review: true
+        ai_retrieval:
+          status: needs_permission
+          basis: Retrieval returns book text to paying students (commercial reproduction), and the preface bars ingestion into generative AI offerings without written permission. Whether the AI clause binds beyond the CC licence is for legal review.
+          legal_review: true
+        third_party_ai_processing:
+          status: needs_permission
+          basis: Sending book text to an external AI provider falls within the preface's restriction on ingestion into LLMs or generative AI offerings, and is part of a commercial service.
+          legal_review: true
+        model_evaluation:
+          status: unclear_pending_legal_review
+          basis: Internal evaluation shows nothing to students, but feeding text to a model may be ingestion under the preface's AI clause.
+          legal_review: true
+        ai_training:
+          status: prohibited_without_permission
+          basis: The preface states the book may not be used in the training of large language models without OpenStax's prior written permission.
+          legal_review: false
+        external_share:
+          status: needs_permission
+          basis: Redistribution by a commercial party is outside the NonCommercial licence.
+          legal_review: false
     licences:
       - code: openstax-calc1-cc-by-nc-sa
         basis: open_licence
@@ -304,10 +569,11 @@ sources:
           - share-alike
         notes: >-
           Verified individually on https://openstax.org/books/calculus-volume-1/pages/preface
-          (page citation date 2016-03-30). Grants nothing: EIE is commercial and
-          the AI clause covers retrieval through generative AI offerings as
-          well as training. Using it needs OpenStax's written permission
-          (content reuse request, drafted under CA-3, not sent). Whether
+          (page citation date 2016-03-30). Grants nothing until each use is
+          decided: see use_assessment (one status per use). Uses that need
+          permission need OpenStax's written permission (content reuse
+          request, drafted under CA-3, not sent); unclear uses wait for
+          professional legal review. Whether
           older CC BY editions can be relied on is for professional legal
           review.
 
@@ -322,6 +588,49 @@ sources:
     subjects: [mathematics]
     tracks: [JEE_MAIN, JEE_ADV]
     metadata_verified: false
+    use_assessment:
+      checked_on: 2026-12-02
+      uses:
+        display:
+          status: needs_permission
+          basis: Commercial reproduction and display. The licence is NonCommercial and the preface says commercial entities must contact OpenStax; EIE is a paid platform.
+          legal_review: false
+        link_reference:
+          status: allowed_without_licence
+          basis: Linking to openstax.org and citing title, authors, edition and URL reproduces no content. Do not use OpenStax or Rice names or logos to suggest endorsement (excluded from the licence).
+          legal_review: false
+        short_quotation:
+          status: unclear_pending_legal_review
+          basis: CC BY-NC-SA 4.0 s.2(a)(2) leaves statutory exceptions intact. Whether fair dealing under Copyright Act 1957 s.52 covers short quotations on a commercial platform is a legal question.
+          legal_review: true
+        store:
+          status: unclear_pending_legal_review
+          basis: Internal extraction and storage. The licence allows non-commercial reproduction; whether a commercial company's internal copy counts as commercial use, or as ingestion under the preface's AI clause, is a legal question.
+          legal_review: true
+        derive_questions:
+          status: unclear_pending_legal_review
+          basis: Writing new questions from the book may be an adaptation (NonCommercial, ShareAlike) or use of unprotected ideas; where the line falls is a legal question.
+          legal_review: true
+        ai_retrieval:
+          status: needs_permission
+          basis: Retrieval returns book text to paying students (commercial reproduction), and the preface bars ingestion into generative AI offerings without written permission. Whether the AI clause binds beyond the CC licence is for legal review.
+          legal_review: true
+        third_party_ai_processing:
+          status: needs_permission
+          basis: Sending book text to an external AI provider falls within the preface's restriction on ingestion into LLMs or generative AI offerings, and is part of a commercial service.
+          legal_review: true
+        model_evaluation:
+          status: unclear_pending_legal_review
+          basis: Internal evaluation shows nothing to students, but feeding text to a model may be ingestion under the preface's AI clause.
+          legal_review: true
+        ai_training:
+          status: prohibited_without_permission
+          basis: The preface states the book may not be used in the training of large language models without OpenStax's prior written permission.
+          legal_review: false
+        external_share:
+          status: needs_permission
+          basis: Redistribution by a commercial party is outside the NonCommercial licence.
+          legal_review: false
     licences:
       - code: openstax-calc2-cc-by-nc-sa
         basis: open_licence
@@ -338,10 +647,11 @@ sources:
           - share-alike
         notes: >-
           Verified individually on https://openstax.org/books/calculus-volume-2/pages/preface
-          (page citation date 2016-03-30). Grants nothing: EIE is commercial and
-          the AI clause covers retrieval through generative AI offerings as
-          well as training. Using it needs OpenStax's written permission
-          (content reuse request, drafted under CA-3, not sent). Whether
+          (page citation date 2016-03-30). Grants nothing until each use is
+          decided: see use_assessment (one status per use). Uses that need
+          permission need OpenStax's written permission (content reuse
+          request, drafted under CA-3, not sent); unclear uses wait for
+          professional legal review. Whether
           older CC BY editions can be relied on is for professional legal
           review.
 
@@ -356,6 +666,49 @@ sources:
     subjects: [mathematics]
     tracks: [JEE_MAIN, JEE_ADV]
     metadata_verified: false
+    use_assessment:
+      checked_on: 2026-12-02
+      uses:
+        display:
+          status: needs_permission
+          basis: Commercial reproduction and display. The licence is NonCommercial and the preface says commercial entities must contact OpenStax; EIE is a paid platform.
+          legal_review: false
+        link_reference:
+          status: allowed_without_licence
+          basis: Linking to openstax.org and citing title, authors, edition and URL reproduces no content. Do not use OpenStax or Rice names or logos to suggest endorsement (excluded from the licence).
+          legal_review: false
+        short_quotation:
+          status: unclear_pending_legal_review
+          basis: CC BY-NC-SA 4.0 s.2(a)(2) leaves statutory exceptions intact. Whether fair dealing under Copyright Act 1957 s.52 covers short quotations on a commercial platform is a legal question.
+          legal_review: true
+        store:
+          status: unclear_pending_legal_review
+          basis: Internal extraction and storage. The licence allows non-commercial reproduction; whether a commercial company's internal copy counts as commercial use, or as ingestion under the preface's AI clause, is a legal question.
+          legal_review: true
+        derive_questions:
+          status: unclear_pending_legal_review
+          basis: Writing new questions from the book may be an adaptation (NonCommercial, ShareAlike) or use of unprotected ideas; where the line falls is a legal question.
+          legal_review: true
+        ai_retrieval:
+          status: needs_permission
+          basis: Retrieval returns book text to paying students (commercial reproduction), and the preface bars ingestion into generative AI offerings without written permission. Whether the AI clause binds beyond the CC licence is for legal review.
+          legal_review: true
+        third_party_ai_processing:
+          status: needs_permission
+          basis: Sending book text to an external AI provider falls within the preface's restriction on ingestion into LLMs or generative AI offerings, and is part of a commercial service.
+          legal_review: true
+        model_evaluation:
+          status: unclear_pending_legal_review
+          basis: Internal evaluation shows nothing to students, but feeding text to a model may be ingestion under the preface's AI clause.
+          legal_review: true
+        ai_training:
+          status: prohibited_without_permission
+          basis: The preface states the book may not be used in the training of large language models without OpenStax's prior written permission.
+          legal_review: false
+        external_share:
+          status: needs_permission
+          basis: Redistribution by a commercial party is outside the NonCommercial licence.
+          legal_review: false
     licences:
       - code: openstax-calc3-cc-by-nc-sa
         basis: open_licence
@@ -372,10 +725,11 @@ sources:
           - share-alike
         notes: >-
           Verified individually on https://openstax.org/books/calculus-volume-3/pages/preface
-          (page citation date 2016-03-30). Grants nothing: EIE is commercial and
-          the AI clause covers retrieval through generative AI offerings as
-          well as training. Using it needs OpenStax's written permission
-          (content reuse request, drafted under CA-3, not sent). Whether
+          (page citation date 2016-03-30). Grants nothing until each use is
+          decided: see use_assessment (one status per use). Uses that need
+          permission need OpenStax's written permission (content reuse
+          request, drafted under CA-3, not sent); unclear uses wait for
+          professional legal review. Whether
           older CC BY editions can be relied on is for professional legal
           review.
 

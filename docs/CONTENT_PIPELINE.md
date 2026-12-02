@@ -309,7 +309,14 @@ on EIE's own infrastructure avoids the second grant. `ai_training` and
 `third_party_ai_processing` are never implied by ownership, an open
 licence or any other grant: a licence lists them only with
 `ai_decision_ref` citing the decision (database constraint and registry
-check). Policy: `AI_DATA_GOVERNANCE.md`. **A use is permitted only if the tier allows it AND an
+check). Policy: `AI_DATA_GOVERNANCE.md`.
+
+A source may also carry a `use_assessment`: one status per use (including
+linking/citation and short quotation, which the system does not perform),
+with its basis and whether it needs legal review. It is advisory and
+grants nothing; the registry check rejects an open licence that grants a
+use the assessment says needs separate permission, and an "unclear" use
+must be marked for legal review. **A use is permitted only if the tier allows it AND an
 active, in-date licence for the source lists it.** No licence means
 nothing, not even storage. The rule is implemented once in SQL
 (`public.source_permits`) and mirrored in TypeScript

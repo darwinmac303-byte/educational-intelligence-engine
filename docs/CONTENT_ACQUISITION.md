@@ -56,6 +56,30 @@ offerings without OpenStax's prior written permission".
 | Calculus Vol. 2 | 2016-03-30 | Same wording as Calculus Vol. 1 | Same as Vol. 1 | Yes | `openstax-calculus-v2` |
 | Calculus Vol. 3 | 2016-03-30 | Same wording as Calculus Vol. 1 | Same as Vol. 1 | Yes | `openstax-calculus-v3` |
 
+**Use by use (applies to each of the eight titles; recorded per title as
+`use_assessment` in the registry).** The licence and AI clause do not make
+every use prohibited; each use is classified on its own. Statuses: *no
+licence needed*, *unclear: legal review*, *needs permission* (from
+OpenStax, in writing), *prohibited without permission* (expressly).
+
+| Use | Status | Why (reading of the terms, not legal advice) | Legal review |
+|---|---|---|---|
+| Commercial reproduction and display | Needs permission | NonCommercial licence; preface says commercial entities contact OpenStax | Not needed for the reading; permission needed to proceed |
+| Public linking and bibliographic references | No licence needed | Reproduces no content. No OpenStax/Rice names or logos used to suggest endorsement | No |
+| Short quotations | Unclear | The CC licence leaves statutory exceptions intact (CC BY-NC-SA 4.0 §2(a)(2)); whether Copyright Act 1957 s.52 fair dealing covers a commercial platform is open | **[LEGAL REVIEW]** |
+| Internal extraction and storage | Unclear | Non-commercial copying is licensed; whether a commercial company's internal copy is "commercial", or "ingestion" under the AI clause, is open | **[LEGAL REVIEW]** |
+| Writing our own questions from it | Unclear | Adaptation (NC, ShareAlike) versus use of unprotected ideas | **[LEGAL REVIEW]** |
+| AI retrieval | Needs permission | Returns text to paying students, and the preface bars ingestion into generative AI offerings | **[LEGAL REVIEW]** of the AI clause's scope |
+| Third-party AI inference | Needs permission | Sending text to an external provider falls within the AI clause | **[LEGAL REVIEW]** of the AI clause's scope |
+| AI evaluation (internal) | Unclear | Nothing shown to students, but feeding text to a model may be ingestion | **[LEGAL REVIEW]** |
+| AI training and fine-tuning | Prohibited without permission | Preface states it expressly | No |
+| Redistribution to third parties | Needs permission | Commercial redistribution is outside NC | No |
+
+Nothing is enabled on the strength of this table: every title still
+permits nothing in the system until a licence is recorded (only linking
+and citation, which copy no content, need none). The unclear uses are
+added to the legal-opinion scope (drafts file, Q10).
+
 All eight exclude OpenStax and Rice names, logos and covers from the
 licence. No preface names a separately licensed third-party figure, but
 a figure-by-figure check would be needed before any use. The OpenStax
