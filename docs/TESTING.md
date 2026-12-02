@@ -1,6 +1,11 @@
 # Testing Strategy
 
-Status: **Planned** (Phase 0). Tooling is installed in Phase 1.
+Status: **In use** for the application since Phase 1 milestone M1
+(2026-12-02). Commands: `npm run typecheck`, `npm run lint`,
+`npm run format:check`, `npm test` (unit), and with the local stack running
+(`npm run db:start`): `npm run db:test` (pgTAP), `npm run test:integration`,
+`npm run test:e2e` (after `npm run build`). CI: `.github/workflows/app.yml`.
+Load tests (k6) and axe-core are not installed yet.
 
 ## 1. Layers
 

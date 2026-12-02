@@ -21,8 +21,14 @@ Phase 1 onwards.
 - Supabase Auth with `@supabase/ssr` cookie sessions; session refresh in
   middleware.
 - Email verification required before exam/tutor access.
-- Password policy: min 8 chars, checked against leaked-password list
-  (Supabase setting).
+- Sign-in methods: Google (Supabase Auth's Google provider, PKCE) and
+  email + password (owner directive 2026-12-02; note under ADR-003).
+- Password policy: min 8 chars with letters and digits (enforced by Supabase
+  Auth and by Zod before the request), checked against the leaked-password
+  list on the hosted project (Supabase setting).
+- The post-sign-in `next` parameter is accepted only as a same-origin path
+  (`src/lib/safe-redirect.ts`), so the callback cannot be used as an open
+  redirect.
 - Admin and reviewer accounts must use MFA.
 - Auth endpoints rate-limited (Supabase built-in + app-level).
 

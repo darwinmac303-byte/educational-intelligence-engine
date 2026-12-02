@@ -1,7 +1,8 @@
 # Database Schema Design
 
-Status: **Planned** (Phase 0). No tables exist. This is the logical design
-that Phase 2 migrations will implement and refine. Column lists show the
+Status: **Partly implemented.** Phase 1 milestone M1 (2026-12-02) created
+the tables listed in §13 in `supabase/migrations/`; everything else is
+still the logical design that later migrations will implement and refine. Column lists show the
 important fields, not every audit column.
 
 Conventions: `uuid` primary keys (`gen_random_uuid()`), `timestamptz`
@@ -301,3 +302,16 @@ All list endpoints use keyset pagination.
 Raw passwords (Supabase Auth handles hashing), payment card data (future
 provider handles it), precise location, contacts, device identifiers for
 advertising.
+
+## 13. Implemented tables (migrations)
+
+| Migration | Tables and objects | Differences from the design above |
+|---|---|---|
+| `20261202100000_identity_foundation.sql` (M1) | `education_boards`, `exam_tracks` (the four tracks), `classes`, `profiles` (+ sign-up trigger `private.handle_new_user`, which also grants `student`), `user_roles` (+ enum `app_role`, `private.has_role()`, audit trigger), `student_track_enrollments`, `audit_log` (append-only by trigger, for every role), `feature_flags` (`ads.enabled` = false) | `classes` uses `level` as its primary key, and `profiles.class_level` references it. `audit_log` has no `prev_hash` (the hash chain is still PROPOSED). `guardian_consents` is not created yet: it waits for the age-policy decision (Q5). Students cannot delete enrolments yet. |
+
+RLS is enabled on every table in the same migration; `anon` and
+`authenticated` get explicit grants only, including column-level `update`
+grants on `profiles` and `student_track_enrollments`. Helper functions live
+in schema `private`, which the Data API does not expose. Tests:
+`supabase/tests/database/*.test.sql`.
+

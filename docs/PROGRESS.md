@@ -4,7 +4,24 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-12-01 (Phase 0.5-A tested; owner approved merging PR #4)
+Last updated: 2026-12-02 (Phase 1 milestone M1 tested locally; PR open, not merged)
+
+## 2026-12-02 — build-first directive and new Phase 1
+
+On 2026-12-02 the owner switched EIE to iterative development (BUILD → TEST
+→ EVALUATE → IMPROVE → SCALE) with new Phases 1–6 (mapping in
+`DEVELOPMENT_ROADMAP.md`). EIE-Bench continues alongside and does not block
+platform work.
+
+| New Phase 1 milestone | Status |
+|---|---|
+| M1 Foundation: Next.js app, local Supabase, Google + email sign-in, profiles, roles, track enrolments, audit log, feature flags, RLS, app CI | **Tested** locally (2026-12-02): 31 pgTAP checks, 48 unit tests, 7 integration tests, 8 E2E tests (mobile + desktop), typecheck, lint, build. PR open, not merged. Google sign-in tested up to Supabase Auth; the round trip to Google needs the owner's OAuth client |
+| M2 Curriculum: subjects, chapters, topics, concepts, track maps, syllabus versions, sources; read APIs | Planned |
+| M3 Question bank: questions, options, answers hidden by RLS, explanations, provenance and review state | Planned |
+| M4 Storage buckets and policies; guardian consent (after the age-policy decision) | Planned |
+
+Not connected (needs the owner's approval): the hosted Supabase project,
+Vercel, the Google OAuth client.
 
 ## Phase status
 

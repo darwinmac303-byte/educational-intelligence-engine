@@ -33,6 +33,7 @@ explicit go-ahead.
 | ADR-008 | **Accepted for `eval/` only**; Proposed for `workers/` and everything else | 2026-12-01 | Owner, explicit approval by number, limited to `eval/` (Phase 0.5 decision A1) |
 | ADR-017 | Proposed, **NOT APPROVED** | 2026-11-29 | Owner asked for its full explanation first |
 | ADR-018 | Proposed | 2026-12-01 | Owner asked for it to be added as Proposed, not Accepted |
+| ADR-020 | Proposed | 2026-12-02 | Phase 1 toolchain record; not accepted |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -91,6 +92,13 @@ risk).
 **Consequences:** RLS can use `auth.uid()` directly. A transactional email
 provider is needed before beta (cost estimate and owner approval at that
 time). SMS cost deferred.
+**Note (2026-12-02, owner directive):** the owner's 2026-12-02 execution
+directive lists "Authentication and Google SSO" in Phase 1. Google sign-in
+is added through Supabase Auth's built-in Google provider (OAuth 2.0 with
+PKCE), alongside email + password; no new vendor or paid service. It needs
+a free Google Cloud OAuth client created by the owner; its id and secret
+live only in environment variables. The accepted decision above is
+otherwise unchanged.
 
 ## ADR-004 — Defence-in-depth authorisation (service checks + RLS)
 **Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-004 by
@@ -394,3 +402,29 @@ permissions, uses no secrets, and makes no model calls.
 Adding a real provider (Phase 0.5-C onwards, each with its own approval)
 means one adapter file, with no change to the runner, scorers or reports.
 Two toolchains exist in the repository (ADR-008).
+
+## ADR-020 — Phase 1 application toolchain and dependencies
+**Status:** Proposed (2026-12-02). Recorded under CLAUDE.md §3 ("adding any
+dependency requires a line in DECISIONS.md"). Implements accepted ADR-001,
+ADR-003 and ADR-012; it does not change them.
+**Decision:** The application uses these free, open-source packages, pinned
+by `package-lock.json`:
+- Runtime: `next` 16 (App Router; its request hook is now called *proxy*,
+  `src/proxy.ts`), `react`/`react-dom` 19, `@supabase/ssr` and
+  `@supabase/supabase-js` (ADR-003), `zod` 4 (validation at trust
+  boundaries), `server-only` (build error if server code reaches the
+  browser).
+- Development: `typescript` 5.9 (strict), `tailwindcss` 4 with
+  `@tailwindcss/postcss`, `eslint` 9 with `eslint-config-next`, `prettier`,
+  `vitest` (ADR-012), `@playwright/test` (ADR-012), and the `supabase` CLI
+  (local stack, migrations, pgTAP via `supabase test db`, type generation).
+**Conventions:** services take a Supabase client acting as the user, so RLS
+applies to every query; there is no service-role client until a listed
+system operation needs one (ADR-004). Database types are generated from
+the local schema into `src/lib/database.types.ts` and CI fails if they are
+stale. Integration and E2E tests run only against a local stack.
+**Alternatives considered:** Next.js 15 (older major; 16 is the current
+release); Jest (rejected in ADR-012); hand-written database types (drift).
+**Consequences:** One Node toolchain for the app, separate from the Python
+toolchain in `eval/` (ADR-008).
+
