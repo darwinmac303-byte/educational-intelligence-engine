@@ -141,3 +141,52 @@ claim (CLAUDE.md §5.7).
 4. Gather real (consented) response data before tightening the weakness
    thresholds, then re-run §8.6.
 5. Load-test the API routes on a free tier before stating any capacity figure.
+
+## 6. Stabilisation re-evaluation (2026-12-02)
+
+Raw numbers: `eval/engine/results/latest.json` (`classifier_v2_blind`) and
+`eval/content/results/latest.json`. Re-run with `node scripts/evaluate-engine.ts`
+and `node scripts/evaluate-extraction.ts`.
+
+### 6.1 Classification on a blind set (subject first, then chapter)
+
+A new set of 120 stems (`eval/engine/classifier-v2.yaml`) was written and
+frozen by hash (`classifier-v2.sha256`) before the classifier was run on it,
+and nothing was tuned afterwards. Each track is scored on its own; an item
+counts for a track only if that track's syllabus teaches the topic. Items the
+track does not teach ("none") test whether the classifier wrongly places them.
+
+| Track | Subject top-1 | Chapter top-1 (flat / subject-first) | Chapter top-1 with the subject given | Precision when confident (subject-first) | "Not taught" items placed confidently | Tricky items, subject right |
+|---|---|---|---|---|---|---|
+| CBSE | 85/112 (76 %) | 48 % / 48 % | 54 % | 45/70 (64 %) | 6/8 | 3/10 |
+| JEE Main | 75/89 (84 %) | 55 % / 57 % | 63 % | 45/66 (68 %) | 12/31 | 5/9 |
+| NEET | 79/91 (87 %) | 54 % / 55 % | 63 % | 39/59 (66 %) | 9/29 | 4/7 |
+
+Top-3 chapter accuracy is about 65–73 %. JEE Advanced has no syllabus map
+yet and was not evaluated.
+
+Findings: subject detection is reasonable (76–87 %), but the lexical chapter
+classifier tops out around 55 %, and subject-first routing adds only 0–2
+points. It has no way to say "this track does not teach this", so it places
+many off-syllabus items confidently. **It is not accurate enough to place
+questions without a human**, which is how it is used today (suggestions only;
+publication needs independent review). Improving it needs either a
+model-assisted classifier evaluated on this blind set, or much richer
+per-chapter vocabularies; both are next-phase work.
+
+### 6.2 Extraction, OCR and formula extraction
+
+Synthetic documents only (seed 7: 6 generated PDFs, 12 pages, 48 questions,
+10 MCQs, 32 keyed answers, 12 formulas), single-column Helvetica. These are an
+**upper bound**; real scanned books with two columns, diagrams and typeset
+maths will be worse, and no real book was used (no licence permits it yet).
+
+| Path | Character error rate | OCR confidence | Questions found (recall / precision) | MCQ options exact | Answers linked from key | Question type | Formulas |
+|---|---|---|---|---|---|---|---|
+| Text layer | 0.65 % | — | 100 % / 100 % | 100 % | 100 % | 100 % | 100 % |
+| OCR, 150 dpi | 0.86 % | 95 | 100 % / 100 % | 100 % | 84 % | 94 % | 50 % |
+| OCR, 300 dpi | 0.85 % | — | 100 % / 100 % | 100 % | 88 % | 96 % | 50 % |
+
+OCR loses "×" and turns superscripts into letters (t² → "tt"), which halves
+formula recall and breaks some answer-key lines. Formula extraction from
+scans needs a maths-aware OCR step before scanned books can be ingested.
