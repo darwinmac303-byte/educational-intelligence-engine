@@ -24,7 +24,8 @@
     ],
     "paths": {
       "@/*": ["./src/*"]
-    }
+    },
+    "allowImportingTsExtensions": true
   },
   "include": [
     "e2e/**/*.ts",
@@ -34,7 +35,8 @@
     ".next/types/**/*.ts",
     "*.ts",
     "*.mjs",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    "scripts/**/*.ts"
   ],
   "exclude": ["node_modules", "eval", "supabase"]
 }

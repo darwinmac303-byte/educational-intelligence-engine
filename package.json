@@ -10,7 +10,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -23,7 +23,8 @@
     "db:lint": "supabase db lint --level warning",
     "db:types": "supabase gen types typescript --local --schema public > src/lib/database.types.ts && prettier --write src/lib/database.types.ts",
     "test:integration": "SUPABASE_INTEGRATION=1 vitest run src/server",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "curriculum:seed": "node scripts/build-curriculum-seed.ts eval/syllabus/cbse.yaml eval/syllabus/jee_main.yaml eval/syllabus/neet.yaml"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -46,6 +47,7 @@
     "supabase": "^3.5.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }
