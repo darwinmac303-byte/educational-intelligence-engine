@@ -96,6 +96,7 @@ export async function syncRegistry(
           evidence_path: l.evidence_path ?? null,
           evidence_sha256: l.evidence_sha256 ?? null,
           decided_on: l.decided_on ?? null,
+          ai_decision_ref: l.ai_decision_ref ?? null,
           notes: l.notes ?? null,
         });
         if (error) return dbError("content.sync_licence_failed", error.code);

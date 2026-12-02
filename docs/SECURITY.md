@@ -102,7 +102,8 @@ for (to be confirmed with legal advice before public launch):
   logs retained 12 months unless the student deletes them;
   analytics aggregated/anonymised for model improvement only with consent.
 - Model providers: only those contractually not training on our data;
-  minimise PII sent (no names/emails in prompts).
+  minimise PII sent (no names/emails in prompts). Content and student
+  data sent to a provider follow `AI_DATA_GOVERNANCE.md` (PROPOSED).
 
 ## 8. Logging & audit
 

@@ -30,8 +30,36 @@ export const CONTENT_USES = [
   "ai_training",
   "model_evaluation",
   "external_share",
+  "third_party_ai_processing",
 ] as const;
 export type ContentUse = (typeof CONTENT_USES)[number];
+
+/**
+ * Uses that ownership or any other grant never implies. A licence lists them
+ * only with a cited decision (`ai_decision_ref`); see AI_DATA_GOVERNANCE.md §3.
+ */
+export const AI_USES_NEEDING_DECISION: readonly ContentUse[] = [
+  "ai_training",
+  "third_party_ai_processing",
+];
+
+/** AI uses that, when run through a hosted model, also send content to its provider. */
+const MODEL_USES: readonly ContentUse[] = ["ai_retrieval", "model_evaluation", "ai_training"];
+
+/**
+ * Every use a source must permit for `use` to happen. Retrieval, evaluation
+ * and training through a model run by an external provider also need
+ * `third_party_ai_processing`; only a model on EIE's own infrastructure
+ * (`selfHostedModel`) avoids that. Mirrors `segments_for_use(via_external_ai)`.
+ */
+export function requiredUses(
+  use: ContentUse,
+  opts: { readonly selfHostedModel?: boolean } = {},
+): ContentUse[] {
+  return MODEL_USES.includes(use) && !opts.selfHostedModel
+    ? [use, "third_party_ai_processing"]
+    : [use];
+}
 
 export const LICENCE_STATUSES = ["draft", "active", "expired", "withdrawn", "refused"] as const;
 export type LicenceStatus = (typeof LICENCE_STATUSES)[number];

@@ -2,7 +2,7 @@
 -- ADR-026). Each test is an attack that must fail. All data is synthetic.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(8);
 
 insert into public.sources (code, kind, title, publisher, tier) values
   ('b-open', 'textbook', 'Open book', 'Open Press', 'open'),
@@ -67,20 +67,6 @@ select lives_ok(
      values ('b-q4', 'numerical', 'A trolley of mass 3 kg is pushed with a force of 6 N. Find its acceleration.',
              'owner_authored', repeat('1', 64)) $$,
   'an original question that matches no stored segment is accepted');
-
--- 5. Retrieval needs permission to send text to a hosted model ------------------------
-update public.licences set status = 'withdrawn' where code = 'b-l-open';
-insert into public.licences (code, source_id, basis, status, licence_name, licence_url, licensor,
-                             permitted_uses, decided_on) values
-  ('b-l-open2', (select id from public.sources where code = 'b-open'), 'open_licence', 'active',
-   'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'Open Press',
-   '{store,ai_retrieval}', current_date);
-insert into public.source_segments (document_id, ordinal, kind, content, content_hash, page_start)
-values ((select id from public.source_documents where sha256 = repeat('a', 64)), 0, 'text', 'Open text.', repeat('2', 64), 1);
-select is_empty($$ select 1 from public.segments_for_use('ai_retrieval') where source_code = 'b-open' $$,
-  'retrieval for a hosted model also needs external_share, as the export tool requires');
-select isnt_empty($$ select 1 from public.segments_for_use('ai_retrieval', 1000, true) where source_code = 'b-open' $$,
-  'self-hosted retrieval needs only ai_retrieval');
 
 select * from finish();
 rollback;

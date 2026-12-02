@@ -112,8 +112,15 @@ describe.skipIf(!integrationEnabled)("knowledge sources against local Supabase",
     const { data: evalRows } = await admin.client.rpc("segments_for_use", {
       u: "model_evaluation",
       max_rows: 10000,
+      via_external_ai: false,
     });
     expect((evalRows ?? []).some((r) => r.source_code === open.code)).toBe(true);
+    // Through a hosted model the licence must also grant third_party_ai_processing.
+    const { data: hostedRows } = await admin.client.rpc("segments_for_use", {
+      u: "model_evaluation",
+      max_rows: 10000,
+    });
+    expect((hostedRows ?? []).some((r) => r.source_code === open.code)).toBe(false);
     const { data: trainRows } = await admin.client.rpc("segments_for_use", {
       u: "ai_training",
       max_rows: 10000,

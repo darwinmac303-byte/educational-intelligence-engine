@@ -6,6 +6,7 @@ import {
   gate,
   ineffectiveGrants,
   permits,
+  requiredUses,
   tierAllows,
   type ContentTier,
   type ContentUse,
@@ -80,7 +81,44 @@ describe("licences", () => {
       "ai_retrieval",
       "ai_training",
       "external_share",
+      "third_party_ai_processing",
     ]);
+  });
+});
+
+describe("AI uses are kept apart", () => {
+  it("needs third-party AI processing for hosted retrieval, evaluation and training", () => {
+    expect(requiredUses("ai_retrieval")).toEqual(["ai_retrieval", "third_party_ai_processing"]);
+    expect(requiredUses("model_evaluation")).toEqual([
+      "model_evaluation",
+      "third_party_ai_processing",
+    ]);
+    expect(requiredUses("ai_training")).toEqual(["ai_training", "third_party_ai_processing"]);
+    expect(requiredUses("ai_retrieval", { selfHostedModel: true })).toEqual(["ai_retrieval"]);
+    expect(requiredUses("display")).toEqual(["display"]);
+    expect(requiredUses("store")).toEqual(["store"]);
+  });
+  it("does not treat redistribution and AI inference as the same use", () => {
+    const shareOnly: SourceRights = {
+      code: "s",
+      tier: "licensed",
+      licences: [
+        {
+          status: "active",
+          permittedUses: ["store", "ai_retrieval", "external_share"],
+          startsOn: null,
+          expiresOn: null,
+        },
+      ],
+    };
+    expect(permits(shareOnly, "third_party_ai_processing")).toBe(false);
+  });
+  it("lets restricted material reach only a self-hosted evaluation model", () => {
+    const r = allUses("r", "restricted");
+    expect(requiredUses("model_evaluation").every((u) => permits(r, u))).toBe(false);
+    expect(
+      requiredUses("model_evaluation", { selfHostedModel: true }).every((u) => permits(r, u)),
+    ).toBe(true);
   });
 });
 

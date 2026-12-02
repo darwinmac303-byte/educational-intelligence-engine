@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  AI_USES_NEEDING_DECISION,
   CONTENT_TIERS,
   CONTENT_USES,
   ineffectiveGrants,
@@ -91,6 +92,8 @@ export const licenceSchema = z
     evidence_sha256: sha256.nullish(),
     decided_by: z.string().min(1).nullish(),
     decided_on: isoDate.nullish(),
+    /** Cites the decision that allowed ai_training or third_party_ai_processing. */
+    ai_decision_ref: z.string().min(1).max(300).nullish(),
     notes: z.string().nullish(),
   })
   .strict();
@@ -216,12 +219,14 @@ export function checkRegistry(registry: Registry): RegistryIssue[] {
           if (!ceiling.derivatives && l.permitted_uses.includes("derive_questions"))
             addL("error", "a no-derivatives licence cannot permit deriving questions");
         }
-        if (l.permitted_uses.includes("ai_training") && !l.notes)
+      }
+      // Ownership, an open licence or any other grant never implies these.
+      for (const u of AI_USES_NEEDING_DECISION)
+        if (l.permitted_uses.includes(u) && !l.ai_decision_ref)
           addL(
             "error",
-            "AI training under an open licence needs a recorded rights decision in notes",
+            `${u} is never implied; cite the decision that allowed it in ai_decision_ref`,
           );
-      }
     }
     for (const u of ineffectiveGrants(toSourceRights(s)))
       add("warning", `licences list ${u}, which the ${s.tier} tier never allows`);

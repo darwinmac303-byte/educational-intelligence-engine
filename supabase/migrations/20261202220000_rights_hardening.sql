@@ -3,9 +3,9 @@
 --   1. moving a stored document, or a segment, to a source with wider rights;
 --   2. sending an active licence back to draft to rewrite its terms;
 --   3. re-pointing a published question at a source that forbids display;
---   4. copying stored text into a question without naming its segment;
---   5. retrieval for a hosted model not requiring external_share (the export
---      tool already required it; the database now agrees).
+--   4. copying stored text into a question without naming its segment.
+-- (Retrieval for a hosted model is gated by third_party_ai_processing in
+-- 20261202200000_knowledge_sources.sql.)
 
 -- 1. Provenance of stored content is fixed once recorded. ---------------------
 create or replace function private.guard_content_provenance()
@@ -138,33 +138,3 @@ begin
 end;
 $$;
 revoke all on function private.guard_question_rights() from public;
-
--- 5. Retrieval for a hosted model sends the text to a third party. ------------
-drop function public.segments_for_use(public.content_use, integer);
-create function public.segments_for_use(
-  u public.content_use, max_rows integer default 1000, self_hosted boolean default false
-)
-returns table (
-  segment_id uuid, source_code text, tier public.content_tier, kind public.segment_kind,
-  content text, content_hash text, page_start integer, chapter_id uuid, attribution text
-)
-language sql
-stable
-security invoker
-set search_path = ''
-as $$
-  select s.id, src.code, src.tier, s.kind, s.content, s.content_hash, s.page_start, s.chapter_id,
-         (select l.attribution from public.licences l
-           where l.source_id = src.id and l.status = 'active' and u = any (l.permitted_uses)
-           order by l.created_at desc limit 1)
-  from public.source_segments s
-  join public.source_documents d on d.id = s.document_id
-  join public.sources src on src.id = d.source_id
-  where u <> 'store'
-    and public.source_permits(src.id, u)
-    and (u <> 'ai_retrieval' or self_hosted or public.source_permits(src.id, 'external_share'))
-  order by src.code, d.id, s.ordinal
-  limit least(greatest(max_rows, 1), 10000);
-$$;
-revoke all on function public.segments_for_use(public.content_use, integer, boolean) from public, anon;
-grant execute on function public.segments_for_use(public.content_use, integer, boolean) to authenticated, service_role;

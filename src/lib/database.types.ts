@@ -517,6 +517,7 @@ export type Database = {
       };
       licences: {
         Row: {
+          ai_decision_ref: string | null;
           attribution: string | null;
           basis: Database["public"]["Enums"]["licence_basis"];
           code: string;
@@ -541,6 +542,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          ai_decision_ref?: string | null;
           attribution?: string | null;
           basis: Database["public"]["Enums"]["licence_basis"];
           code: string;
@@ -564,6 +566,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          ai_decision_ref?: string | null;
           attribution?: string | null;
           basis?: Database["public"]["Enums"]["licence_basis"];
           code?: string;
@@ -1537,8 +1540,8 @@ export type Database = {
       segments_for_use: {
         Args: {
           max_rows?: number;
-          self_hosted?: boolean;
           u: Database["public"]["Enums"]["content_use"];
+          via_external_ai?: boolean;
         };
         Returns: {
           attribution: string;
@@ -1599,7 +1602,8 @@ export type Database = {
         | "ai_retrieval"
         | "ai_training"
         | "model_evaluation"
-        | "external_share";
+        | "external_share"
+        | "third_party_ai_processing";
       difficulty_source: "heuristic" | "authored" | "calibrated";
       extraction_status: "pending" | "extracted" | "needs_ocr" | "failed";
       licence_basis:
@@ -1798,6 +1802,7 @@ export const Constants = {
         "ai_training",
         "model_evaluation",
         "external_share",
+        "third_party_ai_processing",
       ],
       difficulty_source: ["heuristic", "authored", "calibrated"],
       extraction_status: ["pending", "extracted", "needs_ocr", "failed"],
