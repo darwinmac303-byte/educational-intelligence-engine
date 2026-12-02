@@ -1,7 +1,8 @@
 # Content Acquisition Strategy
 
-Status: **Research complete; acquisition not started.** Written 2026-12-02.
-Nothing in this document is approved. Every acquisition step that costs
+Status: **Strategy approved (CA-1 to CA-5, 2026-12-02); requests drafted,
+none sent.** Drafts for owner review: project files
+`content-acquisition/EIE-content-acquisition-drafts-v1.md`. Every acquisition step that costs
 money or commits EIE to a third party needs the owner's approval
 (CLAUDE.md §6). No publisher has been contacted.
 
@@ -80,12 +81,12 @@ What a licence must contain for the infrastructure to use it is listed in
 `CONTENT_PIPELINE.md` §6.2: each use is granted separately, so a licence
 that allows display but not AI training is recorded and enforced as such.
 
-## 3. Decisions for the owner
+## 3. Owner decisions (2026-12-02)
 
-| # | Decision | Recommendation |
+| # | Decision | Status |
 |---|---|---|
-| CA-1 | Approve this strategy's order (originals first, official papers after legal review, licences later) | Approve |
-| CA-2 | Commission one legal opinion on reusing CBSE, NTA and JEE Advanced papers (cost unknown) | Approve getting a quotation first |
-| CA-3 | Allow EIE to contact NCERT, OpenStax and NPTEL to ask for permission (no cost, external contact) | Approve, with the owner reviewing each message |
-| CA-4 | Allow EIE to ask Cengage and McGraw Hill India for licensing quotations (no commitment) | Decide after CA-1; owner reviews each message |
-| CA-5 | Confirm the owner holds rights in owner-authored items, so `eie-owner-authored` can become active | Confirm in writing |
+| CA-1 | Sourcing priority: originals with documented rights, then official papers after legal review, then explicitly licensed third-party content | **APPROVED** |
+| CA-2 | Legal opinion on CBSE, NTA/JEE Main, JEE Advanced and NEET papers (storage, extraction, transformation, display, derivation, commercial use); shortlist lawyers and obtain non-binding fee quotations | **APPROVED**; quotation requests drafted, not sent. Engaging a lawyer or spending needs separate approval |
+| CA-3 | Permission requests to NCERT, OpenStax, NPTEL | **APPROVED** to draft; owner reviews before anything is sent |
+| CA-4 | Licensing enquiries to Cengage India and McGraw Hill India (platform licensing, extraction, derivation, AI retrieval, evaluation, commercial use) | **APPROVED** to draft; not sent without approval |
+| CA-5 | Owner owns independently authored original content without third-party material; commissioned content needs written agreements; provenance for every item | **APPROVED WITH CONDITIONS**; recorded in `CONTENT_PIPELINE.md` §0.1 and registry licence `eie-owner-authored-v1` |
