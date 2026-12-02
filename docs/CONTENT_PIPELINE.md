@@ -151,6 +151,12 @@ duplicates and its proposed mappings. The reviewer completes each part:
 (The checklist structure covers the approved review areas; the blind-solve
 method in item 1 is **PROPOSED, NOT APPROVED**.)
 
+**EIE-Bench is separate.** Benchmark items never enter the app's question
+bank and do not go through this pipeline. EIE-Bench uses its own workflow
+(`docs/eval/REVIEW_WORKFLOW.md`): owner decision B12 (2026-12-01) adopts two
+independent blind reviewers and an independent adjudicator for EIE-Bench
+only, using this checklist's questions. This pipeline is unchanged.
+
 1. **Blind solve (answer verification).** The reviewer solves the
    question before the key is revealed. A mismatch blocks approval until
    it is resolved (wrong key, ambiguous question, or reviewer error, each

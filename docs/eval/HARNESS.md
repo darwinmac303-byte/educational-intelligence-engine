@@ -1,7 +1,8 @@
 # Evaluation harness: how it works
 
 Status: **Implemented and tested** for Phase 0.5-A, with the mock and replay
-providers only. The design decision is ADR-018 (**Proposed**). Python in
+providers only. Phase 0.5-B adds schema v2, prompt version 2 and the `bench`
+commands (§9); still no provider is called. The design decision is ADR-018 (**Proposed**). Python in
 `eval/` is ADR-008, accepted by the owner for `eval/` only on 2026-12-01.
 How to install and run: [`eval/README.md`](../../eval/README.md).
 
@@ -14,9 +15,14 @@ How to install and run: [`eval/README.md`](../../eval/README.md).
 - The items in `eval/fixtures/` are synthetic test items. Each stem starts
   with `[SYNTHETIC TEST ITEM, not exam content]`. The marking schemes in
   `eval/fixtures/synthetic-marking.yaml` are also synthetic, not real exam
-  schemes. Real schemes are added in 0.5-B, real items in 0.5-B and 0.5-C.
-- CBSE class (Q2) and benchmark language (Q3) are OPEN owner decisions. Every
-  item must state both fields, and `null` is allowed; nothing defaults them.
+  schemes. Real patterns and marking schemes come from the official
+  documents into the syllabus maps in `eval/syllabus/`
+  ([SYLLABUS_MAPS.md](SYLLABUS_MAPS.md)); real items live only in the owner's
+  private store, never here.
+- CBSE class (Q2) and language (Q3) stay OPEN for the product. Every item
+  states both fields, and the schema allows `null` and applies no default.
+  For EIE-Bench v1 the owner decided English only and CBSE Classes 11 and 12
+  (B1, B2); `bench check` applies those as benchmark policy.
 
 ## 2. Flow of one run
 
@@ -34,7 +40,8 @@ run config (YAML) ──► prepare ──► for each item not yet done:
    its canonical JSON, so key order and formatting do not change it.
 2. **Prepare** (`runner.prepare`). Loads and validates items, marking and
    prices; applies the track filter; refuses non-synthetic items that are not
-   `frozen`; refuses an empty run. The **run hash** is the SHA-256 of the
+   `frozen`; refuses `train` items (calibration items are never scored);
+   refuses an empty run. The **run hash** is the SHA-256 of the
    config hash, the SHA-256 of each input file, and the harness, prompt and
    scoring versions. The run folder is `<output_dir>/<run_name>-<hash[:12]>`.
 3. **Manifest.** Written once. A later `run` with the same config resumes in
@@ -42,7 +49,9 @@ run config (YAML) ──► prepare ──► for each item not yet done:
    git commit and whether the working tree had uncommitted changes. If code
    or inputs changed, it refuses and asks for a new run.
 4. **Calls.** Requests are built from the item's visible content only
-   (`prompting.py`, prompt version 1). The prompt asks for a final line
+   (`prompting.py`, prompt version 2: matching items show List I and
+   List II, and the answer instructions follow the question type). The prompt
+   asks for a final line
    `Answer: ...`. The answer key never enters a request. Only the mock
    provider is handed the key, so it can simulate a chosen accuracy.
 5. **Retries.** Timeouts and rate limits are retried up to `max_retries` with
@@ -168,3 +177,30 @@ hash and byte-identical `results.jsonl` and `manifest.json`. The tests run
 this twice in separate folders and compare the bytes. A run stopped part way
 and resumed matches an uninterrupted run byte for byte, and no item is ever
 called twice.
+
+## 9. EIE-Bench tools (`bench/`, Phase 0.5-B)
+
+`python -m eie_eval bench <command>`. Every command that reads a store refuses
+a path inside this repository. Reports go to the store's `reports/` (or
+`--out`), as Markdown and JSON with ids, codes and counts only, and never
+overwrite an earlier report. Exit code 0 means no errors, 1 means the report
+has errors, 2 means the command could not run.
+
+| Command | What it does |
+|---|---|
+| `init-store PATH [--synthetic]` | Creates an empty store with a fresh canary, folders, an empty register, the exposure log, README and templates. Refuses a non-empty folder. |
+| `check STORE` | Every author-side check: schema v2, canary, policy (B1 to B11), syllabus, pattern and marking references against the maps, rights against the register, content hashes, key recomputation, duplicates, families and the descriptive cap |
+| `hash STORE [--write]` | Writes `content_hash` for draft and submitted items; refuses a changed item that is further along |
+| `dedupe STORE [--threshold X]` | Lists exact and near-duplicate pairs |
+| `assign-splits STORE [--write]` | Sets each family's split from its folder |
+| `coverage STORE --blueprint FILE` | Counts the store against a blueprint ([BLUEPRINT.md](BLUEPRINT.md)) |
+| `packet STORE --reviewer ID --items A,B [--role adjudicator]` | Writes a blind packet, key sheet and form ([REVIEW_WORKFLOW.md](REVIEW_WORKFLOW.md)) |
+| `compare STORE` | Scores blind answers against the keys and decides each item's next step |
+| `freeze STORE [--write]` | Checks the freeze rules; with `--write`, freezes and writes the manifest |
+| `draw-chapters SPEC --out FILE [--tracks a,b] [--maps DIR]` | Generates a blueprint from a spec and the maps |
+| `validate-map FILE…` | Validates syllabus maps |
+| `hash-source FILE…` | Size and SHA-256 of official source documents |
+
+`--policy` and `--maps` override the policy file and the map folder. A
+synthetic store uses `eval/fixtures/synthetic-syllabus/`; a real store uses
+`eval/syllabus/`.
