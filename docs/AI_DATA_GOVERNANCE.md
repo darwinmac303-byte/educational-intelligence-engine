@@ -70,6 +70,11 @@ Registry licence `eie-owner-authored-v1`.
   confirms ownership; it does not decide whether owner content may be
   sent to an external AI provider or used for training. Each needs its own
   owner decision, recorded as a new licence with `ai_decision_ref`.
+- Decision G-2 (hosted-model processing of owner content) is **pending**.
+  The owner's long-term intention is to allow it, subject to data
+  protection, retention and no-training restrictions on the provider, but
+  the restrictive default stays until the owner explicitly approves this
+  policy. Nothing enables it automatically.
 - Consequence today: retrieval and evaluation of owner content may only
   use a self-hosted model. With hosted models only, the AI tutor cannot
   use owner content until the owner grants `third_party_ai_processing`.
@@ -180,7 +185,7 @@ All periods are **PROPOSED, NOT APPROVED** and need legal review.
 | # | Decision | Default until decided |
 |---|---|---|
 | G-1 | Approve this policy | Proposed; enforcement already applies the stricter reading |
-| G-2 | Grant `third_party_ai_processing` for owner-authored content (and to which providers) | Not granted; owner content only reaches self-hosted models |
+| G-2 | Grant `third_party_ai_processing` for owner-authored content (and to which providers) | **PENDING** (owner, 2026-12-02). Not granted; owner content only reaches self-hosted models. Owner's stated long-term intention: allow EIE-owned original content to be processed by hosted AI models, subject to data protection, retention and model-training restrictions. Not to be enabled automatically; only after the owner explicitly approves this policy |
 | G-3 | Grant `ai_training` for owner-authored content | Not granted |
 | G-4 | Retention periods in §6 | Proposed only |
 | G-5 | Include AI data questions (§2, §4, §5, §6) in the CA-2 legal opinion scope | Listed in the drafts file as optional questions |

@@ -99,6 +99,41 @@ export const licenceSchema = z
   .strict();
 export type LicenceEntry = z.infer<typeof licenceSchema>;
 
+/**
+ * A per-use reading of a source's terms, recorded so each use is classified
+ * on its own rather than the whole work being called "prohibited". It is
+ * advisory: it never grants anything (only an active licence does), and a
+ * status awaiting legal review is not a conclusion. Uses outside the
+ * system's own uses are included: linking/bibliographic references and short
+ * quotations, which reproduce little or nothing.
+ */
+export const ASSESSED_USES = ["link_reference", "short_quotation", ...CONTENT_USES] as const;
+export type AssessedUse = (typeof ASSESSED_USES)[number];
+export const ASSESSMENT_STATUSES = [
+  "allowed_without_licence",
+  "unclear_pending_legal_review",
+  "needs_permission",
+  "prohibited_without_permission",
+] as const;
+
+const assessmentSchema = z
+  .object({
+    status: z.enum(ASSESSMENT_STATUSES),
+    basis: z.string().min(1),
+    legal_review: z.boolean(),
+  })
+  .strict()
+  .refine((a) => a.status !== "unclear_pending_legal_review" || a.legal_review, {
+    message: "an unclear use must be marked for legal review",
+  });
+
+export const useAssessmentSchema = z
+  .object({
+    checked_on: isoDate,
+    uses: z.partialRecord(z.enum(ASSESSED_USES), assessmentSchema),
+  })
+  .strict();
+
 export const sourceSchema = z
   .object({
     code,
@@ -126,6 +161,7 @@ export const sourceSchema = z
     /** False until someone has checked title, edition, year and ISBN against the work itself. */
     metadata_verified: z.boolean(),
     licences: z.array(licenceSchema).default([]),
+    use_assessment: useAssessmentSchema.nullish(),
     notes: z.string().nullish(),
   })
   .strict();
@@ -226,6 +262,21 @@ export function checkRegistry(registry: Registry): RegistryIssue[] {
           addL(
             "error",
             `${u} is never implied; cite the decision that allowed it in ai_decision_ref`,
+          );
+    }
+    // An open licence cannot grant what the assessment says needs separate
+    // permission: that permission is recorded as its own agreement.
+    for (const [use, a] of Object.entries(s.use_assessment?.uses ?? {})) {
+      if (a.status !== "needs_permission" && a.status !== "prohibited_without_permission") continue;
+      for (const l of s.licences)
+        if (
+          l.status === "active" &&
+          l.basis === "open_licence" &&
+          (l.permitted_uses as string[]).includes(use)
+        )
+          add(
+            "error",
+            `${l.code}: grants ${use}, which the assessment says needs separate permission`,
           );
     }
     for (const u of ineffectiveGrants(toSourceRights(s)))
