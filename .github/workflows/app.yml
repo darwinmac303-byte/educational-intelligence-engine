@@ -1,0 +1,83 @@
+# Application checks (Phase 1). Standard GitHub-hosted Ubuntu runners only.
+# No secrets, no paid services, no deployment. The database job runs a LOCAL
+# Supabase stack inside the runner; it never connects to a hosted project.
+name: app
+
+on:
+  pull_request:
+    paths-ignore:
+      - "eval/**"
+      - "docs/**"
+      - "**/*.md"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "eval/**"
+      - "docs/**"
+      - "**/*.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: typecheck, lint, format, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+
+  database:
+    name: migrations, RLS (pgTAP), integration and E2E on local Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase (database, auth, API, Mailpit only)
+        run: npx supabase start -x studio,imgproxy,vector,logflare,realtime,storage-api,edge-runtime,supavisor,postgres-meta
+      - name: Database lint
+        run: npx supabase db lint --level warning --fail-on warning
+      - name: RLS and schema tests (pgTAP)
+        run: npx supabase test db
+      - name: Generated types are up to date
+        run: |
+          npm run db:types
+          git diff --exit-code -- src/lib/database.types.ts
+      - name: Service integration tests
+        run: npm run test:integration
+      - name: Build against the local stack
+        run: |
+          npx supabase status -o env | awk -F= '
+            /^API_URL=/  { gsub(/"/, "", $2); print "NEXT_PUBLIC_SUPABASE_URL=" $2 }
+            /^ANON_KEY=/ { v = substr($0, 10); gsub(/"/, "", v); print "NEXT_PUBLIC_SUPABASE_ANON_KEY=" v }
+          ' > .env.local
+          npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: E2E (Playwright, mobile and desktop)
+        run: npm run test:e2e
+      - name: Stop Supabase
+        if: always()
+        run: npx supabase stop --no-backup
