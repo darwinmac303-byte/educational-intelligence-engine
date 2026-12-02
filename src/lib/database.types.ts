@@ -1262,6 +1262,29 @@ export type Database = {
         }[];
       };
       ingest_question: { Args: { payload: Json }; Returns: string };
+      my_attempt_windows: {
+        Args: { p_track: string };
+        Returns: {
+          attempt_id: string;
+          ended_at: string;
+          mode: Database["public"]["Enums"]["attempt_mode"];
+          started_at: string;
+        }[];
+      };
+      my_response_events: {
+        Args: { p_track: string };
+        Returns: {
+          answered_at: string;
+          attempt_id: string;
+          chapter_code: string;
+          chapter_name: string;
+          difficulty: number;
+          is_correct: boolean;
+          mode: Database["public"]["Enums"]["attempt_mode"];
+          question_id: string;
+          subject_code: string;
+        }[];
+      };
       save_response: {
         Args: {
           p_answered_at?: string;

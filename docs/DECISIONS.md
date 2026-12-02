@@ -510,3 +510,28 @@ approved.
 **Consequences:** Full-length mock blueprints (per-subject section counts)
 are a later step; JEE Advanced partial marking needs a `partial_rule`
 implementation when its documents are collected.
+
+## ADR-024 — Weakness detection: implemented rules and provisional values
+**Status:** Proposed (2026-12-02, Phase 1 milestone M6).
+**Decision:** `src/server/engine/weakness.ts` implements AI_ARCHITECTURE §8
+with these choices, each listed in `WEAKNESS_CONFIG.provisional` and
+shown as provisional in the API and on the dashboard:
+1. Approved rules are applied as written: sessions (§8.1, 30-minute gap on
+   answer time, an exam is one session, an exam start or end closes a
+   practice session), chapter minimums (15 items, 3 sessions; the span is
+   OPEN and not applied), first attempts only, tracks never mixed,
+   preliminary results shown separately and never used for recommendations.
+2. Provisional: subject minimums, the preliminary minimum (5 items), the
+   §8.5 confidence cut-offs, a 0.5-logit margin, per-track practice
+   sessions.
+3. Ability is a Rasch MAP estimate using each item's per-track difficulty
+   label, with a normal prior centred on the student's own ability in the
+   rest of the subject. A chapter is compared with the rest of its subject
+   (leave-one-out). This replaces the beta-binomial in §8.3 because it
+   adjusts for difficulty directly; the switch needs owner review.
+4. No stats tables or recommendations yet; time-ratio qualifiers and
+   trends wait for reference times and 14 days of data.
+**Validation (§8.6, synthetic students, 200 students × 6 chapters):**
+false positives at Moderate+ stay ≤ 5 % (about 1–3 %), but recall of
+truly weak chapters at High is below the 70 % target until evidence is
+large (see docs/EVALUATION_REPORT.md). The thresholds need owner review.

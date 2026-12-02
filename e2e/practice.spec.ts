@@ -20,7 +20,8 @@ test("practice: answer a question and see the verified answer", async ({ page })
     await page.getByLabel("Number of questions").fill("3");
     await page.getByRole("button", { name: "Start" }).click();
     await expect(page).toHaveURL(/\/attempts\/[0-9a-f-]{36}$/);
-    await expect(page.getByText(/\+4 correct, -1 wrong/)).toBeVisible();
+    // NEET MCQs carry +4/-1; its numerical items use the labelled practice marking.
+    await expect(page.getByText(/\+4 correct, -1 wrong|\(unofficial practice marking\)/)).toBeVisible();
 
     const firstOption = page.getByRole("radio").first();
     if (await firstOption.count()) await firstOption.check();
@@ -32,6 +33,13 @@ test("practice: answer a question and see the verified answer", async ({ page })
     await page.getByRole("button", { name: "Finish and submit" }).click();
     await page.getByRole("button", { name: "Yes, submit" }).click();
     await expect(page.getByRole("heading", { name: "Result" })).toBeVisible();
+
+    // The dashboard shows the evidence honestly: one answer is not enough.
+    await page.goto("/dashboard");
+    await page.getByLabel("Add an exam track").selectOption({ label: "NEET (UG)" });
+    await page.getByRole("button", { name: "Add track" }).click();
+    await expect(page.getByText(/^[01] of 1 question right over 1 session\.$/)).toBeVisible();
+    await expect(page.getByText("Not enough evidence yet to name weak chapters.")).toBeVisible();
   } finally {
     await deleteUser(user.id);
   }

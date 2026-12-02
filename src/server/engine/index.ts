@@ -20,3 +20,12 @@ export { verifyAnswer } from "./verify.ts";
 export { equivalent } from "./symbolic.ts";
 export { parseQuantity, parseUnit } from "./units.ts";
 export type * from "./types.ts";
+export {
+  analyseTrack,
+  WEAKNESS_CONFIG,
+  type AttemptWindow,
+  type Confidence,
+  type ResponseEvent,
+  type UnitStats,
+  type WeaknessReport,
+} from "./weakness.ts";

@@ -4,10 +4,12 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
+import { getTrackAnalysis } from "@/server/analytics";
 import { CLASS_LEVELS, getOwnProfile, getSessionUser, listOwnEnrollments } from "@/server/auth";
 import { listActiveTracks } from "@/server/curriculum";
 import { createUserClient } from "@/server/supabase/server";
 import { enrollAction, updateProfileAction } from "./actions";
+import { AnalysisPanel } from "./AnalysisPanel";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -49,6 +51,12 @@ export default async function DashboardPage({
   const enrolledIds = new Set(enrollments.ok ? enrollments.value.map((e) => e.trackId) : []);
   const availableTracks = tracks.ok ? tracks.value.filter((t) => !enrolledIds.has(t.id)) : [];
   const name = profile.ok ? profile.value.displayName : null;
+  const analyses = await Promise.all(
+    (enrollments.ok ? enrollments.value : []).map(async (e) => ({
+      trackName: e.trackName,
+      report: await getTrackAnalysis(client, e.trackCode),
+    })),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -154,9 +162,23 @@ export default async function DashboardPage({
       </Card>
 
       <Card title="Your progress">
-        <p className="text-ink-muted">
-          Not enough attempts yet. Practice and analytics arrive in a later release.
-        </p>
+        {analyses.length === 0 ? (
+          <p className="text-ink-muted">
+            Not enough attempts yet. Add an exam track to see your analysis.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-6">
+            {analyses.map((a) =>
+              a.report.ok ? (
+                <AnalysisPanel key={a.trackName} trackName={a.trackName} report={a.report.value} />
+              ) : (
+                <Notice key={a.trackName} tone="error">
+                  {a.report.error.message}
+                </Notice>
+              ),
+            )}
+          </div>
+        )}
       </Card>
     </div>
   );
