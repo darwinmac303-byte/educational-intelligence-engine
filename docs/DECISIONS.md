@@ -487,3 +487,26 @@ a later curation step. Adding a board or track needs rows, not code.
 solution stay `unverified` until a reviewer checks them. Classification
 quality is limited by lexical matching until an embedding model is
 approved.
+
+## ADR-023 — Attempts: grading in the database, marking as cited data
+**Status:** Proposed (2026-12-02, Phase 1 milestone M5).
+**Decision:**
+1. Students never write attempt tables. `start_attempt`, `save_response`,
+   `submit_attempt` and `attempt_review` are security definer functions
+   that check ownership, attempt state, deadlines on server time (60 s
+   grace) and `client_seq`.
+2. The server normalises an answer with the engine (option labels, or a
+   number converted to the answer's unit, with a dimension check), and SQL
+   grades it against the hidden key. The key is never sent before grading,
+   and grading does not use the service-role key.
+3. Marking schemes are rows that cite their bulletin. A track with no
+   official scheme (CBSE now, JEE Advanced) gets no exam mode; practice
+   there uses `practice-default` (+1/0/0), shown as unofficial. An exam
+   only includes question types the track's bulletin marks.
+4. Practice reveals the key and explanation once an answer is checked and
+   locks it. An exam reveals them only after submission.
+5. Study sessions are derived from `answered_at` by analytics; no
+   `study_sessions` table yet (its schema is still PROPOSED).
+**Consequences:** Full-length mock blueprints (per-subject section counts)
+are a later step; JEE Advanced partial marking needs a `partial_rule`
+implementation when its documents are collected.

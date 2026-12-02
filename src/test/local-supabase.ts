@@ -41,6 +41,23 @@ function adminClient(): SupabaseClient<Database> {
 
 export type TestUser = { id: string; email: string; client: SupabaseClient<Database> };
 
+/** Creates a confirmed synthetic user (for E2E tests that sign in through the UI). */
+export async function createConfirmedUser(): Promise<{
+  id: string;
+  email: string;
+  password: string;
+}> {
+  const email = `e2e-${randomUUID()}@example.test`;
+  const password = `Pw-${randomUUID()}-9`;
+  const { data, error } = await adminClient().auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  if (error || !data.user) throw new Error(`createUser failed: ${error?.message ?? "no user"}`);
+  return { id: data.user.id, email, password };
+}
+
 /** Creates a confirmed synthetic user and returns a client signed in as them. */
 export async function createSignedInUser(fullName?: string): Promise<TestUser> {
   const email = `it-${randomUUID()}@example.test`;

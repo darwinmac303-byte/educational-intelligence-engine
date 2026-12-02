@@ -27,6 +27,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/curriculum" className="text-sm font-medium underline">
                 Curriculum
               </Link>
+              <Link href="/practice" className="text-sm font-medium underline">
+                Practice
+              </Link>
               <Link href="/dashboard" className="text-sm font-medium underline">
                 Dashboard
               </Link>

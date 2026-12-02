@@ -3,6 +3,148 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      attempt_questions: {
+        Row: {
+          answer_unit: string | null;
+          attempt_id: string;
+          id: string;
+          marking: NonNullable<Json>;
+          position: number;
+          question_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer_unit?: string | null;
+          attempt_id: string;
+          id?: string;
+          marking: NonNullable<Json>;
+          position: number;
+          question_id: string;
+        };
+        Update: {
+          answer_unit?: string | null;
+          attempt_id?: string;
+          id?: string;
+          marking?: NonNullable<Json>;
+          position?: number;
+          question_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attempt_questions_attempt_id_fkey";
+            columns: ["attempt_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_attempts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "attempt_questions_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      attempt_responses: {
+        Row: {
+          answered_at: string | null;
+          attempt_question_id: string;
+          client_seq: number;
+          graded_at: string | null;
+          is_correct: boolean | null;
+          locked: boolean;
+          normalized: Json | null;
+          received_at: string;
+          response: Json | null;
+          score: number | null;
+          status: Database["public"]["Enums"]["response_status"];
+          time_spent_ms: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          answered_at?: string | null;
+          attempt_question_id: string;
+          client_seq?: number;
+          graded_at?: string | null;
+          is_correct?: boolean | null;
+          locked?: boolean;
+          normalized?: Json | null;
+          received_at?: string;
+          response?: Json | null;
+          score?: number | null;
+          status?: Database["public"]["Enums"]["response_status"];
+          time_spent_ms?: number;
+        };
+        Update: {
+          answered_at?: string | null;
+          attempt_question_id?: string;
+          client_seq?: number;
+          graded_at?: string | null;
+          is_correct?: boolean | null;
+          locked?: boolean;
+          normalized?: Json | null;
+          received_at?: string;
+          response?: Json | null;
+          score?: number | null;
+          status?: Database["public"]["Enums"]["response_status"];
+          time_spent_ms?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attempt_responses_attempt_question_id_fkey";
+            columns: ["attempt_question_id"];
+            isOneToOne: true;
+            referencedRelation: "attempt_questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      attempt_results: {
+        Row: {
+          attempt_id: string;
+          correct: number;
+          incorrect: number;
+          max_score: number;
+          per_subject: NonNullable<Json>;
+          score: number;
+          scored_at: string;
+          scoring_version: string;
+          unanswered: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempt_id: string;
+          correct: number;
+          incorrect: number;
+          max_score: number;
+          per_subject: NonNullable<Json>;
+          score: number;
+          scored_at?: string;
+          scoring_version: string;
+          unanswered: number;
+        };
+        Update: {
+          attempt_id?: string;
+          correct?: number;
+          incorrect?: number;
+          max_score?: number;
+          per_subject?: NonNullable<Json>;
+          score?: number;
+          scored_at?: string;
+          scoring_version?: string;
+          unanswered?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attempt_results_attempt_id_fkey";
+            columns: ["attempt_id"];
+            isOneToOne: true;
+            referencedRelation: "exam_attempts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -210,6 +352,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      exam_attempts: {
+        Row: {
+          deadline_at: string | null;
+          filters: NonNullable<Json>;
+          id: string;
+          mode: Database["public"]["Enums"]["attempt_mode"];
+          started_at: string;
+          status: Database["public"]["Enums"]["attempt_status"];
+          submitted_at: string | null;
+          title: string;
+          track_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          deadline_at?: string | null;
+          filters?: NonNullable<Json>;
+          id?: string;
+          mode: Database["public"]["Enums"]["attempt_mode"];
+          started_at?: string;
+          status?: Database["public"]["Enums"]["attempt_status"];
+          submitted_at?: string | null;
+          title: string;
+          track_id: string;
+          user_id: string;
+        };
+        Update: {
+          deadline_at?: string | null;
+          filters?: NonNullable<Json>;
+          id?: string;
+          mode?: Database["public"]["Enums"]["attempt_mode"];
+          started_at?: string;
+          status?: Database["public"]["Enums"]["attempt_status"];
+          submitted_at?: string | null;
+          title?: string;
+          track_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exam_attempts_track_id_fkey";
+            columns: ["track_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_tracks";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       exam_tracks: {
         Row: {
           board_id: string;
@@ -324,6 +514,70 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      marking_schemes: {
+        Row: {
+          applies_to: Database["public"]["Enums"]["question_type"][];
+          code: string;
+          correct: number;
+          created_at: string;
+          description: string;
+          id: string;
+          incorrect: number;
+          is_official: boolean;
+          source_id: string | null;
+          source_page: number | null;
+          source_section: string | null;
+          track_id: string | null;
+          unanswered: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          applies_to: Database["public"]["Enums"]["question_type"][];
+          code: string;
+          correct: number;
+          created_at?: string;
+          description: string;
+          id?: string;
+          incorrect: number;
+          is_official: boolean;
+          source_id?: string | null;
+          source_page?: number | null;
+          source_section?: string | null;
+          track_id?: string | null;
+          unanswered?: number;
+        };
+        Update: {
+          applies_to?: Database["public"]["Enums"]["question_type"][];
+          code?: string;
+          correct?: number;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          incorrect?: number;
+          is_official?: boolean;
+          source_id?: string | null;
+          source_page?: number | null;
+          source_section?: string | null;
+          track_id?: string | null;
+          unanswered?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "marking_schemes_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "sources";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "marking_schemes_track_id_fkey";
+            columns: ["track_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_tracks";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       profiles: {
         Row: {
@@ -999,7 +1253,39 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      attempt_review: {
+        Args: { p_attempt: string };
+        Returns: {
+          attempt_question_id: string;
+          explanation: string;
+          key: Json;
+        }[];
+      };
       ingest_question: { Args: { payload: Json }; Returns: string };
+      save_response: {
+        Args: {
+          p_answered_at?: string;
+          p_attempt_question: string;
+          p_client_seq?: number;
+          p_normalized: Json;
+          p_response: Json;
+          p_status?: Database["public"]["Enums"]["response_status"];
+          p_time_spent_ms?: number;
+        };
+        Returns: Json;
+      };
+      start_attempt: {
+        Args: {
+          p_chapter?: string;
+          p_count?: number;
+          p_duration_minutes?: number;
+          p_mode: Database["public"]["Enums"]["attempt_mode"];
+          p_subject?: string;
+          p_track: string;
+        };
+        Returns: string;
+      };
+      submit_attempt: { Args: { p_attempt: string }; Returns: Json };
     };
     Enums: {
       app_role:
@@ -1010,12 +1296,15 @@ export type Database = {
         | "rights_manager"
         | "content_admin"
         | "super_admin";
+      attempt_mode: "practice" | "exam";
+      attempt_status: "in_progress" | "submitted" | "expired";
       classification_source: "author" | "engine" | "reviewer";
       content_origin:
         "official_exam" | "licensed" | "owner_authored" | "ai_generated" | "synthetic_fixture";
       difficulty_source: "heuristic" | "authored" | "calibrated";
       question_type:
         "mcq_single" | "mcq_multi" | "numerical" | "integer" | "assertion_reason" | "subjective";
+      response_status: "visited" | "answered" | "marked" | "answered_marked";
       rights_status: "pending" | "cleared" | "expired" | "withdrawn";
       source_kind:
         | "official_syllabus"
@@ -1160,6 +1449,8 @@ export const Constants = {
         "content_admin",
         "super_admin",
       ],
+      attempt_mode: ["practice", "exam"],
+      attempt_status: ["in_progress", "submitted", "expired"],
       classification_source: ["author", "engine", "reviewer"],
       content_origin: [
         "official_exam",
@@ -1177,6 +1468,7 @@ export const Constants = {
         "assertion_reason",
         "subjective",
       ],
+      response_status: ["visited", "answered", "marked", "answered_marked"],
       rights_status: ["pending", "cleared", "expired", "withdrawn"],
       source_kind: [
         "official_syllabus",
