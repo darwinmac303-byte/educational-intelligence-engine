@@ -23,6 +23,8 @@ platform work.
 | M6 Analytics and weakness detection: sessions, first-attempt evidence, difficulty-adjusted ability, approved chapter minimums, confirmed vs preliminary lists, evidence-based empty state, dashboard panel, `/api/v1/analytics/tracks/:track` | **Tested** locally (2026-12-02): 9 engine unit tests including the §8.6 synthetic-student validation, 2 integration tests, dashboard E2E. Stacked PR on M5, not merged. Several thresholds are provisional (ADR-024); recall at High confidence misses the §8.6 target at 2× minimum evidence |
 | M7 Evaluation of the first complete implementation: verifier on held-out cases, key mutation test, classifier held-out set, hallucination guard, parser fuzz, §8.6 rerun, timings; fix: model answers must carry their unit (`requireUnit`); MCQ consistency check | **Tested** locally (2026-12-02): full suite green (118 unit, 112 integration, 98 pgTAP, 22 E2E). Report: `docs/EVALUATION_REPORT.md`. Classifier held-out top-1 is 52–68 %, well below its tuned 87–92 %; not accuracy claims on real exam questions. Stacked PR on M6, not merged |
 
+| Claude Code engineering environment (owner request 2026-12-02, part B): 15 skills, 12 subagents, guardrail hooks, `check:quick`/`check:full`, data validation, local DB lifecycle, eval environment and regression comparison, guardrails CI (ADR-025, `docs/CLAUDE_CODE.md`) | **Tested** locally (2026-12-02): 8 guardrail/hook tests, config validation, `check:quick` and `check:full` (see the PR for the run). Own PR, stacked on M7, not merged |
+
 Not connected (needs the owner's approval): the hosted Supabase project,
 Vercel, the Google OAuth client.
 

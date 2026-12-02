@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm run format)",
+      "Bash(npm run format:check)",
+      "Bash(npm test)",
+      "Bash(npm test *)",
+      "Bash(npm run test *)",
+      "Bash(npm run test:*)",
+      "Bash(npm run check *)",
+      "Bash(npm run check:*)",
+      "Bash(npm run data:validate)",
+      "Bash(npm run guardrails)",
+      "Bash(npm run eval:*)",
+      "Bash(npm run db:status)",
+      "Bash(npm run db:test)",
+      "Bash(npm run db:lint)",
+      "Bash(npm run db:types)",
+      "Bash(npm run questions:seed)",
+      "Bash(npm run curriculum:seed)",
+      "Bash(npx vitest *)",
+      "Bash(npx playwright test *)",
+      "Bash(npx supabase status *)",
+      "Bash(node scripts/*)",
+      "Bash(node --test *)",
+      "Bash(bash scripts/dev/*)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git worktree list)"
+    ],
+    "ask": ["Bash(npm install *)", "Bash(npm i *)", "Bash(pip install *)"],
+    "deny": [
+      "Read(./.env)",
+      "Read(./supabase/.env)",
+      "Read(**/*.pem)",
+      "Edit(./.env)",
+      "Edit(./supabase/.env)",
+      "Bash(gh pr merge *)",
+      "Bash(supabase link *)",
+      "Bash(npx supabase link *)",
+      "Bash(supabase db push *)",
+      "Bash(npx supabase db push *)",
+      "Bash(vercel *)",
+      "Bash(npx vercel *)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-bash.mjs\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-write.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-format.mjs\"",
+            "timeout": 40
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-check.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

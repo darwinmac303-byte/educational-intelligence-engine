@@ -6,12 +6,19 @@ Status: **In use** for the application since Phase 1 milestone M1
 (`npm run db:start`): `npm run db:test` (pgTAP), `npm run test:integration`,
 `npm run test:e2e` (after `npm run build`). CI: `.github/workflows/app.yml`.
 Load tests (k6) and axe-core are not installed yet.
+One-command gates: `npm run check:quick` and `npm run check:full`
+(`scripts/dev/release-check.mjs`; a check whose prerequisite is missing is
+reported SKIPPED, never passed). Guardrails for AI engineering sessions and
+PRs: `npm run guardrails`, `npm run guardrails:test`, CI
+`.github/workflows/guardrails.yml` (`docs/CLAUDE_CODE.md`).
 
 ## 1. Layers
 
 | Layer | Tool | Scope | Runs |
 |---|---|---|---|
 | Static | `tsc --noEmit`, ESLint, Prettier | Whole repo | Every push (CI) |
+| Guardrails | `scripts/guardrails/` (Node built-ins) | Changed files: secrets, forbidden files, applied-migration edits, doc duties; Claude Code config | Every PR (CI) and Claude Code hooks |
+| Data | `npm run data:validate` | Question fixtures (schema, keys recomputed, no official claims), syllabus maps, eval fixtures | Every push (CI) |
 | Unit | Vitest | Pure functions, service logic with mocked DB/AI, scoring, mastery math | Every push |
 | Integration | Vitest + local Supabase | Services against a real Postgres; migrations apply cleanly | Every PR |
 | Database / RLS | pgTAP (`supabase test db`) | Every policy: owner can, other student cannot, anon cannot, admin can | Every PR touching migrations |

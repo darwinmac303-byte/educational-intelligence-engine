@@ -25,7 +25,16 @@
     "test:integration": "SUPABASE_INTEGRATION=1 vitest run src/server",
     "test:e2e": "playwright test",
     "questions:seed": "node scripts/build-question-seed.ts && prettier --check supabase/seed/fixtures/questions.yaml",
-    "curriculum:seed": "node scripts/build-curriculum-seed.ts eval/syllabus/cbse.yaml eval/syllabus/jee_main.yaml eval/syllabus/neet.yaml"
+    "curriculum:seed": "node scripts/build-curriculum-seed.ts eval/syllabus/cbse.yaml eval/syllabus/jee_main.yaml eval/syllabus/neet.yaml",
+    "check:quick": "node scripts/dev/release-check.mjs quick",
+    "check:full": "node scripts/dev/release-check.mjs full",
+    "guardrails": "node scripts/guardrails/check-pr.mjs && node scripts/guardrails/check-claude-config.mjs",
+    "guardrails:test": "node --test scripts/guardrails/*.test.mjs",
+    "data:validate": "node scripts/dev/validate-data.ts",
+    "db:fresh": "bash scripts/dev/db-local.sh fresh",
+    "db:status": "bash scripts/dev/db-local.sh status",
+    "eval:engine": "mkdir -p reports && node scripts/evaluate-engine.ts > reports/engine-eval.json && node scripts/dev/eval-compare.mjs eval/engine/results/latest.json reports/engine-eval.json",
+    "eval:harness": "bash scripts/dev/eval-env.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

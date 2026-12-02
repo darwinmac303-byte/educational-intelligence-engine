@@ -41,6 +41,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      - name: Data validation (fixtures, syllabus maps, content policy)
+        run: npm run data:validate
       - run: npm run build
 
   database:

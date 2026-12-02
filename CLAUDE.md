@@ -141,3 +141,24 @@ Update the relevant doc in the same PR as the change:
 | `docs/DECISIONS.md` | Any significant technical decision (append an ADR) |
 | `docs/TESTING.md` | Test strategy or tooling changes |
 | `docs/PROGRESS.md` | Every PR that completes or starts work |
+
+## 10. Claude Code environment
+
+Details: `docs/CLAUDE_CODE.md`. In short:
+
+- **Procedures** live in `.claude/skills/` (architecture, backend, Supabase
+  security, frontend, content ingestion, curriculum, question authoring,
+  answer verification, classification, benchmarks, educational QA,
+  performance, review, release readiness, parallel work). Follow the matching
+  skill instead of improvising a procedure.
+- **Independent checks** go to `.claude/agents/`: a different agent verifies
+  what one produced (subject validators re-solve blind; `code-reviewer`
+  reviews diffs it did not write). Disagreements are settled by computation or
+  a cited source, never by vote.
+- **Hooks enforce** the rules in §5 and §6 that can be checked mechanically
+  (no merges, pushes to main, deploys, hosted-DB commands, secrets, hand edits
+  of generated files or applied migrations; doc duties at Stop). Do not work
+  around a hook; if one is wrong, fix the guardrail and its test in a PR.
+- Before opening or updating a PR: `npm run check:quick`; at milestones
+  `npm run check:full`, and report SKIPPED checks as not run.
+

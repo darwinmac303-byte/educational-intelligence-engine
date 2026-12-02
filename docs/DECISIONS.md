@@ -35,6 +35,7 @@ explicit go-ahead.
 | ADR-018 | Proposed | 2026-12-01 | Owner asked for it to be added as Proposed, not Accepted |
 | ADR-020 | Proposed | 2026-12-02 | Phase 1 toolchain record; not accepted |
 | ADR-021 | Proposed | 2026-12-02 | Curriculum model (M2); not accepted |
+| ADR-025 | Proposed | 2026-12-02 | Claude Code engineering environment; not accepted |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -535,3 +536,32 @@ shown as provisional in the API and on the dashboard:
 false positives at Moderate+ stay ≤ 5 % (about 1–3 %), but recall of
 truly weak chapters at High is below the 70 % target until evidence is
 large (see docs/EVALUATION_REPORT.md). The thresholds need owner review.
+
+## ADR-025 — Claude Code engineering environment: skills, agents, hooks
+**Status:** Proposed (2026-12-02). Requested by the owner (2026-12-02,
+"Build a specialised Claude Code engineering environment").
+**Context:** AI engineers work on EIE across many sessions. Rules written
+only in prose are forgotten or applied inconsistently, and the owner should
+not have to re-explain procedures or coordinate each task.
+**Decision:**
+1. Persistent rules stay in `CLAUDE.md`; reusable procedures are project
+   skills (`.claude/skills/`, 15); independent roles are subagents
+   (`.claude/agents/`, 12), chosen for independence of verification rather
+   than one per topic, read-only unless their job is writing tests or reports,
+   and `model: inherit` so none silently uses a costlier model.
+2. Rules that can be checked mechanically are hooks (`.claude/settings.json`)
+   whose logic lives in `scripts/guardrails/` and is unit-tested and run in CI
+   (`guardrails.yml`): no merges, pushes to main, force pushes, deploys,
+   hosted-Supabase commands, GPU/cloud instances or secret reads; asks before
+   hosted model APIs; no secrets, private benchmark paths or hand edits of
+   generated files and applied migrations; doc duties enforced at Stop.
+3. Gates and tools are scripts (`scripts/dev/`): `check:quick`/`check:full`
+   with an honest PASS/FAIL/SKIPPED report, `data:validate`, local-only DB
+   lifecycle, a pinned Python 3.12 eval environment, engine-evaluation
+   regression comparison, and a command-line answer verifier.
+**Dependencies:** none added. Hooks and guardrails use Node built-ins; the
+other scripts use packages already in `package.json` and `eval/requirements.lock`.
+**Consequences:** hooks are guardrails, not a security boundary; branch
+protection, the owner's merge, and keeping production credentials out of AI
+sessions remain the real controls. Details: `docs/CLAUDE_CODE.md`.
+

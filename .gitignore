@@ -77,3 +77,10 @@ eval/runs/
 .coverage
 coverage.xml
 data/raw/
+
+# Local release-check and evaluation reports (scripts/dev/release-check.mjs)
+reports/
+
+# Claude Code: personal settings and native worktrees (docs/CLAUDE_CODE.md)
+.claude/settings.local.json
+.claude/worktrees/
