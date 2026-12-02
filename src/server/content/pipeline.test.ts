@@ -131,6 +131,7 @@ describe("exports", () => {
         licence_name: "Evaluation-only agreement",
         licensor: "Publisher",
         permitted_uses: ["store", "model_evaluation", "ai_training", "display"],
+        ai_decision_ref: "test fixture decision",
         conditions: [],
         territory: "worldwide",
         evidence_path: "agreements/r1.pdf",
@@ -165,18 +166,46 @@ describe("exports", () => {
       /never allows ai_training/,
     );
   });
-  it("requires external_share for retrieval while models are hosted", () => {
-    const hosted = exportSegments([m], registry, "ai_retrieval", { onDate: "2026-12-02" });
-    expect(hosted.requiredUses).toEqual(["ai_retrieval", "external_share"]);
+  it("requires third-party AI processing for retrieval through a hosted model", () => {
+    // A licensed book whose licence grants retrieval but not third-party AI processing.
+    const lic: SourceEntry = sourceWith({
+      code: "licensed-book",
+      tier: "licensed",
+      licences: [
+        {
+          ...restricted.licences[0]!,
+          code: "lic1",
+          permitted_uses: ["store", "ai_retrieval", "external_share"],
+          ai_decision_ref: null,
+        },
+      ],
+    });
+    const lm: Manifest = { ...m, source: { ...m.source, code: "licensed-book" } };
+    const reg2: Registry = { registry_version: 1, sources: [lic] };
+    const hosted = exportSegments([lm], reg2, "ai_retrieval", { onDate: "2026-12-02" });
+    expect(hosted.requiredUses).toEqual(["ai_retrieval", "third_party_ai_processing"]);
     expect(hosted.rows).toEqual([]);
-    const selfHosted = exportSegments([m], registry, "ai_retrieval", {
+    expect(hosted.refusedBySource["licensed-book"]?.reason).toMatch(
+      /no active licence permits third_party_ai_processing/,
+    );
+    const selfHosted = exportSegments([lm], reg2, "ai_retrieval", {
       onDate: "2026-12-02",
-      selfHostedRetrieval: true,
+      selfHostedModel: true,
     });
     expect(selfHosted.rows.length).toBe(m.segments.length);
   });
-  it("allows offline evaluation of restricted content and drops duplicates", () => {
-    const r = exportSegments([m, m, rm], registry, "model_evaluation", { onDate: "2026-12-02" });
+  it("keeps restricted content away from hosted evaluation models", () => {
+    const hosted = exportSegments([rm], registry, "model_evaluation", { onDate: "2026-12-02" });
+    expect(hosted.rows).toEqual([]);
+    expect(hosted.refusedBySource["restricted-book"]?.reason).toMatch(
+      /never allows third_party_ai_processing/,
+    );
+  });
+  it("allows self-hosted evaluation of restricted content and drops duplicates", () => {
+    const r = exportSegments([m, m, rm], registry, "model_evaluation", {
+      onDate: "2026-12-02",
+      selfHostedModel: true,
+    });
     // The second copy of m is dropped whole; identical text from rm is dropped too.
     expect(r.duplicatesDropped).toBeGreaterThanOrEqual(m.segments.length);
     expect(r.rows.some((x) => x.source === "restricted-book")).toBe(true);
@@ -193,7 +222,10 @@ describe("exports", () => {
       ],
     };
     expect(rm.permittedUses).toContain("model_evaluation");
-    const r = exportSegments([rm], withdrawn, "model_evaluation", { onDate: "2026-12-02" });
+    const r = exportSegments([rm], withdrawn, "model_evaluation", {
+      onDate: "2026-12-02",
+      selfHostedModel: true,
+    });
     expect(r.rows).toEqual([]);
   });
 });

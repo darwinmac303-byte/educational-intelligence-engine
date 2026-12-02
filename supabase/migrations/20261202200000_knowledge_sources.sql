@@ -25,14 +25,23 @@ create type public.content_tier as enum (
 );
 
 -- What content may be used for. Each is granted separately by a licence.
+-- The AI uses are deliberately separate (docs/AI_DATA_GOVERNANCE.md §2):
+--   store                     internal processing: keep a private copy, extract, index locally
+--   ai_retrieval              EIE's retrieval may return it as context for an answer
+--   third_party_ai_processing it may be sent to an external AI provider for inference
+--   model_evaluation          it may be used to evaluate a model (offline)
+--   ai_training               it may be used to train or fine-tune a model
+-- Retrieval, evaluation or training through a hosted model needs BOTH the
+-- use itself and third_party_ai_processing (see segments_for_use).
 create type public.content_use as enum (
-  'store',              -- keep a private copy and extract it
-  'display',            -- show to students (as published content)
-  'derive_questions',   -- write new questions or explanations based on it
-  'ai_retrieval',       -- index it for retrieval by the AI tutor or engine
-  'ai_training',        -- use it to train or fine-tune a model
-  'model_evaluation',   -- use it in offline model evaluation
-  'external_share'      -- send it to a third party (including hosted model APIs)
+  'store',                     -- keep a private copy and extract it (internal processing)
+  'display',                   -- show to students (as published content)
+  'derive_questions',          -- write new questions or explanations based on it
+  'ai_retrieval',              -- index it for retrieval by the AI tutor or engine
+  'ai_training',               -- use it to train or fine-tune a model
+  'model_evaluation',          -- use it in offline model evaluation
+  'external_share',            -- give or redistribute it to a third party (not AI inference)
+  'third_party_ai_processing'  -- send it to an external AI provider's model for inference
 );
 
 create type public.licence_basis as enum (
@@ -165,9 +174,16 @@ create table public.licences (
   evidence_sha256 text check (evidence_sha256 is null or evidence_sha256 ~ '^[0-9a-f]{64}$'),
   decided_by uuid references auth.users (id) on delete set null default auth.uid(),
   decided_on date,
+  -- AI training and third-party AI processing are never implied by ownership
+  -- or by any other grant: the decision that allowed them is cited here.
+  ai_decision_ref text check (ai_decision_ref is null or char_length(ai_decision_ref) between 1 and 300),
   notes text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  constraint licences_ai_uses_need_decision check (
+    not (permitted_uses && '{ai_training,third_party_ai_processing}'::public.content_use[])
+    or ai_decision_ref is not null
+  ),
   constraint licences_dates check (expires_on is null or starts_on is null or expires_on >= starts_on),
   constraint licences_agreements_have_evidence check (
     basis not in ('publisher_agreement', 'contributor_agreement')
@@ -192,11 +208,11 @@ begin
   if old.status <> 'draft' and (
        new.source_id, new.basis, new.licence_name, new.licence_url, new.licensor,
        new.permitted_uses, new.conditions, new.attribution, new.territory,
-       new.starts_on, new.expires_on, new.evidence_path, new.evidence_sha256
+       new.starts_on, new.expires_on, new.evidence_path, new.evidence_sha256, new.ai_decision_ref
      ) is distinct from (
        old.source_id, old.basis, old.licence_name, old.licence_url, old.licensor,
        old.permitted_uses, old.conditions, old.attribution, old.territory,
-       old.starts_on, old.expires_on, old.evidence_path, old.evidence_sha256
+       old.starts_on, old.expires_on, old.evidence_path, old.evidence_sha256, old.ai_decision_ref
      ) then
     raise exception 'A licence''s terms cannot change once decided; record a new licence'
       using errcode = '23514';
@@ -417,7 +433,13 @@ grant execute on function public.retire_questions_without_rights(date) to authen
 --    indexing, training exports and evaluation sets call this, and it
 --    returns nothing the source does not permit for that use.
 -- ---------------------------------------------------------------------------
-create or replace function public.segments_for_use(u public.content_use, max_rows integer default 1000)
+-- via_external_ai: the caller will pass the rows to an external AI provider
+-- (the default while EIE's models are hosted APIs). Then the source must
+-- also permit third_party_ai_processing. Only code that runs the model on
+-- EIE's own infrastructure may pass false.
+create or replace function public.segments_for_use(
+  u public.content_use, max_rows integer default 1000, via_external_ai boolean default true
+)
 returns table (
   segment_id uuid, source_code text, tier public.content_tier, kind public.segment_kind,
   content text, content_hash text, page_start integer, chapter_id uuid, attribution text
@@ -436,11 +458,16 @@ as $$
   join public.sources src on src.id = d.source_id
   where u <> 'store'
     and public.source_permits(src.id, u)
+    and (
+      not via_external_ai
+      or u not in ('ai_retrieval', 'model_evaluation', 'ai_training')
+      or public.source_permits(src.id, 'third_party_ai_processing')
+    )
   order by src.code, d.id, s.ordinal
   limit least(greatest(max_rows, 1), 10000);
 $$;
-revoke all on function public.segments_for_use(public.content_use, integer) from public, anon;
-grant execute on function public.segments_for_use(public.content_use, integer) to authenticated, service_role;
+revoke all on function public.segments_for_use(public.content_use, integer, boolean) from public, anon;
+grant execute on function public.segments_for_use(public.content_use, integer, boolean) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
 -- 8. RLS. Students and visitors never read licences, documents or segments.

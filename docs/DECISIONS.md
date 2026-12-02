@@ -556,7 +556,14 @@ CK-12 and Khan Academy are non-commercial, NCERT asserts copyright.
 3. Extraction uses free open-source command-line tools (Poppler, GPL;
    Tesseract, Apache-2.0) invoked with execFile; **no new npm
    dependency**. CI installs them from Ubuntu packages (free runners).
-4. Retrieval through a hosted model also needs `external_share`.
+4. AI uses are separate grants: internal processing (`store`),
+   `ai_retrieval`, `third_party_ai_processing` (inference by an external
+   provider), `model_evaluation`, `ai_training`; `external_share` is
+   redistribution only. Retrieval, evaluation or training through a
+   hosted model also needs `third_party_ai_processing`. `ai_training` and
+   `third_party_ai_processing` require a cited decision
+   (`ai_decision_ref`); ownership never implies them
+   (`AI_DATA_GOVERNANCE.md`, PROPOSED).
 5. Extracted text stays out of git (`content/work/` ignored).
 **Consequences:** Nothing third-party is usable until the owner records
 rights decisions. Python OCR/layout tools (e.g. image-to-LaTeX models)

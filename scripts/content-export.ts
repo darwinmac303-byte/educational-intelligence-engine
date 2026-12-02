@@ -2,7 +2,8 @@
  * Exports extracted segments for one purpose, after re-checking rights
  * against the CURRENT registry.
  *
- *   node scripts/content-export.ts --use <ai_training|ai_retrieval|model_evaluation|derive_questions|display|external_share> \
+ *   node scripts/content-export.ts --use <ai_training|ai_retrieval|model_evaluation|derive_questions|display|external_share|third_party_ai_processing> \
+ *     [--self-hosted-model] \
  *     --out <file.jsonl> <manifest.json>...
  *
  * Writes only permitted segments (JSON Lines, with attribution) and prints
@@ -22,7 +23,7 @@ const { values, positionals } = parseArgs({
     use: { type: "string" },
     out: { type: "string" },
     registry: { type: "string", default: "content/registry/sources.yaml" },
-    "self-hosted-retrieval": { type: "boolean", default: false },
+    "self-hosted-model": { type: "boolean", default: false },
   },
 });
 const use = values.use as ContentUse | undefined;
@@ -41,7 +42,7 @@ if (
 const registry = parseRegistry(parse(readFileSync(values.registry, "utf8")));
 const manifests = positionals.map((p) => JSON.parse(readFileSync(p, "utf8")) as Manifest);
 const report = exportSegments(manifests, registry, use, {
-  selfHostedRetrieval: values["self-hosted-retrieval"],
+  selfHostedModel: values["self-hosted-model"],
 });
 writeFileSync(
   values.out,

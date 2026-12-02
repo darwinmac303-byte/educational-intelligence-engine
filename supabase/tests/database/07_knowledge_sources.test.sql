@@ -2,7 +2,7 @@
 -- rights out of the question bank, retrieval and training.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(36);
+select plan(43);
 
 -- Fixtures: one source per tier situation. All synthetic.
 insert into public.sources (code, kind, title, publisher, tier) values
@@ -13,14 +13,15 @@ insert into public.sources (code, kind, title, publisher, tier) values
   ('t-synthetic', 'owner', 'Synthetic fixture', 'EIE', 'synthetic');
 
 insert into public.licences (code, source_id, basis, status, licence_name, licence_url, licensor,
-                             permitted_uses, decided_on, attribution) values
+                             permitted_uses, decided_on, attribution, ai_decision_ref) values
   ('l-open', (select id from public.sources where code = 't-open'), 'open_licence', 'active',
    'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'Open Press',
-   '{store,display,derive_questions,ai_retrieval,model_evaluation}', current_date, 'Open book, Open Press, CC BY 4.0'),
+   '{store,display,derive_questions,ai_retrieval,model_evaluation}', current_date, 'Open book, Open Press, CC BY 4.0', null),
   -- A licence that tries to grant more than the restricted tier allows.
   ('l-restricted', (select id from public.sources where code = 't-restricted'), 'open_licence', 'active',
    'CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/', 'Big Publisher',
-   '{store,display,ai_retrieval,ai_training,model_evaluation}', current_date, null);
+   '{store,display,ai_retrieval,ai_training,third_party_ai_processing,model_evaluation}', current_date, null,
+   'test decision (the tier ceiling must still refuse)');
 insert into public.licences (code, source_id, basis, status, licence_name, licensor, permitted_uses,
                              decided_on, starts_on, expires_on, evidence_path, evidence_sha256) values
   ('l-partner', (select id from public.sources where code = 't-licensed'), 'publisher_agreement', 'active',
@@ -94,18 +95,44 @@ insert into public.source_segments (document_id, ordinal, kind, content, content
 select d.id, 0, 'question', 'Segment from ' || d.storage_path, md5(d.storage_path) || md5(d.storage_path), 1
 from public.source_documents d where d.sha256 in (repeat('2', 64), repeat('3', 64));
 
-select is((select count(*)::int from public.segments_for_use('ai_retrieval') where source_code like 't-%'), 1,
-  'retrieval sees only the open segment');
-select is((select source_code from public.segments_for_use('ai_retrieval') where source_code like 't-%'), 't-open',
+select is((select count(*)::int from public.segments_for_use('ai_retrieval', 1000, false) where source_code like 't-%'), 1,
+  'self-hosted retrieval sees only the open segment');
+select is((select source_code from public.segments_for_use('ai_retrieval', 1000, false) where source_code like 't-%'), 't-open',
   'the retrievable segment is from the open source');
-select is((select attribution from public.segments_for_use('ai_retrieval') where source_code = 't-open'),
+select is((select attribution from public.segments_for_use('ai_retrieval', 1000, false) where source_code = 't-open'),
   'Open book, Open Press, CC BY 4.0', 'retrieval rows carry the attribution the licence requires');
 select is_empty($$ select 1 from public.segments_for_use('ai_training') where source_code like 't-%' $$,
   'no segment is exportable for training');
-select is((select count(*)::int from public.segments_for_use('model_evaluation') where source_code like 't-%'), 2,
-  'both segments are usable for offline evaluation');
+select is((select count(*)::int from public.segments_for_use('model_evaluation', 1000, false) where source_code like 't-%'), 2,
+  'both segments are usable for self-hosted evaluation');
 select is_empty($$ select 1 from public.segments_for_use('store') $$,
   'segments_for_use never serves the store purpose');
+
+-- AI uses are separate: hosted models need third_party_ai_processing ---------------------
+select is_empty($$ select 1 from public.segments_for_use('ai_retrieval') where source_code like 't-%' $$,
+  'retrieval through a hosted model needs third_party_ai_processing, which no licence grants yet');
+select is_empty($$ select 1 from public.segments_for_use('model_evaluation') where source_code like 't-%' $$,
+  'evaluation through a hosted model needs third_party_ai_processing too');
+select throws_ok(
+  $$ insert into public.licences (code, source_id, basis, status, licence_name, licence_url, licensor, permitted_uses, decided_on)
+     values ('l-ai-implied', (select id from public.sources where code = 't-open'), 'open_licence', 'active',
+             'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'Open Press', '{third_party_ai_processing}', current_date) $$,
+  '23514', null, 'third-party AI processing is never granted without a cited decision');
+select throws_ok(
+  $$ insert into public.licences (code, source_id, basis, status, licence_name, licence_url, licensor, permitted_uses, decided_on)
+     values ('l-train-implied', (select id from public.sources where code = 't-open'), 'open_licence', 'active',
+             'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'Open Press', '{ai_training}', current_date) $$,
+  '23514', null, 'AI training is never granted without a cited decision');
+select lives_ok(
+  $$ insert into public.licences (code, source_id, basis, status, licence_name, licence_url, licensor, permitted_uses, decided_on, ai_decision_ref)
+     values ('l-ai-decided', (select id from public.sources where code = 't-open'), 'open_licence', 'active',
+             'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/', 'Open Press', '{third_party_ai_processing}', current_date,
+             'test decision') $$,
+  'a licence can grant third-party AI processing with a cited decision');
+select is((select source_code from public.segments_for_use('ai_retrieval') where source_code like 't-%'), 't-open',
+  'once decided, hosted retrieval sees the open segment');
+select is_empty($$ select 1 from public.segments_for_use('model_evaluation') where source_code = 't-restricted' $$,
+  'restricted content never reaches a hosted evaluation model');
 
 -- Question bank gates -----------------------------------------------------------------
 select throws_ok(

@@ -99,12 +99,19 @@ sources:
   # ---------------------------------------------------------------------------
   # Openly published, but NOT licensed for a commercial product
   # ---------------------------------------------------------------------------
+  # OpenStax: each title checked separately on its own preface on
+  # 2026-12-02 (owner asked not to assume identical terms). All eight
+  # prefaces state CC BY-NC-SA 4.0 and an express AI clause; the Calculus
+  # volumes word the licence differently. Reading of public terms only;
+  # for professional legal review, not a settled conclusion.
+
   - code: openstax-university-physics-v1
     kind: textbook
     material: textbook
     tier: restricted
     title: University Physics Volume 1
     publisher: OpenStax (Rice University)
+    publication_year: 2016
     url: https://openstax.org/books/university-physics-volume-1/pages/preface
     subjects: [physics]
     tracks: [JEE_MAIN, JEE_ADV, NEET_UG]
@@ -118,14 +125,259 @@ sources:
         licensor: OpenStax (Rice University)
         permitted_uses: []
         conditions:
-          - non-commercial only
+          - 'preface (checked 2026-12-02): "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA) license"'
+          - 'preface: reuse and modification "only for noncommercial purposes"; commercial entities must contact OpenStax'
+          - 'preface: "may not be used in the training of large language models" or ingested into LLMs or generative AI offerings without OpenStax''s prior written permission'
+          - OpenStax and Rice names, logos and covers are excluded from the licence
           - share-alike
-          - "the book's preface states it may not be used to train large language models without OpenStax's prior written permission"
         notes: >-
-          Checked 2026-12-02 on the book's preface and
-          https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks.
-          Commercial use needs OpenStax's content reuse request. Left as a
-          draft (grants nothing) until the owner decides whether to ask.
+          Verified individually on https://openstax.org/books/university-physics-volume-1/pages/preface
+          (page citation date 2016-09-19). Grants nothing: EIE is commercial and
+          the AI clause covers retrieval through generative AI offerings as
+          well as training. Using it needs OpenStax's written permission
+          (content reuse request, drafted under CA-3, not sent). Whether
+          older CC BY editions can be relied on is for professional legal
+          review.
+
+  - code: openstax-university-physics-v2
+    kind: textbook
+    material: textbook
+    tier: restricted
+    title: University Physics Volume 2
+    publisher: OpenStax (Rice University)
+    publication_year: 2016
+    url: https://openstax.org/books/university-physics-volume-2/pages/preface
+    subjects: [physics]
+    tracks: [JEE_MAIN, JEE_ADV, NEET_UG]
+    metadata_verified: false
+    licences:
+      - code: openstax-up2-cc-by-nc-sa
+        basis: open_licence
+        status: draft
+        licence_name: CC BY-NC-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        licensor: OpenStax (Rice University)
+        permitted_uses: []
+        conditions:
+          - 'preface (checked 2026-12-02): "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA) license"'
+          - 'preface: reuse and modification "only for noncommercial purposes"; commercial entities must contact OpenStax'
+          - 'preface: "may not be used in the training of large language models" or ingested into LLMs or generative AI offerings without OpenStax''s prior written permission'
+          - OpenStax and Rice names, logos and covers are excluded from the licence
+          - share-alike
+        notes: >-
+          Verified individually on https://openstax.org/books/university-physics-volume-2/pages/preface
+          (page citation date 2016-10-06). Grants nothing: EIE is commercial and
+          the AI clause covers retrieval through generative AI offerings as
+          well as training. Using it needs OpenStax's written permission
+          (content reuse request, drafted under CA-3, not sent). Whether
+          older CC BY editions can be relied on is for professional legal
+          review.
+
+  - code: openstax-university-physics-v3
+    kind: textbook
+    material: textbook
+    tier: restricted
+    title: University Physics Volume 3
+    publisher: OpenStax (Rice University)
+    publication_year: 2016
+    url: https://openstax.org/books/university-physics-volume-3/pages/preface
+    subjects: [physics]
+    tracks: [JEE_MAIN, JEE_ADV, NEET_UG]
+    metadata_verified: false
+    licences:
+      - code: openstax-up3-cc-by-nc-sa
+        basis: open_licence
+        status: draft
+        licence_name: CC BY-NC-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        licensor: OpenStax (Rice University)
+        permitted_uses: []
+        conditions:
+          - 'preface (checked 2026-12-02): "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA) license"'
+          - 'preface: reuse and modification "only for noncommercial purposes"; commercial entities must contact OpenStax'
+          - 'preface: "may not be used in the training of large language models" or ingested into LLMs or generative AI offerings without OpenStax''s prior written permission'
+          - OpenStax and Rice names, logos and covers are excluded from the licence
+          - share-alike
+        notes: >-
+          Verified individually on https://openstax.org/books/university-physics-volume-3/pages/preface
+          (page citation date 2016-09-29). Grants nothing: EIE is commercial and
+          the AI clause covers retrieval through generative AI offerings as
+          well as training. Using it needs OpenStax's written permission
+          (content reuse request, drafted under CA-3, not sent). Whether
+          older CC BY editions can be relied on is for professional legal
+          review.
+
+  - code: openstax-chemistry-2e
+    kind: textbook
+    material: textbook
+    tier: restricted
+    title: Chemistry 2e
+    publisher: OpenStax (Rice University)
+    edition: 2e
+    publication_year: 2019
+    url: https://openstax.org/books/chemistry-2e/pages/preface
+    subjects: [chemistry]
+    tracks: [JEE_MAIN, JEE_ADV, NEET_UG]
+    metadata_verified: false
+    licences:
+      - code: openstax-chem2e-cc-by-nc-sa
+        basis: open_licence
+        status: draft
+        licence_name: CC BY-NC-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        licensor: OpenStax (Rice University)
+        permitted_uses: []
+        conditions:
+          - 'preface (checked 2026-12-02): "Chemistry 2e is licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA) license"'
+          - 'preface: reuse and modification "only for noncommercial purposes"; commercial entities must contact OpenStax'
+          - 'preface: "may not be used in the training of large language models" or ingested into LLMs or generative AI offerings without OpenStax''s prior written permission'
+          - OpenStax and Rice names, logos and covers are excluded from the licence
+          - share-alike
+        notes: >-
+          Verified individually on https://openstax.org/books/chemistry-2e/pages/preface
+          (page citation date 2019-02-14). Grants nothing: EIE is commercial and
+          the AI clause covers retrieval through generative AI offerings as
+          well as training. Using it needs OpenStax's written permission
+          (content reuse request, drafted under CA-3, not sent). Whether
+          older CC BY editions can be relied on is for professional legal
+          review.
+
+  - code: openstax-biology-2e
+    kind: textbook
+    material: textbook
+    tier: restricted
+    title: Biology 2e
+    publisher: OpenStax (Rice University)
+    edition: 2e
+    publication_year: 2018
+    url: https://openstax.org/books/biology-2e/pages/preface
+    subjects: [biology]
+    tracks: [NEET_UG]
+    metadata_verified: false
+    licences:
+      - code: openstax-bio2e-cc-by-nc-sa
+        basis: open_licence
+        status: draft
+        licence_name: CC BY-NC-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        licensor: OpenStax (Rice University)
+        permitted_uses: []
+        conditions:
+          - 'preface (checked 2026-12-02): "Biology 2e is licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA) license"'
+          - 'preface: reuse and modification "only for noncommercial purposes"; commercial entities must contact OpenStax'
+          - 'preface: "may not be used in the training of large language models" or ingested into LLMs or generative AI offerings without OpenStax''s prior written permission'
+          - OpenStax and Rice names, logos and covers are excluded from the licence
+          - share-alike
+        notes: >-
+          Verified individually on https://openstax.org/books/biology-2e/pages/preface
+          (page citation date 2018-03-28). Grants nothing: EIE is commercial and
+          the AI clause covers retrieval through generative AI offerings as
+          well as training. Using it needs OpenStax's written permission
+          (content reuse request, drafted under CA-3, not sent). Whether
+          older CC BY editions can be relied on is for professional legal
+          review.
+
+  - code: openstax-calculus-v1
+    kind: textbook
+    material: textbook
+    tier: restricted
+    title: Calculus Volume 1
+    publisher: OpenStax (Rice University)
+    publication_year: 2016
+    url: https://openstax.org/books/calculus-volume-1/pages/preface
+    subjects: [mathematics]
+    tracks: [JEE_MAIN, JEE_ADV]
+    metadata_verified: false
+    licences:
+      - code: openstax-calc1-cc-by-nc-sa
+        basis: open_licence
+        status: draft
+        licence_name: CC BY-NC-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        licensor: OpenStax (Rice University)
+        permitted_uses: []
+        conditions:
+          - 'preface (checked 2026-12-02): "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC-BY-NC-SA) license"'
+          - 'preface: reuse and modification "only for noncommercial purposes"; commercial entities must contact OpenStax'
+          - 'preface: "may not be used in the training of large language models" or ingested into LLMs or generative AI offerings without OpenStax''s prior written permission'
+          - OpenStax and Rice names, logos and covers are excluded from the licence
+          - share-alike
+        notes: >-
+          Verified individually on https://openstax.org/books/calculus-volume-1/pages/preface
+          (page citation date 2016-03-30). Grants nothing: EIE is commercial and
+          the AI clause covers retrieval through generative AI offerings as
+          well as training. Using it needs OpenStax's written permission
+          (content reuse request, drafted under CA-3, not sent). Whether
+          older CC BY editions can be relied on is for professional legal
+          review.
+
+  - code: openstax-calculus-v2
+    kind: textbook
+    material: textbook
+    tier: restricted
+    title: Calculus Volume 2
+    publisher: OpenStax (Rice University)
+    publication_year: 2016
+    url: https://openstax.org/books/calculus-volume-2/pages/preface
+    subjects: [mathematics]
+    tracks: [JEE_MAIN, JEE_ADV]
+    metadata_verified: false
+    licences:
+      - code: openstax-calc2-cc-by-nc-sa
+        basis: open_licence
+        status: draft
+        licence_name: CC BY-NC-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        licensor: OpenStax (Rice University)
+        permitted_uses: []
+        conditions:
+          - 'preface (checked 2026-12-02): "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC-BY-NC-SA) license"'
+          - 'preface: reuse and modification "only for noncommercial purposes"; commercial entities must contact OpenStax'
+          - 'preface: "may not be used in the training of large language models" or ingested into LLMs or generative AI offerings without OpenStax''s prior written permission'
+          - OpenStax and Rice names, logos and covers are excluded from the licence
+          - share-alike
+        notes: >-
+          Verified individually on https://openstax.org/books/calculus-volume-2/pages/preface
+          (page citation date 2016-03-30). Grants nothing: EIE is commercial and
+          the AI clause covers retrieval through generative AI offerings as
+          well as training. Using it needs OpenStax's written permission
+          (content reuse request, drafted under CA-3, not sent). Whether
+          older CC BY editions can be relied on is for professional legal
+          review.
+
+  - code: openstax-calculus-v3
+    kind: textbook
+    material: textbook
+    tier: restricted
+    title: Calculus Volume 3
+    publisher: OpenStax (Rice University)
+    publication_year: 2016
+    url: https://openstax.org/books/calculus-volume-3/pages/preface
+    subjects: [mathematics]
+    tracks: [JEE_MAIN, JEE_ADV]
+    metadata_verified: false
+    licences:
+      - code: openstax-calc3-cc-by-nc-sa
+        basis: open_licence
+        status: draft
+        licence_name: CC BY-NC-SA 4.0
+        licence_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+        licensor: OpenStax (Rice University)
+        permitted_uses: []
+        conditions:
+          - 'preface (checked 2026-12-02): "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC-BY-NC-SA) license"'
+          - 'preface: reuse and modification "only for noncommercial purposes"; commercial entities must contact OpenStax'
+          - 'preface: "may not be used in the training of large language models" or ingested into LLMs or generative AI offerings without OpenStax''s prior written permission'
+          - OpenStax and Rice names, logos and covers are excluded from the licence
+          - share-alike
+        notes: >-
+          Verified individually on https://openstax.org/books/calculus-volume-3/pages/preface
+          (page citation date 2016-03-30). Grants nothing: EIE is commercial and
+          the AI clause covers retrieval through generative AI offerings as
+          well as training. Using it needs OpenStax's written permission
+          (content reuse request, drafted under CA-3, not sent). Whether
+          older CC BY editions can be relied on is for professional legal
+          review.
 
   - code: ck12-flexbooks
     kind: textbook
@@ -193,6 +445,7 @@ sources:
         permitted_uses: [store, display, derive_questions, ai_retrieval, model_evaluation]
         conditions:
           - covers only content independently authored by the owner for EIE
+          - ownership does not by itself grant AI training or third-party AI processing; each needs its own recorded owner decision
           - excludes any item that incorporates third-party copyrighted material
           - every item keeps its own provenance and ownership record
         decided_by: owner (CA-5, project chat message cmsg_01Uzs1TTmGhP8xXZMno9eUXSW8XC453F5U9ZhufbzeLVmD)
@@ -202,9 +455,11 @@ sources:
           conditions). Commissioned content is NOT covered: each
           commissioned author needs a written ownership or licence agreement,
           recorded as its own contributor_agreement licence with evidence
-          path and SHA-256. AI training and external sharing (sending text
-          to a hosted model API) are not yet granted; they need a separate
-          owner decision.
+          path and SHA-256. AI training and third-party AI processing
+          (sending text to an external AI provider) are NOT granted; each
+          needs a separate owner decision cited in ai_decision_ref
+          (docs/AI_DATA_GOVERNANCE.md §3). Until then retrieval and
+          evaluation of this content run only on a self-hosted model.
 
   - code: synthetic-fixtures
     kind: owner

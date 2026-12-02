@@ -1,5 +1,5 @@
 import type { Manifest, ManifestSegment } from "./pipeline.ts";
-import { attributionFor, gate, today, type ContentUse } from "./policy.ts";
+import { attributionFor, gate, requiredUses, today, type ContentUse } from "./policy.ts";
 import { sourceIndex, toSourceRights, type Registry } from "./registry.ts";
 
 /**
@@ -10,9 +10,10 @@ import { sourceIndex, toSourceRights, type Registry } from "./registry.ts";
  * Rights are re-checked against the CURRENT registry, not the snapshot in
  * the manifest, so a withdrawn or expired licence takes effect at once.
  *
- * Retrieval: while EIE's models are hosted APIs, retrieved text is sent to
- * a third party, so `ai_retrieval` also requires `external_share` unless the
- * caller states the retrieval model runs on EIE's own infrastructure.
+ * Hosted models: while EIE's models are hosted APIs, retrieval, evaluation
+ * and training send the text to an external AI provider, so they also
+ * require `third_party_ai_processing` unless the caller states the model
+ * runs on EIE's own infrastructure (`requiredUses` in policy.ts).
  */
 
 export type ExportRow = {
@@ -39,8 +40,8 @@ export type ExportReport = {
 
 export type ExportOptions = {
   readonly onDate?: string;
-  /** Only for ai_retrieval: the model that reads retrieved text runs on EIE infrastructure. */
-  readonly selfHostedRetrieval?: boolean;
+  /** The model that reads the rows runs on EIE infrastructure, not an external provider. */
+  readonly selfHostedModel?: boolean;
   readonly kinds?: readonly ManifestSegment["kind"][];
 };
 
@@ -52,8 +53,7 @@ export function exportSegments(
 ): ExportReport {
   if (use === "store") throw new Error("store is not an export purpose");
   const onDate = opts.onDate ?? today();
-  const required: ContentUse[] =
-    use === "ai_retrieval" && !opts.selfHostedRetrieval ? [use, "external_share"] : [use];
+  const required = requiredUses(use, { selfHostedModel: opts.selfHostedModel });
   const sources = sourceIndex(registry);
   type Item = { m: Manifest; s: ManifestSegment };
   let items: Item[] = manifests.flatMap((m) => m.segments.map((s) => ({ m, s })));

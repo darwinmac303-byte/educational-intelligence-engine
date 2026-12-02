@@ -64,15 +64,45 @@ describe("registry checks", () => {
       "l1: a no-derivatives licence cannot permit deriving questions",
     );
   });
-  it("never infers AI training from an open licence", () => {
-    const s = sourceWith({
-      code: "by",
-      tier: "open",
-      licences: [licence({ permitted_uses: ["ai_training"] })],
-    });
-    expect(errors(reg(s))).toContain(
-      "l1: AI training under an open licence needs a recorded rights decision in notes",
-    );
+  it("never infers AI training or third-party AI processing from any grant", () => {
+    for (const [code, tier, basis] of [
+      ["by", "open", "open_licence"],
+      ["own", "internal", "owner_authored"],
+      ["pub", "licensed", "publisher_agreement"],
+    ] as const) {
+      const s = sourceWith({
+        code,
+        tier,
+        licences: [
+          licence({
+            basis,
+            evidence_path: "agreements/x.pdf",
+            evidence_sha256: "e".repeat(64),
+            permitted_uses: ["store", "ai_training", "third_party_ai_processing"],
+          }),
+        ],
+      });
+      expect(errors(reg(s))).toEqual(
+        expect.arrayContaining([
+          "l1: ai_training is never implied; cite the decision that allowed it in ai_decision_ref",
+          "l1: third_party_ai_processing is never implied; cite the decision that allowed it in ai_decision_ref",
+        ]),
+      );
+      const decided = sourceWith({
+        code,
+        tier,
+        licences: [
+          licence({
+            basis,
+            evidence_path: "agreements/x.pdf",
+            evidence_sha256: "e".repeat(64),
+            permitted_uses: ["store", "third_party_ai_processing"],
+            ai_decision_ref: "owner decision 2026-12-02",
+          }),
+        ],
+      });
+      expect(errors(reg(decided)).filter((e) => e.includes("never implied"))).toEqual([]);
+    }
   });
   it("requires evidence for agreements and a decision for active licences", () => {
     const s = sourceWith({

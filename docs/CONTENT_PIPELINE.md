@@ -49,7 +49,10 @@ independently authored by the owner for EIE, provided it incorporates no
 third-party copyrighted material. Consequences, enforced as follows:
 - The registry licence `eie-owner-authored-v1` is active for store,
   display, derive_questions, ai_retrieval and model_evaluation. AI
-  training and external sharing are not granted yet.
+  training and third-party AI processing are not granted: ownership never
+  grants them by itself (`AI_DATA_GOVERNANCE.md` §3). Until the owner
+  decides, retrieval and evaluation of owner content run only on a
+  self-hosted model.
 - An owner-authored item that quotes or adapts third-party material is
   not covered; it must cite that material's own source and licence, or be
   rewritten.
@@ -287,9 +290,26 @@ Each source has one **tier** (set only by a rights manager):
 | `internal` | Owner-authored or contributor content | every use |
 | `synthetic` | Generated test material | every use except AI training and external sharing |
 
-Uses, each granted separately by a licence: `store`, `display`,
-`derive_questions`, `ai_retrieval`, `ai_training`, `model_evaluation`,
-`external_share`. **A use is permitted only if the tier allows it AND an
+Uses, each granted separately by a licence:
+
+| Use | Means | Kind |
+|---|---|---|
+| `store` | Keep a private copy, extract, index locally | Internal processing |
+| `display` | Show to students as published content | Publication |
+| `derive_questions` | Write new questions or explanations from it | Derivation |
+| `ai_retrieval` | EIE's retrieval may return it as context for an answer | AI retrieval |
+| `third_party_ai_processing` | It may be sent to an external AI provider's model for inference | Third-party model inference |
+| `model_evaluation` | It may be used to evaluate a model (offline) | AI evaluation |
+| `ai_training` | It may be used to train or fine-tune a model | Model training |
+| `external_share` | It may be given or redistributed to a third party (not AI inference) | Redistribution |
+
+Retrieval, evaluation and training through a model run by an external
+provider need the use itself AND `third_party_ai_processing`; only a model
+on EIE's own infrastructure avoids the second grant. `ai_training` and
+`third_party_ai_processing` are never implied by ownership, an open
+licence or any other grant: a licence lists them only with
+`ai_decision_ref` citing the decision (database constraint and registry
+check). Policy: `AI_DATA_GOVERNANCE.md`. **A use is permitted only if the tier allows it AND an
 active, in-date licence for the source lists it.** No licence means
 nothing, not even storage. The rule is implemented once in SQL
 (`public.source_permits`) and mirrored in TypeScript
@@ -297,7 +317,8 @@ nothing, not even storage. The rule is implemented once in SQL
 
 Registry checks: a non-commercial licence forces the `restricted` tier; a
 no-derivatives licence cannot permit `derive_questions`; AI training is
-never inferred from an open licence (it needs a recorded rights decision);
+never inferred, and neither is third-party AI processing (both need
+`ai_decision_ref`);
 agreements need their evidence path and SHA-256 (the document itself stays
 in the private store); licence terms are immutable once decided (a change
 is a new licence).
@@ -311,14 +332,17 @@ is a new licence).
 - `licensed` and `official_exam` questions must name their source.
 - `retire_questions_without_rights()` retires published questions whose
   licence expired or was withdrawn (to be scheduled daily).
-- `segments_for_use(use)` is the only read path for downstream systems
+- `segments_for_use(use, max_rows, via_external_ai)` is the only read path for downstream systems
   (retrieval indexing, training exports, evaluation sets); it returns only
   segments whose source permits that use, with the attribution text the
-  licence requires. Students cannot read licences, documents or segments.
+  licence requires. `via_external_ai` defaults to true, so retrieval,
+  evaluation and training rows also require `third_party_ai_processing`
+  unless the caller runs the model itself. Students cannot read licences,
+  documents or segments.
 - Offline exports (`npm run content:export`) re-check the current
-  registry, not the manifest's snapshot. Retrieval also requires
-  `external_share` while models are hosted APIs, because retrieved text is
-  sent to the provider.
+  registry, not the manifest's snapshot, and apply the same hosted-model
+  rule (`--self-hosted-model` only when the model runs on EIE
+  infrastructure).
 
 ### 6.4 Extraction pipeline
 
