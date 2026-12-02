@@ -19,8 +19,8 @@ sources:
   sha256: 823ec5afaf30f19d4f0dc375159d8b843b944633e4edda58c9d910c145c32ccd
   size_bytes: 1233123
   pages: 17
-  notes: Downloaded by the owner from the URL shown and uploaded unchanged on 2026-12-01; the uploaded
-    file name matches the URL.
+  notes: Uploaded by the owner on 2026-12-01. The file name matches the link to this document on the publisher's
+    official site (the url). The SHA-256 is of the uploaded file.
 - id: jm27-bulletin
   title: Information Bulletin, Joint Entrance Examination (Main) - 2027
   publisher: National Testing Agency (NTA)
@@ -31,8 +31,8 @@ sources:
   sha256: c2532df2a228836eeea057a60899f7eb44b9ef091d9927cdac5272126cfb9958
   size_bytes: 6576588
   pages: 93
-  notes: Downloaded by the owner from the URL shown and uploaded unchanged on 2026-12-01; the uploaded
-    file name matches the URL.
+  notes: Uploaded by the owner on 2026-12-01. The file name matches the link to this document on the publisher's
+    official site (the url). The SHA-256 is of the uploaded file.
 subjects:
 - id: mathematics
   name: Mathematics

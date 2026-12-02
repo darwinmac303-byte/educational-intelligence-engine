@@ -19,8 +19,8 @@ sources:
   sha256: 8b16375b6143a29743d3392915bbed0f886d3764f2f2d17932faa0b852a3a089
   size_bytes: 873171
   pages: 18
-  notes: Downloaded by the owner from the URL shown and uploaded unchanged on 2026-12-01; the uploaded
-    file name matches the URL.
+  notes: Uploaded by the owner on 2026-12-01. The file name matches the link to this document on the publisher's
+    official site (the url). The SHA-256 is of the uploaded file.
 - id: neet26-bulletin
   title: Information Bulletin NEET (UG) - 2026
   publisher: National Testing Agency (NTA)
@@ -30,9 +30,10 @@ sources:
   retrieved_on: '2026-12-01'
   sha256: 7fe3e759901c3167d4b1776216d910b966618a718b569c9a6f9df70cb9cebad1
   size_bytes: 208494
-  notes: Downloaded by the owner from the URL shown and uploaded unchanged on 2026-12-01; the uploaded
-    file name matches the URL. Received as a text file (202602231394640855.pdf.txt), not the original
-    PDF. The SHA-256 is that of the text file. Replace it with the PDF's hash when the PDF is uploaded.
+  notes: Uploaded by the owner on 2026-12-01. The file name matches the link to this document on the publisher's
+    official site (the url). The SHA-256 is of the uploaded file. Received as a text file (202602231394640855.pdf.txt),
+    not the original PDF. The SHA-256 is that of the text file. Replace it with the PDF's hash when the
+    PDF is uploaded.
 subjects:
 - id: physics
   name: Physics

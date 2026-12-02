@@ -1,0 +1,55 @@
+# EIE-Bench v1 pilot blueprint spec (Phase 0.5-B, step B-2). PROPOSED until the
+# owner approves the generated blueprint (pilot-v1.yaml).
+#
+# 160 scored items: 40 per track, set A, dev split (owner decisions B5 to B7).
+# The 8 calibration items are in the train split, are never scored and are not
+# in this blueprint. Subject counts are the plan's proposal (plan of 2026-12-01,
+# "Coverage and the 160-item pilot blueprint"). Question-type counts are not
+# written here: `bench draw-chapters` computes them from each track's official
+# pattern in eval/syllabus/.
+#
+# Generate (from eval/):
+#   python -m eie_eval bench draw-chapters blueprints/pilot-v1.spec.yaml \
+#     --out blueprints/pilot-v1.yaml [--tracks jee_main,neet]
+blueprint_id: pilot-v1
+benchmark_version: EIE-Bench v1.0-pilot
+benchmark_set: A
+split: dev
+synthetic: false
+# Fixed before the first draw as the date of the draw (2026-12-02) and never
+# changed to get a different result. Changing it needs the owner's approval.
+seed: 20261202
+difficulty_shares: {easy: 0.3, medium: 0.4, hard: 0.3}
+limits:
+  max_per_chapter: 2      # plan: at most 2 items from one chapter
+  max_per_unit: 3         # plan: at most 3 items from one unit
+  min_per_type: 2         # plan: every question type used at least twice
+  tolerance: 1            # plan: a cell may be one item off; track totals are exact
+  max_descriptive: {cbse: 10}   # B11
+tracks:
+- track: cbse
+  map_id: cbse-2026-27
+  items: 40
+  subjects: {physics: 10, chemistry: 10, mathematics: 10, biology: 10}
+  class_levels: [11, 12]  # B2
+- track: jee_main
+  map_id: jee_main-2027
+  items: 40
+  subjects: {physics: 13, chemistry: 13, mathematics: 14}
+- track: jee_advanced
+  # No JEE (Advanced) map yet: its official documents have not been collected.
+  map_id: jee_advanced-pending
+  items: 40
+  subjects: {physics: 13, chemistry: 13, mathematics: 14}
+- track: neet
+  map_id: neet-2026
+  items: 40
+  # The NMC syllabus lists Biology as one subject; the plan's Botany 10 / Zoology 10
+  # split needs a unit classification the official documents do not give.
+  subjects: {physics: 10, chemistry: 10, biology: 20}
+notes:
+- Proposed blueprint for the 160-item pilot. Approval by the owner is recorded in the
+  generated blueprint, not here.
+- CBSE question-type counts need the CBSE 2026-27 sample question papers and marking
+  schemes; until then the CBSE map has no pattern entries and CBSE cannot be drawn.
+- JEE (Advanced) needs its official syllabus and information brochure for a map.

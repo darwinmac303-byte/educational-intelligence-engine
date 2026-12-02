@@ -19,8 +19,8 @@ sources:
   sha256: 9e32271cf5a86caa605cffe2a4b5e19710abc3d3a8715ef725ba78cd94caf1f7
   size_bytes: 345709
   pages: 23
-  notes: Downloaded by the owner from the URL shown and uploaded unchanged on 2026-12-01; the uploaded
-    file name matches the URL.
+  notes: Uploaded by the owner on 2026-12-01. The file name matches the link to this document on the publisher's
+    official site (the url). The SHA-256 is of the uploaded file.
 - id: cbse27-chemistry
   title: 'CBSE Senior Secondary Curriculum 2026-27: Chemistry (043), Classes XI-XII'
   publisher: Central Board of Secondary Education (CBSE)
@@ -31,8 +31,8 @@ sources:
   sha256: 5610f09d357d3ccc9a7b39fc29cb7b1f4530847753783b16c72fff691acd2418
   size_bytes: 639598
   pages: 15
-  notes: Downloaded by the owner from the URL shown and uploaded unchanged on 2026-12-01; the uploaded
-    file name matches the URL.
+  notes: Uploaded by the owner on 2026-12-01. The file name matches the link to this document on the publisher's
+    official site (the url). The SHA-256 is of the uploaded file.
 - id: cbse27-maths
   title: 'CBSE Senior Secondary Curriculum 2026-27: Mathematics (041), Classes XI-XII'
   publisher: Central Board of Secondary Education (CBSE)
@@ -43,8 +43,8 @@ sources:
   sha256: 5bf4105d4076189fe00b879fd6d41ffadec87a894a078a7fb912b2f219769572
   size_bytes: 452732
   pages: 12
-  notes: Downloaded by the owner from the URL shown and uploaded unchanged on 2026-12-01; the uploaded
-    file name matches the URL.
+  notes: Uploaded by the owner on 2026-12-01. The file name matches the link to this document on the publisher's
+    official site (the url). The SHA-256 is of the uploaded file.
 - id: cbse27-biology
   title: 'CBSE Senior Secondary Curriculum 2026-27: Biology (044), Classes XI-XII'
   publisher: Central Board of Secondary Education (CBSE)
@@ -55,8 +55,8 @@ sources:
   sha256: 3a5767515b41b12b9356151e759beba48bb15a1b711b96c321fa273a7fa7a6ee
   size_bytes: 414058
   pages: 15
-  notes: Downloaded by the owner from the URL shown and uploaded unchanged on 2026-12-01; the uploaded
-    file name matches the URL.
+  notes: Uploaded by the owner on 2026-12-01. The file name matches the link to this document on the publisher's
+    official site (the url). The SHA-256 is of the uploaded file.
 subjects:
 - id: physics
   name: Physics

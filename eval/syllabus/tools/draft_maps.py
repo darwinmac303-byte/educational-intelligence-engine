@@ -31,8 +31,8 @@ import yaml
 OUT = Path(__file__).resolve().parents[1]
 RECEIVED = "2026-12-01"
 RECEIVED_NOTE = (
-    "Downloaded by the owner from the URL shown and uploaded unchanged on 2026-12-01; "
-    "the uploaded file name matches the URL."
+    "Uploaded by the owner on 2026-12-01. The file name matches the link to this document "
+    "on the publisher's official site (the url). The SHA-256 is of the uploaded file."
 )
 
 SOURCES: dict[str, dict[str, Any]] = {
