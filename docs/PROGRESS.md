@@ -4,7 +4,7 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-12-03 (P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; nothing merged)
+Last updated: 2026-12-03 (P1-M5 EIE-05 explanations implemented and tested, no human ratings; P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; nothing merged)
 
 ## 2026-12-02 — build-first directive and new Phase 1
 
@@ -275,6 +275,12 @@ the lexicon expansion; they remain suggestions only.
   `docs/phase1/P1-M1_REPORT.md`. Every entry is a draft; nothing is
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
+- P1-M5 (EIE-05 explanations) **Implemented, tested** (2026-12-03):
+  deterministic composer `eie-05/1` from verified graphs (no model, G-2
+  pending) and a separate faithfulness checker. On dev sets 69/69
+  faithful, 2588/2588 planted errors caught (same author, not
+  evidence). Gate not met: no human ratings. Report:
+  `docs/phase1/P1-M5_REPORT.md`.
 - P1-M4 (EIE-04 verifier) **Implemented, tested** (2026-12-03): verifier
   `eie-04/9` (own evaluator and root scan, six checks) and a 17-kind
   mutation harness.

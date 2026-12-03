@@ -36,6 +36,7 @@
     "eval:understanding": "node scripts/evaluate-understanding.ts",
     "eval:solver": "node scripts/evaluate-solver.ts",
     "eval:verifier": "node scripts/evaluate-verifier.ts",
+    "eval:explanations": "node scripts/evaluate-explanations.ts",
     "eval:engine": "mkdir -p reports && node scripts/evaluate-engine.ts > reports/engine-eval.json && node scripts/dev/eval-compare.mjs eval/engine/results/latest.json reports/engine-eval.json",
     "eval:harness": "bash scripts/dev/eval-env.sh",
     "knowledge:seed": "node scripts/build-knowledge-seed.ts",

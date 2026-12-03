@@ -191,8 +191,9 @@ blind numbers per track; ₹0; no models; nothing deployed.
   answers shown as correct.
 - [x] **P1-M4 EIE-04 verifier battery and mutation harness.** Exit: catch
   rate and false alarms on mutation sets.
-- [ ] **P1-M5 EIE-05 explanations from graphs** with the faithfulness
+- [x] **P1-M5 EIE-05 explanations from graphs** with the faithfulness
   checker. Exit: faithfulness measured; human ratings once reviewers exist.
+  (Faithfulness measured on development sets; human ratings pending.)
 - [ ] **P1-M6 EIE-06 complexity profile** with the expert-ranking set
   design. Exit: profile computed; ranking evaluation once reviewers exist.
 - [ ] **P1-M7 EIE-02 integration.** Feedback from solutions, topic tags,

@@ -434,6 +434,24 @@ On a second independent held-out set, `eie-04/2` refuted 1 of 48 correct
 answers, a 2.1 % false-alarm rate against a 2 % gate, so the gate is not
 met. Every planted error was caught. A second review found a natural pipeline error that was verified: an angle "with the vertical" was read as above the horizontal. Solver `eie-03/5` and verifier `eie-04/3` close it, along with exact constant symbols and velocity-order wording. A third, fresh review found 11 more natural wrong answers verified (two-phase motion, special points, inclines, heights above a surface, combined parts, gravity on a lifted body). Solver `eie-03/6` abstains on such wording and verifier `eie-04/4` never verifies it; "verified" means a consistent computation, not a correct reading of the question. A fourth fresh review found 42 more, so verifier `eie-04/5` verifies only questions whose wording, once the stated quantities are removed, lies inside a closed plain vocabulary (an allowlist, not a denylist), compares answers in SI, and verifies a quadratic root only when the + sign is asked. A fifth review found 25 more (an en dash read as nothing, non-ASCII text, a second object, chemistry wording); `eie-04/6` blocks characters outside plain text and stems about two different things. A sixth found 24 more in plain words, closed in `eie-04/7` to `eie-04/9`. Each fresh review has found more, so EIE-04 is not a safety net until a human-reviewed evaluation measures it. Neither version has been held-out measured. Report: `docs/phase1/P1-M4_REPORT.md`.
 
+### 5.5 EIE-05 explanations from graphs (P1-M5, implemented)
+
+EIE-05 builds a step-by-step explanation only from a solution graph that
+EIE-04 verified. Composer `eie-05/1` (`src/server/engine/explain/compose.ts`)
+uses deterministic templates over the graph and the Knowledge Layer, with no
+model while G-2 is pending. Each step cites the nodes it explains.
+
+A separate faithfulness checker (`faithfulness.ts`) shares no code with the
+composer. It reads every number, unit, symbol, law, name and meaning back
+from the text and matches them to the cited nodes. On the development sets
+every composed explanation was faithful, and every planted unfaithfulness of
+12 kinds was caught. Those errors were planted by the checker's own author,
+so this is not evidence.
+
+Faithful means traceable, not good or correct. Explanations stay
+`authoritative: false` until the gate's human ratings exist. Report:
+`docs/phase1/P1-M5_REPORT.md`.
+
 ## 6. Question generation (Phase 6+)
 
 Pipeline: spec (track, concept, type, difficulty) → generate → **validate**
