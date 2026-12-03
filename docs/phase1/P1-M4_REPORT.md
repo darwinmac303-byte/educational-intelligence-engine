@@ -2,7 +2,7 @@
 
 Date: 2026-12-03. Milestone P1-M4 of `docs/PHASE1_APPROVAL.md` §5 (ADR-030).
 
-**Status: Implemented, tested (engineering).** Current versions: verifier `eie-04/6`, solver `eie-03/6`. The EIE-04 release gate
+**Status: Implemented, tested (engineering).** Current versions: verifier `eie-04/7`, solver `eie-03/6`. The EIE-04 release gate
 (catch ≥ 99 %, false alarms ≤ 2 %, `PHASE1_APPROVAL.md` §2) is **not met**.
 On the second independent held-out set, `eie-04/2` refuted 1 of 48 correct
 solver answers, a 2.1 % false-alarm rate, just above the gate. Every planted
@@ -18,13 +18,13 @@ human review is done.
 |---|---|
 | EIE-04's own expression evaluator, sharing no code with the solver's `expr/` | `src/server/engine/verifier/evaluate.ts` |
 | Root scan and bisection for formula steps solved for an input, sharing no code with the CAS root finder | `verifier/roots.ts` |
-| Verifier `eie-04/6`: six checks and a verdict | `verifier/verify.ts` |
+| Verifier `eie-04/7`: six checks and a verdict | `verifier/verify.ts` |
 | Mutation harness: 17 kinds of planted error | `verifier/mutate.ts` |
 | Evaluation script (blind mode prints aggregates only) | `scripts/evaluate-verifier.ts` (`npm run eval:verifier`) |
 | Development corpus: 51 original items, keys computed by script | `eval/engine/verifier-dev-v1.yaml`, generator `docs/research/verifier-p1m4/` |
 | Held-out corpora: v1 (70 items) and v2 (80 items), each by an agent that saw neither the solver nor the verifier | `eval/engine/verifier-heldout-v1.yaml` (SHA-256 `5e245024…`), `verifier-heldout-v2.yaml` (`e1399288…`), both `blind: true` and now spent |
 | QR contract: new check methods `given_provenance` and `target_match` (neither establishes a value) | `src/server/engine/qr/types.ts` |
-| 17 tests, plus 117 reviewer probe stems (`verifier/review-probes.ts`) | `verifier/verify.test.ts` |
+| 17 tests, plus 171 reviewer probe stems (`verifier/review-probes.ts`) | `verifier/verify.test.ts` |
 
 ### The checks
 
@@ -133,7 +133,26 @@ On the reviewer's 195 stems, `eie-04/5` verifies 29 and refutes none; all 29 are
 
 No false alarms were found in about 60 correct stems. All of these are fixed in `eie-04/6`. On the reviewer's stems it now verifies 49 answers, all correct on hand check, and refutes one ill-posed stem. EIE-01 still reads an en dash as nothing, so the solver still gives those answers; they stay unverified.
 
-**Development corpus** (tuned against, not evidence), on `eie-04/6`: 69 of 72 correct graphs verified (3 unverified by the vocabulary rule), and all 1,176 mutants caught. The solver dev set gives 27 of 30 correct and 0 wrong.
+**8. Sixth review, by another fresh reviewer** (changes requested). On 259 new stems, `eie-04/6` verified 24 definitely wrong answers, all worded in plain words only. The cases were:
+- an initial kinetic energy answered with the final one;
+- a horizontal component, or the speed at maximum height, bound as the launch speed;
+- "the time in which it reaches maximum height";
+- CO read as CO2;
+- a quadratic written in another form.
+
+The reviewer also found 9 false alarms: usual symbols the library does not use ("d = 100 m", "P = 10 N") and "equal to" read as "to".
+
+Fixed in `eie-04/7`:
+- the instant rule, the launch-speed binding rule, time with maximum height, CO2 as its own substance, and the quadratic form;
+- a symbol mismatch is now inconclusive, not a failure, and "equal to" no longer counts as "to".
+
+On the reviewer's 259 stems, `eie-04/7` verifies 66 answers and refutes none. The 39 failing and 15 refuted-correct stems are regression tests.
+
+**What six reviews show.** Rounds 3 to 6 found 11, 42, 25 and 24 wrong answers verified. Every finding is fixed and tested. Each fresh reviewer has still found new ones, so we expect a seventh would too.
+
+EIE-04 is therefore merged as an engineering component. It checks that a computation is consistent and that the wording is plain. It is **not** evidence that the question was read correctly. A "verified" verdict alone must never put an answer in front of a student: the release gate and human review stay required, and no product route calls EIE-04.
+
+**Development corpus** (tuned against, not evidence), on `eie-04/7`: 69 of 72 correct graphs verified (3 unverified by the vocabulary rule), and all 1,176 mutants caught. The solver dev set gives 27 of 30 correct and 0 wrong.
 
 **Reading these numbers.**
 - **False alarms.** The rate fell from 8.8 % to 2.1 %, but 1 in 48 is still above the gate. That item is held out and not inspected; a human reviewer would have to look at it.
@@ -145,7 +164,7 @@ No false alarms were found in about 60 correct stems. All of these are fixed in 
 
 - **Wording checks.** The binding and target checks are hand-written word rules. Rounds 3 and 4 found 11 and then 42 natural wrong answers verified under keyword rules, so `eie-04/5` replaced the target scope check with a closed vocabulary. The vocabulary itself is hand-picked. A plain word can still hide a misreading, for example "a car moving at 10 m/s is overtaken by …" if "overtaken" were ever added. The verifier checks that a computation is consistent; it does not establish that the question was read correctly. Until a human-reviewed set says otherwise, a "verified" verdict means only "consistent, and not contradicted by the wording EIE-04 knows".
 - **Scope.** EIE-04 checks computation and a few wording contradictions. It does not re-read the question, so whether the solver understood it correctly stays, in the end, with human review.
-- **Review trend.** Review rounds 3, 4 and 5 found 11, 42 and 25 wrong answers verified. Each round's fixes close what it found, but the next fresh reviewer has always found more. EIE-04 must not be treated as a safety net for students until a human-reviewed evaluation measures it. No product route calls it yet.
+- **Review trend.** Review rounds 3 to 6 found 11, 42, 25 and 24 wrong answers verified. Each round's fixes close what it found, but the next fresh reviewer has always found more. EIE-04 must not be treated as a safety net for students until a human-reviewed evaluation measures it. No product route calls it yet.
 - **The solver's own error rate.** Reviews 3 and 4 found 53 natural wrong solver answers on reviewer-written stems. The dev and held-out "0 wrong" figures do not describe the solver on realistic wording. EIE-04 keeps those answers from being shown as correct; it does not stop the solver from producing them.
 - **Signs.** Any graph whose given sign was inferred from wording stays unverified, which is a coverage cost.
 - **Lookups.** Lookup nodes (atomic data) are not re-checked yet, so a graph with one is never verified.

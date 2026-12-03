@@ -4,7 +4,7 @@
     "eval/engine/verifier-dev-v1.yaml": "416332037d755ea45028ebb229496ffea9a032c4e2d5db4a2cc4e0ea34bc71e7"
   },
   "engine": {
-    "verifier": "eie-04/6",
+    "verifier": "eie-04/7",
     "solver": "eie-03/6",
     "understanding": "eie-01/4",
     "knowledge": "a81c7ff9601f3a46"
@@ -28,10 +28,10 @@
   "mutants": {
     "n": 1176,
     "verified": 0,
-    "unverified": 70,
-    "refuted": 1106,
+    "unverified": 81,
+    "refuted": 1095,
     "caughtRate": 1,
-    "refutedRate": 0.9405,
+    "refutedRate": 0.9311,
     "byKind": {
       "given_value_scaled": {
         "n": 170,
@@ -60,10 +60,10 @@
       "givens_swapped": {
         "n": 18,
         "verified": 0,
-        "unverified": 0,
-        "refuted": 18,
+        "unverified": 11,
+        "refuted": 7,
         "caughtRate": 1,
-        "refutedRate": 1
+        "refutedRate": 0.3889
       },
       "givens_swapped_across_kinds": {
         "n": 112,

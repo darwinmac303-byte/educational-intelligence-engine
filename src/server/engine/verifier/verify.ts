@@ -36,7 +36,7 @@ import { parseUnit, sameDimension } from "../units.ts";
 import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
 import { scanRoots } from "./roots.ts";
 
-export const VERIFIER_VERSION = "eie-04/6";
+export const VERIFIER_VERSION = "eie-04/7";
 
 export type VerifierFormula = {
   readonly id: string;
@@ -87,13 +87,24 @@ const prefix = (subject: string) => (subject === "mathematics" ? "mat" : "sci");
  * Only contradictions are reported; agreement is not inferred.
  */
 function bindingProblem(nodeId: string, matches: readonly Quantity[], stem: string): string | null {
-  const sym = nodeId.replace(/^(?:sci|mat)_/, "");
-  const symbolOk = (q: Quantity) =>
-    q.symbol === undefined || q.symbol === sym || sym.startsWith(`${q.symbol}_`);
-  if (!matches.some(symbolOk))
-    return `the question names this value ${matches.map((q) => q.symbol).join("/")}, not ${sym}`;
   const before = (q: Quantity) => stem.slice(Math.max(0, q.span[0] - 12), q.span[0]);
-  if (nodeId === "sci_u" && matches.every((q) => /\bto\s*$/i.test(before(q))))
+  // A launch speed is the speed along the launch direction, not a component
+  // or the speed at the top ("a horizontal velocity of 20 m/s").
+  if (
+    nodeId === "sci_u" &&
+    matches.every((q) =>
+      /\bhorizontal\w*\s+(?:velocity|speed|component)|\balong\s+the\s+horizontal|\b(?:velocity|speed)\s+(?:along|in)\b|\bcomponent\b|\bat\s+(?:its\s+|the\s+)?(?:maximum\s+height|top|highest)/i.test(
+        stem.slice(Math.max(0, q.span[0] - 40), q.span[0]),
+      ),
+    )
+  )
+    return "the question gives this speed as a component or at the top of the path, not the launch speed";
+  if (
+    nodeId === "sci_u" &&
+    matches.every(
+      (q) => /\bto\s*$/i.test(before(q)) && !/\b(?:equal|set|close)\s+to\s*$/i.test(before(q)),
+    )
+  )
     return "the question gives this value after 'to': a final, not an initial, velocity";
   if (nodeId === "sci_v" && matches.every((q) => /\bfrom\s*$/i.test(before(q))))
     return "the question gives this value after 'from': an initial, not a final, velocity";
@@ -183,7 +194,7 @@ const PLAIN_WORDS = new Set(
   δg δh δs process reaction
   de broglie wavelength electron
   needed required many drives run runs after radians
-  co methane glucose urea nacl naoh hcl`.split(/\s+/),
+  cotwo methane glucose urea nacl naoh hcl`.split(/\s+/),
 );
 
 /**
@@ -195,7 +206,7 @@ const PLAIN_WORDS = new Set(
 const THINGS = new Set(
   `ball box car bus truck train bike scooter cyclist runner sprinter trolley stone particle
   projectile bullet block planet earth moon satellite resistor wire electron
-  co methane glucose urea nacl naoh hcl water`.split(/\s+/),
+  cotwo methane glucose urea nacl naoh hcl water body object`.split(/\s+/),
 );
 
 /** Kinds whose sign is part of the answer (a deceleration, ΔG); others are magnitudes. */
@@ -656,7 +667,18 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       const matches = usable.filter((q) => close(q.si, v) && sameKind(q));
       if (matches.length) {
         const why = bindingProblem(n.id, matches, input.stem);
-        if (why) {
+        const sym = n.id.replace(/^(?:sci|mat)_/, "").toLowerCase();
+        const symbolOk = (q: Quantity) =>
+          q.symbol === undefined ||
+          q.symbol.toLowerCase() === sym ||
+          sym.startsWith(`${q.symbol.toLowerCase()}_`);
+        if (!why && !matches.some(symbolOk)) {
+          // "d = 100 m" for a displacement s: a usual symbol the library does not use.
+          outs.push("inconclusive");
+          notes.push(
+            `${n.id}: the question names this value ${matches.map((q) => q.symbol).join("/")}`,
+          );
+        } else if (why) {
           outs.push("fail");
           notes.push(`${n.id}: ${why}`);
         } else if (
@@ -770,7 +792,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     for (const q of [...input.quantities].sort((x, y) => y.span[0] - x.span[0]))
       rest = rest.slice(0, q.span[0]) + " " + rest.slice(q.span[1]);
     // "carbon dioxide" is one substance; "carbon" alone is an element, not plain.
-    rest = rest.replace(/\bcarbon\s+dioxide\b|\bCO2\b/gi, "co");
+    rest = rest.replace(/\bcarbon\s+dioxide\b|\bCO2\b/gi, "cotwo");
     const unknown = [
       ...new Set(
         (rest.toLowerCase().match(/[a-zδ]+/g) ?? []).filter(
@@ -790,33 +812,57 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     const plusSign = /(?:\+|\bplus)\s*sign\b/i.test(stem);
     const minusSign = /(?:-|−|\bminus)\s*sign\b/i.test(stem);
     const signWord = /\bpositive\b/i.test(stem) ? 1 : /\bnegative\b/i.test(stem) ? -1 : 0;
-    const scopeNote = strange.length
-      ? `the question contains characters EIE-04 does not read (${strange.join(" ")})`
-      : twoThings
-        ? `the question is about more than one thing (${[...things].join(", ")})`
-        : /time of flight\b[^.]*\b(?:to|till|until|up\s+to)\b/.test(desc)
-          ? "the question asks for part of the flight"
-          : quad && (minusSign || !plusSign)
-            ? "a quadratic has two roots and the question does not ask for the + sign"
-            : quad &&
-                signWord !== 0 &&
-                answerValue !== undefined &&
-                Math.sign(answerValue) !== signWord
-              ? "the + root does not have the sign the question names"
-              : unknown.length
-                ? `the question uses words outside EIE-04's plain vocabulary (${unknown.slice(0, 6).join(", ")}); it cannot tell whether they change what is asked`
-                : cue
-                  ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
-                  : hasForce && GRAVITY_CUE.test(stem)
-                    ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
-                    : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
-                      ? "the question asks for more than one thing"
-                      : answerValue !== undefined &&
-                          answerValue < 0 &&
-                          ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
-                          !input.quantities.some((q) => Number.isFinite(q.si) && q.si < 0)
-                        ? "a negative answer to a question that states no signed value: a magnitude may be asked"
-                        : null;
+    const formulaRefs = graph.nodes.flatMap((n) => (n.kind === "formula" && n.ref ? [n.ref] : []));
+    const uses = (prefix: string) => formulaRefs.some((r) => r.startsWith(prefix));
+    // Readings a formula chain can get wrong with plain words only.
+    const instant =
+      /\binitial\w*|\bstart\w*|\blaunch\w*|\bwhen\b|\bbeginning\b/.test(desc) &&
+      formulaRefs.length > 1;
+    const partFlight = asked.has("time") && /\bmaximum\s+height\b|\bhighest\b|\btop\b/i.test(stem);
+    const quadForm =
+      quad &&
+      (/\bif\b|\bx\s*=|\bwith\s+x\b/i.test(stem) ||
+        (/x\s*(?:\^\s*2|²)/.test(stem) &&
+          !/\ba\s*\*?\s*x\s*(?:\^\s*2|²)\s*\+\s*b\s*\*?\s*x\s*\+\s*c\b/.test(stem)));
+    const contextual =
+      (uses("phy.grav.escape") && /\babove\b|\borbit\w*/i.test(stem)) ||
+      (uses("che.mole.amount_from_mass") && /\bsolution\b/i.test(stem)) ||
+      (uses("che.sol.") && /\bwater\b/i.test(stem));
+    const scopeNote = instant
+      ? "the question asks for a value at an instant; EIE-04 cannot tell whether the chain reports that instant"
+      : partFlight
+        ? "the question asks for a time tied to a point of the path"
+        : quadForm
+          ? "the equation is not written as a x^2 + b x + c"
+          : contextual
+            ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume)"
+            : strange.length
+              ? `the question contains characters EIE-04 does not read (${strange.join(" ")})`
+              : twoThings
+                ? `the question is about more than one thing (${[...things].join(", ")})`
+                : /time of flight\b[^.]*\b(?:to|till|until|up\s+to)\b/.test(desc)
+                  ? "the question asks for part of the flight"
+                  : quad && (minusSign || !plusSign)
+                    ? "a quadratic has two roots and the question does not ask for the + sign"
+                    : quad &&
+                        signWord !== 0 &&
+                        answerValue !== undefined &&
+                        Math.sign(answerValue) !== signWord
+                      ? "the + root does not have the sign the question names"
+                      : unknown.length
+                        ? `the question uses words outside EIE-04's plain vocabulary (${unknown.slice(0, 6).join(", ")}); it cannot tell whether they change what is asked`
+                        : cue
+                          ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
+                          : hasForce && GRAVITY_CUE.test(stem)
+                            ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
+                            : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
+                              ? "the question asks for more than one thing"
+                              : answerValue !== undefined &&
+                                  answerValue < 0 &&
+                                  ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
+                                  !input.quantities.some((q) => Number.isFinite(q.si) && q.si < 0)
+                                ? "a negative answer to a question that states no signed value: a magnitude may be asked"
+                                : null;
     let outcome: Outcome;
     let detail: string;
     if (!answerNode || !asked.size) {
@@ -838,7 +884,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       const repeatsGiven = answerNode.kind === "given" || answerNode.kind === "constant";
       const meaningText = (meanings.get(answerNode.id) ?? []).join(" / ");
       const endWrong =
-        (/\binitial\b/.test(desc) &&
+        (/\binitial\w*/.test(desc) &&
           /\bfinal\b/.test(meaningText) &&
           !/\binitial\b/.test(meaningText)) ||
         (/\b(?:final|after)\b/.test(desc) &&

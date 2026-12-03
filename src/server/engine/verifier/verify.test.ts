@@ -6,7 +6,7 @@ import { solveQuestion } from "../solver/solver";
 import { understand } from "../understand/understand";
 import { evalVerifierExpr, parseVerifierExpr } from "./evaluate";
 import { MUTATION_KINDS, mutants } from "./mutate";
-import { REVIEW_PROBES } from "./review-probes";
+import { REVIEW_CORRECT, REVIEW_PROBES } from "./review-probes";
 import { scanRoots } from "./roots";
 import { verifySolution, VERIFIER_VERSION } from "./verify";
 
@@ -312,8 +312,12 @@ describe("EIE-04 verifier", () => {
       ).not.toBe("verified");
   });
 
-  it("closes the fourth and fifth reviews' cases: closed vocabulary, characters, two things, quadratic sign, other units", () => {
-    for (const stem of [...REVIEW_PROBES.round4!, ...REVIEW_PROBES.round5!]) {
+  it("closes the fourth to sixth reviews' cases: closed vocabulary, characters, two things, quadratic sign, other units", () => {
+    for (const stem of [
+      ...REVIEW_PROBES.round4!,
+      ...REVIEW_PROBES.round5!,
+      ...REVIEW_PROBES.round6!,
+    ]) {
       const u = understand(stem);
       const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
       if (out.status !== "solved") continue;
@@ -322,6 +326,16 @@ describe("EIE-04 verifier", () => {
         kb,
       );
       expect(v.status, stem).not.toBe("verified");
+    }
+    for (const stem of REVIEW_CORRECT) {
+      const u = understand(stem);
+      const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
+      if (out.status !== "solved") continue;
+      expect(
+        verifySolution({ graph: out.graph, stem, quantities: u.quantities, target: u.target }, kb)
+          .status,
+        stem,
+      ).not.toBe("refuted");
     }
     // A correct answer asked in another unit of the same dimension is not refuted.
     for (const stem of [
