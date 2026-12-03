@@ -358,6 +358,19 @@ atomic weights, fact cards, misconceptions). The canonical files are
 All pilot entries are drafts until two independent human reviewers accept
 them; P1-M1 results are in `docs/phase1/P1-M1_REPORT.md`.
 
+### 5.2 EIE-01 question understanding (P1-M2, implemented)
+
+`src/server/engine/understand/understand.ts` reads a question's format (8
+formats), the quantities given as data (value, unit, SI value, symbol, span)
+and what is asked (kind, unit) from the text alone, without a model and
+without solving. Labels follow `docs/phase1/EIE-01_ANNOTATION.md`;
+`scripts/evaluate-understanding.ts` scores a set per track, and prints
+aggregates only for blind sets. On the independent agent-labelled blind set
+v1 the parser reaches 92.5 % format accuracy and 94.4 % quantity F1, below
+the provisional gate (98 %, 95 %), so `UNDERSTANDING_RELEASE_GATE.met` is
+false and a parse is a suggestion that needs human confirmation. Results:
+`docs/phase1/P1-M2_REPORT.md`.
+
 ## 6. Question generation (Phase 6+)
 
 Pipeline: spec (track, concept, type, difficulty) → generate → **validate**
