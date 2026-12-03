@@ -198,6 +198,27 @@ engineering decision; reviewers are needed before content is published
 the owner's approval to connect Vercel; Phase 2 needs approval to connect
 the existing Supabase project.
 
+## 2026-12-03 — Classifier improvement steps 1–5 (owner-approved)
+
+Classifier v3 is **Implemented**, tests pass locally (`964540d` on
+`claude/project-thread-4yro22-m9`, stacked on the stabilisation PR, not
+merged): lexicon removed, concept library and 209 chapter cards, quantity /
+unit / formula features, subject stage, not-taught abstention; 12 new unit
+tests for the classifier and 5 for the placement gate. A fresh blind set v3 (146 items) was written independently. One blind
+run: chapter top-1 66–71 % (was 45–58 %), precision when confident
+78–88 % (was 66–73 %); targets not met (EVALUATION_REPORT §8). ADR-027 and
+ADR-028 (local embedding model, prepared only, nothing installed) are
+Proposed.
+
+Release gate (owner decision, 2026-12-03): the classifier is a suggestion
+system until it meets the approved targets on a human-reviewed blind set.
+`CLASSIFIER_RELEASE_GATE.met = false`; ingestion with `auto` now returns a
+suggested topic and stores nothing, and the classify API marks results
+`advisory: true`. Implemented; check:quick and integration 232/232 pass
+locally, CI on the head commit before merge. Not re-measured: the content
+pipeline's chapter suggestions (old BM25 `suggestChapter`), which also lost
+the lexicon expansion; they remain suggestions only.
+
 ## Next actions
 
 1. Owner reviews the stabilisation report and decides on merging, in the

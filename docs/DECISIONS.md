@@ -40,6 +40,8 @@ explicit go-ahead.
 | ADR-024 | Proposed | 2026-12-02 | Weakness detection rules (M6); not accepted |
 | ADR-025 | Proposed | 2026-12-02 | Claude Code engineering environment; not accepted |
 | ADR-026 | Proposed | 2026-12-02 | Knowledge infrastructure (content tiers, per-use licences); not accepted |
+| ADR-027 | Proposed | 2026-12-03 | Classifier v3: concept cards, quantity features, subject stage, not-taught abstention; not accepted |
+| ADR-028 | Proposed | 2026-12-03 | Free locally running embedding model for classification and retrieval; prepared only, dependency NOT added |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -604,3 +606,74 @@ rights decisions. Python OCR/layout tools (e.g. image-to-LaTeX models)
 are not used: Python outside `eval/` is not approved and such models need
 compute. Business logic for content lives in `src/server/content/`;
 `workers/` is still not created.
+
+## ADR-027 — Classifier v3: concept cards, quantity features, subject stage, not-taught abstention
+**Status:** Proposed (2026-12-03). Implements the classifier improvement
+steps 1–5 the owner approved on 2026-12-03.
+**Context:** Diagnostics (EVALUATION_REPORT §7) showed the concept lexicon
+was overfitted, syllabus topic text is too thin to separate adjacent
+chapters, subject errors are about 45 % of errors, and topics or whole
+subjects a track does not teach were placed confidently.
+**Decision:**
+1. Remove query expansion (the concept lexicon). BM25 over official
+   syllabus text stays as a secondary signal.
+2. Chapter knowledge lives in an EIE-authored, track-neutral concept library
+   plus one concept card per chapter per track. Each track's cards are a
+   separate table; a concept missing from a track's cards is "not taught
+   there". The cards inherit the draft status of the syllabus maps.
+3. Quantities are parsed with the engine's own unit parser and mapped by
+   physical dimension to concepts; formula and symbol patterns are features.
+4. The subject is decided first across all four subjects, then the chapter
+   within it.
+5. Abstentions carry a reason (`subject_not_in_track`, `not_in_track`,
+   `weak_evidence`, `no_evidence`); hedges carry `close_runner_up` or
+   `subject_unclear`.
+6. No new dependency, no model, ₹0.
+**Consequences:** Blind v3 chapter top-1 rose from 45–58 % to 66–71 % and
+precision when confident from 66–73 % to 78–88 %, but the targets are not met
+(EVALUATION_REPORT §8). Classifications remain suggestions for human
+confirmation. The ingestion pipeline's `suggestChapter` still uses BM25 only;
+moving it to v3 is a separate change because it alters stored metadata.
+
+## ADR-028 — Free locally running embedding model (prepared, not adopted)
+**Status:** Proposed (2026-12-03). Prepared because the owner authorised
+the ADR; the owner said not to add the dependency until steps 1–5 were
+evaluated. They now are (EVALUATION_REPORT §8). **Nothing is installed.**
+**Context:** v3 puts the right chapter in the top 3 for 81–86 % of blind
+items but at top-1 for only 66–71 %. The misses are mostly paraphrase and
+everyday wording, where word overlap with syllabus text or concept terms
+fails. A sentence-embedding model compares meaning, not words. Constraints:
+₹0, no GPU (CLAUDE.md §5.11), no paid API, G-2 pending (no external model
+processing of EIE-owned content), Python only in `eval/`.
+**Options considered:**
+| Option | Runs where | Cost | Fit |
+|---|---|---|---|
+| A. Hosted embedding API | Provider | Paid per call; sends content out (blocked by G-2) | Rejected for now |
+| B. Small open model in Node via an ONNX runtime (e.g. Transformers.js) | Our server / CI, CPU | ₹0 | Preferred |
+| C. Same model through Python | `eval/` only | ₹0 | Only for offline comparison; Python elsewhere is not approved |
+**Proposed decision (option B):**
+1. Candidate models, all small (about 20–120 M parameters), CPU-friendly
+   and published under permissive licences according to their model
+   cards: `bge-small-en-v1.5`, `all-MiniLM-L6-v2`, `multilingual-e5-small`
+   (the last for future Hindi/Hinglish). The licence of the exact weights
+   is re-checked from the model card before adoption and recorded here.
+2. Weights are downloaded once, pinned by SHA-256, and stored outside git;
+   no runtime download in production. One new npm dependency (the ONNX
+   runtime wrapper) with its own line in this ADR.
+3. Use: embed each concept card (concept name + terms) and each syllabus
+   topic once, cached by content hash (CLAUDE.md §5.11: never re-embed
+   unchanged content); at question time embed the stem and add the
+   cosine similarity as a third signal next to concept evidence and BM25,
+   or rerank the top 3. Only EIE-authored cards and official syllabus text
+   are embedded; no third-party content.
+4. Processing stays on EIE infrastructure; this is not external model
+   processing. Whether running an embedding model over EIE-owned content
+   counts as permitted internal processing under G-2 is for the owner to
+   confirm before any non-synthetic content is embedded.
+5. Judged on a new blind set (v4) written independently; adopted only if it
+   raises blind chapter top-1 and precision without raising not-taught
+   placements, at an acceptable latency on CPU (measured, not assumed).
+**Consequences if accepted:** one dependency, roughly 30–130 MB of
+weights, tens of milliseconds per question on CPU (to be measured). The
+deterministic concept layer stays: it explains decisions and handles
+not-taught abstention, which embeddings alone do not.

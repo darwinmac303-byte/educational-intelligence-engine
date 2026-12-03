@@ -34,7 +34,7 @@ Design: ADR-021 (shared catalogue plus per-version track syllabi),
 
 **Map a question**: in fixtures, set `tracks: { CBSE: <topic>, JEE_MAIN: <topic>, ... }`
 with real topic codes from the seed (`grep -n "<keyword>" supabase/seed/curriculum.sql`).
-Use `auto` only for real intake, where the engine classifier proposes and a human confirms.
+Use `auto` only for real intake. While the classifier release gate is closed (`CLASSIFIER_RELEASE_GATE.met = false`), `auto` returns a suggested topic and stores nothing; a human confirms by naming the topic.
 
 **Verify coverage or a mapping independently**: delegate to the `curriculum-auditor`
 agent with the map or question codes; it checks each claim against the cited source.
