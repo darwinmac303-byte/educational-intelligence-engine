@@ -1,0 +1,67 @@
+# P1-M1 report — Contracts and knowledge schemas
+
+Date: 2026-12-03. Milestone of `docs/PHASE1_APPROVAL.md` §5 (ADR-030).
+Status word: **Implemented, tested** (engineering). No educational release
+gate is claimed: every knowledge entry is a draft awaiting two independent
+human reviewers.
+
+## What was built
+
+| Part | Where |
+|---|---|
+| Question Representation (QR), SolutionGraph, verdict, explanation, complexity, provenance and run trace | `src/server/engine/qr/types.ts` |
+| Contract rules: stable id, graph validity (inputs, refs, free variables, cycles), "verified" needs two passing checks by different methods, explanations only from verified graphs, AI content never displayable, engines write only their own part once, provenance only narrows | `src/server/engine/qr/invariants.ts` |
+| Knowledge Layer schemas with the §3.2 envelope (id, version, status, provenance, permitted uses, reviews) for sub-concepts, concept graph, formulas, constants, elements, fact cards, misconceptions, verified solution bank | `src/server/knowledge/schema.ts` |
+| Dimensional analysis over engine expressions | `src/server/knowledge/dimensions.ts` |
+| Loader (with a content hash as the knowledge version) and integrity checker | `src/server/knowledge/load.ts`, `check.ts` |
+| Canonical pilot files | `knowledge/*.yaml` |
+| Database mirror with RLS: `knowledge_entries`, `knowledge_track_map`, `concept_edges`, `question_concepts` | `supabase/migrations/20261203100000_knowledge_layer.sql` |
+| Generated seed, checked for staleness in `check:quick` | `scripts/build-knowledge-seed.ts` → `supabase/seed/knowledge.sql` |
+
+## Pilot content (all `draft`, author `agent:claude`)
+
+84 entries: 7 sub-concepts, 16 formulas, 17 constants (CODATA 2018), 35
+elements (IUPAC abridged atomic weights), 5 biology fact cards, 4
+misconceptions; 12 concept-graph edges; solution bank empty (filled from
+P1-M4/M5). Constant and atomic-weight values were written from the agent's
+knowledge of the published tables and **must be checked by a human against
+the cited source** before any review status changes.
+
+## Results
+
+| Check | Result |
+|---|---|
+| Schema + integrity checker on the pilot files | 0 errors, 0 warnings |
+| Unit tests (QR invariants 17, dimensions 6, knowledge checker 17) | 40 / 40 pass; each checker rule is shown to fire on a mutated copy of the real files |
+| pgTAP (all files) | 191 / 191 pass, 19 new in `12_knowledge_layer` |
+| Seed integrity | every mapped chapter exists (the seed raises if a row would be dropped) |
+
+### Per track (explicit `taughtIn` maps, checked against each track's own syllabus and concept cards)
+
+| Track | Formulas mapped | Fact cards mapped | Chapters touched |
+|---|---|---|---|
+| CBSE | 16 | 5 | 15 |
+| JEE Main | 16 | 0 (biology not in JEE) | 11 |
+| JEE Advanced | 0 | 0 | 0 — no syllabus map yet; any mapping is refused |
+| NEET-UG | 14 (no mathematics) | 5 | 11 |
+
+There are no dev or blind accuracy numbers for this milestone: it builds
+contracts and data, not an engine that answers. EIE-01 (P1-M2) is the first
+milestone with an accuracy measurement.
+
+## Rights
+
+Agent-drafted knowledge is registered under the source
+`eie-engineering-knowledge`, whose licence is a **draft** awaiting the owner.
+Until the owner activates it, effective uses are none: nothing can be shown
+to students, and the database constraint refuses a displayable unreviewed
+agent entry. CODATA and IUPAC are registered as `official_public` with no
+licence row yet, so they also permit nothing until a rights decision.
+
+## Open items
+
+- Owner: decide the `eie-engineering-knowledge` licence (which uses EIE's
+  own engineering knowledge may have) and the CODATA/IUPAC terms.
+- Reviewers (once recruited): check constants and atomic weights against
+  the sources, then review formulas, fact cards and misconceptions.
+- JEE Advanced mapping waits for its official documents.

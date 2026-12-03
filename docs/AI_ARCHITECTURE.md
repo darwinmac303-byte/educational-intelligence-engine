@@ -342,6 +342,22 @@ limits). It never executes code supplied by students. Self-consistency
 (sampling k answers) is used only for hard questions because it multiplies
 cost.
 
+### 5.1 Shared contract and Knowledge Layer (P1-M1, implemented)
+
+The engines exchange one Question Representation
+(`src/server/engine/qr/types.ts`): each engine adds only its own part and a
+trace entry. An answer may be shown as correct only with an EIE-04 verdict
+`verified`, which needs at least two passing checks by different methods and
+no failing check; explanations are built only from a verified graph; derived
+content inherits the strictest permitted uses (`invariants.ts`).
+
+Solutions cite Knowledge Layer entries (formulas with validity conditions
+and dimension-checked variables, constants with their published source,
+atomic weights, fact cards, misconceptions). The canonical files are
+`knowledge/*.yaml` (ADR-031), checked by `src/server/knowledge/check.ts`.
+All pilot entries are drafts until two independent human reviewers accept
+them; P1-M1 results are in `docs/phase1/P1-M1_REPORT.md`.
+
 ## 6. Question generation (Phase 6+)
 
 Pipeline: spec (track, concept, type, difficulty) → generate → **validate**

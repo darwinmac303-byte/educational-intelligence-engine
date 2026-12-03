@@ -6,12 +6,17 @@
  * Errors block the build; warnings are reported. Nothing here can mark an
  * entry as reviewed: review status comes only from human review records.
  */
-import { freeVariables, parse } from "../engine/expr/parser.ts";
-import { parseUnit, sameDimension, type Dimension } from "../engine/units.ts";
 import { permittedUses, type ContentTier, type ContentUse } from "../content/policy.ts";
 import { toSourceRights, type SourceEntry } from "../content/registry.ts";
-import { solutionGraphSchema } from "../engine/qr/types.ts";
-import { validateGraph } from "../engine/qr/invariants.ts";
+import {
+  freeVariables,
+  parseExpression as parse,
+  parseUnit,
+  sameDimension,
+  solutionGraphSchema,
+  validateGraph,
+  type Dimension,
+} from "../engine/index.ts";
 import { dimensionOf, unitDimension } from "./dimensions.ts";
 import {
   HUMAN_REVIEWED,

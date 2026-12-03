@@ -176,7 +176,7 @@ Every milestone: stacked PR; typecheck, lint, unit and integration tests;
 docs updated per CLAUDE.md §9; its own evaluation report with dev and
 blind numbers per track; ₹0; no models; nothing deployed.
 
-- [ ] **P1-M1 Contracts and knowledge schemas.** QR and SolutionGraph
+- [x] **P1-M1 Contracts and knowledge schemas.** (Implemented and tested 2026-12-03; `docs/phase1/P1-M1_REPORT.md`.) QR and SolutionGraph
   types and run trace; schemas, loaders and migrations (with RLS and pgTAP)
   for every store in §3.1, including sub-concepts, prerequisites and
   question–concept links; entry envelope of §3.2. Exit: schemas validated,

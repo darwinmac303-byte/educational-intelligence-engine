@@ -109,6 +109,8 @@ for workers is a Phase 6 decision with a cost estimate.
 | analytics | aggregates, mastery estimates, weakness detection; keeps preliminary results separate from confirmed results | modify attempts |
 | recommendations | next-activity suggestions, generated from confirmed results only (see the rule below) | call LLMs for ranking without cache |
 | tutor | conversations, messages, tutor workflow | write to question bank |
+| knowledge (`src/server/knowledge`) | Knowledge Layer schemas, loader, integrity checker, seed generation (ADR-031); canonical files in `knowledge/` | write entries from the app; treat a draft as reviewed |
+| engine contract (`src/server/engine/qr`) | Question Representation, SolutionGraph and their invariants (ADR-030) | let one engine overwrite another's part; mark an answer verified without two independent checks |
 | ai | model gateway, embeddings, retrieval, verification clients | contain product logic |
 | ads | placements, flags, policy enforcement | read performance data |
 | admin | review workflows, audit log | bypass audit |

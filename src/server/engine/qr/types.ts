@@ -19,7 +19,22 @@
  *   - provenance never loosens: derived parts inherit the question's uses.
  */
 import { z } from "zod";
-import { CONTENT_USES } from "../../content/policy.ts";
+
+/**
+ * Content uses, as in the platform's rights policy (src/server/content/policy.ts).
+ * Repeated here because the engine imports nothing from platform modules;
+ * src/server/knowledge/check.test.ts pins the two lists together.
+ */
+export const QR_CONTENT_USES = [
+  "store",
+  "display",
+  "derive_questions",
+  "ai_retrieval",
+  "ai_training",
+  "model_evaluation",
+  "external_share",
+  "third_party_ai_processing",
+] as const;
 
 export const ENGINES = ["EIE-01", "EIE-02", "EIE-03", "EIE-04", "EIE-05", "EIE-06"] as const;
 export type EngineId = (typeof ENGINES)[number];
@@ -190,7 +205,7 @@ export const qrProvenanceSchema = z
     source: z.string(),
     tier: z.enum(["open", "official_public", "licensed", "restricted", "internal", "synthetic"]),
     /** Effective uses (source licence ∩ entry); everything derived inherits the strictest. */
-    permittedUses: z.array(z.enum(CONTENT_USES)),
+    permittedUses: z.array(z.enum(QR_CONTENT_USES)),
     aiGenerated: z.boolean(),
   })
   .strict();

@@ -8,8 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { parseRegistry, sourceIndex } from "../content/registry.ts";
-import { CONCEPT_CARDS } from "../engine/concepts/cards.ts";
-import { CONCEPTS } from "../engine/concepts/library.ts";
+import { CONCEPT_CARDS, CONCEPTS } from "../engine/index.ts";
 import type { KnowledgeBase, KnowledgeContext } from "./check.ts";
 import {
   conceptGraphFileSchema,

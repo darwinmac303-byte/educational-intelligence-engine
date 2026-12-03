@@ -3,8 +3,13 @@
  * in the Knowledge Layer (its expression must have the dimension of the
  * quantity it defines) and, in EIE-04, every solution step.
  */
-import { parse, type Node } from "../engine/expr/parser.ts";
-import { parseUnit, sameDimension, type Dimension } from "../engine/units.ts";
+import {
+  parseExpression as parse,
+  parseUnit,
+  sameDimension,
+  type Dimension,
+  type ExprNode as Node,
+} from "../engine/index.ts";
 
 export type DimResult = { ok: true; dim: Dimension } | { ok: false; message: string };
 

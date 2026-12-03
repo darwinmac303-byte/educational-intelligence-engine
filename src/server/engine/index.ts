@@ -30,9 +30,20 @@ export { NullProvider, ScriptedProvider, type SolverProvider } from "./provider.
 export { runReferenceSolution, solveWithReference } from "./solve.ts";
 export { verifyAnswer, type VerifyOptions } from "./verify.ts";
 export { equivalent } from "./symbolic.ts";
-export { hasUnitText, parseQuantity, parseUnit, sameDimension } from "./units.ts";
+export { hasUnitText, parseQuantity, parseUnit, sameDimension, type Dimension } from "./units.ts";
 export { evaluate as evaluateExpression } from "./expr/evaluate.ts";
-export { parse as parseExpression } from "./expr/parser.ts";
+export { parse as parseExpression, freeVariables, type Node as ExprNode } from "./expr/parser.ts";
+export { CONCEPTS, CONCEPT_BY_ID, type Concept } from "./concepts/library.ts";
+export * from "./qr/types.ts";
+export {
+  inheritUses,
+  qrId,
+  showableAsCorrect,
+  validateGraph,
+  validateQR,
+  withPart,
+  type Problem as QRProblem,
+} from "./qr/invariants.ts";
 export type * from "./types.ts";
 export {
   analyseTrack,

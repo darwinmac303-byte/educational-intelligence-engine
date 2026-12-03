@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { CONTENT_USES } from "../content/policy";
+import { QR_CONTENT_USES } from "../engine";
 import { checkKnowledge, prerequisiteCycle, type KnowledgeBase } from "./check";
 import { knowledgeContext, loadKnowledge } from "./load";
 import type { ConceptEdge, Formula } from "./schema";
@@ -51,6 +53,12 @@ describe("knowledge files", () => {
   it("gives a stable version hash", () => {
     const again = loadKnowledge();
     expect(again.ok && again.version).toBe(loaded.version);
+  });
+});
+
+describe("engine contract", () => {
+  it("uses the same content-use list as the rights policy", () => {
+    expect([...QR_CONTENT_USES]).toEqual([...CONTENT_USES]);
   });
 });
 
