@@ -27,7 +27,7 @@ import type { Quantity, SolutionGraph, SolutionNode, Target } from "../qr/types.
 import { toSI } from "../understand/understand.ts";
 import { parseUnit, sameDimension, type Dimension } from "../units.ts";
 
-export const SOLVER_VERSION = "eie-03/4";
+export const SOLVER_VERSION = "eie-03/5";
 
 export type SolverFormula = {
   readonly id: string;
@@ -76,6 +76,7 @@ export type AbstainReason =
   | "sign_ambiguous"
   | "distance_vs_displacement"
   | "acceleration_sign_unclear"
+  | "angle_reference_unclear"
   | "internal";
 
 export type SolveOutcome =
@@ -290,6 +291,7 @@ type Given = { readonly key: string; readonly si: number; readonly note: string 
 type Slot = { readonly options: readonly Var[]; readonly si: number; readonly text: string };
 
 const isAngleUnit = (u: string) => u === "deg" || u === "rad";
+const ANGLE_REFERENCE = /\bvertical\w*|\bbelow\s+the\s+horizontal|\bdepression\b|\bdownward\w*/i;
 const ACCELERATION: Dimension = [1, 0, -2, 0, 0, 0, 0];
 const VELOCITY: Dimension = [1, 0, -1, 0, 0, 0, 0];
 const MOTION_WORD = /\b(?:(decelerat\w*|retard\w*|slow\w*\s+down|brak\w*)|accelerat\w*)\b/gi;
@@ -693,6 +695,13 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
   });
   if (!input.target || input.target.kind !== "numeric")
     return abstain("no_target", "no numeric target was read from the question");
+  // Library angles are above the horizontal; "30° with the vertical" or "below
+  // the horizontal" needs a conversion the solver does not make. Do not guess.
+  if (input.quantities.some((q) => isAngleUnit(q.unit)) && ANGLE_REFERENCE.test(input.stem))
+    return abstain(
+      "angle_reference_unclear",
+      "the angle is measured from the vertical or below the horizontal, not above the horizontal",
+    );
   const { vars, relations } = buildCatalogue(kb.formulas);
   const { fixed, slots, signUnclear } = bindQuantities(input.stem, input.quantities, vars);
   if (signUnclear)

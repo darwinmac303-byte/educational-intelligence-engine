@@ -18,7 +18,7 @@ human review is done.
 |---|---|
 | EIE-04's own expression evaluator, sharing no code with the solver's `expr/` | `src/server/engine/verifier/evaluate.ts` |
 | Root scan and bisection for formula steps solved for an input, sharing no code with the CAS root finder | `verifier/roots.ts` |
-| Verifier `eie-04/2`: six checks and a verdict | `verifier/verify.ts` |
+| Verifier `eie-04/3`: six checks and a verdict | `verifier/verify.ts` |
 | Mutation harness: 17 kinds of planted error | `verifier/mutate.ts` |
 | Evaluation script (blind mode prints aggregates only) | `scripts/evaluate-verifier.ts` (`npm run eval:verifier`) |
 | Development corpus: 51 original items, keys computed by script | `eval/engine/verifier-dev-v1.yaml`, generator `docs/research/verifier-p1m4/` |
@@ -35,7 +35,7 @@ human review is done.
 2. **back_substitution**: each formula step's values are put into the Knowledge Layer formula itself, not the graph's copy of it. This catches a formula transcribed wrongly in a graph that is otherwise self-consistent.
 3. **dimensional_analysis**: every variable of a formula step carries the unit (dimension and scale) the formula requires, and the answer keeps the unit of the node it reports. A formula step must be the variable its formula defines (or, when solved, one of its other variables). Compute and lookup steps are not unit-checked, so a graph containing one is never verified.
 4. **validity_conditions**: formula domains hold, and no speed reaches c.
-5. **given_provenance**: every given value is a quantity stated in the question with the same dimension (compared in SI), or a zero stated in words that EIE-04 itself recognises ("from rest", "comes to rest", "stops" as a verb, never "a bus stop"). Every stated quantity must be used. A constant must stand for its own symbol (g_n only as g). The check fails if the question's own wording contradicts the binding: EIE-01 gave the value another symbol, or "from X to Y" puts X as the final velocity. A sign the solver inferred from wording (a deceleration) is *inconclusive*: EIE-04 cannot confirm it.
+5. **given_provenance**: every given value is a quantity stated in the question with the same dimension (compared in SI), or a zero stated in words that EIE-04 itself recognises ("from rest", "comes to rest", "stops" as a verb, never "a bus stop"). Every stated quantity must be used. A constant must stand for its own symbol exactly (the one alias: g_n as g), so an electron's mass is never "a mass". An angle whose wording says "vertical" or "below" is refuted as θ above the horizontal. When both an initial and a final velocity are stated, each must be marked as such in the wording ("from", "initial", "moving at" / "to", "reaches", "later"), otherwise the graph stays unverified. The check fails if the question's own wording contradicts the binding: EIE-01 gave the value another symbol, or "from X to Y" puts X as the final velocity. A sign the solver inferred from wording (a deceleration) is *inconclusive*: EIE-04 cannot confirm it.
 6. **target_match**: EIE-04's own coarse reading of what is asked (time, distance, speed, force, …) must fit the answer node. Another computed step that fits better refutes the graph; a tie, or an answer that only repeats a given, leaves it unverified.
 
 **Verdict.**
@@ -75,15 +75,28 @@ All of these are closed in `eie-04/2`, each with a test, and four mutation kinds
 
 The solver `eie-03/4` on the same set (`solver-on-verifier-heldout-v2-73baaa6.json`): 48 of 69 answerable agree with the key, **0 wrong**, 21 abstained, 11 of 11 correct abstentions.
 
-**Development corpus** (tuned against, not evidence): 72 of 72 correct graphs verified, and all 1,217 mutants caught.
+**4. Second review of `eie-04/2`** (changes requested). The reviewer found four more ways to get a wrong answer verified:
+- **A natural pipeline error.** For "30 degrees with the vertical", the solver used 30° above the horizontal: time of flight 2.04 s instead of 3.53 s. `eie-04/2` verified it. This is the first natural solver error found, and it came from a reviewer, not from either held-out set.
+- **Particle constants.** An electron's mass was accepted as a proton's (the constant rule was a prefix match).
+- **Velocity order.** Swapped u and v were verified when the stem did not say "from … to".
+
+Fixed in solver `eie-03/5` and verifier `eie-04/3`:
+- the solver abstains on angles measured from the vertical or below the horizontal;
+- the verifier refutes that reading, needs exact constant symbols, and needs wording that marks which velocity is initial and which is final.
+
+Each fix has a test. **`eie-04/3` and `eie-03/5` have not been measured on a held-out set**, and v1 and v2 are both spent.
+
+**Development corpus** (tuned against, not evidence), on `eie-04/3`: 72 of 72 correct graphs verified, and all 1,217 mutants caught. The solver dev set gives 27 of 30 correct and 0 wrong.
 
 **Reading these numbers.**
 - **False alarms.** The rate fell from 8.8 % to 2.1 %, but 1 in 48 is still above the gate. That item is held out and not inspected; a human reviewer would have to look at it.
-- **Catch rate.** "100 % caught" covers *the errors the harness plants*, and the harness was written by the verifier's author. The review showed that real holes can sit outside it. Neither held-out set produced a wrong solver graph, so EIE-04 has not been tested against a natural solver error.
+- **Catch rate.** "100 % caught" covers *the errors the harness plants*, and the harness was written by the verifier's author. Two review rounds found real holes outside it, including one natural solver error that `eie-04/2` verified. Neither held-out set produced a wrong solver graph. The held-out "0 wrong" figures must be read beside that finding, not as evidence that the pipeline makes no errors.
 - **What EIE-04 cannot see.** A misreading that stays internally consistent and that its wording checks do not contradict.
 - **Status of the sets.** Both held-out sets are spent. The next change needs a new set, preferably with human-reviewed keys.
 
 ## Known limits
+
+- **Wording checks.** The binding and target checks are hand-written word rules. Each review round found wording they mishandle, so more almost certainly exists. Until a human-reviewed set says otherwise, a "verified" verdict means only "consistent, and not contradicted by the wording EIE-04 knows".
 
 - **Scope.** EIE-04 checks computation and a few wording contradictions. It does not re-read the question, so whether the solver understood it correctly stays, in the end, with human review.
 - **Signs.** Any graph whose given sign was inferred from wording stays unverified, which is a coverage cost.

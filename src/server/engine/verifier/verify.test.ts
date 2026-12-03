@@ -280,6 +280,64 @@ describe("EIE-04 verifier", () => {
     expect(v.status).not.toBe("verified");
   });
 
+  it("closes the second review's cases: angle reference, particle constants, u/v order", () => {
+    // The solver abstains on an angle measured from the vertical ...
+    const angleStem =
+      "A ball is projected with a speed of 20 m/s at an angle of 30 degrees with the vertical. Find its time of flight.";
+    const au = understand(angleStem);
+    expect(
+      solveQuestion({ stem: angleStem, quantities: au.quantities, target: au.target }, kb).status,
+    ).toBe("abstained");
+    // ... and EIE-04 refutes a graph that reads it as above the horizontal.
+    const above = solved(
+      "A ball is projected with a speed of 20 m/s at an angle of 30 degrees. Find its time of flight.",
+    );
+    const v1 = verifySolution(
+      { graph: above.graph, stem: angleStem, quantities: au.quantities, target: au.target },
+      kb,
+    );
+    expect(v1.status).toBe("refuted");
+    // An electron's mass is never "the mass" of a proton.
+    const ke = solved("Find the kinetic energy of a 2 kg ball moving at 5 m/s.");
+    const proton = "A proton moves at 6e5 m/s. Find its kinetic energy.";
+    const pu = understand(proton);
+    const g = structuredClone(ke.graph);
+    Object.assign(
+      g.nodes.find((n) => n.id === "sci_m")!,
+      {
+        kind: "constant",
+        ref: "const.m_e",
+        value: 9.1093837015e-31,
+      },
+    );
+    g.nodes.find((n) => n.id === "sci_v")!.value = 6e5;
+    const K = (9.1093837015e-31 * 36e10) / 2;
+    g.nodes.find((n) => n.id === "sci_K")!.value = K;
+    g.nodes.find((n) => n.id === "answer")!.value = K;
+    expect(
+      verifySolution({ graph: g, stem: proton, quantities: pu.quantities, target: pu.target }, kb)
+        .status,
+    ).not.toBe("verified");
+    // Both ends of the motion stated without wording that orders them: not verified.
+    const order =
+      "After 5 s of uniform acceleration a car moving at 10 m/s reaches 30 m/s. Find its acceleration.";
+    const ou = understand(order);
+    const sw = solved(
+      "A cyclist speeds up uniformly from 10 m/s to 30 m/s in 5 s. Find the acceleration.",
+    );
+    const swapped = structuredClone(sw.graph);
+    swapped.nodes.find((n) => n.id === "sci_u")!.value = 30;
+    swapped.nodes.find((n) => n.id === "sci_v")!.value = 10;
+    swapped.nodes.find((n) => n.id === "sci_a")!.value = -4;
+    swapped.nodes.find((n) => n.id === "answer")!.value = -4;
+    expect(
+      verifySolution(
+        { graph: swapped, stem: order, quantities: ou.quantities, target: ou.target },
+        kb,
+      ).status,
+    ).not.toBe("verified");
+  });
+
   it("refutes a malformed graph", () => {
     const s = solved("Find the kinetic energy of a 2 kg ball moving at 5 m/s.");
     const g = edit(s.graph, "sci_K", (n) => (n.inputs = ["nowhere"]));

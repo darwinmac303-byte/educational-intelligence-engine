@@ -276,7 +276,7 @@ the lexicon expansion; they remain suggestions only.
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
 - P1-M4 (EIE-04 verifier) **Implemented, tested** (2026-12-03): verifier
-  `eie-04/2` (own evaluator and root scan, six checks) and a 17-kind
+  `eie-04/3` (own evaluator and root scan, six checks) and a 17-kind
   mutation harness.
   - Held-out v1 on `eie-04/1`: 3 of 34 correct graphs refuted (8.8 %).
   - An independent review then found 7 wrong graphs that `eie-04/1`
@@ -284,6 +284,10 @@ the lexicon expansion; they remain suggestions only.
   - New held-out v2 on `eie-04/2`: 44 of 48 correct graphs verified, **1
     refuted (2.1 %, gate ≤ 2 % not met)**, all 755 mutants caught.
   - The solver `eie-03/4` on v2: 48/69 correct, 0 wrong.
+  - A second review found a natural pipeline error that was verified (an
+    angle "with the vertical"), plus particle constants and velocity order.
+  - All fixed in solver `eie-03/5` and verifier `eie-04/3`; neither is
+    held-out measured.
   - Report: `docs/phase1/P1-M4_REPORT.md`.
 - P1-M3 (EIE-03 solver core) **Implemented, tested** (2026-12-03): in-house
   symbolic engine `eie-cas/1`; 215-problem ADR-029 comparison (in-house 188

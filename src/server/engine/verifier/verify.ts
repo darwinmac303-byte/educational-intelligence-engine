@@ -36,7 +36,7 @@ import { parseUnit, sameDimension } from "../units.ts";
 import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
 import { scanRoots } from "./roots.ts";
 
-export const VERIFIER_VERSION = "eie-04/2";
+export const VERIFIER_VERSION = "eie-04/3";
 
 export type VerifierFormula = {
   readonly id: string;
@@ -97,8 +97,30 @@ function bindingProblem(nodeId: string, matches: readonly Quantity[], stem: stri
     return "the question gives this value after 'to': a final, not an initial, velocity";
   if (nodeId === "sci_v" && matches.every((q) => /\bfrom\s*$/i.test(before(q))))
     return "the question gives this value after 'from': an initial, not a final, velocity";
+  if (
+    nodeId === "sci_theta" &&
+    matches.every((q) =>
+      ANGLE_REFERENCE.test(stem.slice(Math.max(0, q.span[0] - 25), q.span[1] + 40)),
+    )
+  )
+    return "the angle is measured from the vertical or below the horizontal, not above the horizontal";
   return null;
 }
+
+/**
+ * The only constants a formula variable may stand for under another symbol.
+ * Exact symbols otherwise: an electron's mass is never "a mass" (m).
+ */
+const CONSTANT_FOR: Readonly<Record<string, string>> = { g: "g_n" };
+
+/** An angle measured from the vertical, or below the horizontal: not θ above the horizontal. */
+const ANGLE_REFERENCE = /\bvertical\w*|\bbelow\b|\bdepression\b|\bdownward\w*|\bnormal\b/i;
+
+/** Positive wording for an initial and a final velocity just before the value. */
+const INITIAL_CUE =
+  /\b(?:from|initial\w*|initially|moving\s+at|travell?ing\s+at|starts?\s+(?:at|with)|launched\s+at)\s*(?:a\s+)?(?:velocity|speed)?\s*(?:of\s+)?$/i;
+const FINAL_CUE =
+  /\b(?:to|final\w*|finally|reaches|reached|attains?|attained|becomes|became|later|increases\s+to|decreases\s+to)\b[^.;]{0,24}$/i;
 
 /** The dimension of a quantity as EIE-01 wrote it ("degC" and "%" included). */
 function quantityDim(q: Quantity) {
@@ -260,7 +282,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         const c = n.ref ? constants.get(n.ref) : undefined;
         const sym = n.id.replace(/^(?:sci|mat)_/, "");
         if (!c) fail(`constant ${n.ref ?? "(no ref)"} is not in the Knowledge Layer`);
-        else if (c.symbol !== undefined && c.symbol !== sym && !c.symbol.startsWith(`${sym}_`))
+        else if (c.symbol !== undefined && c.symbol !== sym && CONSTANT_FOR[sym] !== c.symbol)
           fail(`${c.id} (${c.symbol}) is used as ${sym}`);
         else if (n.value === undefined || !close(n.value, c.value, 1e-12))
           fail(`value ${n.value} differs from ${c.id} = ${c.value}`);
@@ -269,7 +291,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       }
       if (n.kind === "lookup") {
         outs.push("inconclusive");
-        notes.push(`${n.id}: lookups are not re-checked in eie-04/2`);
+        notes.push(`${n.id}: lookups are not re-checked in eie-04/3`);
         if (n.value !== undefined) values.set(n.id, n.value);
         continue;
       }
@@ -429,7 +451,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       }
       if (n.kind === "compute" || n.kind === "lookup") {
         outs.push("inconclusive");
-        notes.push(`${n.id}: units of ${n.kind} steps are not checked in eie-04/2`);
+        notes.push(`${n.id}: units of ${n.kind} steps are not checked in eie-04/3`);
         continue;
       }
       if (n.kind !== "formula") continue;
@@ -504,6 +526,11 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     const outs: Outcome[] = [];
     const notes: string[] = [];
     const usable = input.quantities.filter((q) => Number.isFinite(q.si));
+    const statedValue = (id: string) => {
+      const n = byId.get(id);
+      return n?.kind === "given" && n.value !== undefined && n.value !== 0;
+    };
+    const statedBoth = statedValue("sci_u") && statedValue("sci_v");
     for (const n of graph.nodes) {
       if (n.kind !== "given" || n.value === undefined) continue;
       // Graph values are in the node's unit (a volume of solution in L); compare in SI.
@@ -521,6 +548,20 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         if (why) {
           outs.push("fail");
           notes.push(`${n.id}: ${why}`);
+        } else if (
+          (n.id === "sci_u" || n.id === "sci_v") &&
+          statedBoth &&
+          !matches.some((q) =>
+            (n.id === "sci_u" ? INITIAL_CUE : FINAL_CUE).test(
+              input.stem.slice(Math.max(0, q.span[0] - 40), q.span[0]),
+            ),
+          )
+        ) {
+          // Both ends of the motion stated: which is which must be said in words.
+          outs.push("inconclusive");
+          notes.push(
+            `${n.id}: nothing in the wording marks ${v} as the ${n.id === "sci_u" ? "initial" : "final"} velocity`,
+          );
         } else outs.push("pass");
         continue;
       }
