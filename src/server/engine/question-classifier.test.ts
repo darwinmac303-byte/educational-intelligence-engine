@@ -138,6 +138,14 @@ describe("classifyQuestion", () => {
     expect(r.reason).toBe("not_in_track");
   });
 
+  it("says subject_not_in_track when a named subject is not in the track", () => {
+    const r = classifyQuestion(neet, "NEET_UG", "Find the number of permutations.", {
+      subjectCode: "mathematics",
+    });
+    expect(r.status).toBe("abstained");
+    expect(r.reason).toBe("subject_not_in_track");
+  });
+
   it("abstains on text with no science in it", () => {
     const r = classifyQuestion(
       jm,

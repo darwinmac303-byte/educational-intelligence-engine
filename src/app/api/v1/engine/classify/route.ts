@@ -32,8 +32,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return jsonResult(err("invalid_input", "Send { track, text }."));
   const index = await loadTrackIndex(client, parsed.data.track);
   if (!index.ok) return jsonResult(index);
-  const { text, subject } = parsed.data;
-  const { track } = parsed.data;
+  const { track, text, subject } = parsed.data;
   const result = classifyQuestion(
     index.value.index,
     track,
