@@ -4,7 +4,7 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-12-03 (P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; nothing merged)
+Last updated: 2026-12-03 (P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; nothing merged)
 
 ## 2026-12-02 — build-first directive and new Phase 1
 
@@ -275,6 +275,36 @@ the lexicon expansion; they remain suggestions only.
   `docs/phase1/P1-M1_REPORT.md`. Every entry is a draft; nothing is
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
+- P1-M4 (EIE-04 verifier) **Implemented, tested** (2026-12-03): verifier
+  `eie-04/9` (own evaluator and root scan, six checks) and a 17-kind
+  mutation harness.
+  - Held-out v1 on `eie-04/1`: 3 of 34 correct graphs refuted (8.8 %).
+  - An independent review then found 7 wrong graphs that `eie-04/1`
+    verified; all are fixed in `eie-04/2`.
+  - New held-out v2 on `eie-04/2`: 44 of 48 correct graphs verified, **1
+    refuted (2.1 %, gate ≤ 2 % not met)**, all 755 mutants caught.
+  - The solver `eie-03/4` on v2: 48/69 correct, 0 wrong.
+  - A second review found a natural pipeline error that was verified (an
+    angle "with the vertical"), plus particle constants and velocity order.
+  - All fixed in solver `eie-03/5` and verifier `eie-04/3`; neither is
+    held-out measured.
+  - A third, fresh review found 11 natural wrong answers verified (two
+    phases, special points, inclines, heights, combined parts, gravity).
+    Solver `eie-03/6` abstains on that wording; verifier `eie-04/4` keeps
+    it unverified. Not held-out measured.
+  - A fourth fresh review found 42 more (average or relative motion,
+    atoms or ions, diameter as radius, quadratic roots, …) and 11 false
+    alarms on answers asked in other units. Verifier `eie-04/5` replaces the
+    keyword scope check with a closed vocabulary and compares answers in
+    SI. The solver still makes these errors; they stay unverified.
+  - A fifth fresh review found 25 more under the closed vocabulary (en
+    dash minus, non-ASCII text, chemistry wording, a second object);
+    `eie-04/6` closes them. Each fresh round has found more.
+  - A sixth found 24 more in plain words (initial vs final, launch-speed
+    components, CO vs CO2) and 9 false alarms; `eie-04/7` to `eie-04/9` close them.
+    EIE-04 is an engineering component: "verified" is not evidence of a
+    correct reading, and never enough on its own to show an answer.
+  - Report: `docs/phase1/P1-M4_REPORT.md`.
 - P1-M3 (EIE-03 solver core) **Implemented, tested** (2026-12-03): in-house
   symbolic engine `eie-cas/1`; 215-problem ADR-029 comparison (in-house 188
   correct, 0 wrong; nerdamer-prime 195 correct, 7 wrong; nerdamer-prime

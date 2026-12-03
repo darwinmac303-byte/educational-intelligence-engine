@@ -44,7 +44,7 @@ explicit go-ahead.
 | ADR-027 | Proposed | 2026-12-03 | Classifier v3: concept cards, quantity features, subject stage, not-taught abstention; not accepted |
 | ADR-028 | **Deferred** by the owner | 2026-12-03 | Free locally running embedding model for classification and retrieval; deferred 2026-12-03 until the non-embedding improvements are implemented and benchmarked; proposed again only with measured evidence of a meaningful gain; dependency NOT added |
 | ADR-029 | Proposed; **direction set by the owner 2026-12-03**, dependency NOT approved; **215-problem comparison done in P1-M3, awaiting owner decision** | 2026-12-03 | In-house symbolic engine built (188/215, 0 wrong); nerdamer-prime alone 195/215 with 7 wrong; behind EIE checks 0 wrong. Not installed |
-| ADR-030 | **Accepted** | 2026-12-03 | Owner, explicit acceptance by number (Phase 1 integrated architecture and build order P1-M1..P1-M8; docs/PHASE1_APPROVAL.md). P1-M3 adds an optional `equation` field to solution nodes (a formula solved for one of its inputs), within the accepted contract |
+| ADR-030 | **Accepted** | 2026-12-03 | Owner, explicit acceptance by number (Phase 1 integrated architecture and build order P1-M1..P1-M8; docs/PHASE1_APPROVAL.md). P1-M3 adds an optional `equation` field to solution nodes (a formula solved for one of its inputs), within the accepted contract. P1-M4 adds two non-value check methods, `given_provenance` and `target_match`; the verified rule is unchanged |
 | ADR-031 | Proposed | 2026-12-03 | Knowledge Layer format: canonical YAML in git, database mirror built by a checked generator; not accepted |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 

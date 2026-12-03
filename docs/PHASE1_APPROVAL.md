@@ -189,7 +189,7 @@ blind numbers per track; ₹0; no models; nothing deployed.
   symbolic interface with in-house parts; library adoption only after the
   owner decides ADR-029. Exit: solved/abstained counts, zero unverified
   answers shown as correct.
-- [ ] **P1-M4 EIE-04 verifier battery and mutation harness.** Exit: catch
+- [x] **P1-M4 EIE-04 verifier battery and mutation harness.** Exit: catch
   rate and false alarms on mutation sets.
 - [ ] **P1-M5 EIE-05 explanations from graphs** with the faithfulness
   checker. Exit: faithfulness measured; human ratings once reviewers exist.
