@@ -36,7 +36,7 @@ import { parseUnit, sameDimension } from "../units.ts";
 import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
 import { scanRoots } from "./roots.ts";
 
-export const VERIFIER_VERSION = "eie-04/5";
+export const VERIFIER_VERSION = "eie-04/6";
 
 export type VerifierFormula = {
   readonly id: string;
@@ -115,7 +115,7 @@ const CONSTANT_FOR: Readonly<Record<string, string>> = { g: "g_n" };
 
 /** An angle measured from the vertical, or below the horizontal: not θ above the horizontal. */
 const ANGLE_REFERENCE =
-  /\bvertical\w*|\bbelow\b|\bdepression\b|\bdownward\w*|\bnormal\b|\by[\s-]*axis\b|\bupward\s+direction\b|\bincline\w*|\bslope\b/i;
+  /\bvertical\w*|\bbelow\b|\bdepression\b|\bdownward\w*|\bnormal\b|\bdown\b|\by[\s-]*axis\b|\bupward\s+direction\b|\bincline\w*|\bslope\b/i;
 
 /**
  * Wording that changes what a formula computes, or adds a part a single
@@ -152,7 +152,7 @@ const SCOPE_CUES: readonly (readonly [RegExp, string])[] = [
 ];
 /** Vertical motion: with a force in the graph, gravity may act and be left out. */
 const GRAVITY_CUE =
-  /\blift\w*|\bhoist\w*|\braise[sd]?\b|\bpull\w*\s+up|\bvertical\w*|\bupwards?\b|\bhang\w*|\bsuspend\w*|\brope\b|\bstring\b|\bcable\b|\belevator\b/i;
+  /\blift\w*|\bhoist\w*|\braise[sd]?\b|\bpull\w*\s+up|\bvertical\w*|\bupwards?\b|\bup\b|\bdown\w*|\bhang\w*|\bsuspend\w*|\brope\b|\bstring\b|\bcable\b|\belevator\b/i;
 /**
  * The closed vocabulary of a question EIE-04 may verify: once the stated
  * quantities are removed, every word left must be one of these. Anything
@@ -182,8 +182,20 @@ const PLAIN_WORDS = new Set(
   current flows carries resistance resistor potential difference wire battery connected
   δg δh δs process reaction
   de broglie wavelength electron
-  needed required many make makes drives run runs after radians
-  carbon dioxide co methane glucose urea nacl naoh hcl`.split(/\s+/),
+  needed required many drives run runs after radians
+  co methane glucose urea nacl naoh hcl`.split(/\s+/),
+);
+
+/**
+ * Things a question can be about. Two different ones in one stem ("a moon
+ * … orbits a planet", "a ball and a box", "a wire and a resistor") leave
+ * open which one the answer belongs to, so the graph is never verified.
+ * A battery may sit beside one conductor; substances count the same way.
+ */
+const THINGS = new Set(
+  `ball box car bus truck train bike scooter cyclist runner sprinter trolley stone particle
+  projectile bullet block planet earth moon satellite resistor wire electron
+  co methane glucose urea nacl naoh hcl water`.split(/\s+/),
 );
 
 /** Kinds whose sign is part of the answer (a deceleration, ΔG); others are magnitudes. */
@@ -757,6 +769,8 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     let rest = stem;
     for (const q of [...input.quantities].sort((x, y) => y.span[0] - x.span[0]))
       rest = rest.slice(0, q.span[0]) + " " + rest.slice(q.span[1]);
+    // "carbon dioxide" is one substance; "carbon" alone is an element, not plain.
+    rest = rest.replace(/\bcarbon\s+dioxide\b|\bCO2\b/gi, "co");
     const unknown = [
       ...new Set(
         (rest.toLowerCase().match(/[a-zδ]+/g) ?? []).filter(
@@ -764,26 +778,45 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         ),
       ),
     ];
+    // Characters outside plain ASCII text: an en dash read as nothing ("–40"),
+    // "½", "×", another script. U+2212 is EIE-01's own minus.
+    const strange = [...new Set(rest.replace(/[\x20-\x7e\s°δΔ−]/g, ""))];
+    const words = (rest.toLowerCase().match(/[a-zδ]+/g) ?? []).filter((w) => THINGS.has(w));
+    const things = new Set(words);
+    const circuit = things.has("resistor") || things.has("wire");
+    const twoThings =
+      things.size > 1 || (circuit && /\bbattery\b/.test(desc) && /resistance/.test(desc));
     // A quadratic has two roots: only "the + sign" names the one mat.quad.root_plus gives.
     const plusSign = /(?:\+|\bplus)\s*sign\b/i.test(stem);
     const minusSign = /(?:-|−|\bminus)\s*sign\b/i.test(stem);
-    const scopeNote =
-      quad && (minusSign || !plusSign)
-        ? "a quadratic has two roots and the question does not ask for the + sign"
-        : unknown.length
-          ? `the question uses words outside EIE-04's plain vocabulary (${unknown.slice(0, 6).join(", ")}); it cannot tell whether they change what is asked`
-          : cue
-            ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
-            : hasForce && GRAVITY_CUE.test(stem)
-              ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
-              : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
-                ? "the question asks for more than one thing"
-                : answerValue !== undefined &&
-                    answerValue < 0 &&
-                    ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
-                    !input.quantities.some((q) => Number.isFinite(q.si) && q.si < 0)
-                  ? "a negative answer to a question that states no signed value: a magnitude may be asked"
-                  : null;
+    const signWord = /\bpositive\b/i.test(stem) ? 1 : /\bnegative\b/i.test(stem) ? -1 : 0;
+    const scopeNote = strange.length
+      ? `the question contains characters EIE-04 does not read (${strange.join(" ")})`
+      : twoThings
+        ? `the question is about more than one thing (${[...things].join(", ")})`
+        : /time of flight\b[^.]*\b(?:to|till|until|up\s+to)\b/.test(desc)
+          ? "the question asks for part of the flight"
+          : quad && (minusSign || !plusSign)
+            ? "a quadratic has two roots and the question does not ask for the + sign"
+            : quad &&
+                signWord !== 0 &&
+                answerValue !== undefined &&
+                Math.sign(answerValue) !== signWord
+              ? "the + root does not have the sign the question names"
+              : unknown.length
+                ? `the question uses words outside EIE-04's plain vocabulary (${unknown.slice(0, 6).join(", ")}); it cannot tell whether they change what is asked`
+                : cue
+                  ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
+                  : hasForce && GRAVITY_CUE.test(stem)
+                    ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
+                    : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
+                      ? "the question asks for more than one thing"
+                      : answerValue !== undefined &&
+                          answerValue < 0 &&
+                          ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
+                          !input.quantities.some((q) => Number.isFinite(q.si) && q.si < 0)
+                        ? "a negative answer to a question that states no signed value: a magnitude may be asked"
+                        : null;
     let outcome: Outcome;
     let detail: string;
     if (!answerNode || !asked.size) {

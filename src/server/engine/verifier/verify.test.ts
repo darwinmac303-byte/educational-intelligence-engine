@@ -312,8 +312,8 @@ describe("EIE-04 verifier", () => {
       ).not.toBe("verified");
   });
 
-  it("closes the fourth review's cases: closed vocabulary, quadratic sign, answers in other units", () => {
-    for (const stem of REVIEW_PROBES.round4!) {
+  it("closes the fourth and fifth reviews' cases: closed vocabulary, characters, two things, quadratic sign, other units", () => {
+    for (const stem of [...REVIEW_PROBES.round4!, ...REVIEW_PROBES.round5!]) {
       const u = understand(stem);
       const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
       if (out.status !== "solved") continue;

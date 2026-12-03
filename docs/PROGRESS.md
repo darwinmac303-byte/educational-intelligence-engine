@@ -276,7 +276,7 @@ the lexicon expansion; they remain suggestions only.
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
 - P1-M4 (EIE-04 verifier) **Implemented, tested** (2026-12-03): verifier
-  `eie-04/5` (own evaluator and root scan, six checks) and a 17-kind
+  `eie-04/6` (own evaluator and root scan, six checks) and a 17-kind
   mutation harness.
   - Held-out v1 on `eie-04/1`: 3 of 34 correct graphs refuted (8.8 %).
   - An independent review then found 7 wrong graphs that `eie-04/1`
@@ -297,6 +297,9 @@ the lexicon expansion; they remain suggestions only.
     alarms on answers asked in other units. Verifier `eie-04/5` replaces the
     keyword scope check with a closed vocabulary and compares answers in
     SI. The solver still makes these errors; they stay unverified.
+  - A fifth fresh review found 25 more under the closed vocabulary (en
+    dash minus, non-ASCII text, chemistry wording, a second object);
+    `eie-04/6` closes them. Each fresh round has found more.
   - Report: `docs/phase1/P1-M4_REPORT.md`.
 - P1-M3 (EIE-03 solver core) **Implemented, tested** (2026-12-03): in-house
   symbolic engine `eie-cas/1`; 215-problem ADR-029 comparison (in-house 188

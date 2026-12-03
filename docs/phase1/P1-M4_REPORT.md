@@ -2,7 +2,7 @@
 
 Date: 2026-12-03. Milestone P1-M4 of `docs/PHASE1_APPROVAL.md` §5 (ADR-030).
 
-**Status: Implemented, tested (engineering).** Current versions: verifier `eie-04/5`, solver `eie-03/6`. The EIE-04 release gate
+**Status: Implemented, tested (engineering).** Current versions: verifier `eie-04/6`, solver `eie-03/6`. The EIE-04 release gate
 (catch ≥ 99 %, false alarms ≤ 2 %, `PHASE1_APPROVAL.md` §2) is **not met**.
 On the second independent held-out set, `eie-04/2` refuted 1 of 48 correct
 solver answers, a 2.1 % false-alarm rate, just above the gate. Every planted
@@ -18,13 +18,13 @@ human review is done.
 |---|---|
 | EIE-04's own expression evaluator, sharing no code with the solver's `expr/` | `src/server/engine/verifier/evaluate.ts` |
 | Root scan and bisection for formula steps solved for an input, sharing no code with the CAS root finder | `verifier/roots.ts` |
-| Verifier `eie-04/5`: six checks and a verdict | `verifier/verify.ts` |
+| Verifier `eie-04/6`: six checks and a verdict | `verifier/verify.ts` |
 | Mutation harness: 17 kinds of planted error | `verifier/mutate.ts` |
 | Evaluation script (blind mode prints aggregates only) | `scripts/evaluate-verifier.ts` (`npm run eval:verifier`) |
 | Development corpus: 51 original items, keys computed by script | `eval/engine/verifier-dev-v1.yaml`, generator `docs/research/verifier-p1m4/` |
 | Held-out corpora: v1 (70 items) and v2 (80 items), each by an agent that saw neither the solver nor the verifier | `eval/engine/verifier-heldout-v1.yaml` (SHA-256 `5e245024…`), `verifier-heldout-v2.yaml` (`e1399288…`), both `blind: true` and now spent |
 | QR contract: new check methods `given_provenance` and `target_match` (neither establishes a value) | `src/server/engine/qr/types.ts` |
-| 17 tests, plus 71 reviewer probe stems (`verifier/review-probes.ts`) | `verifier/verify.test.ts` |
+| 17 tests, plus 117 reviewer probe stems (`verifier/review-probes.ts`) | `verifier/verify.test.ts` |
 
 ### The checks
 
@@ -38,7 +38,10 @@ human review is done.
 5. **given_provenance**: every given value is a quantity stated in the question with the same dimension (compared in SI), or a zero stated in words that EIE-04 itself recognises ("from rest", "comes to rest", "stops" as a verb, never "a bus stop"). Every stated quantity must be used. A constant must stand for its own symbol exactly (the one alias: g_n as g), so an electron's mass is never "a mass". An angle whose wording says "vertical" or "below" is refuted as θ above the horizontal. When both an initial and a final velocity are stated, each must be marked as such in the wording ("from", "initial", "moving at" / "to", "reaches", "later"), otherwise the graph stays unverified. The check fails if the question's own wording contradicts the binding: EIE-01 gave the value another symbol, or "from X to Y" puts X as the final velocity. A sign the solver inferred from wording (a deceleration) is *inconclusive*: EIE-04 cannot confirm it.
 6. **target_match**: EIE-04's own coarse reading of what is asked (time, distance, speed, force, …) must fit the answer node. Another computed step that fits better refutes the graph; a tie, or an answer that only repeats a given, leaves it unverified. So does any wording a single formula chain may not cover: a total or a second phase, a special point or an optimum ("highest point", "maximum range"), an incline, cliff or tower, a changed condition ("new", "doubled"), a height above a surface, several equal or combined parts ("each", "series"), friction, a force on a body moving vertically (gravity), a question that asks for more than one thing, and a negative answer where a magnitude is asked. These rules are broad on purpose: they cost coverage, not correctness.
 
-   **Closed vocabulary (since `eie-04/5`).** Once the stated quantities are removed, every word left in the question must belong to a fixed plain vocabulary (`PLAIN_WORDS` in verify.ts), or be the symbol of a stated value or a word of the asked unit. Any other word ("average", "half", "peak", "atoms", "diameter", "opposite", "earlier", "ascends") keeps the graph unverified. This is an allowlist: a new paraphrase costs coverage, never a wrong "verified". A quadratic root is verified only when the question asks for the root given by the + sign.
+   **Closed vocabulary (since `eie-04/5`).** Once the stated quantities are removed, every word left in the question must belong to a fixed plain vocabulary (`PLAIN_WORDS` in verify.ts), or be the symbol of a stated value or a word of the asked unit. Any other word ("average", "half", "peak", "atoms", "diameter", "opposite", "earlier", "ascends") keeps the graph unverified. This is an allowlist: a new paraphrase costs coverage, never a wrong "verified". A quadratic root is verified only when the question asks for the root given by the + sign, and has the sign the question names. Since `eie-04/6`, three more rules apply:
+- any character outside plain ASCII text (an en dash used as a minus, "½", "×", another script) blocks the verdict;
+- two different things in one stem ("a moon … orbits a planet", "a ball and a box", "a wire and a resistor") block it;
+- "carbon" alone, "make" and "makes" are no longer plain words.
 
 **Verdict.**
 - **verified**: checks 1, 2, 3, 5 and 6 all pass, and none fails. This meets the contract rule of two value-establishing methods (recompute and back-substitution).
@@ -117,7 +120,20 @@ Fixed in verifier `eie-04/5`:
 
 On the reviewer's 195 stems, `eie-04/5` verifies 29 and refutes none; all 29 are correct on hand check. The solver was not changed in this round. **It still gives those wrong answers**, which now stay unverified and so are not shown as correct. Not held-out measured.
 
-**Development corpus** (tuned against, not evidence), on `eie-04/5`: 71 of 72 correct graphs verified (1 unverified by the vocabulary rule), and all 1,202 mutants caught. The solver dev set gives 27 of 30 correct and 0 wrong.
+**7. Fifth review, by another fresh reviewer, of the closed vocabulary** (changes requested). On about 200 new stems, `eie-04/5` verified **25 wrong answers**:
+- an en dash read as nothing, so "–40 kJ/mol" became +40;
+- non-ASCII text skipped by the tokeniser ("½ of 100 m", Hindi words);
+- chemistry wording built from plain words ("moles of carbon in glucose", "needed to make");
+- a second object ("escape speed from the moon" with the planet's mass);
+- a "positive root" that is negative;
+- "acts up" without gravity;
+- "time of flight to maximum height";
+- a wire and a resistor in one circuit;
+- "a ball and a box".
+
+No false alarms were found in about 60 correct stems. All of these are fixed in `eie-04/6`. On the reviewer's stems it now verifies 49 answers, all correct on hand check, and refutes one ill-posed stem. EIE-01 still reads an en dash as nothing, so the solver still gives those answers; they stay unverified.
+
+**Development corpus** (tuned against, not evidence), on `eie-04/6`: 69 of 72 correct graphs verified (3 unverified by the vocabulary rule), and all 1,176 mutants caught. The solver dev set gives 27 of 30 correct and 0 wrong.
 
 **Reading these numbers.**
 - **False alarms.** The rate fell from 8.8 % to 2.1 %, but 1 in 48 is still above the gate. That item is held out and not inspected; a human reviewer would have to look at it.
@@ -129,6 +145,7 @@ On the reviewer's 195 stems, `eie-04/5` verifies 29 and refutes none; all 29 are
 
 - **Wording checks.** The binding and target checks are hand-written word rules. Rounds 3 and 4 found 11 and then 42 natural wrong answers verified under keyword rules, so `eie-04/5` replaced the target scope check with a closed vocabulary. The vocabulary itself is hand-picked. A plain word can still hide a misreading, for example "a car moving at 10 m/s is overtaken by …" if "overtaken" were ever added. The verifier checks that a computation is consistent; it does not establish that the question was read correctly. Until a human-reviewed set says otherwise, a "verified" verdict means only "consistent, and not contradicted by the wording EIE-04 knows".
 - **Scope.** EIE-04 checks computation and a few wording contradictions. It does not re-read the question, so whether the solver understood it correctly stays, in the end, with human review.
+- **Review trend.** Review rounds 3, 4 and 5 found 11, 42 and 25 wrong answers verified. Each round's fixes close what it found, but the next fresh reviewer has always found more. EIE-04 must not be treated as a safety net for students until a human-reviewed evaluation measures it. No product route calls it yet.
 - **The solver's own error rate.** Reviews 3 and 4 found 53 natural wrong solver answers on reviewer-written stems. The dev and held-out "0 wrong" figures do not describe the solver on realistic wording. EIE-04 keeps those answers from being shown as correct; it does not stop the solver from producing them.
 - **Signs.** Any graph whose given sign was inferred from wording stays unverified, which is a coverage cost.
 - **Lookups.** Lookup nodes (atomic data) are not re-checked yet, so a graph with one is never verified.
