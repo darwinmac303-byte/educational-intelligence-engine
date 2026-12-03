@@ -27,7 +27,7 @@ import type { Quantity, SolutionGraph, SolutionNode, Target } from "../qr/types.
 import { toSI } from "../understand/understand.ts";
 import { parseUnit, sameDimension, type Dimension } from "../units.ts";
 
-export const SOLVER_VERSION = "eie-03/1";
+export const SOLVER_VERSION = "eie-03/2";
 
 export type SolverFormula = {
   readonly id: string;
@@ -71,7 +71,11 @@ export type AbstainReason =
   | "conflicting_values"
   | "no_plan"
   | "readings_disagree"
-  | "too_many_readings";
+  | "too_many_readings"
+  | "out_of_domain"
+  | "sign_ambiguous"
+  | "distance_vs_displacement"
+  | "internal";
 
 export type SolveOutcome =
   | {
@@ -119,6 +123,8 @@ function buildCatalogue(formulas: readonly SolverFormula[]) {
     const g = group(f.subject);
     let ok = true;
     const rename: Record<string, string> = {};
+    // Staged: a formula that fails later (bad unit, clash) must not leak earlier variables.
+    const staged = new Map<string, Var>();
     for (const v of f.variables) {
       const key = `${g}:${v.symbol}`;
       let u;
@@ -129,12 +135,12 @@ function buildCatalogue(formulas: readonly SolverFormula[]) {
         break;
       }
       const dom = f.domains?.[v.symbol];
-      const prev = vars.get(key);
+      const prev = staged.get(key) ?? vars.get(key);
       if (prev && !sameDimension(prev.dim, u.dim)) {
         ok = false; // same symbol, different dimension: the library is inconsistent; skip
         break;
       }
-      vars.set(key, {
+      staged.set(key, {
         key,
         symbol: v.symbol,
         unit: prev?.unit ?? v.unit,
@@ -153,6 +159,7 @@ function buildCatalogue(formulas: readonly SolverFormula[]) {
     } catch {
       continue;
     }
+    for (const [k, v] of staged) vars.set(k, v);
     relations.push({
       formula: f,
       defines: `${g}:${f.defines}`,
@@ -220,9 +227,6 @@ const SYNONYM: Record<string, string> = {
   attains: "final",
   becomes: "final",
   to: "final",
-  moving: "speed",
-  travelling: "speed",
-  traveling: "speed",
   far: "displacement",
   distance: "displacement",
   travel: "displacement",
@@ -337,13 +341,11 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
 
 const ASK_WORD = /\bhow (far|long|fast|high|much|many)\b/i;
 
-function targetCandidates(
-  stem: string,
-  target: Target,
-  vars: ReadonlyMap<string, Var>,
-  known: ReadonlySet<string>,
-) {
-  let cands = [...vars.values()].filter((v) => !known.has(v.key));
+function targetCandidates(stem: string, target: Target, vars: ReadonlyMap<string, Var>) {
+  // Every variable competes, including ones already given: if the best match is
+  // a given quantity the reading is wrong somewhere, and the caller abstains
+  // rather than settling for the next best (which may be the opposite quantity).
+  let cands = [...vars.values()];
   const delta = DELTA_LEAD.exec(target.description);
   const tsym = target.symbol ?? (delta ? `d${delta[1]}` : undefined);
   if (tsym) {
@@ -372,10 +374,20 @@ type Derived = {
   readonly inverted?: boolean;
   readonly inputs: readonly string[];
   readonly constant?: SolverConstant;
+  readonly signAmbiguous?: boolean;
   readonly note: string;
 };
 
-const CONSTANT_ALIAS: Record<string, string> = { "sci:g": "g_n" };
+/**
+ * Library variables that may be filled from the constants store when the
+ * question gives no value, and which constant fills each. Explicit, so a
+ * future variable that happens to share a constant's symbol (c, h) is never
+ * filled by coincidence.
+ */
+const CONSTANT_FOR: Record<string, string> = { "sci:g": "g_n", "sci:G": "G", "sci:R_g": "R_g" };
+/** Standard gravity is Earth's: never assumed for a question set elsewhere. */
+const OTHER_BODY =
+  /\b(?:moon|lunar|mars|martian|jupiter|venus|mercury|saturn|planet|asteroid|another (?:body|world))\b/i;
 
 function evalAt(n: Node, values: ReadonlyMap<string, number>): number | undefined {
   try {
@@ -387,25 +399,38 @@ function evalAt(n: Node, values: ReadonlyMap<string, number>): number | undefine
   }
 }
 
+type Chained =
+  | { readonly kind: "ok"; readonly known: Map<string, Derived> }
+  | { readonly kind: "conflict" }
+  | { readonly kind: "out_of_domain"; readonly key: string };
+
+const inDomain = (v: Var, si: number) => si >= v.lo - 1e-12 && si <= v.hi + 1e-12;
+
 /** Forward chaining from the givens; returns every value derivable. */
 function chain(
+  stem: string,
   givens: readonly Given[],
   vars: ReadonlyMap<string, Var>,
   relations: readonly Relation[],
   constants: readonly SolverConstant[],
   target: string,
-): Map<string, Derived> | undefined {
+): Chained {
   const known = new Map<string, Derived>();
   for (const g of givens) {
     const prev = known.get(g.key);
-    if (prev && Math.abs(prev.si - g.si) > 1e-9 * Math.max(1, Math.abs(g.si))) return undefined;
+    if (prev && Math.abs(prev.si - g.si) > 1e-9 * Math.max(Math.abs(prev.si), Math.abs(g.si)))
+      return { kind: "conflict" };
+    // A given outside the formula's domain (a 120° launch angle, negative g) is
+    // not something the library formulas describe.
+    if (!inDomain(vars.get(g.key)!, g.si)) return { kind: "out_of_domain", key: g.key };
     known.set(g.key, { key: g.key, si: g.si, inputs: [], note: g.note });
   }
   // Library constants for variables the question did not give.
   for (const v of vars.values()) {
     if (known.has(v.key)) continue;
-    const sym = CONSTANT_ALIAS[v.key] ?? v.symbol;
-    const c = v.key.startsWith("sci:") ? constants.find((k) => k.symbol === sym) : undefined;
+    const sym = CONSTANT_FOR[v.key];
+    if (!sym || (v.key === "sci:g" && OTHER_BODY.test(stem))) continue;
+    const c = constants.find((k) => k.symbol === sym);
     if (!c) continue;
     let cu;
     try {
@@ -432,6 +457,8 @@ function chain(
         const uniq = [...new Set(unknown)];
         if (uniq.length !== 1) continue;
         const k = uniq[0]!;
+        // A value known only up to sign (from a square root) may not feed another formula.
+        if (r.vars.some((x) => x !== k && known.get(x)?.signAmbiguous)) continue;
         const forward = k === r.defines;
         if ((pass === "forward") !== forward) continue;
         const values = vals();
@@ -440,12 +467,14 @@ function chain(
         if (forward) si = evalAt(r.node, values);
         else si = invert(r, k, values, v);
         if (si === undefined || !Number.isFinite(si)) continue;
-        if (si < v.lo - 1e-12 || si > v.hi + 1e-12) continue;
+        if (!inDomain(v, si)) continue;
         known.set(k, {
           key: k,
           si,
           relation: r,
           inverted: !forward,
+          // v = sqrt(u² + 2as) gives |v|; the sign is free unless the domain fixes it.
+          signAmbiguous: forward && r.node.kind === "call" && r.node.fn === "sqrt" && v.lo < 0,
           inputs: r.vars.filter((x) => x !== k),
           note: forward
             ? `${r.formula.id}: ${r.formula.defines} = ${r.formula.expr}`
@@ -457,7 +486,7 @@ function chain(
     }
     if (!progress) break;
   }
-  return known;
+  return { kind: "ok", known };
 }
 
 /** Unique root of defines − expr = 0 for the unknown, within its domain. */
@@ -480,9 +509,20 @@ function invert(
   const res = cas.solve(printExpression(eq), id, [lo, hi]);
   if (!res.ok) return undefined;
   const inDomain = res.value.roots.filter((t) => t >= v.lo - 1e-12 && t <= v.hi + 1e-12);
+  // An incomplete polynomial root list could hide a second root and make a pair look unique.
+  if (!res.value.complete && res.method.startsWith("polynomial")) return undefined;
   // A scan (non-polynomial) over an unbounded domain may miss roots: only trust bounded scans.
   if (!res.value.complete && !(Number.isFinite(v.lo) && Number.isFinite(v.hi))) return undefined;
-  return inDomain.length === 1 ? inDomain[0] : undefined;
+  if (inDomain.length !== 1) return undefined;
+  // Back-substitute: the formula must hold at the root, relative to its terms.
+  const root = inDomain[0]!;
+  const rhs = evalAt(r.node, new Map([...values, [id, root]]));
+  if (
+    rhs === undefined ||
+    Math.abs(rhs - lhs) > 1e-9 * Math.max(Math.abs(lhs), Math.abs(rhs), 1e-300)
+  )
+    return undefined;
+  return root;
 }
 
 // ------------------------------------------------------------------ graph
@@ -572,11 +612,16 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
   const { vars, relations } = buildCatalogue(kb.formulas);
   const { fixed, slots } = bindQuantities(input.stem, input.quantities, vars);
   const fixedKeys = new Set(fixed.map((g) => g.key));
-  const targets = targetCandidates(input.stem, input.target, vars, fixedKeys);
+  const targets = targetCandidates(input.stem, input.target, vars);
   if (!targets.length)
     return abstain(
       "target_not_in_library",
       `no library quantity matches "${input.target.description.slice(0, 80)}"`,
+    );
+  if (targets.some((t) => fixedKeys.has(t.key)))
+    return abstain(
+      "target_ambiguous",
+      `the quantity asked for (${targets.map((t) => t.symbol).join(" or ")}) reads as one already given`,
     );
 
   const readings = product(slots.map((s) => s.options));
@@ -589,6 +634,7 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
   type Found = { known: Map<string, Derived>; target: string; steps: number };
   const found: Found[] = [];
   let conflicts = 0;
+  let outOfDomain: string | undefined;
   for (const reading of readings) {
     const givens = [
       ...fixed,
@@ -600,17 +646,27 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
     ];
     for (const t of targets) {
       if (givens.some((g) => g.key === t.key)) continue;
-      const known = chain(givens, vars, relations, kb.constants, t.key);
-      if (!known) {
+      const res = chain(input.stem, givens, vars, relations, kb.constants, t.key);
+      if (res.kind === "conflict") {
         conflicts++;
         continue;
       }
+      if (res.kind === "out_of_domain") {
+        outOfDomain ??= vars.get(res.key)!.symbol;
+        continue;
+      }
+      const known = res.known;
       if (!known.has(t.key)) continue;
       const steps = [...known.values()].filter((d) => d.relation).length;
       found.push({ known, target: t.key, steps });
     }
   }
   if (!found.length) {
+    if (outOfDomain)
+      return abstain(
+        "out_of_domain",
+        `the value given for ${outOfDomain} is outside the range the library formulas cover`,
+      );
     if (conflicts && conflicts === readings.length * targets.length)
       return abstain("conflicting_values", "two different values were given for the same quantity");
     if (targets.length > 1 && !slots.length)
@@ -640,6 +696,39 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
 
   const chosen = found.reduce((a, b) => (b.steps < a.steps ? b : a));
   const tv = vars.get(chosen.target)!;
+  const asked = `${input.target.description} ${ASK_WORD.exec(input.stem)?.[0] ?? ""}`.toLowerCase();
+  const td = chosen.known.get(chosen.target)!;
+  if (td.signAmbiguous) {
+    // |v| is the same on both passes; the signed velocity is fixed only when nothing decelerates.
+    const nonNegative = td.inputs.every((k) => (chosen.known.get(k)?.si ?? -1) >= 0);
+    if (!/\bspeed\b/.test(asked) && !nonNegative)
+      return abstain(
+        "sign_ambiguous",
+        "the formula gives the size of the velocity; its direction depends on which pass is meant",
+      );
+  }
+  if (chosen.target === "sci:s" && /\b(?:distance|far|travel\w*|cover\w*)\b/.test(asked)) {
+    // Distance equals |displacement| only if the body does not turn back.
+    const u = chosen.known.get("sci:u")?.si;
+    const a = chosen.known.get("sci:a")?.si;
+    const t = chosen.known.get("sci:t")?.si;
+    const v = chosen.known.get("sci:v")?.si;
+    const turnsBack =
+      u === undefined || a === undefined
+        ? true
+        : u * a >= 0
+          ? false
+          : t !== undefined
+            ? t > -u / a
+            : v !== undefined
+              ? u * v < 0
+              : true;
+    if (turnsBack)
+      return abstain(
+        "distance_vs_displacement",
+        "the body may turn back, so distance travelled can differ from displacement",
+      );
+  }
   let out = { unit: tv.unit, scale: tv.scale };
   if (input.target.unit && input.target.unit !== tv.unit) {
     try {
@@ -651,7 +740,8 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
   }
   const { graph, used } = buildGraph(chosen.known, chosen.target, vars, out, kb.version);
   const problems = validateGraph(graph);
-  if (problems.length) throw new Error(`EIE-03 built an invalid graph: ${problems[0]!.message}`);
+  if (problems.length)
+    return abstain("internal", `EIE-03 built an invalid graph: ${problems[0]!.message}`);
   const answer = graph.nodes.find((n) => n.id === "answer")!;
   return {
     status: "solved",

@@ -154,6 +154,79 @@ describe("EIE-03 solver core", () => {
   });
 });
 
+describe("EIE-03 regressions from the independent review", () => {
+  const value = (stem: string) => {
+    const r = solve(stem);
+    return r.status === "solved" ? r.value : r.reason;
+  };
+
+  it("does not read 'moving at' as the final velocity and then answer for u", () => {
+    expect(
+      value("A car moving at 20 m/s accelerates at 2 m/s^2 for 5 s. Find the final velocity."),
+    ).toBe(30);
+    expect(
+      value(
+        "A scooter is moving at 10 m/s. It accelerates at 1 m/s^2 for 4 s. Find its final velocity.",
+      ),
+    ).toBe(14);
+    // Never the 10 m/s or 75 m the first version returned.
+    expect(
+      value("A car moving at 20 m/s accelerates at 2 m/s^2 for 5 s. Find the distance covered."),
+    ).not.toBe(75);
+  });
+
+  it("keeps SI-scale magnitudes instead of rounding them to zero", () => {
+    const m = value(
+      "An electron has a kinetic energy of 1.6e-19 J and moves at 6e5 m/s. Find its mass.",
+    );
+    expect(m).toBeCloseTo((2 * 1.6e-19) / 36e10, 40);
+    expect(
+      value(
+        "A force of 3e-12 N acts on a particle, giving it an acceleration of 2 m/s^2. Find its mass.",
+      ),
+    ).toBeCloseTo(1.5e-12, 25);
+  });
+
+  it("abstains on givens outside the formulas' domains", () => {
+    expect(value("A ball is thrown at 20 m/s at 120° to the horizontal. Find its range.")).toBe(
+      "out_of_domain",
+    );
+    expect(
+      value(
+        "A ball is thrown at 20 m/s at 30° to the horizontal. Find the time of flight. Take g = -10 m/s^2.",
+      ),
+    ).toBe("out_of_domain");
+  });
+
+  it("does not assume Earth's g elsewhere", () => {
+    expect(
+      typeof value(
+        "A ball is thrown at 20 m/s at 30° to the horizontal on the Moon. Find its range.",
+      ),
+    ).toBe("string");
+  });
+
+  it("does not pick one of two times through the square-root route", () => {
+    expect(
+      typeof value(
+        "A body has initial velocity 10 m/s and acceleration -2 m/s^2. How long does it take to cover 21 m?",
+      ),
+    ).toBe("string");
+  });
+
+  it("does not report displacement as distance when the body turns back", () => {
+    expect(
+      typeof value(
+        "A car has an initial velocity of 20 m/s and an acceleration of -2 m/s^2. Find the distance travelled in 15 s.",
+      ),
+    ).toBe("string");
+    // No turning back from rest: distance = displacement.
+    expect(
+      value("How far does a car starting from rest travel in 4 s with an acceleration of 2 m/s^2?"),
+    ).toBe(16);
+  });
+});
+
 describe("solver scoring", () => {
   const item = (expect: "abstain" | { value: number; unit: string; rel_tol: number }) =>
     ({ id: "x", track: "CBSE", stem: "s", expect }) as const;

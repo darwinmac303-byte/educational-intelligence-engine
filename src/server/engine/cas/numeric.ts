@@ -48,32 +48,80 @@ export function polyDegree(f: Node, x: string): number | undefined {
   }
 }
 
-/** Coefficients c[0..n] of a polynomial of degree ≤ n, from exact sample points. */
-export function polyCoefficients(f: Node, x: string, n: number): number[] | undefined {
-  const g = at(f, x);
-  const xs = Array.from({ length: n + 1 }, (_, i) => i - Math.floor(n / 2));
-  const ys = xs.map(g);
-  if (ys.some((y) => !Number.isFinite(y))) return undefined;
-  // Solve the Vandermonde system by Gaussian elimination with partial pivoting.
-  const A = xs.map((xi, i) => [...Array.from({ length: n + 1 }, (_, j) => xi ** j), ys[i]!]);
-  for (let c = 0; c <= n; c++) {
-    let piv = c;
-    for (let r = c + 1; r <= n; r++) if (Math.abs(A[r]![c]!) > Math.abs(A[piv]![c]!)) piv = r;
-    [A[c], A[piv]] = [A[piv]!, A[c]!];
-    for (let r = 0; r <= n; r++) {
-      if (r === c) continue;
-      const k = A[r]![c]! / A[c]![c]!;
-      for (let j = c; j <= n + 1; j++) A[r]![j]! -= k * A[c]![j]!;
+/**
+ * Exact coefficients (low → high) of f as a polynomial in x, by expanding the
+ * expression tree; undefined if f is not a polynomial in x with numeric
+ * coefficients. No fitting and no rounding to integers, so SI-scale
+ * coefficients such as 1.6e-19 survive.
+ */
+export function polyExpand(f: Node, x: string): number[] | undefined {
+  const add = (a: number[], b: number[], sign = 1) =>
+    Array.from(
+      { length: Math.max(a.length, b.length) },
+      (_, i) => (a[i] ?? 0) + sign * (b[i] ?? 0),
+    );
+  const mul = (a: number[], b: number[]) => {
+    const out = new Array<number>(a.length + b.length - 1).fill(0);
+    a.forEach((p, i) => b.forEach((q, j) => (out[i + j]! += p * q)));
+    return out;
+  };
+  const rec = (n: Node): number[] | undefined => {
+    switch (n.kind) {
+      case "num":
+        return [n.value];
+      case "var":
+        return n.name === x ? [0, 1] : undefined;
+      case "neg": {
+        const a = rec(n.arg);
+        return a?.map((c) => -c);
+      }
+      case "call": {
+        if (freeVariables(n).size) return undefined;
+        const v = at(n, x)(0);
+        return Number.isFinite(v) ? [v] : undefined;
+      }
+      case "bin": {
+        const a = rec(n.left);
+        const b = rec(n.right);
+        if (!a || !b) return undefined;
+        switch (n.op) {
+          case "+":
+            return add(a, b);
+          case "-":
+            return add(a, b, -1);
+          case "*":
+            return mul(a, b);
+          case "/":
+            return b.length === 1 && b[0] !== 0 ? a.map((c) => c / b[0]!) : undefined;
+          case "^": {
+            if (b.length !== 1) return undefined;
+            const e = b[0]!;
+            if (a.length === 1) {
+              const v = a[0]! ** e;
+              return Number.isFinite(v) ? [v] : undefined;
+            }
+            if (!Number.isInteger(e) || e < 0 || e > 12) return undefined;
+            let out = [1];
+            for (let i = 0; i < e; i++) out = mul(out, a);
+            return out;
+          }
+        }
+      }
     }
-  }
-  const coef = A.map((row, i) => row[n + 1]! / row[i]!);
-  // Check at points not used for the fit.
-  for (const t of [0.37, -1.71, 2.9]) {
-    const want = g(t);
-    const got = coef.reduce((s, c, j) => s + c * t ** j, 0);
-    if (!(Math.abs(want - got) <= 1e-7 * Math.max(1, Math.abs(want)))) return undefined;
-  }
-  return coef.map((c) => (Math.abs(c - Math.round(c)) < 1e-9 ? Math.round(c) : c));
+  };
+  const c = rec(f);
+  if (!c) return undefined;
+  // Drop leading terms that are cancellation noise relative to the whole polynomial.
+  const big = Math.max(...c.map(Math.abs));
+  while (c.length > 1 && Math.abs(c[c.length - 1]!) <= 1e-14 * big) c.pop();
+  return c;
+}
+
+/** Coefficients c[0..n] of a polynomial of degree ≤ n (exact expansion), padded to n + 1. */
+export function polyCoefficients(f: Node, x: string, n: number): number[] | undefined {
+  const c = polyExpand(f, x);
+  if (!c || c.length - 1 > n) return undefined;
+  return [...c, ...new Array<number>(n + 1 - c.length).fill(0)];
 }
 
 /** All complex roots of a polynomial (Durand–Kerner); coefficients low → high. */
@@ -81,8 +129,10 @@ function allRoots(c: number[]): [number, number][] {
   const n = c.length - 1;
   const lead = c[n]!;
   const a = c.map((x) => x / lead);
+  // Start on a circle of the Cauchy-bound radius so tiny or huge roots are reached.
+  const R = 1 + Math.max(...a.slice(0, n).map(Math.abs));
   let z: [number, number][] = Array.from({ length: n }, (_, k) => {
-    const r = 0.4 + 0.9 * k;
+    const r = R * (0.4 + (0.6 * k) / n);
     const th = (2 * Math.PI * k) / n + 0.4;
     return [r * Math.cos(th), r * Math.sin(th)];
   });
@@ -95,7 +145,7 @@ function allRoots(c: number[]): [number, number][] {
     for (let j = n - 1; j >= 0; j--) s = [mul(s, w)[0] + a[j]!, mul(s, w)[1]];
     return s;
   };
-  for (let it = 0; it < 500; it++) {
+  for (let it = 0; it < 2000; it++) {
     let moved = 0;
     z = z.map((zi, i) => {
       let den: [number, number] = [1, 0];
@@ -108,50 +158,90 @@ function allRoots(c: number[]): [number, number][] {
         (p[0] * den[0] + p[1] * den[1]) / d2,
         (p[1] * den[0] - p[0] * den[1]) / d2,
       ];
-      moved = Math.max(moved, Math.hypot(q[0], q[1]));
+      moved = Math.max(moved, Math.hypot(q[0], q[1]) / Math.max(Math.hypot(zi[0], zi[1]), 1e-300));
       return [zi[0] - q[0], zi[1] - q[1]];
     });
-    if (moved < 1e-14) break;
+    if (moved < 1e-15) break;
   }
   return z;
 }
 
-export function polyRealRoots(c: number[]): number[] {
+const derivative = (c: readonly number[]) => c.slice(1).map((k, j) => k * (j + 1));
+const horner = (c: readonly number[], t: number) => c.reduceRight((s, k) => s * t + k, 0);
+/** Size of the terms of p at t, for a relative residual test. */
+const termScale = (c: readonly number[], t: number) =>
+  c.reduce((s, k, j) => s + Math.abs(k) * Math.abs(t) ** j, 0);
+
+const snapInt = (r: number) =>
+  Math.round(r) !== 0 && Math.abs(r - Math.round(r)) <= 1e-12 * Math.abs(r) ? Math.round(r) : r;
+
+/**
+ * Real roots of a polynomial, each listed once, and whether the list is
+ * certainly complete (every root accounted for as real or clearly complex).
+ */
+export function polyRealRootsChecked(c: number[]): { roots: number[]; complete: boolean } {
   let deg = c.length - 1;
   while (deg > 0 && c[deg] === 0) deg--;
+  // Exact zero roots first (x^4 + x^2 = x^2 (x^2 + 1)): the iteration handles them badly.
+  let zeros = 0;
+  while (zeros < deg && c[zeros] === 0) zeros++;
+  if (zeros > 0) {
+    const rest = polyRealRootsChecked(c.slice(zeros, deg + 1));
+    const roots = rest.roots.includes(0) ? rest.roots : [...rest.roots, 0];
+    return { roots: roots.sort((u, w) => u - w), complete: rest.complete };
+  }
   const co = c.slice(0, deg + 1);
-  if (deg === 0) return [];
-  if (deg === 1) return [-co[0]! / co[1]!];
+  if (deg === 0) return { roots: [], complete: true };
+  if (deg === 1) return { roots: [-co[0]! / co[1]!], complete: true };
   if (deg === 2) {
     const [cc, b, a] = co as [number, number, number];
     const disc = b * b - 4 * a * cc;
-    if (disc < -1e-12 * Math.max(1, b * b)) return [];
-    if (Math.abs(disc) <= 1e-12 * Math.max(1, b * b)) return [-b / (2 * a)];
+    const tol = 1e-12 * Math.max(b * b, Math.abs(4 * a * cc));
+    if (disc < -tol) return { roots: [], complete: true };
+    if (Math.abs(disc) <= tol) return { roots: [-b / (2 * a)], complete: true };
     const s = Math.sqrt(disc);
-    // Numerically stable form.
     const q = -0.5 * (b + Math.sign(b || 1) * s);
-    return [q / a, cc / q].sort((u, w) => u - w);
+    return { roots: [q / a, cc / q].sort((u, w) => u - w), complete: true };
   }
-  const p = (t: number) => co.reduce((s, k, j) => s + k * t ** j, 0);
-  const dp = (t: number) => co.reduce((s, k, j) => (j ? s + j * k * t ** (j - 1) : s), 0);
-  const scale = Math.max(1, ...co.map(Math.abs));
+  const z = allRoots(co);
+  let complete = true;
+  const cands: number[] = [];
+  for (const [re, im] of z) {
+    const mod = Math.hypot(re, im);
+    if (Math.abs(im) <= 1e-4 * mod) cands.push(re);
+    else if (Math.abs(im) <= 1e-2 * mod) complete = false; // neither clearly real nor clearly complex
+  }
+  // Cluster nearby candidates: a cluster of m is a root of multiplicity m, polished
+  // by Newton on the (m−1)th derivative, where it is a simple root.
+  cands.sort((u, w) => u - w);
+  const clusters: number[][] = [];
+  for (const r of cands) {
+    const last = clusters[clusters.length - 1];
+    if (last && Math.abs(r - last[last.length - 1]!) <= 1e-3 * Math.max(Math.abs(r), 1e-300))
+      last.push(r);
+    else clusters.push([r]);
+  }
   const roots: number[] = [];
-  for (const [re, im] of allRoots(co)) {
-    if (Math.abs(im) > 1e-6 * Math.max(1, Math.abs(re))) continue;
-    let r = re;
-    for (let k = 0; k < 50; k++) {
-      const dv = dp(r);
+  for (const cl of clusters) {
+    let d: readonly number[] = co;
+    for (let k = 1; k < cl.length; k++) d = derivative(d);
+    const dd = derivative(d);
+    let r = cl.reduce((s, t) => s + t, 0) / cl.length;
+    for (let k = 0; k < 60; k++) {
+      const dv = horner(dd, r);
       if (dv === 0) break;
-      const step = p(r) / dv;
+      const step = horner(d, r) / dv;
       r -= step;
-      if (Math.abs(step) < 1e-15 * Math.max(1, Math.abs(r))) break;
+      if (Math.abs(step) <= 1e-16 * Math.abs(r)) break;
     }
-    if (Math.abs(p(r)) > 1e-8 * scale) continue;
-    if (!roots.some((s) => Math.abs(s - r) < 1e-7 * Math.max(1, Math.abs(r)))) roots.push(r);
+    if (Math.abs(horner(co, r)) <= 1e-8 * termScale(co, r)) roots.push(snapInt(r));
+    else complete = false;
   }
-  return roots
-    .map((r) => (Math.abs(r - Math.round(r)) < 1e-9 ? Math.round(r) : r))
-    .sort((u, w) => u - w);
+  return { roots: roots.sort((u, w) => u - w), complete };
+}
+
+export function polyRealRoots(c: number[]): number[] {
+  return polyRealRootsChecked(c).roots;
 }
 
 // ------------------------------------------------------------ general roots
@@ -249,7 +339,47 @@ export function quadrature(
   const fb = F(b);
   const fm = F((a + b) / 2);
   const res = rec(a, b, fa, fm, fb, simpson(a, b, fa, fm, fb), tol, 40);
-  return bad || !Number.isFinite(res) ? undefined : res;
+  if (bad || !Number.isFinite(res)) return undefined;
+  // Independent cross-checks, because adaptive Simpson can be fooled by its own
+  // sample points (sin(100x)^2 sampled only at zeros) or step over a pole:
+  //  - a sign change of 1/f in [a, b] is a pole;
+  //  - Gauss–Legendre on 200 and 400 panels (nodes never aligned with Simpson's)
+  //    must converge, and Simpson must agree with it within Gauss's own error.
+  if (scanRoots((t) => 1 / f(t), a, b, 2000).length) return undefined;
+  const g1 = gauss(f, a, b, 200);
+  const g2 = gauss(f, a, b, 400);
+  const mag = gauss((t) => Math.abs(f(t)), a, b, 400);
+  if (g1 === undefined || g2 === undefined || mag === undefined) return undefined;
+  const scale = Math.max(mag, 1e-300);
+  // Gauss converges slowly at endpoint singularities such as sqrt(4 − x²) at 2,
+  // so its own refinement difference sets the agreement tolerance.
+  const gaussErr = Math.abs(g1 - g2);
+  if (gaussErr > 1e-4 * scale) return undefined;
+  if (Math.abs(res - g2) > Math.max(1e-8 * scale, 10 * gaussErr)) return undefined;
+  return res;
+}
+
+const GL5: readonly (readonly [number, number])[] = [
+  [0, 128 / 225],
+  [Math.sqrt(5 - 2 * Math.sqrt(10 / 7)) / 3, (322 + 13 * Math.sqrt(70)) / 900],
+  [-Math.sqrt(5 - 2 * Math.sqrt(10 / 7)) / 3, (322 + 13 * Math.sqrt(70)) / 900],
+  [Math.sqrt(5 + 2 * Math.sqrt(10 / 7)) / 3, (322 - 13 * Math.sqrt(70)) / 900],
+  [-Math.sqrt(5 + 2 * Math.sqrt(10 / 7)) / 3, (322 - 13 * Math.sqrt(70)) / 900],
+];
+
+/** Composite 5-point Gauss–Legendre; undefined if any node value is not finite. */
+function gauss(f: (t: number) => number, a: number, b: number, panels: number): number | undefined {
+  const h = (b - a) / panels;
+  let sum = 0;
+  for (let i = 0; i < panels; i++) {
+    const mid = a + (i + 0.5) * h;
+    for (const [x, w] of GL5) {
+      const y = f(mid + (x * h) / 2);
+      if (!Number.isFinite(y)) return undefined;
+      sum += (w * y * h) / 2;
+    }
+  }
+  return sum;
 }
 
 // ------------------------------------------------------------ limits
@@ -270,7 +400,17 @@ function extrapolate(hs: number[], ys: number[]): number {
  * (no limit, or not smooth enough to tell).
  */
 function limitAtZero(g: (t: number) => number): number | undefined {
-  const hs = Array.from({ length: 7 }, (_, k) => 0.05 * 2 ** -k);
+  const a = limitAlong(g, 0.05, 2);
+  // A second sequence with an irrational ratio: dyadic points alone can alias
+  // (sin(pi x) as x → ∞ is 0 at every x = 20·2^k).
+  const b = limitAlong(g, 0.0437, Math.E);
+  if (a === undefined || b === undefined) return undefined;
+  if (Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(a))) return undefined;
+  return a;
+}
+
+function limitAlong(g: (t: number) => number, h0: number, ratio: number): number | undefined {
+  const hs = Array.from({ length: 7 }, (_, k) => h0 * ratio ** -k);
   const ys = hs.map(g);
   if (ys.some((y) => !Number.isFinite(y))) return undefined;
   const a = extrapolate(hs.slice(1), ys.slice(1));

@@ -7,12 +7,15 @@ commands at its top). Problems: `problems.mjs`.
 
 ## What was compared
 
-1. **eie-in-house** — `src/server/engine/cas/` (`eie-cas/1`): rule-based
-   derivatives, a small antiderivative table, adaptive Simpson quadrature,
-   polynomial roots (degree ≤ 6) and interval scans, numeric limits by
-   extrapolation, numeric equivalence with a domain-mismatch check. Every
-   derivative and antiderivative is self-checked numerically before it is
-   returned; a failed check is an abstention.
+1. **eie-in-house** — `src/server/engine/cas/` (`eie-cas/2`): rule-based
+   derivatives, a small antiderivative table, adaptive Simpson quadrature
+   cross-checked by Gauss–Legendre and a pole scan, exact polynomial
+   expansion with roots to degree 6 (repeated roots resolved) and interval
+   scans, numeric limits along two unrelated sequences, numeric equivalence
+   with a domain-mismatch check. Derivatives and antiderivatives are
+   self-checked; integrals, limits and roots are cross-checked numerically.
+   These checks are numerical, not proofs: the engine can still be wrong on
+   inputs outside this set, and EIE-04 must re-check every value it uses.
 2. **nerdamer-prime 1.5.0** (MIT), used directly.
 3. **nerdamer-prime + EIE checks** — the option ADR-029 asks about:
    nerdamer-prime proposes, and the answer is kept only if EIE's own
@@ -42,11 +45,16 @@ commands at its top). Problems: `problems.mjs`.
 
 ## Results
 
+Final run after the independent code review (`eie-cas/2`; the review found
+aliasing in quadrature and limits, lost repeated roots and SI-scale
+coefficients rounded to zero on inputs outside this set; all fixed with
+regression tests). The counts on this set are the same as for `eie-cas/1`.
+
 | | Correct | Wrong | Wrongly equal | Abstained | Time (all 215) |
 |---|---|---|---|---|---|
-| eie-in-house | **188 / 215** | **0** | **0** | 27 | 90 ms |
-| nerdamer-prime 1.5.0 | 195 / 215 | 6 | 1 | 14 | 2034 ms |
-| nerdamer-prime + EIE checks | 190 / 215 | **0** | **0** | 25 | 1770 ms |
+| eie-in-house | **188 / 215** | **0** | **0** | 27 | 176 ms |
+| nerdamer-prime 1.5.0 | 195 / 215 | 6 | 1 | 14 | 1881 ms |
+| nerdamer-prime + EIE checks | 190 / 215 | **0** | **0** | 25 | 1842 ms |
 | In-house first, then gated nerdamer-prime | 210 / 215 | 0 | 0 | 5 | — |
 
 Per category (correct / total):
@@ -73,7 +81,7 @@ These cost coverage, never correctness.
 
 ## Reading
 
-- The in-house engine gave **no wrong answer** and is about 20× faster;
+- On this set the in-house engine gave **no wrong answer** and is about 10× faster;
   its gap is indefinite integration (25 of 40 abstained: integration by
   parts, substitution, partial fractions).
 - nerdamer-prime covers most of that gap but is **not safe on its own**:
@@ -89,8 +97,10 @@ These cost coverage, never correctness.
 - The problems and expected answers were written by Claude and checked
   numerically by script; **no human has reviewed them**. This is an
   engineering indicator, not human-reviewed evidence.
-- Not blind: the in-house engine was developed alongside this set, and one
-  in-house bug found by it was fixed before the final run (free parameters
+- Not blind: the in-house engine was developed alongside this set, and the
+  independent review found wrong in-house results on inputs outside it
+  (fixed, see above), so "0 wrong" describes this set, not the engine. One
+  in-house bug found by the set itself was also fixed before the final run (free parameters
   such as `u0`, `a0` were not given values in the derivative self-check).
   The harness was also corrected for fairness after the first run:
   nerdamer-prime's roots are filtered to the stated interval (it has no

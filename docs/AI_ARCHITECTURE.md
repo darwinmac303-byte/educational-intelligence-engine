@@ -378,19 +378,24 @@ mathematical objects (a hypothesis: the blind items are not inspected). The curr
 ### 5.3 Symbolic interface and EIE-03 solver core (P1-M3, implemented)
 
 `src/server/engine/cas/` defines the `SymbolicEngine` interface (ADR-029)
-and the in-house engine `eie-cas/1`: rule-based derivatives, table
+and the in-house engine `eie-cas/2`: rule-based derivatives, table
 antiderivatives, quadrature, polynomial and interval roots, numeric limits
-and numeric equivalence. Each result is self-checked numerically or
-returned as an abstention. On 215 problems it gave 188 correct answers and
-none wrong (`docs/research/cas-comparison-p1m3/`); nerdamer-prime is not
-adopted unless the owner decides ADR-029.
+and numeric equivalence. Derivatives and antiderivatives are self-checked;
+integrals, limits and polynomial roots are cross-checked numerically (two
+quadrature rules and a pole scan, two limit sequences, back-substitution);
+otherwise the engine abstains. These are numerical checks, not proofs. On
+the 215-problem comparison set it gave 188 correct answers and none wrong
+(`docs/research/cas-comparison-p1m3/`); nerdamer-prime is not adopted
+unless the owner decides ADR-029.
 
-`src/server/engine/solver/solver.ts` (`eie-03/1`) plans over the Knowledge
+`src/server/engine/solver/solver.ts` (`eie-03/2`) plans over the Knowledge
 Layer formula library: it binds the quantities EIE-01 read to formula
 variables, forward-chains (direct evaluation, or a formula solved for
 another variable when exactly one root lies in its domain), answers only
 when every reading of ambiguous quantities agrees, and returns a
-SolutionGraph. A formula node solved for one of its inputs carries an
+SolutionGraph. It abstains when a given value lies outside a formula's
+domain, when g would have to be assumed off Earth, when a square-root
+value's sign matters, and when "distance" could differ from displacement. A formula node solved for one of its inputs carries an
 `equation` instead of an `expr`. Nothing is shown as correct before
 EIE-04 gives a verdict. Held-out set: 23 of 32 answerable correct, 0 wrong,
 1 answer where the key expects an abstention (agent-written key, not

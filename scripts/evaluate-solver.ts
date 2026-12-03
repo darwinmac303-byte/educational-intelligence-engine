@@ -45,8 +45,9 @@ const blind =
   (typeof doc === "object" && doc !== null && (doc as { blind?: unknown }).blind === true);
 const parsed = solverSetSchema.safeParse(doc);
 if (!parsed.success) {
+  // Zod issues can quote received values; a file that mentions "blind" at all gets a count only.
   console.error(
-    blind
+    blind || /blind/i.test(raw)
       ? `set does not validate: ${parsed.error.issues.length} issue(s)`
       : JSON.stringify(parsed.error.issues, null, 2),
   );

@@ -174,7 +174,7 @@
      "abstain: no limit found numerically (it may not exist or be infinite)"
     ]
    ],
-   "ms": 90
+   "ms": 176
   },
   "nerdamer-prime@1.5.0": {
    "deriv": [
@@ -306,7 +306,7 @@
      "got null, expected true"
     ]
    ],
-   "ms": 2034
+   "ms": 1881
   },
   "nerdamer-prime + EIE checks": {
    "deriv": [
@@ -463,7 +463,7 @@
      "got null, expected true"
     ]
    ],
-   "ms": 1770
+   "ms": 1842
   }
  }
 }

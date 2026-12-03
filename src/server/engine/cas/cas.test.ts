@@ -105,6 +105,35 @@ describe("in-house symbolic engine (ADR-029)", () => {
   });
 });
 
+describe("CAS regressions from the independent review", () => {
+  it("does not return aliased definite integrals or step over poles", () => {
+    expect(E.definiteIntegral("sin(100*x)^2", "x", 0, Math.PI).ok).toBe(false);
+    expect(E.definiteIntegral("1/(x-0.3)", "x", 0, 1).ok).toBe(false);
+    expect(E.definiteIntegral("1/(x-0.3)^2", "x", 0, 1).ok).toBe(false);
+  });
+
+  it("does not return limits that do not exist", () => {
+    expect(E.limit("sin(pi*x)", "x", "inf").ok).toBe(false);
+    expect(E.limit("cos(2*pi*x)", "x", "inf").ok).toBe(false);
+    expect(E.limit("sin(pi/x)", "x", 0).ok).toBe(false);
+  });
+
+  it("finds repeated roots and keeps tiny ones", () => {
+    expect(E.solve("(x-1)^3", "x")).toMatchObject({
+      ok: true,
+      value: { roots: [1], complete: true },
+    });
+    expect(E.solve("(x-1)^2*(x-2)", "x")).toMatchObject({ value: { roots: [1, 2] } });
+    expect(E.solve("x - 5e-10", "x")).toMatchObject({ value: { roots: [5e-10] } });
+  });
+
+  it("refuses other free variables and honours the interval for polynomials", () => {
+    expect(E.solve("x^2 - a", "x").ok).toBe(false);
+    expect(E.limit("a/x", "x", "inf").ok).toBe(false);
+    expect(E.solve("x^2-2", "x", [0, 1])).toMatchObject({ value: { roots: [] } });
+  });
+});
+
 describe("CAS numeric helpers", () => {
   it("recovers polynomial coefficients and refuses non-polynomials", () => {
     expect(polyCoefficients(parse("(x-1)*(x+2)"), "x", 2)).toEqual([-2, 1, 1]);

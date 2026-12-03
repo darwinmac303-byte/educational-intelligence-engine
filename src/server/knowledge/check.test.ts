@@ -158,7 +158,11 @@ describe("review and provenance rules", () => {
       expr: "u^2*sin(theta)/g",
     });
     expect(errs(edited)).toContainEqual(expect.stringContaining("another version or content"));
-    const bumped = withFormula({ status: "approved", reviews: twoAccepts(), version: 2 });
+    const bumped = withFormula({
+      status: "approved",
+      reviews: twoAccepts(),
+      version: range.version + 1,
+    });
     expect(errs(bumped)).toContainEqual(expect.stringContaining("another version or content"));
   });
 

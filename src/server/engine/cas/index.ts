@@ -2,10 +2,18 @@
  * EIE symbolic interface (ADR-029) and its in-house implementation.
  *
  * Every operation returns a typed result or an abstention with a reason;
- * nothing throws for unsupported input. Results are self-checked
- * numerically before they are returned (derivatives against finite
- * differences, antiderivatives by differentiating them back), so a rule bug
- * becomes an abstention, not a wrong answer. EIE-04 re-checks independently.
+ * nothing throws for unsupported input. What is checked before a result is
+ * returned:
+ *   - derivatives against central differences; antiderivatives by
+ *     differentiating them back (a rule bug becomes an abstention);
+ *   - definite integrals: adaptive Simpson must agree with Gauss–Legendre at
+ *     two resolutions, and 1/f must have no sign change (a pole) on [a, b];
+ *   - limits: extrapolation along two unrelated sequences must agree;
+ *   - polynomial roots: each root is back-substituted; `complete` is false
+ *     unless every root was accounted for.
+ * These are numerical checks, not proofs: a result can still be wrong
+ * (e.g. a limit of a function that oscillates on both sequences alike), and
+ * EIE-04 must re-check every value used in an answer.
  */
 import { evaluateNode } from "../expr/evaluate.ts";
 import { ExprError, freeVariables, parse, type Node } from "../expr/parser.ts";
@@ -17,7 +25,7 @@ import {
   numericLimit,
   polyCoefficients,
   polyDegree,
-  polyRealRoots,
+  polyRealRootsChecked,
   quadrature,
   scanRoots,
 } from "./numeric.ts";
@@ -40,7 +48,12 @@ export interface SymbolicEngine {
   differentiate(expr: string, x: string): CasResult<string>;
   antiderivative(expr: string, x: string): CasResult<string>;
   definiteIntegral(expr: string, x: string, a: number, b: number): CasResult<number>;
-  /** Real roots of expr = 0. */
+  /**
+   * Real roots of expr = 0 (expr may contain no other variable). Polynomials
+   * of degree ≤ 6 are solved over all reals, then limited to `interval` if
+   * given; anything else is scanned on `interval` (default [-100, 100]) with
+   * `complete: false`.
+   */
   solve(expr: string, x: string, interval?: Domain): CasResult<Roots>;
   limit(
     expr: string,
@@ -77,6 +90,11 @@ function defined(n: Node, scope: Record<string, number>): boolean {
   }
 }
 
+function otherVariables(f: Node, x: string): string | undefined {
+  const others = [...freeVariables(f)].filter((n) => n !== x);
+  return others.length ? `free variables other than ${x}: ${others.join(", ")}` : undefined;
+}
+
 const SAMPLE = [0.37, 0.81, 1.23, 1.71, 2.29, -0.63, -1.37];
 
 /** Checks f' against a central difference at the sample points where both are defined. */
@@ -105,7 +123,7 @@ function derivativeAgrees(f: Node, df: Node, x: string): boolean {
 }
 
 export const inHouseEngine: SymbolicEngine = {
-  name: "eie-cas/1",
+  name: "eie-cas/2",
 
   differentiate(expr, x) {
     const f = parsed(expr);
@@ -143,36 +161,51 @@ export const inHouseEngine: SymbolicEngine = {
     if (typeof f === "string") return fail(f);
     if (!Number.isFinite(a) || !Number.isFinite(b))
       return fail("improper integrals are not supported");
+    const stray = otherVariables(f, x);
+    if (stray) return fail(stray);
     const val = quadrature(at(f, x), a, b);
-    if (val === undefined) return fail("integrand is not finite on the interval");
-    return { ok: true, value: Math.abs(val) < 1e-13 ? 0 : val, method: "adaptive Simpson" };
+    if (val === undefined)
+      return fail("integrand is not finite on the interval, or the quadrature checks disagree");
+    return { ok: true, value: val, method: "adaptive Simpson, cross-checked by Gauss–Legendre" };
   },
 
-  solve(expr, x, interval = [-100, 100]) {
+  solve(expr, x, interval) {
     const f = parsed(expr);
     if (typeof f === "string") return fail(f);
+    const stray = otherVariables(f, x);
+    if (stray) return fail(stray);
     const deg = polyDegree(f, x);
     if (deg !== undefined && deg >= 1 && deg <= 6) {
       const c = polyCoefficients(f, x, deg);
-      if (c)
+      if (c) {
+        const r = polyRealRootsChecked(c);
+        if (!r.complete) return fail("could not resolve every root of the polynomial");
+        // With an interval, `complete` means every real root inside it is listed.
+        const roots = interval
+          ? r.roots.filter((t) => t >= interval[0] && t <= interval[1])
+          : r.roots;
         return {
           ok: true,
-          value: { roots: polyRealRoots(c), complete: true },
+          value: { roots, complete: r.complete },
           method: `polynomial degree ${deg}`,
         };
+      }
     }
+    const [lo, hi] = interval ?? [-100, 100];
     const g = at(f, x);
-    const roots = scanRoots(g, interval[0], interval[1]);
+    const roots = scanRoots(g, lo, hi);
     return {
       ok: true,
       value: { roots, complete: false },
-      method: `sign-change scan on [${interval[0]}, ${interval[1]}]`,
+      method: `sign-change scan on [${lo}, ${hi}]`,
     };
   },
 
   limit(expr, x, point, side = "both") {
     const f = parsed(expr);
     if (typeof f === "string") return fail(f);
+    const stray = otherVariables(f, x);
+    if (stray) return fail(stray);
     const val = numericLimit(at(f, x), point, side);
     if (val === undefined)
       return fail("no limit found numerically (it may not exist or be infinite)");
