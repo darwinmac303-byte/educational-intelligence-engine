@@ -338,6 +338,52 @@ describe("EIE-03 regressions from the re-review", () => {
     }
   });
 
+  it("never reads a bare 'acceleration' of a moving body as along the motion", () => {
+    for (const [stem, wrong] of [
+      [
+        "A car moving at 20 m/s has an acceleration of 2 m/s^2 opposing its motion. Find its velocity after 5 s.",
+        30,
+      ],
+      [
+        "A car moving at 20 m/s experiences a resistive acceleration of 2 m/s^2. Find its velocity after 5 s.",
+        30,
+      ],
+      [
+        "A block sliding at 6 m/s on a rough floor has an acceleration of 2 m/s^2 due to friction. Find its velocity after 2 s.",
+        10,
+      ],
+      [
+        "A puck sliding at 6 m/s experiences friction, an acceleration of magnitude 2 m/s^2. Find its velocity after 2 s.",
+        10,
+      ],
+      [
+        "An electron moving at 2e6 m/s enters an opposing electric field that gives it an acceleration of 1e12 m/s^2. Find its velocity after 1e-6 s.",
+        3e6,
+      ],
+      [
+        "A car moving at 20 m/s reverses its motion with an acceleration of 2 m/s^2. Find its velocity after 15 s.",
+        50,
+      ],
+      [
+        "A ball is hurled skyward at 20 m/s with an acceleration of 10 m/s^2 due to gravity. Find its velocity after 3 s.",
+        50,
+      ],
+      [
+        "A rocket rises at 20 m/s when its engine cuts off; it then has an acceleration of 10 m/s^2 due to gravity. Find its velocity after 3 s.",
+        50,
+      ],
+      ["A ball rises with 20 m/s; acceleration 10 m/s^2. Find its velocity after 3 s.", 50],
+      [
+        "A ball is shot skyward at 20 m/s. Given an acceleration of 9.8 m/s^2, find its velocity after 3 s.",
+        49.4,
+      ],
+      ["A cart moving at 3 m/s has an acceleration of 1 m/s^2. Find its velocity after 2 s.", 5],
+    ] as const) {
+      const v = value(stem);
+      expect(typeof v === "number" && Math.abs(v - wrong) < 1e-6, stem).toBe(false);
+    }
+  });
+
   it("applies a formula's domain only to that formula", () => {
     // Launch speed u ≥ 0 in the projectile formulas must not forbid a negative initial velocity.
     expect(

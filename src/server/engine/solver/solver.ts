@@ -291,6 +291,7 @@ type Slot = { readonly options: readonly Var[]; readonly si: number; readonly te
 
 const isAngleUnit = (u: string) => u === "deg" || u === "rad";
 const ACCELERATION: Dimension = [1, 0, -2, 0, 0, 0, 0];
+const VELOCITY: Dimension = [1, 0, -1, 0, 0, 0, 0];
 const MOTION_WORD = /\b(?:(decelerat\w*|retard\w*|slow\w*\s+down|brak\w*)|accelerat\w*)\b/gi;
 /**
  * True when the motion word nearest before the number is a deceleration word
@@ -300,15 +301,16 @@ const MOTION_WORD = /\b(?:(decelerat\w*|retard\w*|slow\w*\s+down|brak\w*)|accele
 const SIGN_CUE =
   /\b(?:decelerat\w*|retard\w*|slow\w*|brak\w*|reduc\w*|decreas\w*|dimin\w*|declin\w*|los(?:e|es|ing|t)|fall\w*|drop\w*|negative|opposite|against|stop\w*|rest)\b/i;
 /**
- * Words that state the body speeds up, or a bare "acceleration" with no
- * direction or slowing cue: the textbook convention (a along the motion). The
- * direction and slowing cues are checked separately and always win.
+ * Verbs that state the body speeds up. A bare noun "acceleration" is not
+ * enough: gravity on a rising body, friction, resistance and opposing fields
+ * all give an acceleration against the motion in words no list can cover. The
+ * slowing and direction cues are checked separately and always win.
  */
 const SPEEDS_UP =
-  /\b(?:acceleration|accelerates|accelerating|accelerated|speeds?\s+up|speeding\s+up|(?:gains?|gaining|picks?\s+up|picking\s+up)\s+speed)\b/i;
+  /\b(?:accelerates|accelerating|accelerated|speeds?\s+up|speeding\s+up|(?:gains?|gaining|picks?\s+up|picking\s+up)\s+speed)\b/i;
 /** Direction words: an acceleration with a direction may oppose the motion; never guess its sign. */
 const DIRECTION_CUE =
-  /\b(?:up\w*|down\w*|vertical\w*|backward\w*|forwards?|towards?|north\w*|south\w*|east\w*|west\w*|ground|thrown|projected|tossed|fired|launched|throw\w*|direct\w*)\b/i;
+  /\b(?:up\w*|down\w*|vertical\w*|backward\w*|forwards?|towards?|north\w*|south\w*|east\w*|west\w*|ground|thrown|projected|tossed|fired|launched|throw\w*|direct\w*|oppos\w*|resist\w*|friction\w*|rough|revers\w*|gravit\w*|ris(?:e|es|ing)|rose|sky\w*|height|hurl\w*|shot|kick\w*|field)\b/i;
 
 function lastMotionWordDecelerates(before: string): boolean {
   let last: RegExpExecArray | undefined;
@@ -339,6 +341,11 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
     "sci:v",
     "stated in words: comes to rest, so v = 0",
   );
+  // The sign of a given acceleration matters only for a body already moving. A
+  // negative given value means the question uses signed components throughout.
+  const givenSI = qs.map((q) => toSI(q.value, q.unit));
+  const moving = givenSI.some((g) => g && sameDimension(g.dim, VELOCITY) && g.si > 0);
+  const signed = givenSI.some((g) => g && g.si < 0);
   qs.forEach((q, i) => {
     const si = toSI(q.value, q.unit);
     if (!si) return;
@@ -387,10 +394,10 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
       } else if (
         SIGN_CUE.test(stem.replace(/\bfrom\s+rest\b/gi, "")) ||
         DIRECTION_CUE.test(stem.replace(/\b(?:speeds?|speeding|picks?|picking)\s+up\b/gi, "")) ||
-        !SPEEDS_UP.test(stem)
+        (moving && !signed && !SPEEDS_UP.test(stem))
       ) {
-        // Safe default: a positive acceleration is used only when the stem says the
-        // body speeds up and nothing signals slowing ("a 2 m/s^2 deceleration",
+        // Safe default: for a moving body, a positive acceleration is used only when
+        // the stem says it speeds up (or uses signed values) and nothing signals slowing ("a 2 m/s^2 deceleration",
         // "is losing speed", "speed decreasing") or gives a direction ("10 m/s^2
         // downward", "towards the south"). Otherwise the sign is not tied to
         // the value reliably, so abstain rather than guess.

@@ -95,7 +95,7 @@ output must never reach a student without EIE-04's independent verdict
 (P1-M4) and, for release, human-reviewed evidence. Both held-out sets are
 now spent; the next solver change needs a new one.
 
-**4. Five further re-reviews.** The first confirmed every finding of step 2
+**4. Six further re-reviews.** The first confirmed every finding of step 2
 fixed and found a new wrong-answer class that the "moving at" fix had
 exposed: deceleration verbs ("decelerates at", "slows down at", "is
 retarded at") kept a positive acceleration (525 m for a car that stops
@@ -122,9 +122,14 @@ new slowing phrasing becomes an abstention rather than a wrong answer. A sixth r
 accelerations given with a direction ("10 m/s² downward" for a ball thrown
 up, "towards the south" for a car moving north) answered with +a; any
 direction or projection word (up, down, backward, towards, north, thrown,
-projected…) now also abstains. A bare "acceleration of 2 m/s²" with no
-direction or slowing cue is still read along the motion (textbook
-convention), and the tests (bare velocity, "brakes
+projected…) now also abstains. A seventh re-review showed that reading a bare "acceleration
+of 2 m/s²" along the motion is wrong whenever the physics opposes it
+(gravity on a rising ball, friction, an opposing field, reversal) in words
+no list covers. For a body that is already moving, `eie-03/4` now uses a
+positive acceleration only with a speeding-up verb ("accelerates", "speeds
+up", "gains speed") or when the question uses signed values, and adds
+opposing words (friction, resist, oppos, gravity, rises, skyward…) to the
+cues. This cost one dev answer (28 → 27 of 30, still 0 wrong), and the tests (bare velocity, "brakes
 fail", six deceleration phrasings) are in `solver.test.ts`. Each review
 round found a new class of wording the binding heuristics mishandle, so
 further classes almost certainly remain.
@@ -134,9 +139,9 @@ spent. Whether the 3 held-out v2 disagreements involved deceleration wording
 is not known (the set is not inspected); the next held-out set, with
 human-reviewed keys where possible, comes with P1-M4.
 
-**Development set** (tuned against, not evidence; `eie-03/2` at `d240437`):
+**Development set** (tuned against, not evidence): `eie-03/2` at `d240437`
 28 of 30 answerable correct, 0 wrong, 2 abstained, 10 of 10 correct
-abstentions. One dev key was corrected after the first run (d38: "for the
+abstentions; final `eie-03/4` 27 of 30 correct, 0 wrong, 3 abstained. One dev key was corrected after the first run (d38: "for the
 first time" makes t = 2 s determinate; it had been keyed as abstain);
 `eie-03/2` now abstains on it.
 
