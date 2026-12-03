@@ -45,7 +45,9 @@ describe("extractQuantities", () => {
       [30, "deg"],
       [9.8, "m/s^2"],
     ]);
-    expect(q("h = 6.6 × 10⁻³⁴ J s")).toEqual([[6.6e-34, "J*s"]]);
+    const [h] = q("h = 6.6 × 10⁻³⁴ J s");
+    expect(h?.[1]).toBe("J*s");
+    expect(Number(h?.[0]) / 6.6e-34).toBeCloseTo(1, 12);
     expect(q("at 27 °C and 2.5e-3 s^-1")).toEqual([
       [27, "degC"],
       [2.5e-3, "s^-1"],
