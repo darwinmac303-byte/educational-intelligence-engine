@@ -1,14 +1,21 @@
 ---
 name: question-classification
-description: Classifying questions by track, chapter, topic and difficulty - the engine's lexicon classifier, abstention, the heuristic vs calibrated difficulty scale, held-out evaluation discipline, and how to improve the classifier without overfitting. Use when classifying content, tuning lexicons or difficulty rules, or evaluating classification accuracy.
+description: Classifying questions by track, chapter, topic and difficulty - the engine's concept-card classifier (v3), abstention, the heuristic vs calibrated difficulty scale, held-out evaluation discipline, and how to improve the classifier without overfitting. Use when classifying content, editing concept cards or difficulty rules, or evaluating classification accuracy.
 ---
 
 # Chapter and difficulty classification
 
-Code: `src/server/engine/classify.ts` (index per track syllabus, `classify()`
-returns ranked topics, abstains when unsure), `lexicon.ts`, `difficulty.ts`.
-Evaluation: `scripts/evaluate-engine.ts` → `eval/engine/results/latest.json`,
-held-out set `eval/engine/classifier-heldout.yaml`. Latest results and known
+Code: `src/server/engine/question-classifier.ts` (`classifyQuestion(index,
+track, text)`: subject over all four subjects, then chapter from concept
+cards + BM25, then not-taught-in-track abstention, then confidence),
+`concepts/library.ts` (EIE-authored concepts: terms, notation),
+`concepts/cards.ts` (per track: chapter → concepts; absent = not taught),
+`concepts/features.ts` (term, notation and quantity/unit evidence),
+`classify.ts` (lexical BM25, no query expansion), `difficulty.ts`.
+Development loop: `node scripts/dev/classifier-dev-eval.ts [--errors]`
+(fixtures + M7 held-out only). Blind sets `eval/engine/classifier-v2.yaml`
+and `classifier-v3.yaml` are read only by `EIE_BLIND_EVAL=1 node
+scripts/evaluate-engine.ts`, once per frozen version. Latest results and known
 weaknesses: `docs/EVALUATION_REPORT.md`.
 
 ## Rules
@@ -27,18 +34,21 @@ weaknesses: `docs/EVALUATION_REPORT.md`.
 ## Held-out discipline (prevents fake accuracy)
 
 1. Dev fixtures are for tuning; the held-out set is only for measuring.
-2. Once you have looked at held-out failures to change the lexicon, that set is
-   **seen**: report it as such and create a new held-out set (written before
-   any tuning, by someone or something that did not see the lexicon change).
+2. Once you have looked at held-out failures to change cards or rules, that set
+   is **seen**: report it as such and create a new held-out set (written before
+   any tuning, by someone or something that did not see the change).
+   Never open a blind set file or the per-item errors of a blind run.
 3. Report top-1, top-3, abstention and confident-off-syllabus per track with n.
    Small n → give the count, not just a percentage.
 
 ## Improving the classifier
 
-1. Run the baseline: `node scripts/evaluate-engine.ts > reports/before.json`
+1. Run the baseline: `node scripts/dev/classifier-dev-eval.ts > reports/before.json`
    (needs the local stack for the syllabus).
-2. Change lexicon/rules; add unit tests in `engine.test.ts` for the cases fixed.
-3. `node scripts/evaluate-engine.ts > reports/after.json && node scripts/dev/eval-compare.mjs reports/before.json reports/after.json`.
+2. Change concept terms or cards as general subject knowledge (never a patch
+   for one item); add unit tests in `question-classifier.test.ts`.
+3. Re-run the dev eval and compare. When the version is frozen and
+   committed, run the blind evaluation once and report it as is.
 4. Any REGRESSED line must be explained or fixed. Update
    `eval/engine/results/latest.json` and `docs/EVALUATION_REPORT.md` in the PR.
 

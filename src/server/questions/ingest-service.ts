@@ -1,11 +1,11 @@
 import "server-only";
 import { err, ok, type Result } from "@/lib/result";
-import { classify } from "@/server/engine";
 import { log } from "@/server/log";
 import type { UserClient } from "@/server/supabase/types";
 import { prepareQuestion } from "./prepare";
 import { questionInputSchema } from "./schemas";
 import { loadTrackIndex } from "./syllabus-index";
+import { decideAutoPlacement } from "./placement";
 
 export type IngestOrigin = "owner_authored" | "licensed" | "official_exam";
 
@@ -62,26 +62,15 @@ export async function ingestQuestion(
     let score: number | null = null;
     let classifiedBy: "author" | "engine" = "author";
     if (topic === "auto") {
-      const c = classify(
+      const decision = decideAutoPlacement(
         index.value.index,
+        track,
         `${q.input.stem} ${Object.values(q.input.options ?? {}).join(" ")}`,
       );
-      const best = c.candidates[0];
-      if (c.status !== "classified" || !best?.topicCode) {
-        return err(
-          "invalid_input",
-          `Could not place the question in the ${track} syllabus with confidence; name the topic.`,
-          {
-            [`tracks.${track}`]:
-              c.candidates
-                .map((x) => x.topicCode)
-                .filter(Boolean)
-                .join(", ") || "no candidates",
-          },
-        );
-      }
-      topicCode = best.topicCode;
-      score = best.score;
+      if (decision.kind === "refuse")
+        return err("invalid_input", decision.message, decision.fields);
+      topicCode = decision.topicCode;
+      score = decision.score;
       classifiedBy = "engine";
     }
     const topicId = index.value.topicIds.get(topicCode);

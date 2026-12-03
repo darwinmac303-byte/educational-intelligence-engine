@@ -12,7 +12,7 @@ the owner has approved a principle or a product requirement that an ADR
 implements, the ADR says so, but the ADR itself stays Proposed until
 accepted by number.
 
-**Acceptance register (updated 2026-12-01).** On 2026-11-29 the owner
+**Acceptance register (updated 2026-12-03).** On 2026-11-29 the owner
 explicitly accepted six ADRs, each by its individual number. On 2026-12-01
 the owner accepted ADR-008 for `eval/` only (see ADR-008 for the exact
 scope). Each accepted
@@ -41,6 +41,10 @@ explicit go-ahead.
 | ADR-024 | Proposed | 2026-12-02 | Weakness detection rules (M6); not accepted |
 | ADR-025 | Proposed | 2026-12-02 | Claude Code engineering environment; not accepted |
 | ADR-026 | Proposed | 2026-12-02 | Knowledge infrastructure (content tiers, per-use licences); not accepted |
+| ADR-027 | Proposed | 2026-12-03 | Classifier v3: concept cards, quantity features, subject stage, not-taught abstention; not accepted |
+| ADR-028 | **Deferred** by the owner | 2026-12-03 | Free locally running embedding model for classification and retrieval; deferred 2026-12-03 until the non-embedding improvements are implemented and benchmarked; proposed again only with measured evidence of a meaningful gain; dependency NOT added |
+| ADR-029 | Proposed; **direction set by the owner 2026-12-03**, dependency NOT approved | 2026-12-03 | Build the in-house symbolic interface and implementations now; run the ≥200-problem comparison in P1-M3; nerdamer-prime is the preferred candidate, adopted only if that evaluation supports it and the verifier independently catches incorrect results; not installed until then |
+| ADR-030 | **Accepted** | 2026-12-03 | Owner, explicit acceptance by number (Phase 1 integrated architecture and build order P1-M1..P1-M8; docs/PHASE1_APPROVAL.md) |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -658,3 +662,196 @@ rights decisions. Python OCR/layout tools (e.g. image-to-LaTeX models)
 are not used: Python outside `eval/` is not approved and such models need
 compute. Business logic for content lives in `src/server/content/`;
 `workers/` is still not created.
+
+## ADR-027 — Classifier v3: concept cards, quantity features, subject stage, not-taught abstention
+**Status:** Proposed (2026-12-03). Implements the classifier improvement
+steps 1–5 the owner approved on 2026-12-03.
+**Context:** Diagnostics (EVALUATION_REPORT §7) showed the concept lexicon
+was overfitted, syllabus topic text is too thin to separate adjacent
+chapters, subject errors are about 45 % of errors, and topics or whole
+subjects a track does not teach were placed confidently.
+**Decision:**
+1. Remove query expansion (the concept lexicon). BM25 over official
+   syllabus text stays as a secondary signal.
+2. Chapter knowledge lives in an EIE-authored, track-neutral concept library
+   plus one concept card per chapter per track. Each track's cards are a
+   separate table; a concept missing from a track's cards is "not taught
+   there". The cards inherit the draft status of the syllabus maps.
+3. Quantities are parsed with the engine's own unit parser and mapped by
+   physical dimension to concepts; formula and symbol patterns are features.
+4. The subject is decided first across all four subjects, then the chapter
+   within it.
+5. Abstentions carry a reason (`subject_not_in_track`, `not_in_track`,
+   `weak_evidence`, `no_evidence`); hedges carry `close_runner_up` or
+   `subject_unclear`.
+6. No new dependency, no model, ₹0.
+**Consequences:** Blind v3 chapter top-1 rose from 45–58 % to 66–71 % and
+precision when confident from 66–73 % to 78–88 %, but the targets are not met
+(EVALUATION_REPORT §8). Classifications remain suggestions for human
+confirmation. The ingestion pipeline's `suggestChapter` still uses BM25 only;
+moving it to v3 is a separate change because it alters stored metadata.
+
+## ADR-028 — Free locally running embedding model (prepared, not adopted)
+**Status:** **Deferred** by the owner (2026-12-03, Phase 1 decision 4):
+first implement and benchmark the non-embedding improvements; propose
+embeddings again only if measurable evidence shows a meaningful gain.
+Originally Proposed (2026-12-03). Prepared because the owner authorised
+the ADR; the owner said not to add the dependency until steps 1–5 were
+evaluated. They now are (EVALUATION_REPORT §8). **Nothing is installed.**
+**Context:** v3 puts the right chapter in the top 3 for 81–86 % of blind
+items but at top-1 for only 66–71 %. The misses are mostly paraphrase and
+everyday wording, where word overlap with syllabus text or concept terms
+fails. A sentence-embedding model compares meaning, not words. Constraints:
+₹0, no GPU (CLAUDE.md §5.11), no paid API, G-2 pending (no external model
+processing of EIE-owned content), Python only in `eval/`.
+**Options considered:**
+| Option | Runs where | Cost | Fit |
+|---|---|---|---|
+| A. Hosted embedding API | Provider | Paid per call; sends content out (blocked by G-2) | Rejected for now |
+| B. Small open model in Node via an ONNX runtime (e.g. Transformers.js) | Our server / CI, CPU | ₹0 | Preferred |
+| C. Same model through Python | `eval/` only | ₹0 | Only for offline comparison; Python elsewhere is not approved |
+**Proposed decision (option B):**
+1. Candidate models, all small (about 20–120 M parameters), CPU-friendly
+   and published under permissive licences according to their model
+   cards: `bge-small-en-v1.5`, `all-MiniLM-L6-v2`, `multilingual-e5-small`
+   (the last for future Hindi/Hinglish). The licence of the exact weights
+   is re-checked from the model card before adoption and recorded here.
+2. Weights are downloaded once, pinned by SHA-256, and stored outside git;
+   no runtime download in production. One new npm dependency (the ONNX
+   runtime wrapper) with its own line in this ADR.
+3. Use: embed each concept card (concept name + terms) and each syllabus
+   topic once, cached by content hash (CLAUDE.md §5.11: never re-embed
+   unchanged content); at question time embed the stem and add the
+   cosine similarity as a third signal next to concept evidence and BM25,
+   or rerank the top 3. Only EIE-authored cards and official syllabus text
+   are embedded; no third-party content.
+4. Processing stays on EIE infrastructure; this is not external model
+   processing. Whether running an embedding model over EIE-owned content
+   counts as permitted internal processing under G-2 is for the owner to
+   confirm before any non-synthetic content is embedded.
+5. Judged on a new blind set (v4) written independently; adopted only if it
+   raises blind chapter top-1 and precision without raising not-taught
+   placements, at an acceptable latency on CPU (measured, not assumed).
+**Consequences if accepted:** one dependency, roughly 30–130 MB of
+weights, tens of milliseconds per question on CPU (to be measured). The
+deterministic concept layer stays: it explains decisions and handles
+not-taught abstention, which embeddings alone do not.
+
+---
+
+## ADR-029 — Symbolic algebra: open-source JavaScript library or in-house
+
+**Status:** Proposed (2026-12-03). **No dependency is approved or added.**
+**Owner direction (2026-12-03):** proceed with the in-house symbolic
+interface and implementations; run the comparison on at least 200
+problems during P1-M3; nerdamer-prime is the preferred candidate but not an
+approved dependency; adopt it only if the larger evaluation supports it and
+the verifier can independently catch incorrect results; do not install it
+or any other unapproved dependency until then.
+
+**Context.** EIE-03 (solving) and EIE-04 (verification) need symbolic work
+for mathematics and for physics/chemistry derivations: simplification,
+differentiation, integration, equation solving and limits. Today the engine
+has units, numeric evaluation and numeric equivalence at sample points
+(ADR-022), but no symbolic algebra, so calculus items abstain. Constraints:
+₹0, TypeScript on our server (Python outside `eval/` not approved), licence
+compatible with a closed-source product, and CLAUDE.md §5.6: a numerical
+answer is verified by computation, not trusted.
+
+**Evidence.** A 43-case smoke test, every answer checked numerically, in
+`docs/research/cas-comparison/` (README, script, raw results). Summary:
+
+| Option | Licence | Calculus (deriv. / indef. / def. / limits) | Solving | Equivalence (wrongly equal) | Speed (43 cases) | Size | Maintenance |
+|---|---|---|---|---|---|---|---|
+| A. mathjs | Apache-2.0 | 8/8, none, none, none | none | 2/8 (0) | 107 ms | 18 MB | Mature; symbolic part is narrow |
+| B. nerdamer 2 | Apache-2.0 | 8/8, 10/10, 5/5, 3/4 | 8/8 | 6/8 (0) | 389 ms | 8.7 MB | Rewrite released 2026-11; licence changed; young |
+| C. nerdamer-prime | MIT | 8/8, 9/10, 5/5, 3/4 | 8/8 | 8/8 (0)* | 191 ms | 3.1 MB | Maintained 1.x fork, one maintainer |
+| D. algebrite | MIT | 8/8, 6/10, 1/5, none | 6/8 | 6/8 (0) | 1032 ms | 3.1 MB | No release since 2021 |
+| E. compute-engine | MIT | 8/8, 10/10, 5/5, 4/4 | 8/8 | 4/8 (0) | 887 ms | 31 MB | Very active, pre-1.0, frequent change |
+| F. In-house | ours | Derivatives: feasible (rule-based). Indefinite integrals: very costly to do well. Definite integrals: numeric quadrature is easy and sufficient for checking. Limits: numeric is feasible but not exact | Polynomials to degree 4 plus bracketed numeric roots: feasible; general symbolic solving: costly | Numeric equivalence already exists | Fast | Tiny | All on us |
+
+\* nerdamer-prime accepted `log(x^2) = 2 log(x)`, which is true only for
+x > 0. No option accepted a pair that is false everywhere.
+
+Excluded: giac (GPL-3.0+, needs legal review for closed source), SymPy via
+Pyodide (Python outside `eval/` not approved; heavy).
+
+**Assessment by criterion.**
+
+- *Accuracy.* B, C and E pass almost everything in the smoke test; D and A
+  are not sufficient alone. 43 cases cannot separate B, C and E reliably.
+- *Calculus support.* E is the broadest (only one with all limits); C and B
+  close behind. F would be strong on derivatives only.
+- *Equation solving.* B, C, E solved all eight; F would cover polynomials
+  and numeric roots, which is most of the syllabus need.
+- *Performance.* All are well under a second for the whole set on CPU; C
+  is the fastest of the capable ones and the quickest to load.
+- *Licence.* All of A–E are permissive (MIT or Apache-2.0; Apache needs
+  its NOTICE kept). Compatible with a closed-source product.
+- *Maintenance.* The risk differs: C has one maintainer and modest
+  activity; E changes very often before 1.0; B has just been rewritten.
+  F costs our own time, but nothing outside our control.
+
+**Proposed decision (for the owner).** A hybrid behind one interface:
+
+1. A `SymbolicEngine` interface in `src/server/engine/` with an in-house
+   implementation of what is cheap and must be exact: parsing to our AST,
+   differentiation, polynomial arithmetic and solving up to degree 4,
+   numeric quadrature, numeric limits and the existing numeric equivalence.
+2. One open-source library behind the same interface for indefinite
+   integration, general simplification and symbolic solving. Preferred
+   candidate: **nerdamer-prime** (MIT, smallest, fastest, strong on this
+   test); runner-up **compute-engine** (broadest calculus, but larger and
+   fast-moving). Pinned to an exact version, lockfile-checked, upgraded
+   only through a PR that reruns the comparison.
+3. Nothing a library returns is trusted on its own word: every symbolic
+   result used for an answer is re-checked numerically by EIE-04 over the
+   stated domain (including negative and boundary sample points). A
+   library bug therefore causes an abstention, not a wrong answer shown as
+   correct.
+4. Before adoption, P1-M3 runs a larger comparison (at least 200 cases
+   drawn from the syllabus areas of the pilot formula library, written by
+   EIE, with independently verified answers), and this ADR is updated with
+   those numbers.
+
+**What the owner is asked to approve.** The hybrid approach and the
+preferred candidate, or the in-house-only option (fewer capabilities:
+calculus items needing indefinite integration would abstain). Until then
+P1-M3 can build the interface and the in-house parts only.
+
+**Consequences if accepted.** One runtime dependency of about 3 MB with two
+small transitive dependencies; a licence line in this ADR; a regression
+suite of symbolic cases in CI.
+
+---
+
+## ADR-030 — Phase 1 integrated architecture and build order
+
+**Status:** **Accepted** (owner, by number, 2026-12-03). The owner had
+approved the architecture (shared Question Representation, Knowledge
+Layer, six engines, independent verification and abstention rules) and the
+build order P1-M1 to P1-M8 earlier the same day, then accepted this ADR by
+number. Full record: `docs/PHASE1_APPROVAL.md`.
+
+**Decision.** EIE-01 to EIE-06 are one architecture, not six wrappers:
+
+- One shared Question Representation (QR) that every engine reads and
+  adds to, with a run trace.
+- One versioned Knowledge Layer (curriculum graph, concepts and
+  sub-concepts, prerequisites, formula library with validity conditions,
+  constants, chemical data, fact cards, misconceptions, verified solution
+  graphs, question-to-concept links), each entry with provenance, version,
+  validation status and usage permissions; the four tracks mapped
+  independently.
+- Deterministic computation and structured knowledge first; models are
+  optional, behind the provider-agnostic gateway, and none run while G-2
+  is pending.
+- EIE-04 verification is independent of the solver; an answer is shown as
+  correct only with a "verified" verdict; otherwise EIE abstains or labels
+  it unverified.
+- Each capability has its own development and blind evaluation and a
+  provisional release gate; no automatic placement, verified-answer claim
+  or authoritative explanation bypasses its gate.
+
+**Consequences.** Coverage grows chapter by chapter and abstention is high
+at first; that is the intended, honest behaviour.

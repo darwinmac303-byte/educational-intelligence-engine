@@ -2,12 +2,11 @@
  * Syllabus classification: which chapter and topic of a track's syllabus a
  * question belongs to. Lexical BM25 over the official topic text, so it is
  * free, deterministic and explainable (it reports the matching terms).
- * It abstains rather than guess when the evidence is weak. An embedding
- * retriever can replace it behind the same interface once a model is
- * approved (docs/AI_ARCHITECTURE.md §2).
+ * It abstains rather than guess when the evidence is weak. Since classifier
+ * v3 it has no query expansion (the concept lexicon was removed as
+ * overfitted); concept knowledge lives in concepts/ and is combined with this
+ * score in question-classifier.ts.
  */
-
-import { expandQuery } from "./lexicon.ts";
 
 export type SyllabusEntry = {
   readonly subjectCode: string;
@@ -114,7 +113,7 @@ export function classify(
   const k1 = 1.2;
   const b = 0.75;
   const n = index.docs.length;
-  const query = [...new Set(tokenize(expandQuery(text)))];
+  const query = [...new Set(tokenize(text))];
 
   const scored = index.docs
     .filter((d) => !opts.subjectCode || d.entry.subjectCode === opts.subjectCode)

@@ -224,19 +224,51 @@ engineering decision; reviewers are needed before content is published
 the owner's approval to connect Vercel; Phase 2 needs approval to connect
 the existing Supabase project.
 
+## 2026-12-03 — Classifier improvement steps 1–5 (owner-approved)
+
+Classifier v3 is **Implemented**, tests pass locally (`964540d` on
+`claude/project-thread-4yro22-m9`, stacked on the stabilisation PR, not
+merged): lexicon removed, concept library and 209 chapter cards, quantity /
+unit / formula features, subject stage, not-taught abstention; 12 new unit
+tests for the classifier and 5 for the placement gate. A fresh blind set v3 (146 items) was written independently. One blind
+run: chapter top-1 66–71 % (was 45–58 %), precision when confident
+78–88 % (was 66–73 %); targets not met (EVALUATION_REPORT §8). ADR-027 and
+ADR-028 (local embedding model, prepared only, nothing installed) are
+Proposed.
+
+Release gate (owner decision, 2026-12-03): the classifier is a suggestion
+system until it meets the approved targets on a human-reviewed blind set.
+`CLASSIFIER_RELEASE_GATE.met = false`; ingestion with `auto` now returns a
+suggested topic and stores nothing, and the classify API marks results
+`advisory: true`. Implemented; check:quick and integration 232/232 pass
+locally, CI on the head commit before merge. Not re-measured: the content
+pipeline's chapter suggestions (old BM25 `suggestChapter`), which also lost
+the lexicon expansion; they remain suggestions only.
+
+## 2026-12-03 — Phase 0 closed; Phase 1 decisions recorded
+
+- PR #14 (foundation and stabilisation, containing #6–#13) **merged** into
+  main as `0903a23` with the owner's approval, after re-checking ancestry,
+  migrations and CI on the exact merge result. #7–#13 closed as included.
+- PR #5 updated with main merged in (conflicts resolved); awaiting CI and a
+  separate approval. PR #15 retargeted to main; classifier made
+  suggestion-only until its release gate is met.
+- Owner decisions (architecture, order, provisional release gates,
+  independent human review, Knowledge Layer scope; symbolic algebra not yet
+  approved; ADR-028 deferred) recorded in `docs/PHASE1_APPROVAL.md`,
+  ADR-029 (comparison with a measured spike in `docs/research/cas-comparison/`)
+  and ADR-030. **No Phase 1 implementation has started.**
+
 ## Next actions
 
-1. Owner decides on merging (merge-readiness report, 2026-12-03): the
-   foundation stack through PR #14, and PR #5 (Phase 0.5-B) after it.
-   Nothing is merged without that.
-2. Phase 0.5-B: the owner confirms or corrects the syllabus maps,
-   supplies the CBSE 2026-27 sample question papers and marking schemes
-   and the JEE (Advanced) documents, and approves the pilot blueprint.
-   Then the 8 calibration items and a measured workload report, then the
-   owner's approval before the 160 items. 0.5-C and later milestones are
-   not started; each needs its own approval.
-3. Owner decisions still open: G-2 (hosted-model processing of EIE-owned
-   content stays off until approved), ADR acceptance (019–026), draft
-   syllabi confirmation, Google OAuth client, hosted Supabase and Vercel.
-4. EIE Phase 1 (EIE-01 to EIE-06) is not implemented before the owner
-   approves its architecture specification.
+1. Owner recruits independent reviewers (docs/PHASE1_APPROVAL.md §4) when
+   ready; release gates cannot be claimed without them.
+2. ADR-029: library adoption decided by the P1-M3 comparison.
+3. Standing authorization (2026-12-03 10:24 UTC): merge #15, #16, #5 under
+   the seven conditions, then build P1-M1 → P1-M8 without routine approval
+   stops. ADR-030 accepted; ADR-029 direction set (in-house first).
+4. Phase 0.5-B (PR #5 tooling): the owner confirms or corrects the syllabus
+   maps, supplies the CBSE 2026-27 sample question papers and marking
+   schemes and the JEE (Advanced) documents, and approves the pilot
+   blueprint. Then the 8 calibration items and a measured workload report,
+   then the owner's approval before the 160 items.

@@ -1,4 +1,12 @@
-# Foundation merge plan (prepared 2026-12-03, not executed)
+# Foundation merge plan (prepared 2026-12-03; executed 2026-12-03)
+
+**Executed.** The owner approved merging PR #14 once every check was
+confirmed. Re-checked on 2026-12-03: main unchanged at `1401f19`, #14 head
+`0b8901a`, every #6–#13 head an ancestor, all 10 migrations present in
+order, all four CI jobs green on the pull-request merge result. Merged as
+`0903a23` (merge commit, history kept). #6 was marked merged by GitHub;
+#7–#13 had no commits beyond main and were closed as included. Next order:
+`docs/PHASE1_APPROVAL.md` §6.
 
 Nothing here is merged until the owner explicitly approves the final merge
 operation. Full report: the "EIE foundation merge-readiness report" doc.

@@ -294,6 +294,25 @@ worked example, keeping LaTeX blocks and tables intact; target 200–500
 tokens; each chunk carries track/subject/chapter/topic/concept metadata and
 source reference. Re-embedding happens only when `content_hash` changes.
 
+### 4.1a Syllabus classification (implemented, classifier v3)
+
+`src/server/engine/question-classifier.ts` places a question in one track's
+syllabus without any model: subject first across all four subjects, then
+chapter from EIE-authored concept cards (`concepts/`) plus BM25 over the
+official topic text, then a not-taught-in-this-track check, then confidence
+(absolute evidence and margin). Evidence comes from terms, notation and
+quantities (number + unit parsed by the engine's unit parser). Results and
+limits: `EVALUATION_REPORT.md` §8. A local embedding signal (ADR-028) was
+deferred by the owner on 2026-12-03 until the non-embedding improvements are
+benchmarked.
+
+**Suggestion only.** The classifier has not met its release gate
+(`CLASSIFIER_RELEASE_GATE` in the same file: subject ≥ 95 %, chapter ≥ 85 %,
+precision when confident ≥ 95 %, coverage ≥ 60 %, not-taught placed ≤ 5 %, on
+a human-reviewed blind set). Until it does, the classify API marks every
+result `advisory: true` and ingestion never stores a placement on the
+classifier's word; a person names the topic.
+
 ### 4.2 Embeddings
 
 Candidates: hosted (OpenAI text-embedding-3 small/large, Google Gemini

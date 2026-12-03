@@ -11,7 +11,7 @@ import { ingestQuestion } from "./index";
 
 const uniq = () => randomUUID().slice(0, 8);
 
-function projectile(code: string, speed: number) {
+function projectile(code: string, speed: number, topic = "jm-phy-u02-c1-t02") {
   return {
     code,
     type: "numerical",
@@ -23,7 +23,7 @@ function projectile(code: string, speed: number) {
       answer: "R",
     },
     explanation: "R = u² sin 2θ / g.",
-    tracks: { JEE_MAIN: "auto" },
+    tracks: { JEE_MAIN: topic },
   };
 }
 
@@ -43,7 +43,7 @@ describe.skipIf(!integrationEnabled)("question ingestion against local Supabase"
     await deleteUser(student.id);
   });
 
-  it("verifies, classifies and stores a question as a draft", async () => {
+  it("verifies and stores a question as a draft at the topic a person named", async () => {
     const code = `it-${uniq()}`;
     const r = await ingestQuestion(admin.client, projectile(code, 20));
     expect(r.ok).toBe(true);
@@ -52,7 +52,7 @@ describe.skipIf(!integrationEnabled)("question ingestion against local Supabase"
     expect(r.value.tracks).toEqual([
       expect.objectContaining({
         track: "JEE_MAIN",
-        classifiedBy: "engine",
+        classifiedBy: "author",
         topicCode: "jm-phy-u02-c1-t02",
       }),
     ]);
@@ -62,6 +62,17 @@ describe.skipIf(!integrationEnabled)("question ingestion against local Supabase"
       .eq("code", code)
       .single();
     expect(data).toEqual({ workflow_state: "draft", origin: "owner_authored" });
+  });
+
+  it("only suggests a topic for 'auto' and stores nothing while the release gate is not met", async () => {
+    const code = `it-${uniq()}`;
+    const r = await ingestQuestion(admin.client, projectile(code, 20, "auto"));
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.error.message).toMatch(/Suggested JEE_MAIN topic: jm-phy-u02-c1-t02/);
+    expect(r.error.fields).toEqual({ "tracks.JEE_MAIN": "suggested: jm-phy-u02-c1-t02" });
+    const { data } = await admin.client.from("questions").select("id").eq("code", code);
+    expect(data).toEqual([]);
   });
 
   it("rejects a key that disagrees with the reference solution", async () => {
