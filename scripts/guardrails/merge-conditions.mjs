@@ -26,7 +26,7 @@ const OK_CONCLUSIONS = new Set(["success", "neutral", "skipped"]);
  * @param {{
  *   pr: { state: string, draft?: boolean, base: string, headSha: string,
  *         mergeable: boolean | null, mergeableState: string, labels: string[] },
- *   checkRuns: { name: string, status: string, conclusion: string | null }[],
+ *   checkRuns: { id?: number, name: string, status: string, conclusion: string | null }[],
  *   reviews: { user: string, state: string }[],
  *   files: string[],
  *   expectedHeadSha?: string,
@@ -35,7 +35,7 @@ const OK_CONCLUSIONS = new Set(["success", "neutral", "skipped"]);
  * @returns {{ ok: boolean, failures: string[] }}
  */
 export function evaluateMergeConditions(input) {
-  const { pr, checkRuns, reviews, files } = input;
+  const { pr, reviews, files } = input;
   const allowedBases = input.allowedBases ?? ["main"];
   const failures = [];
 
@@ -49,7 +49,13 @@ export function evaluateMergeConditions(input) {
   if (pr.mergeable !== true || pr.mergeableState !== "clean")
     failures.push(`not cleanly mergeable (mergeable=${pr.mergeable}, state=${pr.mergeableState})`);
 
-  // Condition 2: every check on the exact head commit finished green.
+  // Condition 2: every check on the exact head commit finished green. Only the
+  // latest run of each check counts (a re-run or retarget supersedes older ones).
+  const latestRuns = new Map();
+  for (const c of input.checkRuns)
+    if (!latestRuns.has(c.name) || (c.id ?? 0) > (latestRuns.get(c.name).id ?? 0))
+      latestRuns.set(c.name, c);
+  const checkRuns = [...latestRuns.values()];
   if (checkRuns.length === 0) failures.push("no CI check runs on the head commit");
   for (const c of checkRuns) {
     if (c.status !== "completed") failures.push(`check "${c.name}" is ${c.status}`);

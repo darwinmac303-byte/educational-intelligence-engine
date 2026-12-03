@@ -34,6 +34,21 @@ test("merge conditions: red, running or missing CI blocks", () => {
   running.checkRuns[1] = { name: "guardrails", status: "in_progress", conclusion: null };
   assert.equal(evaluateMergeConditions(running).ok, false);
   assert.equal(evaluateMergeConditions({ ...good(), checkRuns: [] }).ok, false);
+  const superseded = good();
+  superseded.checkRuns = [
+    { id: 1, name: "guardrails", status: "completed", conclusion: "cancelled" },
+    { id: 2, name: "guardrails", status: "completed", conclusion: "success" },
+  ];
+  assert.equal(evaluateMergeConditions(superseded).ok, true);
+  superseded.checkRuns.reverse();
+  assert.equal(evaluateMergeConditions(superseded).ok, true);
+  superseded.checkRuns.push({
+    id: 3,
+    name: "guardrails",
+    status: "completed",
+    conclusion: "failure",
+  });
+  assert.equal(evaluateMergeConditions(superseded).ok, false);
 });
 
 test("merge conditions: conflicts, wrong base, moved head, drafts block", () => {

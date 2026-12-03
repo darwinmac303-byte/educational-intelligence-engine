@@ -58,6 +58,7 @@ const pr = {
   labels: (raw.labels ?? []).map((l) => l.name),
 };
 const checkRuns = pages(`${repo}/commits/${pr.headSha}/check-runs`).map((c) => ({
+  id: c.id,
   name: c.name,
   status: c.status,
   conclusion: c.conclusion,
