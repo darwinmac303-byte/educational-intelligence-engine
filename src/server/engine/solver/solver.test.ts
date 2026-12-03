@@ -299,6 +299,45 @@ describe("EIE-03 regressions from the re-review", () => {
     }
   });
 
+  it("never uses a positive acceleration that is given with a direction", () => {
+    for (const [stem, wrong] of [
+      [
+        "A ball is thrown vertically upward with a velocity of 20 m/s. Its acceleration is 10 m/s^2 downward. Find its velocity after 3 s.",
+        50,
+      ],
+      [
+        "A ball is thrown vertically upward at 20 m/s and accelerates downward at 10 m/s^2. Find its velocity after 3 s.",
+        50,
+      ],
+      [
+        "A ball is thrown vertically upward with initial velocity 20 m/s. Taking acceleration 10 m/s^2 towards the ground, find its displacement after 3 s.",
+        105,
+      ],
+      [
+        "A ball is projected upwards with initial velocity 20 m/s under an acceleration of 10 m/s^2. Find its velocity after 3 s.",
+        50,
+      ],
+      [
+        "A stone is thrown up with initial velocity 15 m/s; the acceleration is 10 m/s^2 vertically down. Find its velocity after 2 s.",
+        35,
+      ],
+      [
+        "A car moving north at 20 m/s has an acceleration of 2 m/s^2 towards the south. Find its velocity after 5 s.",
+        30,
+      ],
+      [
+        "A car moving at 20 m/s has an acceleration of 2 m/s^2 in the backward direction. Find its velocity after 5 s.",
+        30,
+      ],
+      [
+        "A particle moving with initial velocity 20 m/s is subjected to an acceleration of 2 m/s^2 directed backwards. Find its velocity after 5 s.",
+        30,
+      ],
+    ] as const) {
+      expect(value(stem), stem).not.toBe(wrong);
+    }
+  });
+
   it("applies a formula's domain only to that formula", () => {
     // Launch speed u ≥ 0 in the projectile formulas must not forbid a negative initial velocity.
     expect(

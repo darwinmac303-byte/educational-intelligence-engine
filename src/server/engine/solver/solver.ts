@@ -299,8 +299,16 @@ const MOTION_WORD = /\b(?:(decelerat\w*|retard\w*|slow\w*\s+down|brak\w*)|accele
  */
 const SIGN_CUE =
   /\b(?:decelerat\w*|retard\w*|slow\w*|brak\w*|reduc\w*|decreas\w*|dimin\w*|declin\w*|los(?:e|es|ing|t)|fall\w*|drop\w*|negative|opposite|against|stop\w*|rest)\b/i;
-/** Words that state the body speeds up; a positive acceleration is used only with one of these. */
-const SPEEDS_UP = /\b(?:accelerat\w*|speeds?\s+up|speeding\s+up|gains?\s+speed|gaining\s+speed)\b/i;
+/**
+ * Words that state the body speeds up, or a bare "acceleration" with no
+ * direction or slowing cue: the textbook convention (a along the motion). The
+ * direction and slowing cues are checked separately and always win.
+ */
+const SPEEDS_UP =
+  /\b(?:acceleration|accelerates|accelerating|accelerated|speeds?\s+up|speeding\s+up|(?:gains?|gaining|picks?\s+up|picking\s+up)\s+speed)\b/i;
+/** Direction words: an acceleration with a direction may oppose the motion; never guess its sign. */
+const DIRECTION_CUE =
+  /\b(?:up\w*|down\w*|vertical\w*|backward\w*|forwards?|towards?|north\w*|south\w*|east\w*|west\w*|ground|thrown|projected|tossed|fired|launched|throw\w*|direct\w*)\b/i;
 
 function lastMotionWordDecelerates(before: string): boolean {
   let last: RegExpExecArray | undefined;
@@ -376,10 +384,15 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
       if (lastMotionWordDecelerates(before)) {
         value = -value;
         note = `given: ${text}, a deceleration, so a = −${text}`;
-      } else if (SIGN_CUE.test(stem.replace(/\bfrom\s+rest\b/gi, "")) || !SPEEDS_UP.test(stem)) {
+      } else if (
+        SIGN_CUE.test(stem.replace(/\bfrom\s+rest\b/gi, "")) ||
+        DIRECTION_CUE.test(stem.replace(/\b(?:speeds?|speeding|picks?|picking)\s+up\b/gi, "")) ||
+        !SPEEDS_UP.test(stem)
+      ) {
         // Safe default: a positive acceleration is used only when the stem says the
         // body speeds up and nothing signals slowing ("a 2 m/s^2 deceleration",
-        // "is losing speed", "speed decreasing"). Otherwise the sign is not tied to
+        // "is losing speed", "speed decreasing") or gives a direction ("10 m/s^2
+        // downward", "towards the south"). Otherwise the sign is not tied to
         // the value reliably, so abstain rather than guess.
         signUnclear = true;
       }
@@ -676,7 +689,7 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
   if (signUnclear)
     return abstain(
       "acceleration_sign_unclear",
-      "the question describes slowing down, but the acceleration's sign could not be tied to its value",
+      "the wording gives the acceleration a direction or describes slowing down, and its sign could not be tied to its value",
     );
   const fixedKeys = new Set(fixed.map((g) => g.key));
   const targets = targetCandidates(input.stem, input.target, vars);
