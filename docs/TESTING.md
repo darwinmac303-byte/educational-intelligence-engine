@@ -106,6 +106,18 @@ otherwise). Sets whose path contains "blind" or "heldout", or that declare
 `blind: true`, print aggregates only. The held-out set is run once per
 frozen solver commit and never read by the solver's author.
 
+### Complexity evaluation (EIE-06, P1-M6)
+
+Running `npm run eval:complexity` profiles every development item the
+solver solves and reports the distribution. It is descriptive only.
+
+Running `npm run eval:complexity -- --rankings <set.yaml>` measures the gate
+against human pairwise judgements, following
+`docs/phase1/EIE-06_RANKING_DESIGN.md`. It refuses judges who are not
+appointed in `knowledge/reviewers.yaml`, and it refuses blind and held-out
+sets. The ranking statistics are unit-tested only on synthetic fixtures,
+which measure nothing about EIE-06.
+
 ### Explanation evaluation (EIE-05, P1-M5)
 
 `npm run eval:explanations [set.yaml ...]` runs EIE-01, EIE-03 and EIE-04 on

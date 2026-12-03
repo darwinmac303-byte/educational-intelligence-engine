@@ -194,8 +194,9 @@ blind numbers per track; ₹0; no models; nothing deployed.
 - [x] **P1-M5 EIE-05 explanations from graphs** with the faithfulness
   checker. Exit: faithfulness measured; human ratings once reviewers exist.
   (Faithfulness measured on development sets; human ratings pending.)
-- [ ] **P1-M6 EIE-06 complexity profile** with the expert-ranking set
+- [x] **P1-M6 EIE-06 complexity profile** with the expert-ranking set
   design. Exit: profile computed; ranking evaluation once reviewers exist.
+  (Profile computed; ranking design and evaluation code ready; no judgements yet.)
 - [ ] **P1-M7 EIE-02 integration.** Feedback from solutions, topic tags,
   concept graph; benchmark of the non-embedding improvements; blind set v4
   (human-reviewed). Embeddings only if the evidence justifies proposing them.

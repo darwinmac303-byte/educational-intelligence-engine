@@ -1,0 +1,1245 @@
+{
+  "engine": {
+    "complexity": "eie-06/1",
+    "solver": "eie-03/6",
+    "knowledge": "a81c7ff9601f3a46"
+  },
+  "evidence": "descriptive profile of agent-written development items; no expert order exists yet, so nothing here measures EIE-06 against its gate",
+  "profiled": 72,
+  "refusals": {
+    "not solved (abstained)": 19
+  },
+  "distribution": {
+    "steps": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "formulaCount": {
+      "min": 1,
+      "median": 1,
+      "max": 1
+    },
+    "distinctConcepts": {
+      "min": 1,
+      "median": 2,
+      "max": 2
+    },
+    "algebraicDepth": {
+      "min": 1,
+      "median": 4,
+      "max": 8
+    },
+    "unitConversions": {
+      "min": 0,
+      "median": 0,
+      "max": 2
+    },
+    "score": {
+      "min": 2,
+      "median": 3.5,
+      "max": 6
+    }
+  },
+  "items": [
+    {
+      "id": "solver-dev-v1/d01",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 5,
+        "unitConversions": 0,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d02",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 4
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d04",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 0,
+        "score": 2
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d05",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 3,
+        "unitConversions": 0,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d06",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 0,
+        "score": 2
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d07",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 2,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "2 unit conversions (g, g/mol)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d08",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 0,
+        "score": 2.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d11",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d13",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 1,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d14",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 3,
+        "unitConversions": 1,
+        "score": 4
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d15",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 1,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d17",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 8,
+        "unitConversions": 0,
+        "score": 6
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d18",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 3,
+        "unitConversions": 0,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d19",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d20",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 2,
+        "unitConversions": 1,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "1 unit conversion (kJ/mol)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d21",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 6,
+        "unitConversions": 0,
+        "score": 5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d25",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 5,
+        "unitConversions": 1,
+        "score": 5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged",
+        "1 unit conversion (km/h)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d26",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d27",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 3,
+        "unitConversions": 0,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d28",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 2,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "2 unit conversions (g, g/mol)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d29",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 0,
+        "score": 2.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d30",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 2,
+        "unitConversions": 1,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "1 unit conversion (kJ/mol)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d31",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d33",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 1,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d36",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 5,
+        "unitConversions": 2,
+        "score": 5.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged",
+        "2 unit conversions (km/h, km/h)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d37",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 8,
+        "unitConversions": 0,
+        "score": 6
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d39",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 6,
+        "unitConversions": 0,
+        "score": 5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v01",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 5,
+        "unitConversions": 0,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v02",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 2,
+        "unitConversions": 0,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v03",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 2,
+        "unitConversions": 0,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v04",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 5,
+        "unitConversions": 2,
+        "score": 5.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged",
+        "2 unit conversions (km/h, km/h)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v05",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 5,
+        "unitConversions": 0,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v06",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 5,
+        "unitConversions": 0,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v07",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 2,
+        "unitConversions": 0,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v08",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 4
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v10",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 4
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v11",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 8,
+        "unitConversions": 0,
+        "score": 6
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v12",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 7,
+        "unitConversions": 0,
+        "score": 5.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v14",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 4
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v15",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 4
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v16",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 4
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v17",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 1,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v18",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 1,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v19",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 3,
+        "unitConversions": 1,
+        "score": 4
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v20",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 1,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v21",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 3,
+        "unitConversions": 1,
+        "score": 4
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v22",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 1,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v23",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 1,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "1 unit conversion (deg)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v24",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 0,
+        "score": 2
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v25",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v26",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v27",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 1,
+        "score": 2.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "1 unit conversion (g)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v28",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 3,
+        "unitConversions": 0,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v29",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 3,
+        "unitConversions": 1,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "1 unit conversion (km/h)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v31",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 6,
+        "unitConversions": 0,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v32",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v33",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v34",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 0,
+        "score": 2
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v35",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v36",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 0,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v37",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 1,
+        "score": 2.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "1 unit conversion (mA)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v38",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 3,
+        "unitConversions": 0,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v40",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 6,
+        "unitConversions": 0,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "a formula must be rearranged"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v41",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 2,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "2 unit conversions (g, g/mol)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v42",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 2,
+        "score": 3.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "2 unit conversions (g, g/mol)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v44",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 4,
+        "unitConversions": 1,
+        "score": 4.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts",
+        "a formula must be rearranged",
+        "1 unit conversion (g/mol)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v45",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 0,
+        "score": 2.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v46",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 1,
+        "unitConversions": 0,
+        "score": 2.5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v47",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 2,
+        "unitConversions": 1,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "1 unit conversion (kJ/mol)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v48",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 1,
+        "formulaCount": 1,
+        "algebraicDepth": 2,
+        "unitConversions": 1,
+        "score": 3
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "1 concept",
+        "1 unit conversion (kJ/mol)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v50",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 6,
+        "unitConversions": 0,
+        "score": 5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v51",
+      "complexity": {
+        "steps": 1,
+        "distinctConcepts": 2,
+        "formulaCount": 1,
+        "algebraicDepth": 6,
+        "unitConversions": 0,
+        "score": 5
+      },
+      "reasons": [
+        "1 step",
+        "1 formula",
+        "2 concepts"
+      ]
+    }
+  ]
+}
