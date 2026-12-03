@@ -85,7 +85,7 @@ describe("extractQuantities", () => {
 describe("review fixes (eie-01/2)", () => {
   it("reads ranges, Indian digit grouping and per-unit styles", () => {
     expect(q("a range of 20-30 °C")).toEqual([
-      [20, "1"],
+      [20, "degC"],
       [30, "degC"],
     ]);
     expect(q("a prize of Rs 1,50,000 and 1,500,000 people")).toEqual([
@@ -107,6 +107,22 @@ describe("review fixes (eie-01/2)", () => {
     expect(toSI(27, "degC")?.si).toBeCloseTo(300.15);
     expect(toSI(5, "%")?.si).toBeCloseTo(0.05);
     expect(toSI(1, "not-a-unit")).toBeUndefined();
+  });
+
+  it("dev batch 2: ranges share a unit, per-time counts, species and matrix orders", () => {
+    expect(q("between 18-32 °C")).toEqual([
+      [18, "degC"],
+      [32, "degC"],
+    ]);
+    expect(q("72 beats per minute")).toEqual([[72, "1/min"]]);
+    expect(q("For 2A → B the rate")).toEqual([]);
+    expect(q("a 3 × 3 matrix with det(2A)")).toEqual([]);
+    expect(q("a current of 5 A, and 2 A.")).toEqual([
+      [5, "A"],
+      [2, "A"],
+    ]);
+    expect(detectFormat("Which is (are) TRUE?", { A: "x", B: "y" }).type).toBe("mcq_multi");
+    expect(detectFormat("Match the following.", { A: "P-1", B: "P-2" }).type).toBe("match_columns");
   });
 
   it("does not take 'find x' as a descriptive question", () => {

@@ -30,7 +30,7 @@ export const UNDERSTANDING_RELEASE_GATE = {
   met: false,
 } as const;
 
-export const UNDERSTANDING_VERSION = "eie-01/2";
+export const UNDERSTANDING_VERSION = "eie-01/3";
 
 /** Longest stem EIE-01 reads; longer input is refused, not truncated. */
 export const MAX_STEM_LENGTH = 8000;
@@ -93,9 +93,11 @@ export function detectFormat(
     /\b(?:list|column)\s*[-–]?\s*(?:II|2)\b/i.test(text)
   )
     return f("match_columns", "certain", "two lists or columns");
+  if (/\bmatch the (?:following|entries|items|pairs)\b/i.test(text))
+    return f("match_columns", "likely", "asks to match");
   if (hasOptions) {
     if (
-      /\bone or more\b|\bmore than one\b|\bselect all\b|\ball (?:the )?correct\b|\bis\s*\/\s*are\b|\bare\s*\/\s*is\b|\bcorrect options?\s*\(s\)|\boption\(s\)|\bstatement\(s\)/i.test(
+      /\bone or more\b|\bmore than one\b|\bselect all\b|\ball (?:the )?correct\b|\bis\s*\/\s*are\b|\bis\s*\(\s*are\s*\)|\bare\s*\/\s*is\b|\bcorrect options?\s*\(s\)|\boption\(s\)|\bstatement\(s\)/i.test(
         text,
       )
     )
@@ -439,6 +441,17 @@ function unitFromWords(words: string): string | undefined {
   }
 }
 
+/** "72 beats per minute": a count per time unit. */
+function perUnit(
+  after: string,
+): { unit: string; length: number; dim: Dimension; scale: number } | null {
+  const m = /^\s*(?:[a-z]+\s+)?per\s+(second|minute|hour|day|year|s|min|h)\b/i.exec(after);
+  if (!m) return null;
+  const sym = UNIT_WORDS[m[1]!.toLowerCase()] ?? m[1]!;
+  const scale = { s: 1, min: 60, h: 3600, day: 86400, yr: 3.15576e7 }[sym] ?? 1;
+  return { unit: `1/${sym}`, length: m[0].length, dim: [0, 0, -1, 0, 0, 0, 0], scale: 1 / scale };
+}
+
 /** "+2.5 D" for a lens power: dioptre, m^-1. Only where the stem is about lenses. */
 function dioptre(
   stem: string,
@@ -470,7 +483,33 @@ export function extractQuantities(stem: string): Quantity[] {
       start += 1;
     }
     if (unitPhrases.some(([a, b]) => start >= a && start < b)) continue;
-    const unit = leadingUnit(stem.slice(end)) ?? dioptre(stem, stem.slice(end));
+    let unit =
+      leadingUnit(stem.slice(end)) ?? dioptre(stem, stem.slice(end)) ?? perUnit(stem.slice(end));
+    // "18-32 °C", "20 to 30 K": the first number of a range takes the second's unit.
+    if (!unit) {
+      const range = new RegExp(`^\\s*(?:[-–]|to)\\s*(?:${NUMBER})`).exec(stem.slice(end));
+      if (range) {
+        const shared = leadingUnit(stem.slice(end + range[0].length));
+        if (shared) unit = { ...shared, length: 0 };
+      }
+    }
+    // A single capital letter glued to a number is a species or matrix, not a
+    // unit, in a reaction ("2A → B") or an expression ("det(2A)").
+    if (
+      unit &&
+      /^[A-Z]$/.test(unit.unit) &&
+      /^[A-Z]/.test(stem.slice(end)) &&
+      (/[→⇌⇄]|->/.test(stem.slice(Math.max(0, start - 15), end + 15)) ||
+        /^[A-Z][)^]/.test(stem.slice(end)))
+    )
+      continue;
+    // Matrix orders "3 × 3".
+    if (
+      /^\s*[×x]\s*\d+\s*matri/i.test(stem.slice(end)) ||
+      (/\d\s*[×x]\s*$/.test(stem.slice(Math.max(0, start - 6), start)) &&
+        /^\s*matri/i.test(stem.slice(end)))
+    )
+      continue;
     const c = { value, start, end };
     if (isExcludedContext(stem, c, unit?.unit ?? null, spans)) continue;
     if (unit?.unit === "degF") continue;

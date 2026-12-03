@@ -530,3 +530,271 @@ items:
     format: mcq_single
     quantities: [{ value: 220, unit: "V" }, { value: 11, unit: "V" }, { value: 400, unit: "1" }]
     target: { kind: choice }
+
+  # ------------------------------------------------------------------ dev batch 2 (2026-12-03, same author)
+  - id: ud-ja-021
+    track: JEE_ADV
+    stem: "A particle of charge 2 μC and mass 4 mg enters a uniform magnetic field of 0.5 T at right angles with speed 100 m s⁻¹. Which of the following statement(s) is(are) correct?"
+    options: { A: "The radius of the path is 0.4 m", B: "The period is independent of speed", C: "The kinetic energy stays constant", D: "The force on it is 1.0 × 10⁻⁴ N" }
+    format: mcq_multi
+    quantities: [{ value: 2, unit: "uC" }, { value: 4, unit: "mg" }, { value: 0.5, unit: "T" }, { value: 100, unit: "m/s" }]
+    target: { kind: choice }
+  - id: ud-ja-022
+    track: JEE_ADV
+    stem: "Let f(x) = x^3 - 6x^2 + 9x + 1. Then which of the following is (are) TRUE?"
+    options: { A: "f has a local maximum at x = 1", B: "f has a local minimum at x = 3", C: "f is decreasing on (1, 3)", D: "f(0) = 0" }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+  - id: ud-ja-023
+    track: JEE_ADV
+    stem: "Consider an ideal gas expanding against a constant external pressure. The correct option(s) is(are)"
+    options: { A: "Work done by the gas is positive", B: "Internal energy is constant if the process is isothermal", C: "Heat absorbed equals work done if isothermal", D: "Entropy of the gas decreases" }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+  - id: ud-ja-024
+    track: JEE_ADV
+    stem: "Choose the correct option(s) for the oxide(s) that are amphoteric."
+    options: { A: "Al2O3", B: "ZnO", C: "Na2O", D: "SO3" }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+  - id: ud-ja-025
+    track: JEE_ADV
+    stem: "Match the electrochemical cells in List-I with their standard emf values in List-II and choose the correct option. List-I: (P) cell P (Q) cell Q (R) cell R (S) cell S. List-II: (1) 1.10 V (2) 0.46 V (3) 2.71 V (4) 0.34 V"
+    options: { A: "P→1, Q→2, R→3, S→4", B: "P→2, Q→1, R→4, S→3", C: "P→3, Q→4, R→1, S→2", D: "P→4, Q→3, R→2, S→1" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+  - id: ud-ja-026
+    track: JEE_ADV
+    stem: "Match the following functions with their ranges and choose the correct code."
+    options: { A: "P-2, Q-3, R-1", B: "P-1, Q-2, R-3", C: "P-3, Q-1, R-2", D: "P-2, Q-1, R-3" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+  - id: ud-ja-027
+    track: JEE_ADV
+    stem: "A spring of force constant 200 N/m is compressed by 5 cm and released to push a 0.5 kg block on a smooth floor. The speed of the block, in m/s, after leaving the spring is ______. The final answer is a non-negative integer."
+    format: integer
+    quantities: [{ value: 200, unit: "N/m" }, { value: 5, unit: "cm" }, { value: 0.5, unit: "kg" }]
+    target: { kind: numeric, unit: "m/s" }
+  - id: ud-ja-028
+    track: JEE_ADV
+    stem: "The total number of lone pairs on the central atoms of the species XeF4 and ClF3 taken together is"
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+  - id: ud-ja-029
+    track: JEE_ADV
+    stem: "If the sum of the coefficients in the expansion of (2x - 1)^n is 1, then the value of n can be any positive integer. Find the coefficient of x^2 when n = 4."
+    format: integer
+    quantities: [{ value: 4, unit: "1", symbol: n }]
+    target: { kind: numeric }
+  - id: ud-ja-030
+    track: JEE_ADV
+    stem: "0.1 mol of a weak acid HA is dissolved in water to make 1 L of solution. If its dissociation constant is 1.0 × 10⁻⁵, the pH of the solution is ______. (Give the answer correct up to two decimal places.)"
+    format: numerical
+    quantities: [{ value: 0.1, unit: "mol" }, { value: 1, unit: "L" }, { value: 1.0e-5, unit: "1" }]
+    target: { kind: numeric }
+  - id: ud-ja-031
+    track: JEE_ADV
+    stem: "A metal rod of length 50 cm rotates at 20 rad s⁻¹ about one end in a uniform magnetic field of 0.2 T parallel to the axis of rotation. The emf between its ends, in volt, is ______."
+    format: numerical
+    quantities: [{ value: 50, unit: "cm" }, { value: 20, unit: "rad/s" }, { value: 0.2, unit: "T" }]
+    target: { kind: numeric, unit: "V" }
+  - id: ud-ja-032
+    track: JEE_ADV
+    stem: "For the reaction 2A → B, the rate doubles when the temperature rises by 10 °C from 300 K. Which of the following is/are correct? (A) the activation energy is positive (B) the rate constant depends on temperature (C) the order must be two (D) the reaction is elementary"
+    format: mcq_multi
+    quantities: [{ value: 10, unit: "K" }, { value: 300, unit: "K" }]
+    target: { kind: choice }
+  - id: ud-ja-033
+    track: JEE_ADV
+    stem: "Let A be a 3 × 3 matrix with det A = 4. The value of det(2A) is"
+    format: numerical
+    quantities: [{ value: 4, unit: "1" }]
+    target: { kind: numeric }
+  - id: ud-ja-034
+    track: JEE_ADV
+    stem: "In a Young's double slit experiment the slits are 0.5 mm apart and the screen is 1 m away. For light of wavelength 600 nm the fringe width, in mm, is"
+    options: { A: "0.6", B: "1.2", C: "0.3", D: "2.4" }
+    format: mcq_single
+    quantities: [{ value: 0.5, unit: "mm" }, { value: 1, unit: "m" }, { value: 600, unit: "nm" }]
+    target: { kind: choice }
+  - id: ud-ja-035
+    track: JEE_ADV
+    stem: "Column I lists four processes and Column II lists their properties. Match each entry in Column I with the correct entries in Column II."
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+  - id: ud-ja-036
+    track: JEE_ADV
+    stem: "Two moles of an ideal monatomic gas are heated at constant volume from 27 °C to 127 °C. The heat supplied, in joules, is closest to (R = 8.3 J mol⁻¹ K⁻¹)"
+    options: { A: "1245", B: "2490", C: "4150", D: "830" }
+    format: mcq_single
+    quantities: [{ value: 27, unit: "degC" }, { value: 127, unit: "degC" }, { value: 8.3, unit: "J/(mol*K)", symbol: R }]
+    target: { kind: choice }
+
+  - id: ud-neet-021
+    track: NEET_UG
+    stem: "A body of mass 200 g is moving with a velocity of 5 m s⁻¹. Its momentum is"
+    options: { "1": "1 kg m s⁻¹", "2": "10 kg m s⁻¹", "3": "0.1 kg m s⁻¹", "4": "100 kg m s⁻¹" }
+    format: mcq_single
+    quantities: [{ value: 200, unit: "g" }, { value: 5, unit: "m/s" }]
+    target: { kind: choice }
+  - id: ud-neet-022
+    track: NEET_UG
+    stem: "The density of a gas at STP is 1.25 g L⁻¹. Its molar mass is closest to"
+    options: { "1": "28 g mol⁻¹", "2": "32 g mol⁻¹", "3": "44 g mol⁻¹", "4": "14 g mol⁻¹" }
+    format: mcq_single
+    quantities: [{ value: 1.25, unit: "g/L" }]
+    target: { kind: choice }
+  - id: ud-neet-023
+    track: NEET_UG
+    stem: "A wire carrying 3 A is placed in a field of 2 × 10⁻² T. If 40 cm of the wire is perpendicular to the field, the force on it is"
+    options: { "1": "0.024 N", "2": "0.24 N", "3": "2.4 N", "4": "0.0024 N" }
+    format: mcq_single
+    quantities: [{ value: 3, unit: "A" }, { value: 0.02, unit: "T" }, { value: 40, unit: "cm" }]
+    target: { kind: choice }
+  - id: ud-neet-024
+    track: NEET_UG
+    stem: "In a dihybrid test cross, 400 offspring are obtained. The expected number with both recessive traits is"
+    options: { "1": "25", "2": "100", "3": "200", "4": "400" }
+    format: mcq_single
+    quantities: [{ value: 400, unit: "1" }]
+    target: { kind: choice }
+  - id: ud-neet-025
+    track: NEET_UG
+    stem: "The resting heart of an adult pumps about 70 mL of blood per beat at 72 beats per minute. The cardiac output is about"
+    options: { "1": "5 L/min", "2": "50 L/min", "3": "0.5 L/min", "4": "15 L/min" }
+    format: mcq_single
+    quantities: [{ value: 70, unit: "mL" }, { value: 72, unit: "1/min" }]
+    target: { kind: choice }
+  - id: ud-neet-026
+    track: NEET_UG
+    stem: "A solution is prepared by dissolving 18 g of glucose (molar mass 180 g mol⁻¹) in 1 kg of water. The molality of the solution is"
+    options: { "1": "0.1 m", "2": "1 m", "3": "0.01 m", "4": "0.18 m" }
+    format: mcq_single
+    quantities: [{ value: 18, unit: "g" }, { value: 180, unit: "g/mol" }, { value: 1, unit: "kg" }]
+    target: { kind: choice }
+  - id: ud-neet-027
+    track: NEET_UG
+    stem: "Given below are two statements: Statement I: The SA node generates the cardiac impulse. Statement II: The AV node is located in the left atrium. In the light of the above statements, choose the most appropriate answer."
+    options: { "1": "Both Statement I and Statement II are correct", "2": "Both are incorrect", "3": "Statement I is correct but Statement II is incorrect", "4": "Statement I is incorrect but Statement II is correct" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-028
+    track: NEET_UG
+    stem: "Match List I with List II. List I: (a) Insulin (b) Glucagon (c) Thyroxine (d) Adrenaline. List II: (i) Thyroid (ii) Adrenal medulla (iii) Beta cells (iv) Alpha cells. Choose the correct answer from the options given below."
+    options: { "1": "a-iii, b-iv, c-i, d-ii", "2": "a-iv, b-iii, c-ii, d-i", "3": "a-i, b-ii, c-iii, d-iv", "4": "a-ii, b-i, c-iv, d-iii" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-029
+    track: NEET_UG
+    stem: "A convex mirror has a radius of curvature of 40 cm. An object is placed 20 cm from it. The image is formed at"
+    options: { "1": "10 cm behind the mirror", "2": "20 cm behind the mirror", "3": "40 cm in front", "4": "at infinity" }
+    format: mcq_single
+    quantities: [{ value: 40, unit: "cm" }, { value: 20, unit: "cm" }]
+    target: { kind: choice }
+  - id: ud-neet-030
+    track: NEET_UG
+    stem: "The temperature of 2 kg of water rises by 5 °C when heated. Taking the specific heat of water as 4200 J kg⁻¹ K⁻¹, the heat supplied is"
+    options: { "1": "42 kJ", "2": "4.2 kJ", "3": "21 kJ", "4": "420 kJ" }
+    format: mcq_single
+    quantities: [{ value: 2, unit: "kg" }, { value: 5, unit: "K" }, { value: 4200, unit: "J/(kg*K)" }]
+    target: { kind: choice }
+  - id: ud-neet-031
+    track: NEET_UG
+    stem: "Assertion (A): A 10 % glucose solution is hypertonic to red blood cells. Reason (R): Red blood cells shrink in a hypertonic solution."
+    options: { "1": "Both A and R are true and R is the correct explanation of A", "2": "Both A and R are true but R is not the correct explanation of A", "3": "A is true but R is false", "4": "A is false but R is true" }
+    format: assertion_reason
+    quantities: [{ value: 10, unit: "%" }]
+    target: { kind: choice }
+  - id: ud-neet-032
+    track: NEET_UG
+    stem: "A radioactive nucleus has a half-life of 4 hours. What fraction of a sample remains after 12 hours?"
+    options: { "1": "1/2", "2": "1/4", "3": "1/8", "4": "1/16" }
+    format: mcq_single
+    quantities: [{ value: 4, unit: "h" }, { value: 12, unit: "h" }]
+    target: { kind: choice }
+
+  - id: ud-jm-021
+    track: JEE_MAIN
+    stem: "A ball of mass 0.2 kg is dropped from a height of 20 m. Taking g = 10 m s⁻², the momentum just before it hits the ground is ______ kg m s⁻¹."
+    format: numerical
+    quantities: [{ value: 0.2, unit: "kg" }, { value: 20, unit: "m" }, { value: 10, unit: "m/s^2", symbol: g }]
+    target: { kind: numeric }
+  - id: ud-jm-022
+    track: JEE_MAIN
+    stem: "If the mean of 5 observations is 8 and one observation of value 12 is removed, the mean of the remaining observations is"
+    options: { "1": "7", "2": "6", "3": "8", "4": "9" }
+    format: mcq_single
+    quantities: [{ value: 5, unit: "1" }, { value: 8, unit: "1" }, { value: 12, unit: "1" }]
+    target: { kind: choice }
+  - id: ud-jm-023
+    track: JEE_MAIN
+    stem: "The volume of 0.2 M NaOH needed to neutralise 50 mL of 0.1 M H2SO4 is ______ mL."
+    format: numerical
+    quantities: [{ value: 0.2, unit: "M" }, { value: 50, unit: "mL" }, { value: 0.1, unit: "M" }]
+    target: { kind: numeric }
+  - id: ud-jm-024
+    track: JEE_MAIN
+    stem: "Given below are two statements. Statement I: The first ionisation enthalpy of N is greater than that of O. Statement II: N has a half-filled 2p subshell. Choose the correct answer."
+    options: { "1": "Both statements are correct", "2": "Both are incorrect", "3": "Statement I correct, Statement II incorrect", "4": "Statement I incorrect, Statement II correct" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-jm-025
+    track: JEE_MAIN
+    stem: "The temperature of a gas is raised from 27 °C to 927 °C. The ratio of the final to the initial rms speed of its molecules is"
+    options: { "1": "2", "2": "4", "3": "√2", "4": "3" }
+    format: mcq_single
+    quantities: [{ value: 27, unit: "degC" }, { value: 927, unit: "degC" }]
+    target: { kind: choice }
+  - id: ud-jm-026
+    track: JEE_MAIN
+    stem: "A loan of Rs 1,20,000 is repaid with simple interest at 10 % per annum. The interest for 2 years, in rupees, is ______."
+    format: numerical
+    quantities: [{ value: 120000, unit: "1" }, { value: 10, unit: "%" }, { value: 2, unit: "yr" }]
+    target: { kind: numeric }
+
+  - id: ud-cbse-021
+    track: CBSE
+    stem: "The temperature of a city varied between 18-32 °C on a day. State the range of temperature."
+    format: subjective
+    quantities: [{ value: 18, unit: "degC" }, { value: 32, unit: "degC" }]
+    target: { kind: fact }
+  - id: ud-cbse-022
+    track: CBSE
+    stem: "A copper block of mass 0.5 kg is heated from 20 °C to 100 °C. Calculate the heat absorbed if the specific heat of copper is 390 J kg⁻¹ K⁻¹."
+    format: numerical
+    quantities: [{ value: 0.5, unit: "kg" }, { value: 20, unit: "degC" }, { value: 100, unit: "degC" }, { value: 390, unit: "J/(kg*K)" }]
+    target: { kind: numeric }
+  - id: ud-cbse-023
+    track: CBSE
+    stem: "Show that the function f(x) = 3x + 2 is one-one."
+    format: subjective
+    quantities: []
+    target: { kind: proof }
+  - id: ud-cbse-024
+    track: CBSE
+    stem: "Find the derivative of e^(2x) cos x."
+    format: expression
+    quantities: []
+    target: { kind: expression }
+  - id: ud-cbse-025
+    track: CBSE
+    stem: "A die is thrown 600 times and a six appears 95 times. Find the experimental probability of getting a six."
+    format: numerical
+    quantities: [{ value: 600, unit: "1" }, { value: 95, unit: "1" }]
+    target: { kind: numeric }
+  - id: ud-cbse-026
+    track: CBSE
+    stem: "Give two reasons why the ozone layer is important for life on Earth."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
