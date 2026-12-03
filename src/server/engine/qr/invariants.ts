@@ -34,6 +34,7 @@ function canonical(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
   if (v && typeof v === "object")
     return `{${Object.keys(v)
+      .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
       .sort()
       .map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`)
       .join(",")}}`;
@@ -141,7 +142,7 @@ export function validateQR(qr: QuestionRepresentation): Problem[] {
         path: "verdict",
         message: "verified needs a passing check that establishes the value",
       });
-    if (qr.solution && qr.verdict.solutionHash !== solutionHash(qr.solution))
+    if (!qr.solution || qr.verdict.solutionHash !== solutionHash(qr.solution))
       problems.push({
         path: "verdict",
         message: "verdict was given for a different solution graph",

@@ -188,7 +188,10 @@ export const verdictSchema = z
     by: z.literal("EIE-04"),
     version: z.string(),
     /** solutionHash() of the graph this verdict judged; a changed graph voids it. */
-    solutionHash: z.string().regex(/^[0-9a-f]{64}$/),
+    solutionHash: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional(),
   })
   .strict();
 

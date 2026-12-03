@@ -13,12 +13,17 @@
 export const REVIEWERS_FILE = "knowledge/reviewers.yaml";
 /** Trailers Claude Code puts on its commits. */
 const AGENT_TRAILER = /^(Co-Authored-By: Claude\b|Claude-Session:)/im;
-/** A YAML line that records a review: `reviewer: owner` or `reviewer: reviewer:<id>`. */
-const REVIEW_LINE = /\breviewer:\s*["']?(owner\b|reviewer:)/;
+/**
+ * A YAML line that belongs to a review record: a `reviewer`, `contentHash`
+ * or `reviews` key in any quoting or flow style. Keys are matched, not
+ * values, so block scalars and values on the next line are caught too.
+ */
+const REVIEW_LINE = /(^|[\s{,\-])["']?(reviewer|contentHash|reviews)["']?\s*:/;
 
 /** Added lines of a unified diff (without the leading "+", excluding the "+++" header). */
 export function addedLines(patch) {
-  return (patch ?? "")
+  if (patch === undefined || patch === null) return null;
+  return patch
     .split("\n")
     .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
     .map((l) => l.slice(1));
@@ -26,6 +31,8 @@ export function addedLines(patch) {
 
 /** True if a change to this file records a human review or alters who may review. */
 export function touchesHumanReview(path, added, status = "modified") {
+  // No diff text (GitHub omits it for large files): assume the worst.
+  if (added === null) return path === REVIEWERS_FILE || path.startsWith("knowledge/");
   if (path === REVIEWERS_FILE) return status !== "added" || added.some((l) => /^\s*-\s*\S/.test(l));
   return path.startsWith("knowledge/") && added.some((l) => REVIEW_LINE.test(l));
 }

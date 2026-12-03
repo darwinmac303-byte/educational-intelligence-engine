@@ -34,7 +34,7 @@ the cited source** before any review status changes.
 | Schema + integrity checker on the pilot files | 0 errors, 0 warnings |
 | Unit tests for QR invariants, dimensions and the knowledge checker | 51 / 51 pass; each checker rule is shown to fire on a mutated copy of the real files |
 | pgTAP (all files, local) | 197 / 197 pass, 25 in `12_knowledge_layer`; CI runs the same suite on the PR head |
-| Guardrail tests | 19 / 19 pass (2 new: agent commits cannot add review records; such PRs are never self-merged) |
+| Guardrail tests | all pass (`node --test scripts/guardrails/*.test.mjs`); new: review records in any YAML spelling are flagged in agent commits, and a PR touching them (or a knowledge file whose diff GitHub omits) is never self-merged |
 | Seed integrity | every mapped chapter exists (the seed raises if a row would be dropped) |
 
 ### Per track (explicit `taughtIn` maps, checked against each track's own syllabus and concept cards)
@@ -53,7 +53,8 @@ milestone with an accuracy measurement.
 ## Independent review and fixes
 
 An independent code-reviewer agent reviewed the first version and found two
-high-severity issues, both fixed before merge:
+high-severity issues, both fixed before merge; a second review of the fixes
+found no remaining high-severity issue and two guardrail bypasses, also fixed:
 
 - **Verdicts could be "verified" without a value check.** Now a verified
   verdict needs at least one passing check that establishes the value
@@ -65,9 +66,9 @@ high-severity issues, both fixed before merge:
   entry version and content hash it saw (a later edit voids it), reviewers
   must be on the owner-controlled `knowledge/reviewers.yaml` (empty today,
   so no review counts yet), only each person's latest outcome counts, and
-  `adjudicated` needs the owner. A guardrail refuses agent commits that add
+  `adjudicated` needs the owner. A guardrail flags agent commits (by their Claude trailers) that add
   review records or change the reviewer list, and the merge script never
-  self-merges such a PR. These are mechanical checks, not a security
+  self-merges a PR whose diff touches them. These are mechanical checks, not a security
   boundary; the owner's review of such PRs is the real control.
 
 Medium and low findings were also fixed: an empty write by an engine now

@@ -235,8 +235,10 @@ describe("value-establishing checks and graph binding (review H1)", () => {
     expect(showableAsCorrect(tampered)).toBe(false);
   });
 
-  it("hashes graphs independently of key order", () => {
+  it("hashes graphs independently of key order and undefined keys", () => {
     const g = graph();
+    const withUndefined = { ...g, nodes: g.nodes.map((n) => ({ ...n, note: undefined })) };
+    expect(solutionHash(withUndefined)).toBe(solutionHash(g));
     const reordered = { producedBy: g.producedBy, answer: g.answer, nodes: g.nodes };
     expect(solutionHash(reordered)).toBe(solutionHash(g));
   });

@@ -138,6 +138,18 @@ test("knowledge reviews: agent commits cannot add review records or edit the rev
     agentReviewViolations(commits(agent, "knowledge/reviewers.yaml", ["  - reviewer:x1"])).length,
     1,
   );
+  for (const spelling of [
+    '      - "reviewer": "reviewer:a1"',
+    "      - 'reviewer': owner",
+    "      - reviewer:",
+    "        contentHash: abc",
+    "    reviews: [{reviewer: owner}]",
+  ])
+    assert.equal(touchesHumanReview("knowledge/formulas.yaml", [spelling]), true, spelling);
+  assert.equal(
+    touchesHumanReview("knowledge/formulas.yaml", ['    statement: "a reviewer said so"']),
+    false,
+  );
   // Creating the empty list is allowed; adding a name or editing it is not.
   assert.equal(touchesHumanReview("knowledge/reviewers.yaml", ["reviewers: []"], "added"), false);
   assert.equal(touchesHumanReview("knowledge/reviewers.yaml", ["reviewers: []"], "modified"), true);
@@ -158,6 +170,9 @@ test("merge conditions: a PR recording human reviews is never self-merged", () =
     { filename: "knowledge/reviewers.yaml", status: "modified", patch: "@@\n+  - reviewer:x1" },
   ];
   assert.equal(evaluateMergeConditions(listEdit).ok, false);
+  const noPatch = good();
+  noPatch.files = [{ filename: "knowledge/formulas.yaml", status: "modified" }];
+  assert.equal(evaluateMergeConditions(noPatch).ok, false);
   const plain = good();
   plain.files = [
     { filename: "knowledge/formulas.yaml", status: "modified", patch: "@@\n+    expr: u + a*t" },
