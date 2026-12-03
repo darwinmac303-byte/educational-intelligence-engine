@@ -54,16 +54,64 @@ Precision is lower than recall: the parser reports numbers that the labels do no
 
 **Disclosure.** The blind-set agent's hand-back listed convention ambiguities it met. Some of these described individual items in passing, for example a "√3 = 1.732" assignment, a heart rate in beats per minute, and a coil's turns. The author read the hand-back after the last parser change and before the blind run. The parser was not changed after reading it, and the commit order shows this. Even so, blind v1 should not be used again for tuning, and the next blind set's agent is told to report ambiguities without item details.
 
+## Follow-up round: dev batch 2, engine `eie-01/3`, blind v2
+
+The dev set grew to 120 items. The 40 new items, by the same author, concentrate on JEE Advanced formats and NEET quantity styles. The parser was tuned on dev data only, then frozen at commit `e775cbd` as `eie-01/3`.
+
+Next, a new independent agent wrote blind v2: 160 original items, 40 per track, declared `blind: true`, SHA-256 `d6ae46e1…2366e8`. That agent read only the convention and `units.ts`, and its hand-back was limited to counts and ambiguities stated in general terms. Blind v2 was run once, with aggregates only.
+
+| Set | Track | n | Format | Quantity P | Quantity R | Quantity F1 | Target kind | Target unit |
+|---|---|---|---|---|---|---|---|---|
+| Dev (tuned on) | all | 120 | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| **Blind v2** | CBSE | 40 | 97.5 % | 93.0 % | 95.2 % | 94.1 % | 97.5 % | 100 % |
+| **Blind v2** | JEE Main | 40 | 100 % | 92.1 % | 96.7 % | 94.3 % | 100 % | 87.5 % |
+| **Blind v2** | JEE Advanced | 40 | 100 % | **68.4 %** | 100 % | **81.3 %** | 100 % | 97.5 % |
+| **Blind v2** | NEET-UG | 40 | 100 % | 97.6 % | 97.6 % | 97.6 % | 100 % | 100 % |
+| **Blind v2** | all | 160 | **99.4 %** | 85.2 % | 97.4 % | **90.9 %** | 99.4 % | 96.3 % |
+
+Result files: `eval/engine/results/understanding-dev-e775cbd.json` and `understanding-blind-v2-e775cbd.json`.
+
+**Reading.**
+- Format detection improved from 92.5 % to 99.4 %. JEE Advanced went from 70 % to 100 %. On this agent-labelled set, format is above the provisional 98 % threshold.
+- Quantity F1 fell from 94.4 % to 90.9 %, almost entirely through JEE Advanced precision (68 %). Recall is 100 % there, so the parser reports numbers that the labels leave out.
+- The blind agent's own ambiguity list (general terms only) explains the likely cause. It left out numbers in mathematical objects that are not what the question asks about: coordinates, set elements, vector components, intervals, and limits of integrals. The convention excludes only "the expression that is the object of the question".
+- This is a convention disagreement first and a parser question second. It needs the human reviewers' ruling before it is tuned. Tuning the parser to one agent's reading would only move the problem.
+
+**Gate.** Not met. Quantity F1 is below 95 %. In any case, neither blind set has been checked by humans.
+
+Blind v2 is now spent for tuning; its numbers belong to `eie-01/3`.
+
+**Review of this round and engine `eie-01/4`.** An independent review (no blind data read) found nothing at high severity. It confirmed that the parser did not change after the blind v2 run and that every number above matches the result files. It found one medium regression, fixed before merge: a rule meant for "2A → B" and "det(2A)" also dropped real units such as "(at 298K)" and "(2A)". The fixed rule applies only after a function bracket or before a reaction sign, and "2A(g)" species are no longer read as amperes. Other fixes:
+- "match the following" counts as a format cue only at the start of a sentence;
+- matrix orders are data again, as the convention says;
+- a variable declared an integer ("n can be any positive integer") no longer makes the format `integer`;
+- "per S" is no longer read as per siemens;
+- a second re-review approved; its last should-fix items (sentence-position of "match the following", declared-integer symbols, "2A + 3A", phase labels only on species) were applied with tests ("det (2A)" with a space stays read as 2 A, because the same pattern is "a current (2A)");
+- one dev label was corrected (ud-ja-029: `numerical`, plus the stated sum as data).
+
+This makes the parser in this PR **`eie-01/4`**. It is not blind-measured: v1 and v2 are spent. On the dev set it scores format 100 % and quantity F1 99.7 %, with one known miss (a value stated in a condition, question 8).
+
 ## Convention questions for the human reviewers
 
-These came from the blind-set agent and from building the dev set. Each needs a ruling before the human-reviewed blind set.
+Each of these needs a ruling before the human-reviewed blind set. The first six came from blind v1's agent and from building the dev set:
 
 1. Statement or coded-option questions phrased "which … is/are", with single-answer coded options such as "A and B only". Is this `mcq_single` or `mcq_multi`?
-2. Numbers inside Assertion, Statement or List entries. Are they data?
+2. Numbers inside Assertion, Statement or List entries (for example List-II values written in the stem). Are they data? The dev set currently leaves list contents out.
 3. Counts ("the number of isomers") without the word "integer". The convention says `numerical`; examiners would often treat these as integer-type.
 4. Ordinal numerals ("10th term"), counts without units (turns, base pairs) and per-event rates.
 5. Fractions as written ("4/3"), and coefficient targets ("x × 10⁻² mol, find x").
 6. Units the engine does not parse yet: kΩ, mmol, siemens, Å, mmHg, Bq, kWh.
+
+Blind v2's agent added:
+
+7. Numbers in mathematical objects that are not the object of the question: coordinates, set elements, vector components, intervals, limits of integrals and sums, and matrix orders ("3 × 3"). This is the likely cause of the JEE Advanced precision drop (a hypothesis; the author cannot inspect blind items). The dev set now labels matrix orders as data, as the convention reads today.
+8. Equations given as constraints, and values stated in a condition ("the sum of the coefficients is 1").
+9. Numbers inside claims being judged, in Assertion and Statement items.
+10. Percentage rates per annum.
+11. Ranges of temperature differences.
+12. Products of constants.
+13. "Derive an expression for … in terms of …": is it a proof or an expression?
+14. A symbol declared an integer ("k is a non-negative integer. Find k."): is that an integer-answer statement? The parser treats it as one only when the declared symbol is the one asked for.
 
 ## Independent code review and engine `eie-01/2`
 
@@ -99,6 +147,6 @@ The blind v1 numbers above belong to `eie-01/1`. `eie-01/2` has **not** been mea
 
 ## What is next
 
-- **P1-M2 follow-up, inside the loop.** Widen the dev set with JEE Advanced formats and NEET quantity styles, written by the author from the convention only, and iterate. Commission blind v2 from a new independent agent, then measure once.
+- **EIE-01 quantity rules** wait for the reviewers' rulings above; the next blind set (v3) should be labelled under the ruled convention.
 - **Then P1-M3** (solver core and the ≥200-problem symbolic comparison).
 - **Release gate.** Two human reviewers and an adjudicator must check a blind set's labels (§4). Until then the gate cannot be met, whatever the numbers.

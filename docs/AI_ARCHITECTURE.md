@@ -368,7 +368,11 @@ without solving. Labels follow `docs/phase1/EIE-01_ANNOTATION.md`;
 aggregates only for blind sets. On the independent agent-labelled blind set
 v1 the parser reaches 92.5 % format accuracy and 94.4 % quantity F1, below
 the provisional gate (98 %, 95 %), so `UNDERSTANDING_RELEASE_GATE.met` is
-false and a parse is a suggestion that needs human confirmation. Results:
+false and a parse is a suggestion that needs human confirmation. After a
+second round (`eie-01/3`, blind v2) format accuracy is 99.4 % and quantity F1
+90.9 %, the latter likely limited by a convention question on numbers inside
+mathematical objects (a hypothesis: the blind items are not inspected). The current parser is
+`eie-01/4` (review fixes after blind v2), which no blind set has measured yet. Results:
 `docs/phase1/P1-M2_REPORT.md`.
 
 ## 6. Question generation (Phase 6+)

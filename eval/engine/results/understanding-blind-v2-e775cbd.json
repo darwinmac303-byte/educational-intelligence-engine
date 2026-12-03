@@ -1,0 +1,59 @@
+{
+  "set": "understanding-blind-v2",
+  "sha256": "d6ae46e1a2688d083aeda4f8136efc5e1ecf04ee88d382548cea9b834d2366e8",
+  "engine": "eie-01/3",
+  "mode": "blind (aggregates only)",
+  "evidence": "engineering indicator (agent-labelled); not release-gate evidence",
+  "gate": {
+    "formatAccuracy": 0.98,
+    "quantityF1": 0.95,
+    "met": false
+  },
+  "overall": {
+    "n": 160,
+    "formatAccuracy": 0.9938,
+    "quantityPrecision": 0.852,
+    "quantityRecall": 0.9744,
+    "quantityF1": 0.9091,
+    "targetKindAccuracy": 0.9938,
+    "targetUnitAccuracy": 0.9625
+  },
+  "byTrack": {
+    "CBSE": {
+      "n": 40,
+      "formatAccuracy": 0.975,
+      "quantityPrecision": 0.9302,
+      "quantityRecall": 0.9524,
+      "quantityF1": 0.9412,
+      "targetKindAccuracy": 0.975,
+      "targetUnitAccuracy": 1
+    },
+    "JEE_MAIN": {
+      "n": 40,
+      "formatAccuracy": 1,
+      "quantityPrecision": 0.9206,
+      "quantityRecall": 0.9667,
+      "quantityF1": 0.9431,
+      "targetKindAccuracy": 1,
+      "targetUnitAccuracy": 0.875
+    },
+    "JEE_ADV": {
+      "n": 40,
+      "formatAccuracy": 1,
+      "quantityPrecision": 0.6842,
+      "quantityRecall": 1,
+      "quantityF1": 0.8125,
+      "targetKindAccuracy": 1,
+      "targetUnitAccuracy": 0.975
+    },
+    "NEET_UG": {
+      "n": 40,
+      "formatAccuracy": 1,
+      "quantityPrecision": 0.9756,
+      "quantityRecall": 0.9756,
+      "quantityF1": 0.9756,
+      "targetKindAccuracy": 1,
+      "targetUnitAccuracy": 1
+    }
+  }
+}
