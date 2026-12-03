@@ -405,6 +405,30 @@ version: 23 of 32 answerable correct, 0 wrong,
 1 answer where the key expects an abstention (agent-written key, not
 human-reviewed; gate not met). Report: `docs/phase1/P1-M3_REPORT.md`.
 
+### 5.4 EIE-04 verifier and mutation harness (P1-M4, implemented)
+
+`src/server/engine/verifier/` judges an EIE-03 SolutionGraph without
+trusting it. It has its own expression evaluator and root scan, with no code
+shared with the solver. Six checks:
+
+1. re-computation of every node, with constants re-read from the Knowledge
+   Layer and inverted steps re-solved (unique root in the domain);
+2. back-substitution into the Knowledge Layer formula itself;
+3. units (dimension and scale);
+4. formula domains, and no speed reaching c;
+5. given provenance: each given value is stated in the question, and is not
+   contradicted by an EIE-01 symbol or by "from … to";
+6. target match: EIE-04's own coarse reading of what is asked fits the
+   answer node.
+
+"Verified" needs checks 1, 2, 3, 5 and 6 to pass and none to fail. A sign
+inferred from wording stays unverified. The mutation harness plants 13
+kinds of error to measure catch rates.
+
+On the independent held-out set (`eie-04/1`), 3 of 34 correct answers were
+refuted, an 8.8 % false-alarm rate against a 2 % gate, so the gate is not
+met. Every planted error was caught. Report: `docs/phase1/P1-M4_REPORT.md`.
+
 ## 6. Question generation (Phase 6+)
 
 Pipeline: spec (track, concept, type, difficulty) → generate → **validate**

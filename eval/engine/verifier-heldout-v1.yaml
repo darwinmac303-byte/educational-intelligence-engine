@@ -1,0 +1,465 @@
+set: verifier-heldout-v1
+blind: true
+author: agent:held-out writer (independent of the solver and the verifier)
+note: Original questions written for EIE; keys computed by script. Held out; use once.
+items:
+- id: h01
+  track: CBSE
+  stem: A car of mass 1500 kg accelerates at 1.8 m/s^2. Find the net force on it.
+  expect:
+    value: 2700.0
+    unit: N
+    rel_tol: 0.001
+- id: h02
+  track: JEE_ADV
+  stem: For a gas-phase reaction, dH = -92.2 kJ/mol and dS = -198.7 J/(mol K). Find dG at 500 K, in J/mol.
+  expect:
+    value: 7150.0
+    unit: J/mol
+    rel_tol: 0.001
+- id: h03
+  track: CBSE
+  stem: 0.4 mol of a solute is dissolved to make 2.0e-3 m^3 of solution. Find the molar concentration in mol/m^3.
+  expect:
+    value: 200.0
+    unit: mol/m^3
+    rel_tol: 0.001
+- id: h04
+  track: NEET_UG
+  stem: Find the focal length of a convex lens of power 2.5 dioptre.
+  expect: abstain
+- id: h05
+  track: NEET_UG
+  stem: A 12 kg body has an acceleration of 3.5 m/s^2. What net force acts on it?
+  expect:
+    value: 42.0
+    unit: N
+    rel_tol: 0.001
+- id: h06
+  track: NEET_UG
+  stem: How many moles of carbon dioxide are present in 4.4 g of it? (molar mass 44 g/mol)
+  expect:
+    value: 0.1
+    unit: mol
+    rel_tol: 0.001
+- id: h07
+  track: CBSE
+  stem: Find the kinetic energy of a 0.5 kg ball moving at 8 m/s.
+  expect:
+    value: 16.0
+    unit: J
+    rel_tol: 0.001
+- id: h08
+  track: CBSE
+  stem: A car moving at 24 m/s applies its brakes and decelerates uniformly at 3 m/s^2. Find its velocity after 5 s.
+  expect:
+    value: 9.0
+    unit: m/s
+    rel_tol: 0.001
+- id: h09
+  track: JEE_MAIN
+  stem: A particle moving at 8 m/s accelerates uniformly at 2 m/s^2 in its direction of motion. Find its speed after it has covered 9 m.
+  expect:
+    value: 10.0
+    unit: m/s
+    rel_tol: 0.001
+- id: h10
+  track: CBSE
+  stem: Find the larger root of x^2 - 5x + 6 = 0.
+  expect:
+    value: 3.0
+    unit: '1'
+    rel_tol: 0.001
+- id: h11
+  track: JEE_ADV
+  stem: Find the value of d/dx (x^3) at x = 2.
+  expect:
+    value: 12.0
+    unit: '1'
+    rel_tol: 0.001
+- id: h12
+  track: CBSE
+  stem: A projectile is launched from level ground at 25 m/s at an angle of 40 degrees to the horizontal. Find its time of flight.
+  expect:
+    value: 3.2773047354934626
+    unit: s
+    rel_tol: 0.001
+- id: h13
+  track: CBSE
+  stem: Taking g = 10 m/s^2, find the range of a projectile launched from level ground at 20 m/s at 45 degrees above the horizontal.
+  expect:
+    value: 40.0
+    unit: m
+    rel_tol: 0.001
+- id: h14
+  track: CBSE
+  stem: A cyclist has an initial velocity of 3 m/s and accelerates uniformly at 1.2 m/s^2 for 10 s. Find the displacement in this time.
+  expect:
+    value: 90.0
+    unit: m
+    rel_tol: 0.001
+- id: h15
+  track: NEET_UG
+  stem: A 1200 kg car moving at 8 m/s accelerates uniformly at 1.5 m/s^2 for 6 s. How far does it travel in this time?
+  expect:
+    value: 75.0
+    unit: m
+    rel_tol: 0.001
+- id: h16
+  track: CBSE
+  stem: A car moving at 5 m/s accelerates uniformly for 4 s. Find its final speed.
+  expect: abstain
+- id: h17
+  track: NEET_UG
+  stem: A ball is projected from level ground with a speed of 20 m/s at 30 degrees above the horizontal. Find its horizontal range.
+  expect:
+    value: 35.32400580358996
+    unit: m
+    rel_tol: 0.001
+- id: h18
+  track: JEE_ADV
+  stem: Two blocks of masses 3 kg and 5 kg are in contact on a frictionless floor and are pushed together by a horizontal force of 24 N. Find their common acceleration.
+  expect:
+    value: 3.0
+    unit: m/s^2
+    rel_tol: 0.001
+- id: h19
+  track: JEE_MAIN
+  stem: For a reaction, dH = -50000 J/mol and dS = -100 J/(mol K). Find dG at 298 K.
+  expect:
+    value: -20200.0
+    unit: J/mol
+    rel_tol: 0.001
+- id: h20
+  track: JEE_MAIN
+  stem: A current of 0.75 A passes through a 220 ohm resistor. Find the voltage across it.
+  expect:
+    value: 165.0
+    unit: V
+    rel_tol: 0.001
+- id: h21
+  track: CBSE
+  stem: 0.2 mol of glucose is dissolved in water. Find the molar concentration of the solution.
+  expect: abstain
+- id: h22
+  track: JEE_ADV
+  stem: Find the positive root of x^2 + 2x + 5 = 0.
+  expect: abstain
+- id: h23
+  track: JEE_ADV
+  stem: A particle moving along a line has a speed of 5 m/s and an acceleration of magnitude 2 m/s^2 along the same line. Find its velocity after 3 s.
+  expect: abstain
+- id: h24
+  track: CBSE
+  stem: 0.05 mol of sodium chloride is dissolved in water to make 250 mL of solution. Find the molar concentration in mol/m^3.
+  expect:
+    value: 200.0
+    unit: mol/m^3
+    rel_tol: 0.001
+- id: h25
+  track: NEET_UG
+  stem: A net force of 60 N gives a body an acceleration of 4 m/s^2. Find the mass of the body.
+  expect:
+    value: 15.0
+    unit: kg
+    rel_tol: 0.001
+- id: h26
+  track: JEE_MAIN
+  stem: A bus slows down uniformly from 15 m/s to 5 m/s in 4 s. Find its acceleration.
+  expect:
+    value: -2.5
+    unit: m/s^2
+    rel_tol: 0.001
+- id: h27
+  track: JEE_MAIN
+  stem: A ball is launched from level ground at 20 m/s. Find its horizontal range.
+  expect: abstain
+- id: h28
+  track: JEE_MAIN
+  stem: Find the positive root of 2x^2 + 3x - 5 = 0.
+  expect:
+    value: 1.0
+    unit: '1'
+    rel_tol: 0.001
+- id: h29
+  track: JEE_ADV
+  stem: A projectile is launched from level ground at 45 m/s at 35 degrees above the horizontal. Find its horizontal range.
+  expect:
+    value: 194.03950962779996
+    unit: m
+    rel_tol: 0.001
+- id: h30
+  track: JEE_MAIN
+  stem: A current of 250 mA flows through a 40 ohm resistor. Find the potential difference across it.
+  expect:
+    value: 10.0
+    unit: V
+    rel_tol: 0.001
+- id: h31
+  track: CBSE
+  stem: A cyclist moving at 15 m/s applies brakes that produce a uniform deceleration of 2.5 m/s^2. How long does she take to stop?
+  expect:
+    value: 6.0
+    unit: s
+    rel_tol: 0.001
+- id: h32
+  track: CBSE
+  stem: A cart moves in a straight line with an initial velocity of 4 m/s and a uniform acceleration of 2.5 m/s^2. What is its velocity after 6 s?
+  expect:
+    value: 19.0
+    unit: m/s
+    rel_tol: 0.001
+- id: h33
+  track: JEE_MAIN
+  stem: A car speeds up uniformly from 10 m/s to 30 m/s in 8 s. Find its acceleration.
+  expect:
+    value: 2.5
+    unit: m/s^2
+    rel_tol: 0.001
+- id: h34
+  track: JEE_ADV
+  stem: A ball is projected from level ground at 20 m/s and stays in the air for 2.5 s. Find the angle of projection above the horizontal, in radians.
+  expect:
+    value: 0.6597453049773422
+    unit: rad
+    rel_tol: 0.001
+- id: h35
+  track: NEET_UG
+  stem: A 200 g ball moves at 15 m/s. Find its kinetic energy.
+  expect:
+    value: 22.5
+    unit: J
+    rel_tol: 0.001
+- id: h36
+  track: NEET_UG
+  stem: A train running at 25 m/s brakes with a uniform deceleration of 0.5 m/s^2. How far does it go before stopping?
+  expect:
+    value: 625.0
+    unit: m
+    rel_tol: 0.001
+- id: h37
+  track: JEE_MAIN
+  stem: 1.2 mol of an ideal gas occupies 0.02 m^3 at a pressure of 1.5e5 Pa. Taking R = 8.314 J/(mol K), find its temperature.
+  expect:
+    value: 300.6976184748617
+    unit: K
+    rel_tol: 0.001
+- id: h38
+  track: JEE_MAIN
+  stem: A body moving at 5 m/s accelerates uniformly at 3 m/s^2 over a displacement of 20 m in the same direction. Find its final speed.
+  expect:
+    value: 12.041594578792296
+    unit: m/s
+    rel_tol: 0.001
+- id: h39
+  track: NEET_UG
+  stem: 0.15 mol of solute is present in 0.003 m^3 of solution. Find the concentration in mol/m^3.
+  expect:
+    value: 50.0
+    unit: mol/m^3
+    rel_tol: 0.001
+- id: h40
+  track: NEET_UG
+  stem: A 2 m long wire of resistance 8 ohm carries a current of 1.5 A. Find the potential difference across the wire.
+  expect:
+    value: 12.0
+    unit: V
+    rel_tol: 0.001
+- id: h41
+  track: NEET_UG
+  stem: A train starts from rest and accelerates uniformly at 0.2 m/s^2 for 2 minutes. Find the distance it covers.
+  expect:
+    value: 1440.0
+    unit: m
+    rel_tol: 0.001
+- id: h42
+  track: JEE_MAIN
+  stem: A particle moves along a straight line with initial velocity 6 m/s and a constant acceleration of -2 m/s^2. Find the total distance it travels in the first 5 s.
+  expect:
+    value: 13.0
+    unit: m
+    rel_tol: 0.001
+- id: h43
+  track: JEE_ADV
+  stem: A ball is thrown vertically upward at 12 m/s. Neglecting air resistance, find its speed 2 s after it is thrown.
+  expect:
+    value: 7.613299999999999
+    unit: m/s
+    rel_tol: 0.001
+- id: h44
+  track: NEET_UG
+  stem: A trolley starts with velocity 2 m/s and accelerates uniformly at 0.5 m/s^2 in the same direction. Find its displacement in 8 s.
+  expect:
+    value: 32.0
+    unit: m
+    rel_tol: 0.001
+- id: h45
+  track: CBSE
+  stem: A body's velocity increases uniformly from 5 m/s to 25 m/s with an acceleration of 4 m/s^2. Find the time taken.
+  expect:
+    value: 5.0
+    unit: s
+    rel_tol: 0.001
+- id: h46
+  track: NEET_UG
+  stem: How many moles are present in 0.090 kg of water (molar mass 0.018 kg/mol)?
+  expect:
+    value: 5.0
+    unit: mol
+    rel_tol: 0.001
+- id: h47
+  track: NEET_UG
+  stem: A stone is projected from level ground at 18 m/s at 50 degrees to the horizontal. Find the greatest height it reaches.
+  expect:
+    value: 9.693983408301648
+    unit: m
+    rel_tol: 0.001
+- id: h48
+  track: JEE_ADV
+  stem: A 0.4 kg ball is kicked from level ground at 30 m/s at 50 degrees above the horizontal. How long is it in the air?
+  expect:
+    value: 4.686887631060421
+    unit: s
+    rel_tol: 0.001
+- id: h49
+  track: JEE_ADV
+  stem: A ball is thrown vertically upward at 15 m/s. Taking upward as positive and neglecting air resistance, find its velocity 2.5 s after the throw.
+  expect:
+    value: -9.516624999999998
+    unit: m/s
+    rel_tol: 0.001
+- id: h50
+  track: NEET_UG
+  stem: A current of 2.5 A flows through a 12 ohm resistor. Find the potential difference across it.
+  expect:
+    value: 30.0
+    unit: V
+    rel_tol: 0.001
+- id: h51
+  track: CBSE
+  stem: A stone is dropped from rest from a tall tower. Neglecting air resistance, find its speed after 3 s.
+  expect:
+    value: 29.41995
+    unit: m/s
+    rel_tol: 0.001
+- id: h52
+  track: JEE_ADV
+  stem: A moon has mass 7.35e22 kg and radius 1737 km. Given G = 6.674e-11 N m^2/kg^2, find the escape speed from its surface.
+  expect:
+    value: 2376.576833150727
+    unit: m/s
+    rel_tol: 0.001
+- id: h53
+  track: JEE_ADV
+  stem: A car moving at 20 m/s brakes uniformly and comes to rest in 50 m. Taking the direction of motion as positive, find its acceleration.
+  expect:
+    value: -4.0
+    unit: m/s^2
+    rel_tol: 0.001
+- id: h54
+  track: CBSE
+  stem: A car moving at 72 km/h accelerates uniformly at 2 m/s^2 for 5 s. Find its final speed in m/s.
+  expect:
+    value: 30.0
+    unit: m/s
+    rel_tol: 0.001
+- id: h55
+  track: JEE_MAIN
+  stem: A projectile leaves level ground at 40 m/s at 25 degrees above the horizontal. Find its time of flight.
+  expect:
+    value: 3.4476055471803275
+    unit: s
+    rel_tol: 0.001
+- id: h56
+  track: NEET_UG
+  stem: 2 mol of an ideal gas is kept in a 0.05 m^3 container. Find its pressure.
+  expect: abstain
+- id: h57
+  track: CBSE
+  stem: A current of 2.0e-3 A flows through a 4.7e3 ohm resistor. Find the voltage across it.
+  expect:
+    value: 9.4
+    unit: V
+    rel_tol: 0.001
+- id: h58
+  track: JEE_ADV
+  stem: A reaction has dH = -30 kJ/mol. Find dG at 400 K.
+  expect: abstain
+- id: h59
+  track: JEE_ADV
+  stem: A ball is thrown vertically upward at 10 m/s. Neglecting air resistance, find the total distance it travels in the first 1.5 s.
+  expect:
+    value: 6.229643379779283
+    unit: m
+    rel_tol: 0.001
+- id: h60
+  track: JEE_ADV
+  stem: A planet has mass 6.42e23 kg and radius 3.39e6 m. Taking G = 6.674e-11 N m^2/kg^2, find the escape speed from its surface.
+  expect:
+    value: 5027.7741868879
+    unit: m/s
+    rel_tol: 0.001
+- id: h61
+  track: JEE_ADV
+  stem: A process has dH = 40000 J/mol and dS = 120 J/(mol K). Find dG at 350 K.
+  expect:
+    value: -2000.0
+    unit: J/mol
+    rel_tol: 0.001
+- id: h62
+  track: JEE_MAIN
+  stem: A stone is thrown straight up at 12 m/s. Neglecting air resistance, how high does it rise above the point of release?
+  expect:
+    value: 7.341956733441084
+    unit: m
+    rel_tol: 0.001
+- id: h63
+  track: NEET_UG
+  stem: Find the pH of a 0.01 mol/L solution of hydrochloric acid.
+  expect: abstain
+- id: h64
+  track: CBSE
+  stem: 2 mol of an ideal gas is held at 300 K in a vessel of volume 0.05 m^3. Taking R = 8.314 J/(mol K), find the pressure of the gas.
+  expect:
+    value: 99767.99999999999
+    unit: Pa
+    rel_tol: 0.001
+- id: h65
+  track: JEE_MAIN
+  stem: Find the period of a simple pendulum of length 1.2 m.
+  expect: abstain
+- id: h66
+  track: JEE_MAIN
+  stem: A body accelerating uniformly at 2.5 m/s^2 reaches a velocity of 30 m/s after 4 s. What was its initial velocity?
+  expect:
+    value: 20.0
+    unit: m/s
+    rel_tol: 0.001
+- id: h67
+  track: JEE_ADV
+  stem: Find the volume occupied by 0.5 mol of an ideal gas at 273.15 K and 101325 Pa. Take R = 8.314 J/(mol K).
+  expect:
+    value: 0.011206361213915618
+    unit: m^3
+    rel_tol: 0.001
+- id: h68
+  track: NEET_UG
+  stem: Find the number of moles in 0.064 kg of oxygen gas (molar mass 0.032 kg/mol).
+  expect:
+    value: 2.0
+    unit: mol
+    rel_tol: 0.001
+- id: h69
+  track: JEE_MAIN
+  stem: A projectile is fired from level ground at 30 m/s at 60 degrees above the horizontal. Find the maximum height it reaches.
+  expect:
+    value: 34.415422188005074
+    unit: m
+    rel_tol: 0.001
+- id: h70
+  track: JEE_MAIN
+  stem: A body has an initial velocity of 12 m/s and a uniform acceleration of 0.8 m/s^2 along its motion. Find its velocity after 15 s.
+  expect:
+    value: 24.0
+    unit: m/s
+    rel_tol: 0.001

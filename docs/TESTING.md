@@ -106,6 +106,25 @@ otherwise). Sets whose path contains "blind" or "heldout", or that declare
 `blind: true`, print aggregates only. The held-out set is run once per
 frozen solver commit and never read by the solver's author.
 
+### Engine verifier evaluation (EIE-04, P1-M4)
+
+`npm run eval:verifier [set.yaml ...]` runs EIE-01, EIE-03 and EIE-04 on
+each item (default: the solver and verifier development sets) and reports:
+
+- false alarms: correct solver graphs (agreeing with the key) that EIE-04
+  refutes;
+- verify rate: correct graphs that EIE-04 verifies (the rest stay unverified);
+- caught: wrong solver graphs, and mutants of verified graphs, that are not
+  verified, per error class (`src/server/engine/verifier/mutate.ts`, 13 kinds:
+  misread or unconverted givens, swapped givens, wrong constants, altered or
+  mis-cited formulas, perturbed or rounded values, wrong answer node, wrong
+  unit label, other root).
+
+Planted errors are designed by the verifier's author, so catch rates on them
+are development indicators. A held-out set (`blind: true`) is refused unless
+`--blind` is given; then only aggregates are printed, once per frozen
+verifier commit.
+
 ## 4. Coverage
 
 Target ≥ 80 % line coverage on `src/server/`; coverage is a guide, the
