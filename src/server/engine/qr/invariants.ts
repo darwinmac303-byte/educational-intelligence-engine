@@ -71,8 +71,24 @@ export function validateGraph(g: SolutionGraph): Problem[] {
       if (!byId.has(inp)) problems.push({ path: at, message: `unknown input ${inp}` });
     if (NEEDS_REF.has(n.kind) && !n.ref)
       problems.push({ path: at, message: `${n.kind} node needs a Knowledge Layer ref` });
-    if (NEEDS_EXPR.has(n.kind) && !n.expr)
+    if (NEEDS_EXPR.has(n.kind) && !n.expr && !(n.kind === "formula" && n.equation))
       problems.push({ path: at, message: `${n.kind} node needs an expr` });
+    if (n.expr && n.equation)
+      problems.push({ path: at, message: "a node has an expr or an equation, not both" });
+    if (n.equation) {
+      if (n.kind !== "formula")
+        problems.push({ path: at, message: "only a formula node may be given by an equation" });
+      try {
+        const vars = freeVariables(parse(n.equation));
+        if (!vars.has(n.id))
+          problems.push({ path: at, message: `equation does not contain ${n.id}` });
+        for (const v of vars)
+          if (v !== n.id && !n.inputs.includes(v))
+            problems.push({ path: at, message: `equation uses ${v}, which is not an input` });
+      } catch (e) {
+        problems.push({ path: at, message: `equation does not parse: ${(e as Error).message}` });
+      }
+    }
     if ((n.kind === "given" || n.kind === "constant" || n.kind === "lookup") && n.inputs.length)
       problems.push({ path: at, message: `${n.kind} node takes no inputs` });
     if (n.kind === "answer" && n.inputs.length === 0)

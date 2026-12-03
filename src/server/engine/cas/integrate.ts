@@ -74,7 +74,8 @@ function integ(f: Node, x: string): Node {
         const c = polyCoefficients(f, x, deg);
         if (c)
           return c.reduce<Node>(
-            (s, k, j) => (k === 0 ? s : bin("+", s, bin("*", num(k / (j + 1)), bin("^", v(x), num(j + 1))))),
+            (s, k, j) =>
+              k === 0 ? s : bin("+", s, bin("*", num(k / (j + 1)), bin("^", v(x), num(j + 1)))),
             num(0),
           );
       }

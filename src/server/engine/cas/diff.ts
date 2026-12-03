@@ -34,7 +34,11 @@ function d(n: Node, x: string): Node {
         case "*":
           return bin("+", bin("*", d(f, x), g), bin("*", f, d(g, x)));
         case "/":
-          return bin("/", bin("-", bin("*", d(f, x), g), bin("*", f, d(g, x))), bin("^", g, num(2)));
+          return bin(
+            "/",
+            bin("-", bin("*", d(f, x), g), bin("*", f, d(g, x))),
+            bin("^", g, num(2)),
+          );
         case "^":
           if (!dependsOn(g, x))
             // d(f^c) = c f^(c-1) f'

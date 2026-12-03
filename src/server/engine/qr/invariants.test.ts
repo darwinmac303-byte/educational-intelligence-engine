@@ -111,6 +111,41 @@ describe("validateGraph", () => {
     expect(msgs).toContain("answer node a has kind compute");
   });
 
+  it("accepts a formula solved for its own node by an equation, and checks it", () => {
+    const base = (
+      equation: string,
+      extra: Partial<SolutionGraph["nodes"][number]> = {},
+    ): SolutionGraph => ({
+      nodes: [
+        { id: "s", kind: "given", inputs: [], value: 50, unit: "m", assumes: [] },
+        { id: "a", kind: "given", inputs: [], value: 4, unit: "m/s^2", assumes: [] },
+        {
+          id: "t",
+          kind: "formula",
+          ref: "phy.kin.s_from_u_a_t",
+          equation,
+          inputs: ["s", "a"],
+          assumes: [],
+          ...extra,
+        },
+        { id: "ans", kind: "answer", expr: "t", inputs: ["t"], assumes: [] },
+      ],
+      answer: "ans",
+      producedBy: { engine: "EIE-03", version: "t", knowledgeVersion: "t" },
+    });
+    expect(validateGraph(base("s - (a*t^2/2)"))).toEqual([]);
+    const msgs = [
+      ...validateGraph(base("s - a")),
+      ...validateGraph(base("s - (a*t^2/2) + q")),
+      ...validateGraph(base("s - (a*t^2/2)", { expr: "s" })),
+      ...validateGraph(base("s - (a*t^2/2)", { kind: "compute" })),
+    ].map((p) => p.message);
+    expect(msgs).toContain("equation does not contain t");
+    expect(msgs).toContain("equation uses q, which is not an input");
+    expect(msgs).toContain("a node has an expr or an equation, not both");
+    expect(msgs).toContain("only a formula node may be given by an equation");
+  });
+
   it("refuses inputs on given nodes", () => {
     const g = graph();
     g.nodes[0] = { ...g.nodes[0]!, inputs: ["g"] };

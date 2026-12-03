@@ -104,7 +104,10 @@ function allRoots(c: number[]): [number, number][] {
       });
       const p = evalP(zi);
       const d2 = den[0] ** 2 + den[1] ** 2 || 1e-300;
-      const q: [number, number] = [(p[0] * den[0] + p[1] * den[1]) / d2, (p[1] * den[0] - p[0] * den[1]) / d2];
+      const q: [number, number] = [
+        (p[0] * den[0] + p[1] * den[1]) / d2,
+        (p[1] * den[0] - p[0] * den[1]) / d2,
+      ];
       moved = Math.max(moved, Math.hypot(q[0], q[1]));
       return [zi[0] - q[0], zi[1] - q[1]];
     });
@@ -146,13 +149,20 @@ export function polyRealRoots(c: number[]): number[] {
     if (Math.abs(p(r)) > 1e-8 * scale) continue;
     if (!roots.some((s) => Math.abs(s - r) < 1e-7 * Math.max(1, Math.abs(r)))) roots.push(r);
   }
-  return roots.map((r) => (Math.abs(r - Math.round(r)) < 1e-9 ? Math.round(r) : r)).sort((u, w) => u - w);
+  return roots
+    .map((r) => (Math.abs(r - Math.round(r)) < 1e-9 ? Math.round(r) : r))
+    .sort((u, w) => u - w);
 }
 
 // ------------------------------------------------------------ general roots
 
 /** Real roots of f in [lo, hi] by scanning for sign changes and refining by bisection. */
-export function scanRoots(f: (t: number) => number, lo: number, hi: number, steps = 4000): number[] {
+export function scanRoots(
+  f: (t: number) => number,
+  lo: number,
+  hi: number,
+  steps = 4000,
+): number[] {
   const out: number[] = [];
   const h = (hi - lo) / steps;
   let x0 = lo;
@@ -191,7 +201,12 @@ export function scanRoots(f: (t: number) => number, lo: number, hi: number, step
 // ------------------------------------------------------------ quadrature
 
 /** Definite integral by adaptive Simpson; undefined if the integrand is not finite on [a, b]. */
-export function quadrature(f: (t: number) => number, a: number, b: number, tol = 1e-11): number | undefined {
+export function quadrature(
+  f: (t: number) => number,
+  a: number,
+  b: number,
+  tol = 1e-11,
+): number | undefined {
   if (a === b) return 0;
   if (a > b) {
     const r = quadrature(f, b, a, tol);
@@ -203,8 +218,18 @@ export function quadrature(f: (t: number) => number, a: number, b: number, tol =
     if (!Number.isFinite(y)) bad = true;
     return y;
   };
-  const simpson = (l: number, r: number, fl: number, fm: number, fr: number) => ((r - l) / 6) * (fl + 4 * fm + fr);
-  const rec = (l: number, r: number, fl: number, fm: number, fr: number, whole: number, eps: number, depth: number): number => {
+  const simpson = (l: number, r: number, fl: number, fm: number, fr: number) =>
+    ((r - l) / 6) * (fl + 4 * fm + fr);
+  const rec = (
+    l: number,
+    r: number,
+    fl: number,
+    fm: number,
+    fr: number,
+    whole: number,
+    eps: number,
+    depth: number,
+  ): number => {
     const m = (l + r) / 2;
     const lm = (l + m) / 2;
     const rm = (m + r) / 2;
@@ -213,8 +238,12 @@ export function quadrature(f: (t: number) => number, a: number, b: number, tol =
     const left = simpson(l, m, fl, flm, fm);
     const right = simpson(m, r, fm, frm, fr);
     if (bad) return NaN;
-    if (depth <= 0 || Math.abs(left + right - whole) <= 15 * eps) return left + right + (left + right - whole) / 15;
-    return rec(l, m, fl, flm, fm, left, eps / 2, depth - 1) + rec(m, r, fm, frm, fr, right, eps / 2, depth - 1);
+    if (depth <= 0 || Math.abs(left + right - whole) <= 15 * eps)
+      return left + right + (left + right - whole) / 15;
+    return (
+      rec(l, m, fl, flm, fm, left, eps / 2, depth - 1) +
+      rec(m, r, fm, frm, fr, right, eps / 2, depth - 1)
+    );
   };
   const fa = F(a);
   const fb = F(b);
@@ -230,7 +259,8 @@ function extrapolate(hs: number[], ys: number[]): number {
   const p = [...ys];
   const n = p.length;
   for (let k = 1; k < n; k++)
-    for (let i = n - 1; i >= k; i--) p[i] = (hs[i - k]! * p[i]! - hs[i]! * p[i - 1]!) / (hs[i - k]! - hs[i]!);
+    for (let i = n - 1; i >= k; i--)
+      p[i] = (hs[i - k]! * p[i]! - hs[i]! * p[i - 1]!) / (hs[i - k]! - hs[i]!);
   return p[n - 1]!;
 }
 
@@ -263,5 +293,7 @@ export function numericLimit(
   if (side === "right") return right;
   if (side === "left") return left;
   if (left === undefined || right === undefined) return undefined;
-  return Math.abs(left - right) <= 1e-6 * Math.max(1, Math.abs(left)) ? (left + right) / 2 : undefined;
+  return Math.abs(left - right) <= 1e-6 * Math.max(1, Math.abs(left))
+    ? (left + right) / 2
+    : undefined;
 }

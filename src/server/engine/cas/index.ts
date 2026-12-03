@@ -12,7 +12,15 @@ import { ExprError, freeVariables, parse, type Node } from "../expr/parser.ts";
 import { equivalent as numericEquivalent, type Equivalence } from "../symbolic.ts";
 import { differentiate as diffRules } from "./diff.ts";
 import { antiderivative } from "./integrate.ts";
-import { at, numericLimit, polyCoefficients, polyDegree, polyRealRoots, quadrature, scanRoots } from "./numeric.ts";
+import {
+  at,
+  numericLimit,
+  polyCoefficients,
+  polyDegree,
+  polyRealRoots,
+  quadrature,
+  scanRoots,
+} from "./numeric.ts";
 import { print } from "./print.ts";
 
 export type CasResult<T> =
@@ -34,9 +42,18 @@ export interface SymbolicEngine {
   definiteIntegral(expr: string, x: string, a: number, b: number): CasResult<number>;
   /** Real roots of expr = 0. */
   solve(expr: string, x: string, interval?: Domain): CasResult<Roots>;
-  limit(expr: string, x: string, point: number | "inf" | "-inf", side?: "both" | "left" | "right"): CasResult<number>;
+  limit(
+    expr: string,
+    x: string,
+    point: number | "inf" | "-inf",
+    side?: "both" | "left" | "right",
+  ): CasResult<number>;
   /** Equal as functions over the given domains (numerical identity testing). */
-  equivalent(a: string, b: string, domains?: Readonly<Record<string, Domain>>): CasResult<Equivalence>;
+  equivalent(
+    a: string,
+    b: string,
+    domains?: Readonly<Record<string, Domain>>,
+  ): CasResult<Equivalence>;
 }
 
 const fail = (reason: string) => ({ ok: false as const, reason });
@@ -110,7 +127,9 @@ export const inHouseEngine: SymbolicEngine = {
       const back = diffRules(F, x);
       // Check on both sides of 0 where defined: ln|x| etc.
       const vars = [...freeVariables(f)];
-      const doms = Object.fromEntries(vars.map((n) => [n, n === x ? ([-3, 3] as const) : ([0.5, 2] as const)]));
+      const doms = Object.fromEntries(
+        vars.map((n) => [n, n === x ? ([-3, 3] as const) : ([0.5, 2] as const)]),
+      );
       const eq = numericEquivalent(back, f, { domains: doms, samples: 12 });
       if (eq !== "equivalent") return fail("antiderivative failed its check by differentiation");
       return { ok: true, value: print(F), method: "table" };
@@ -122,7 +141,8 @@ export const inHouseEngine: SymbolicEngine = {
   definiteIntegral(expr, x, a, b) {
     const f = parsed(expr);
     if (typeof f === "string") return fail(f);
-    if (!Number.isFinite(a) || !Number.isFinite(b)) return fail("improper integrals are not supported");
+    if (!Number.isFinite(a) || !Number.isFinite(b))
+      return fail("improper integrals are not supported");
     const val = quadrature(at(f, x), a, b);
     if (val === undefined) return fail("integrand is not finite on the interval");
     return { ok: true, value: Math.abs(val) < 1e-13 ? 0 : val, method: "adaptive Simpson" };
@@ -134,7 +154,12 @@ export const inHouseEngine: SymbolicEngine = {
     const deg = polyDegree(f, x);
     if (deg !== undefined && deg >= 1 && deg <= 6) {
       const c = polyCoefficients(f, x, deg);
-      if (c) return { ok: true, value: { roots: polyRealRoots(c), complete: true }, method: `polynomial degree ${deg}` };
+      if (c)
+        return {
+          ok: true,
+          value: { roots: polyRealRoots(c), complete: true },
+          method: `polynomial degree ${deg}`,
+        };
     }
     const g = at(f, x);
     const roots = scanRoots(g, interval[0], interval[1]);
@@ -149,7 +174,8 @@ export const inHouseEngine: SymbolicEngine = {
     const f = parsed(expr);
     if (typeof f === "string") return fail(f);
     const val = numericLimit(at(f, x), point, side);
-    if (val === undefined) return fail("no limit found numerically (it may not exist or be infinite)");
+    if (val === undefined)
+      return fail("no limit found numerically (it may not exist or be infinite)");
     return { ok: true, value: val, method: "numeric extrapolation" };
   },
 
@@ -162,7 +188,7 @@ export const inHouseEngine: SymbolicEngine = {
     // (ln(x^2) vs 2 ln(x) for x < 0), which plain identity testing would skip.
     const vars = [...new Set([...freeVariables(na), ...freeVariables(nb)])].sort();
     let seed = 20261203;
-    const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
     for (let i = 0; i < 64; i++) {
       const scope: Record<string, number> = {};
       for (const name of vars) {

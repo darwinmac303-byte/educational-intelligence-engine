@@ -1,0 +1,197 @@
+import { describe, expect, it } from "vitest";
+import { loadKnowledge } from "../../knowledge/load";
+import { showableAsCorrect, validateGraph, qrId, withPart } from "../qr/invariants";
+import type { QuestionRepresentation } from "../qr/types";
+import { understand } from "../understand/understand";
+import { solveQuestion, type SolverKnowledge } from "./solver";
+import { scoreItem, tally } from "./score";
+
+const loaded = loadKnowledge();
+if (!loaded.ok) throw new Error(loaded.problems.join("\n"));
+const kb: SolverKnowledge = {
+  version: loaded.version,
+  formulas: loaded.base.formulas,
+  constants: loaded.base.constants,
+};
+const solve = (stem: string, k: SolverKnowledge = kb) => {
+  const u = understand(stem);
+  return solveQuestion({ stem, quantities: u.quantities, target: u.target }, k);
+};
+
+describe("EIE-03 solver core", () => {
+  it("chains one formula forward", () => {
+    const r = solve(
+      "A car accelerates uniformly from 10 m/s to 30 m/s in 5 s. Find its acceleration.",
+    );
+    expect(r.status).toBe("solved");
+    if (r.status !== "solved") return;
+    expect(r.value).toBeCloseTo(4, 12);
+    expect(r.symbol).toBe("a");
+    expect(r.used).toEqual(["phy.kin.v_from_u_a_t"]);
+    expect(validateGraph(r.graph)).toEqual([]);
+  });
+
+  it("reads 'from rest' as u = 0 and solves a formula for a non-defined variable", () => {
+    const r = solve(
+      "A body starts from rest with a uniform acceleration of 4 m/s^2. How long does it take to cover 50 m?",
+    );
+    expect(r.status === "solved" && r.value).toBeCloseTo(5, 9);
+    if (r.status !== "solved") return;
+    const given = r.graph.nodes.find((n) => n.id === "sci_u");
+    expect(given?.note).toMatch(/from rest/);
+  });
+
+  it("converts units in and out (km/h, g, mL)", () => {
+    expect(
+      solve("A car accelerates from 36 km/h to 54 km/h in 5 s. Find its acceleration."),
+    ).toMatchObject({
+      status: "solved",
+      value: 1,
+    });
+    const m = solve(
+      "0.25 mol of NaOH is dissolved to make 500 mL of solution. Calculate the molarity of the solution.",
+    );
+    expect(m.status === "solved" && m.value).toBeCloseTo(0.5, 12);
+    expect(m.status === "solved" && m.unit).toBe("mol/L");
+  });
+
+  it("uses a library constant only when the question gives none, and records it", () => {
+    const r = solve(
+      "A projectile is launched at 25 m/s at 45° above the horizontal. Find its time of flight.",
+    );
+    expect(r.status).toBe("solved");
+    if (r.status !== "solved") return;
+    expect(r.used).toContain("const.g_n");
+    expect(r.graph.nodes.find((n) => n.kind === "constant")?.ref).toBe("const.g_n");
+  });
+
+  it("reads ΔH, ΔS and ΔG as the library's dH, dS, dG", () => {
+    const r = solve("For a reaction, ΔH = -40 kJ/mol and ΔS = -100 J/(mol K). Find ΔG at 300 K.");
+    expect(r.status === "solved" && r.value).toBeCloseTo(-10000, 6);
+  });
+
+  it("abstains when no library quantity is asked for", () => {
+    expect(solve("Find the pH of a 0.01 M HCl solution.")).toMatchObject({ status: "abstained" });
+    expect(
+      solve("A body moving in a circle of radius 2 m at 4 m/s. Find its centripetal acceleration."),
+    ).toMatchObject({
+      status: "abstained",
+    });
+  });
+
+  it("abstains when the equation has two roots in the domain", () => {
+    // Range 20 m at 20 m/s: two launch angles (θ and 90° − θ) give it.
+    const r = solve(
+      "A ball launched at 20 m/s lands 20 m away on level ground. Find the launch angle in radians. Take g = 10 m/s^2.",
+    );
+    expect(r.status).toBe("abstained");
+  });
+
+  it("abstains when the same quantity is given two different values", () => {
+    const r = solveQuestion(
+      {
+        stem: "x",
+        quantities: [
+          { symbol: "u", value: 2, unit: "m/s", si: 2, span: [0, 1] },
+          { symbol: "u", value: 3, unit: "m/s", si: 3, span: [0, 1] },
+          { symbol: "a", value: 1, unit: "m/s^2", si: 1, span: [0, 1] },
+          { symbol: "t", value: 1, unit: "s", si: 1, span: [0, 1] },
+        ],
+        target: { kind: "numeric", description: "final velocity" },
+      },
+      kb,
+    );
+    expect(r).toMatchObject({ status: "abstained", reason: "conflicting_values" });
+  });
+
+  it("never makes an answer showable as correct: no verdict exists before EIE-04", () => {
+    const stem = "Find the kinetic energy of a 0.5 kg ball moving at 12 m/s.";
+    const r = solve(stem);
+    expect(r.status).toBe("solved");
+    if (r.status !== "solved") return;
+    const qr: QuestionRepresentation = withPart(
+      {
+        qrVersion: 1,
+        id: qrId(stem),
+        text: { stem },
+        track: "CBSE",
+        quantities: [],
+        concepts: [],
+        provenance: {
+          source: "t",
+          tier: "internal",
+          permittedUses: ["display"],
+          aiGenerated: false,
+        },
+        trace: [],
+      },
+      "EIE-03",
+      { solution: r.graph },
+      { version: "t", outcome: "ok", used: [] },
+    );
+    expect(showableAsCorrect(qr)).toBe(false);
+  });
+
+  it("skips a formula whose units the engine cannot read", () => {
+    const k: SolverKnowledge = {
+      version: "t",
+      constants: [],
+      formulas: [
+        {
+          id: "bad",
+          subject: "physics",
+          defines: "v",
+          expr: "u",
+          variables: [
+            { symbol: "v", meaning: "final velocity", unit: "furlong" },
+            { symbol: "u", meaning: "initial velocity", unit: "m/s" },
+          ],
+          validity: ["x"],
+        },
+      ],
+    };
+    expect(solve("A car moves at 5 m/s. Find its final velocity.", k).status).toBe("abstained");
+  });
+});
+
+describe("solver scoring", () => {
+  const item = (expect: "abstain" | { value: number; unit: string; rel_tol: number }) =>
+    ({ id: "x", track: "CBSE", stem: "s", expect }) as const;
+  const solved = (value: number, unit: string) =>
+    ({
+      status: "solved",
+      value,
+      unit,
+      symbol: "v",
+      used: [],
+      readings: 1,
+      graph: {
+        nodes: [],
+        answer: "a",
+        producedBy: { engine: "EIE-03", version: "t", knowledgeVersion: "t" },
+      },
+    }) as never;
+  const abstained = { status: "abstained", reason: "no_plan", detail: "" } as const;
+
+  it("compares in SI with the relative tolerance", () => {
+    expect(scoreItem(item({ value: 72, unit: "km/h", rel_tol: 0.01 }), solved(20, "m/s"))).toBe(
+      "correct",
+    );
+    expect(scoreItem(item({ value: 72, unit: "km/h", rel_tol: 0.01 }), solved(21, "m/s"))).toBe(
+      "wrong",
+    );
+    expect(scoreItem(item({ value: 1, unit: "m", rel_tol: 0.01 }), solved(1, "s"))).toBe("wrong");
+  });
+
+  it("separates safe abstentions from answers that should not have been given", () => {
+    expect(scoreItem(item("abstain"), abstained)).toBe("correct_abstain");
+    expect(scoreItem(item("abstain"), solved(1, "m"))).toBe("should_abstain");
+    expect(scoreItem(item({ value: 1, unit: "m", rel_tol: 0.01 }), abstained)).toBe("abstained");
+    expect(tally(["correct", "wrong", "abstained", "should_abstain"])).toMatchObject({
+      answerable: 3,
+      coverage: 1 / 3,
+      precision: 1 / 3,
+    });
+    expect(tally([]).coverage).toBeNull();
+  });
+});

@@ -32,19 +32,25 @@ describe("in-house symbolic engine (ADR-029)", () => {
     expect(E.differentiate("x +", "x").ok).toBe(false);
   });
 
-  it.each(["x^2+3*x+2", "1/(2*x+3)", "cos(3*x)", "4/(9+x^2)", "sqrt(x)", "exp(-2*x+1)", "(2*x+1)^3", "u0+a0*x"])(
-    "integrates %s and the result differentiates back",
-    (f) => {
-      const r = E.antiderivative(f, "x");
-      expect(r.ok).toBe(true);
-      if (!r.ok) return;
-      const back = E.differentiate(r.value, "x");
-      expect(back.ok).toBe(true);
-      if (!back.ok) return;
-      const eq = E.equivalent(back.value, f, { x: [0.2, 3], u0: [0.5, 2], a0: [0.5, 2] });
-      expect(eq.ok && eq.value).toBe("equivalent");
-    },
-  );
+  it.each([
+    "x^2+3*x+2",
+    "1/(2*x+3)",
+    "cos(3*x)",
+    "4/(9+x^2)",
+    "sqrt(x)",
+    "exp(-2*x+1)",
+    "(2*x+1)^3",
+    "u0+a0*x",
+  ])("integrates %s and the result differentiates back", (f) => {
+    const r = E.antiderivative(f, "x");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const back = E.differentiate(r.value, "x");
+    expect(back.ok).toBe(true);
+    if (!back.ok) return;
+    const eq = E.equivalent(back.value, f, { x: [0.2, 3], u0: [0.5, 2], a0: [0.5, 2] });
+    expect(eq.ok && eq.value).toBe("equivalent");
+  });
 
   it("abstains instead of guessing an antiderivative", () => {
     const r = E.antiderivative("x*exp(x)", "x");
@@ -81,14 +87,21 @@ describe("in-house symbolic engine (ADR-029)", () => {
   });
 
   it("tests equivalence including domain mismatches", () => {
-    expect(E.equivalent("(x+1)^2", "x^2+2*x+1", { x: [-3, 3] })).toMatchObject({ value: "equivalent" });
+    expect(E.equivalent("(x+1)^2", "x^2+2*x+1", { x: [-3, 3] })).toMatchObject({
+      value: "equivalent",
+    });
     // ln(x^2) = 2 ln(x) only for x > 0: the dangerous "wrongly equal" case.
-    expect(E.equivalent("ln(x^2)", "2*ln(x)", { x: [-3, 3] })).toMatchObject({ value: "not_equivalent" });
+    expect(E.equivalent("ln(x^2)", "2*ln(x)", { x: [-3, 3] })).toMatchObject({
+      value: "not_equivalent",
+    });
     expect(E.equivalent("(a+b)^2", "a^2+b^2")).toMatchObject({ value: "not_equivalent" });
   });
 
   it("rejects over-long input without parsing it", () => {
-    expect(E.differentiate("x+".repeat(1500) + "x", "x")).toEqual({ ok: false, reason: "expression too long" });
+    expect(E.differentiate("x+".repeat(1500) + "x", "x")).toEqual({
+      ok: false,
+      reason: "expression too long",
+    });
   });
 });
 

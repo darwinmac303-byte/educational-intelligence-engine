@@ -1,0 +1,261 @@
+set: solver-heldout-v1
+blind: true
+author: agent:claude-subagent (independent of the solver code)
+note: Original questions written for EIE; not from any book or past paper. Answers computed by script.
+items:
+- id: h01
+  track: CBSE
+  stem: An electric bulb draws a current of 0.25 A when connected to a 220 V supply. What is the resistance of its filament?
+  expect:
+    value: 880.0
+    unit: ohm
+    rel_tol: 0.01
+- id: h02
+  track: NEET_UG
+  stem: A car accelerates uniformly along a straight road and covers 100 m. Find its final velocity.
+  expect: abstain
+- id: h03
+  track: JEE_MAIN
+  stem: A ball is projected from level ground with a speed of 20 m/s at an angle of 30° above the horizontal. Find its horizontal range. Take g = 10 m/s^2.
+  expect:
+    value: 34.641
+    unit: m
+    rel_tol: 0.01
+- id: h04
+  track: JEE_MAIN
+  stem: Taking a = 1, b = -5 and c = -14 in ax^2 + bx + c = 0, find the positive root.
+  expect:
+    value: 7.0
+    unit: '1'
+    rel_tol: 0.01
+- id: h05
+  track: JEE_MAIN
+  stem: A particle moving along a straight line has an initial velocity of 4 m/s and a constant acceleration of 3 m/s^2 in the same direction. What is its speed after it has travelled 10 m?
+  expect:
+    value: 8.7178
+    unit: m/s
+    rel_tol: 0.01
+- id: h06
+  track: CBSE
+  stem: A wooden block of mass 5 kg rests on a horizontal floor. The coefficient of kinetic friction between the block and the floor is 0.3. If the block is pushed with a horizontal force of 25 N, find its acceleration. (g = 10 m/s^2)
+  expect: abstain
+- id: h07
+  track: NEET_UG
+  stem: 0.5 mol of an ideal gas occupies 4.0 L at 127 °C. What pressure does it exert? Give your answer in Pa. (R = 8.314 J/(mol K))
+  expect:
+    value: 415879.0
+    unit: Pa
+    rel_tol: 0.01
+- id: h08
+  track: JEE_MAIN
+  stem: A stone is thrown vertically upwards with a speed of 15 m/s. Taking g = 9.8 m/s^2, find its displacement from the point of throw after 2 s.
+  expect:
+    value: 10.4
+    unit: m
+    rel_tol: 0.01
+- id: h09
+  track: CBSE
+  stem: For the quadratic equation ax^2 + bx + c = 0 with a = 2, b = -7, c = 3, find the root obtained by taking the + sign in the quadratic formula.
+  expect:
+    value: 3.0
+    unit: '1'
+    rel_tol: 0.01
+- id: h10
+  track: CBSE
+  stem: Calculate the pH of a 0.001 M solution of hydrochloric acid.
+  expect: abstain
+- id: h11
+  track: JEE_ADV
+  stem: A uniform solid disc is released from rest at the top of a rough incline of height 2 m and rolls down without slipping. Find the speed of its centre at the bottom. (g = 10 m/s^2)
+  expect: abstain
+- id: h12
+  track: CBSE
+  stem: A scooter starts from rest and picks up speed uniformly at 1.5 m/s^2. What is its speed after 8 s?
+  expect:
+    value: 12.0
+    unit: m/s
+    rel_tol: 0.01
+- id: h13
+  track: NEET_UG
+  stem: 0.25 mol of glucose is dissolved in enough water to make 500 mL of solution. What is the molarity?
+  expect:
+    value: 0.5
+    unit: mol/L
+    rel_tol: 0.01
+- id: h14
+  track: JEE_MAIN
+  stem: A particle is launched at 30 m/s making an angle of 60° with the horizontal. Neglecting air drag and taking g = 10 m/s^2, what is the greatest height it reaches above the point of projection?
+  expect:
+    value: 33.75
+    unit: m
+    rel_tol: 0.01
+- id: h15
+  track: JEE_ADV
+  stem: Let g(x) = x^(-3/2) for x > 0. Find g'(x) at x = 0.25.
+  expect:
+    value: -48.0
+    unit: '1'
+    rel_tol: 0.01
+- id: h16
+  track: JEE_MAIN
+  stem: For a reaction, ΔH = -92 kJ/mol and ΔS = -199 J mol^-1 K^-1. Calculate ΔG at 500 K, in J/mol.
+  expect:
+    value: 7500.0
+    unit: J/mol
+    rel_tol: 0.01
+- id: h17
+  track: JEE_MAIN
+  stem: A satellite revolves around the Earth in a circular orbit 600 km above the surface. Find its orbital speed. (Radius of Earth = 6400 km, g = 9.8 m/s^2 at the surface)
+  expect: abstain
+- id: h18
+  track: NEET_UG
+  stem: A body moving with an initial velocity of 6 m/s has a uniform acceleration of 4 m/s^2 along its direction of motion. What will be its velocity after 3 s?
+  expect:
+    value: 18.0
+    unit: m/s
+    rel_tol: 0.01
+- id: h19
+  track: NEET_UG
+  stem: Calculate the number of moles in 5.85 g of sodium chloride (molar mass 58.5 g/mol).
+  expect:
+    value: 0.1
+    unit: mol
+    rel_tol: 0.01
+- id: h20
+  track: NEET_UG
+  stem: A body of mass 2 kg is moving at 36 km/h. What is its kinetic energy?
+  expect:
+    value: 100.0
+    unit: J
+    rel_tol: 0.01
+- id: h21
+  track: JEE_MAIN
+  stem: 2 mol of an ideal gas is kept in a rigid 10 L container at 27 °C. Find the pressure exerted by the gas in pascal. (R = 8.314 J mol^-1 K^-1)
+  expect:
+    value: 499117.0
+    unit: Pa
+    rel_tol: 0.01
+- id: h22
+  track: NEET_UG
+  stem: A javelin is thrown at 15 m/s at an angle of 45° to the horizontal. Assuming it lands at the height from which it was released, find its range. Take g = 9.8 m/s^2.
+  expect:
+    value: 22.9592
+    unit: m
+    rel_tol: 0.01
+- id: h23
+  track: CBSE
+  stem: 4 g of sodium hydroxide (molar mass 40 g/mol) is dissolved in water and the solution is made up to 250 mL. Calculate the molarity of the solution.
+  expect:
+    value: 0.4
+    unit: mol/L
+    rel_tol: 0.01
+- id: h24
+  track: NEET_UG
+  stem: A current of 0.5 A flows through a resistor of 12 Ω. What is the potential difference across it?
+  expect:
+    value: 6.0
+    unit: V
+    rel_tol: 0.01
+- id: h25
+  track: JEE_ADV
+  stem: A projectile is fired at 40 m/s at an elevation of 75°. With g = 9.8 m/s^2 and no air resistance, find the maximum height it attains above the launch point.
+  expect:
+    value: 76.1643
+    unit: m
+    rel_tol: 0.01
+- id: h26
+  track: JEE_MAIN
+  stem: A football is kicked with a speed of 25 m/s at 53 degrees to the horizontal and lands back on the same level. How long does it stay in the air? (g = 9.8 m/s^2)
+  expect:
+    value: 4.07467
+    unit: s
+    rel_tol: 0.01
+- id: h27
+  track: CBSE
+  stem: A cyclist riding at 18 km/h applies the brakes, which produce a uniform retardation of 0.5 m/s^2. How far does the cyclist travel in the first 4 s after the brakes are applied?
+  expect:
+    value: 16.0
+    unit: m
+    rel_tol: 0.01
+- id: h28
+  track: CBSE
+  stem: A ball is released from rest from the top of a building 45 m high. Taking g = 10 m/s^2 and ignoring air resistance, find the speed with which it strikes the ground.
+  expect:
+    value: 30.0
+    unit: m/s
+    rel_tol: 0.01
+- id: h29
+  track: NEET_UG
+  stem: What mass of carbon dioxide is produced when 16 g of methane is burnt completely in excess oxygen?
+  expect: abstain
+- id: h30
+  track: JEE_MAIN
+  stem: A planet has mass 6.4 × 10^23 kg and radius 3.4 × 10^6 m. Find the escape speed from its surface. (G = 6.67 × 10^-11 N m^2 kg^-2)
+  expect:
+    value: 5012.66
+    unit: m/s
+    rel_tol: 0.01
+- id: h31
+  track: NEET_UG
+  stem: For a certain process ΔH = +30.5 kJ/mol and ΔS = 66 J K^-1 mol^-1. Find ΔG at 25 °C, in J/mol.
+  expect:
+    value: 10822.1
+    unit: J/mol
+    rel_tol: 0.01
+- id: h32
+  track: JEE_ADV
+  stem: A spherical moon has mass 7.35 × 10^22 kg and radius 1737 km. Ignoring its rotation, find the minimum speed with which a body must be launched from its surface to escape its gravity. (G = 6.67 × 10^-11 N m^2 kg^-2)
+  expect:
+    value: 2376.63
+    unit: m/s
+    rel_tol: 0.01
+- id: h33
+  track: JEE_MAIN
+  stem: A force F = 3x^2 N acts on a particle along the x-axis. Find the work done by this force as the particle moves from x = 0 to x = 2 m.
+  expect: abstain
+- id: h34
+  track: CBSE
+  stem: How many moles are present in 22 g of carbon dioxide? (Molar mass of CO2 = 44 g/mol)
+  expect:
+    value: 0.5
+    unit: mol
+    rel_tol: 0.01
+- id: h35
+  track: NEET_UG
+  stem: A stone of mass 0.2 kg tied to a string is whirled in a horizontal circle of radius 0.5 m at a constant speed of 4 m/s. Find the tension in the string.
+  expect: abstain
+- id: h36
+  track: CBSE
+  stem: A cricket ball of mass 500 g is moving with a speed of 12 m/s. Calculate its kinetic energy.
+  expect:
+    value: 36.0
+    unit: J
+    rel_tol: 0.01
+- id: h37
+  track: CBSE
+  stem: What net force is needed to give a car of mass 1200 kg an acceleration of 2.5 m/s^2?
+  expect:
+    value: 3000.0
+    unit: N
+    rel_tol: 0.01
+- id: h38
+  track: NEET_UG
+  stem: A net force of 15 N acts on a body of mass 3 kg. Find the acceleration produced.
+  expect:
+    value: 5.0
+    unit: m/s^2
+    rel_tol: 0.01
+- id: h39
+  track: CBSE
+  stem: If y = x^k with k = 4, find the value of dy/dx at x = 1.5.
+  expect:
+    value: 13.5
+    unit: '1'
+    rel_tol: 0.01
+- id: h40
+  track: JEE_MAIN
+  stem: Differentiate f(x) = x^(5/2) and evaluate the derivative at x = 4.
+  expect:
+    value: 20.0
+    unit: '1'
+    rel_tol: 0.01
