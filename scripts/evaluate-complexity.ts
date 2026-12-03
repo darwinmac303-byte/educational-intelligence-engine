@@ -68,9 +68,7 @@ if (rankingsPath) {
     reviewersFileSchema.parse(parse(readFileSync("knowledge/reviewers.yaml", "utf8"))).reviewers,
   );
   const unappointed = [
-    ...new Set(
-      set.judgements.map((j) => j.judge).filter((j) => j !== "owner" && !appointed.has(j)),
-    ),
+    ...new Set(set.judgements.map((j) => j.judge).filter((j) => !appointed.has(j))),
   ];
   if (unappointed.length) {
     console.error(

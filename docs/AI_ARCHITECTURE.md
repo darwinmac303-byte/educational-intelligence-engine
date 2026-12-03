@@ -472,10 +472,15 @@ and the Knowledge Layer:
 It also gives a provisional composite score with hand-set weights.
 
 The profile is not a difficulty label. The gate is Spearman ≥ 0.6 with an
-expert order, met only when the lower 95 % bootstrap bound is ≥ 0.6. The
-expert order comes from pairwise judgements by appointed human reviewers,
-two plus an adjudicator, separately per track, fitted with Bradley–Terry
-(`complexity/ranking.ts`). Design: `docs/phase1/EIE-06_RANKING_DESIGN.md`.
+expert order. It counts as met only when the lower 95 % bootstrap bound is
+≥ 0.6 and the set meets the design minimums (40 items, 3 resolved pairs
+per item, 90 % profiled).
+
+The expert order comes from pairwise judgements by appointed human
+reviewers, separately per track: two distinct judges per pair, plus an
+adjudicator who is a third person. The order is fitted with Bradley–Terry
+(`complexity/ranking.ts`). Agent commits that add judgements are refused
+by the PR guardrail. Design: `docs/phase1/EIE-06_RANKING_DESIGN.md`.
 
 No judgements exist yet. Today every solved development item is one formula,
 so the profile mostly ranks formulas. Report: `docs/phase1/P1-M6_REPORT.md`.

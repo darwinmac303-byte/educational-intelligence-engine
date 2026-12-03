@@ -4,8 +4,9 @@
  * Claude-generated knowledge never certifies itself).
  *
  * Mechanical checks, not a security boundary (CLAUDE.md §10):
- *   - an agent-authored commit may not add review records under knowledge/
- *     or change the owner-controlled reviewer list;
+ *   - an agent-authored commit may not add review records under knowledge/,
+ *     change the owner-controlled reviewer list, or add EIE-06 expert
+ *     judgements under eval/engine/rankings/;
  *   - a PR that adds review records or changes the reviewer list is never
  *     self-merged by an agent (scripts/dev/merge-pr.mjs): the owner merges it.
  */
@@ -29,8 +30,16 @@ export function addedLines(patch) {
     .map((l) => l.slice(1));
 }
 
+/** EIE-06 expert-ranking sets: their judgements are human review too (P1-M6). */
+export const RANKINGS_DIR = "eval/engine/rankings/";
+/** A YAML line that records a judgement: a `judge` or `judgements` key. */
+const JUDGEMENT_LINE = /(^|[\s{,\-])["']?(judge|judgements)["']?\s*:/;
+
 /** True if a change to this file records a human review or alters who may review. */
 export function touchesHumanReview(path, added, status = "modified") {
+  // Expert judgements may only come from people, whatever the file looks like.
+  if (path.startsWith(RANKINGS_DIR))
+    return added === null || added.some((l) => JUDGEMENT_LINE.test(l));
   // No diff text (GitHub omits it for large files): assume the worst.
   if (added === null) return path === REVIEWERS_FILE || path.startsWith("knowledge/");
   if (path === REVIEWERS_FILE) return status !== "added" || added.some((l) => /^\s*-\s*\S/.test(l));

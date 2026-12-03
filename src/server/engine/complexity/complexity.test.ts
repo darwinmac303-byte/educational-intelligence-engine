@@ -60,6 +60,15 @@ describe("EIE-06 complexity profile", () => {
     expect(p.ok && p.complexity.unitConversions).toBe(2);
   });
 
+  it("does not count a distractor of another dimension as a conversion", () => {
+    const s = solved(
+      "A car starts from rest and accelerates at 2 m/s^2 for 5 s. Find the distance covered.",
+    );
+    const distractor = { value: 5000, unit: "g", si: 5 } as (typeof s.quantities)[number];
+    const p = complexityProfile({ ...s, quantities: [...s.quantities, distractor] }, kb);
+    expect(p.ok && p.complexity.unitConversions).toBe(0);
+  });
+
   it("grows with more steps, and refuses formulas outside the Knowledge Layer", () => {
     const { graph } = solved(
       "A car starts from rest and accelerates at 2 m/s^2 for 5 s. Find the distance covered.",
@@ -140,44 +149,101 @@ describe("EIE-06 ranking statistics", () => {
     expect(Number.isFinite(one.get("x"))).toBe(true);
   });
 
-  it("uses the adjudicator only where the two judges disagree", () => {
-    const j = (
-      a: string,
-      b: string,
-      harder: Judgement["harder"],
-      judge: string,
-      adjudication = false,
-    ) => ({ a, b, harder, judge, adjudication }) as Judgement;
+  const jd = (
+    a: string,
+    b: string,
+    harder: Judgement["harder"],
+    judge: string,
+    adjudication = false,
+  ): Judgement => ({ a, b, harder, judge, adjudication });
+
+  it("uses an adjudicator only where two distinct judges disagree", () => {
     const r = resolvePairs([
-      j("p", "q", "a", "reviewer:one"),
-      j("p", "q", "a", "reviewer:two"),
-      j("p", "r", "a", "reviewer:one"),
-      j("p", "r", "b", "reviewer:two"),
-      j("q", "r", "a", "reviewer:one"),
-      j("q", "r", "b", "reviewer:two"),
-      j("q", "r", "b", "reviewer:three", true),
+      jd("p", "q", "a", "reviewer:one"),
+      jd("p", "q", "a", "reviewer:two"),
+      jd("q", "p", "b", "reviewer:three", true), // ignored: the first judges agree
+      jd("p", "r", "a", "reviewer:one"),
+      jd("p", "r", "b", "reviewer:two"), // disagree, no adjudication: unresolved
+      jd("q", "r", "a", "reviewer:one"),
+      jd("q", "r", "b", "reviewer:two"),
+      jd("q", "r", "b", "reviewer:three", true), // decides
+      jd("r", "s", "a", "reviewer:one"),
+      jd("r", "s", "b", "reviewer:two"),
+      jd("r", "s", "b", "reviewer:one", true), // a first judge cannot adjudicate
+      jd("s", "t", "a", "reviewer:three", true), // an adjudication alone counts for nothing
+      jd("t", "u", "a", "reviewer:one"), // one judge: not enough
     ]);
-    expect(r.pairs).toBe(3);
-    expect(r.agreed).toBe(1);
-    expect(r.disagreedUnresolved).toBe(1); // p–r has no adjudication
-    expect(r.outcomes).toContainEqual({ winner: "p", loser: "q", w: 1 });
-    expect(r.outcomes).toContainEqual({ winner: "r", loser: "q", w: 1 });
+    expect(r).toMatchObject({
+      pairs: 6,
+      judgedPairs: 4,
+      agreed: 1,
+      adjudicated: 1,
+      unresolved: 2,
+      invalid: 2,
+    });
+    expect(r.outcomes).toEqual([
+      { winner: "p", loser: "q", w: 1 },
+      { winner: "r", loser: "q", w: 1 },
+    ]);
   });
 
-  it("meets the gate only when the lower bound clears 0.6", () => {
-    const items = Array.from({ length: 12 }, (_, i) => ({ id: `i${i}`, stem: `item ${i}` }));
+  /** n items, every pair judged by two reviewers who agree that a later item is harder. */
+  const perfectSet = (n: number) => {
+    const items = Array.from({ length: n }, (_, i) => ({ id: `i${i}`, stem: `item ${i}` }));
     const judgements: Judgement[] = [];
-    for (let a = 0; a < 12; a++)
-      for (let b = a + 1; b < 12; b++)
+    for (let a = 0; a < n; a++)
+      for (let b = a + 1; b < n; b++)
         for (const judge of ["reviewer:one", "reviewer:two"])
-          judgements.push({ a: `i${a}`, b: `i${b}`, harder: "b", judge, adjudication: false });
-    const set = rankingSetSchema.parse({ set: "synthetic", track: "CBSE", items, judgements });
-    const aligned = new Map(items.map((it, k) => [it.id, k]));
-    const reversed = new Map(items.map((it, k) => [it.id, -k]));
-    const good = evaluateRanking(set, aligned, { bootstrap: 200 });
+          judgements.push(jd(`i${a}`, `i${b}`, "b", judge));
+    return rankingSetSchema.parse({ set: "synthetic", track: "CBSE", items, judgements });
+  };
+
+  it("meets the gate only on a full-size set whose lower bound clears 0.6", () => {
+    const set = perfectSet(40);
+    const aligned = new Map(set.items.map((it, k) => [it.id, k]));
+    const reversed = new Map(set.items.map((it, k) => [it.id, -k]));
+    const good = evaluateRanking(set, aligned, { bootstrap: 100 });
     expect(good.spearman).toBeCloseTo(1);
+    expect(good.notMet).toEqual([]);
     expect(good.meetsGate).toBe(true);
-    expect(evaluateRanking(set, reversed, { bootstrap: 200 }).meetsGate).toBe(false);
+    expect(evaluateRanking(set, reversed, { bootstrap: 100 }).meetsGate).toBe(false);
+  });
+
+  it("never meets the gate on a small set or a poorly profiled one", () => {
+    const small = perfectSet(5);
+    const r = evaluateRanking(small, new Map(small.items.map((it, k) => [it.id, k])), {
+      bootstrap: 100,
+    });
+    expect(r.spearman).toBeCloseTo(1);
+    expect(r.meetsGate).toBe(false);
+    const big = perfectSet(44);
+    // Only 3 of 44 items profiled: the expert order is still fitted on all 44.
+    const few = new Map(big.items.slice(0, 3).map((it, k) => [it.id, k]));
+    const e = evaluateRanking(big, few, { bootstrap: 50 });
+    expect(e.itemsCompared).toBe(44);
+    expect(e.itemsProfiled).toBe(3);
+    expect(e.meetsGate).toBe(false);
+  });
+
+  it("refuses duplicate judgements by one judge and unknown items", () => {
+    const base = {
+      set: "s",
+      track: "CBSE",
+      items: [
+        { id: "a", stem: "a" },
+        { id: "b", stem: "b" },
+      ],
+    };
+    expect(
+      rankingSetSchema.safeParse({
+        ...base,
+        judgements: [jd("a", "b", "a", "reviewer:one"), jd("b", "a", "b", "reviewer:one")],
+      }).success,
+    ).toBe(false);
+    expect(
+      rankingSetSchema.safeParse({ ...base, judgements: [jd("a", "zz", "a", "reviewer:one")] })
+        .success,
+    ).toBe(false);
   });
 
   it("refuses judgements from anyone but appointed people", () => {
@@ -189,7 +255,7 @@ describe("EIE-06 ranking statistics", () => {
         { id: "b", stem: "b" },
       ],
     };
-    for (const judge of ["agent:claude", "claude", "reviewer:"])
+    for (const judge of ["agent:claude", "claude", "reviewer:", "owner"])
       expect(
         rankingSetSchema.safeParse({
           ...base,

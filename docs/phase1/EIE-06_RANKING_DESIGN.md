@@ -18,12 +18,22 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
 
 ## Who judges
 
-- **Judges.** Two independent reviewers judge each pair, and a third person
-  adjudicates the pairs on which they disagree. All three must be people
-  the owner has appointed in `knowledge/reviewers.yaml`.
-- **Agents never judge.** Agent judgements are refused by the schema (judge
-  ids must be `reviewer:<id>` or `owner`), and also by the evaluation
-  script (every id must be appointed). An agent may prepare the pair list.
+- **Judges.** Two independent reviewers judge each pair, and a third
+  person adjudicates the pairs on which they disagree. All three must be
+  people the owner has appointed in `knowledge/reviewers.yaml` as
+  `reviewer:<id>`. The bare id `owner` is not accepted here: an owner who
+  wants to judge appoints themself under a reviewer id, so each judge is
+  one distinct, recorded person.
+- **Agents never judge.** Three checks keep agent judgements out:
+  - the schema accepts only `reviewer:<id>` judges;
+  - the evaluation script refuses any id that is not appointed;
+  - the PR guardrail refuses agent commits that add judgements under
+    `eval/engine/rankings/`, and the merge script never self-merges such
+    a PR.
+
+  An agent may prepare the item list, but never the judgements.
+- **One judgement per judge per pair.** A file where one judge judges the
+  same pair twice is refused.
 - **Judges work blind.** They see only the two question stems, with no
   profile, score or solution.
 - The reviewers are volunteers at ₹0. Reaching them is the owner's step,
@@ -50,19 +60,34 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
 
 ## Scoring
 
-1. **Resolve each pair** (`resolvePairs`). If the two judges agree, their
-   answer stands. If they disagree, the adjudicator's answer is used.
-   Pairs left unresolved are reported and dropped.
+1. **Resolve each pair** (`resolvePairs`).
+   - A pair counts only if at least two distinct first judges judged it.
+   - If they agree, their answer stands, and any adjudication of that pair
+     is ignored.
+   - If they disagree, exactly one adjudication decides, and it must come
+     from someone who is not one of the first judges.
+   - Pairs that are unresolved or invalid are reported and dropped.
 2. **Fit an expert order.** A Bradley–Terry model (`bradleyTerry`, MM
-   algorithm) is fitted with a weak prior, so items that win or lose every
-   comparison stay finite. Ties count as half a win.
+   algorithm) is fitted on **all** of the set's items with a weak prior,
+   so items that win or lose every comparison stay finite. Ties count as
+   half a win. Items are dropped only after this fit, which means the
+   engine's coverage cannot change the expert order.
 3. **Compare.** Spearman's ρ is computed between the Bradley–Terry
    strengths and the profile `score`. Ties get average ranks.
-4. **Uncertainty.** A 95 % percentile bootstrap over items (1000
-   resamples, fixed seed) gives an interval.
-5. **Gate.** The gate is met **only if the lower bound of the 95 %
-   interval is ≥ 0.6**. A point estimate of 0.6 on a small set is not
-   enough.
+4. **Uncertainty.** A 95 % percentile bootstrap over items gives an
+   interval: 1000 resamples with a fixed seed, and interpolated quantiles.
+   Each resample refits Bradley–Terry on the comparisons among the
+   resampled items, so the interval covers judgement noise as well as
+   which items were drawn.
+5. **Gate.** The gate is met **only when all of these hold**:
+   - the lower bound of the 95 % interval is ≥ 0.6;
+   - at least 40 items are both compared and profiled;
+   - there are at least 3 resolved pairs per compared item;
+   - at least 90 % of the set's items are profiled;
+   - at least 90 % of the bootstrap resamples are usable.
+
+   The result lists every condition that failed. A point estimate of 0.6,
+   or a perfect order on a handful of items, is not enough.
 6. **Agreement is reported too:** how often the two first judges agreed. If
    they agree on fewer than about 70 % of pairs, the task itself is
    unclear. The fix is to refine the question to judges, not the profile.

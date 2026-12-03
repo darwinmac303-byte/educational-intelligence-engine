@@ -13,10 +13,10 @@ difficulty labels or adaptive selection.
 | Part | Where |
 |---|---|
 | Profile `eie-06/1`. Counts read off an EIE-03 solution graph and the Knowledge Layer. No model is used. | `src/server/engine/complexity/profile.ts` |
-| Ranking statistics `eie-06-rank/1`: pair resolution with adjudication, Bradley–Terry fit, Spearman, a seeded bootstrap, and the gate rule (lower 95 % bound ≥ 0.6) | `complexity/ranking.ts` |
+| Ranking statistics `eie-06-rank/2`: pair resolution with adjudication, Bradley–Terry fit, Spearman, a seeded bootstrap that refits the expert order, and the gate rule (lower 95 % bound ≥ 0.6, plus the design minimums) | `complexity/ranking.ts` |
 | Expert-ranking set design: who judges, set size, pairs, scoring, and how to keep the measurement honest | `docs/phase1/EIE-06_RANKING_DESIGN.md` |
 | Evaluation script: a descriptive profile of the development sets, or the gate measurement from a ranking file. It refuses blind and held-out sets, and judges who are not appointed. | `scripts/evaluate-complexity.ts` (`npm run eval:complexity`) |
-| 10 tests | `complexity/complexity.test.ts` |
+| 13 tests, plus a guardrail that refuses agent commits of judgements | `complexity/complexity.test.ts`, `scripts/guardrails/knowledge-reviews.mjs` |
 
 ### The profile
 
@@ -27,8 +27,8 @@ These fields fill the QR's existing `complexity` part.
 | `steps` | Formula, compute and lookup steps in the graph |
 | `formulaCount` | Distinct Knowledge Layer formulas used |
 | `distinctConcepts` | Distinct concepts of those formulas, plus any the QR is tagged with |
-| `algebraicDepth` | The deepest single step: how deeply its expression nests operators and functions. Add 2 when the formula must be rearranged, and 1 more when that means solving a polynomial of degree 2 or higher. |
-| `unitConversions` | Stated quantities the solution uses that need a scale or offset change to reach SI (for example g, km/h, degrees, kJ/mol) |
+| `algebraicDepth` | The deepest single step: how deeply its expression nests operators and functions. Add 2 when the formula must be rearranged, and 1 more when the rearranged equation is not linear in the unknown (a quadratic, or the unknown in a denominator, root or function). |
+| `unitConversions` | Stated quantities the solution uses that need a scale or offset change to reach SI (for example g, km/h, degrees, kJ/mol). A quantity is matched to a given node by SI value and dimension, one to one. |
 | `score` | A provisional composite: steps + 0.5 × concepts + 0.5 × depth + 0.5 × conversions |
 
 The `score` weights are set by hand and frozen before any judgements exist.
@@ -73,17 +73,41 @@ them.
 - **Unsolved questions.** A question the solver does not solve gets no
   profile, so no complexity is reported for it.
 - **Conversions.** A unit conversion is detected by matching a stated
-  quantity's SI value to a given node. Two quantities with the same SI
-  value could be confused, although this has not been seen on the
-  development sets.
+  quantity's SI value and dimension to a given node. Two quantities with
+  the same value and dimension could still be confused.
+- **No track adjustment.** A conversion counts the same in every track.
+  For example, g/mol stated for a calculation done in kg/mol counts as a
+  conversion even though students do not convert it. Each track's expert
+  order will show whether this hurts.
 - **Not used for difficulty.** The profile is not combined with the existing
   difficulty heuristic (`src/server/engine/difficulty.ts`) and does not
   replace it. Neither is a calibrated difficulty.
 
+## Independent review
+
+A separate reviewer agent found that the first version of the gate code
+could be met dishonestly. Each of these cases was reproduced:
+- a perfect order on 3 to 5 items gave an interval of [1, 1];
+- items the engine could not profile were dropped before the expert fit;
+- one judge entered twice, or the id `owner`, counted as two independent
+  judges;
+- an adjudication alone could decide a pair, or overrule two judges who
+  agreed;
+- the bootstrap did not refit the expert order.
+
+All of these are fixed (`eie-06-rank/2`) and tested. The design minimums,
+distinct judges and the guardrail are described in the design document.
+
+The reviewer also confirmed:
+- the Bradley–Terry update is a correct MM step, and it converges;
+- Spearman with ties is correct;
+- the development results reproduce exactly.
+
 ## Checks run
 
 - `npm run check:quick`: PASS.
-- `npx vitest run src/server/engine/complexity`: 10 tests pass.
+- `npx vitest run src/server/engine/complexity`: 13 tests pass.
+- Guardrail tests, including the new rankings rule: pass.
 
 ## Owner decisions requested
 

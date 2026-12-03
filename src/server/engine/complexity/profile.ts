@@ -16,14 +16,18 @@
  *   distinctConcepts distinct concepts of those formulas (and of the QR)
  *   algebraicDepth   the deepest single step: operator nesting of its
  *                    expression, +2 when the formula must be rearranged
- *                    (solved for an input), +1 more when that rearranging
- *                    means solving a polynomial of degree ≥ 2
+ *                    (solved for an input), +1 more when the rearranged
+ *                    equation is not linear in the unknown (a quadratic,
+ *                    the unknown in a denominator, a root or a function)
  *   unitConversions  stated quantities the solution uses that need a
- *                    scale or offset change to reach SI
+ *                    scale or offset change to reach SI. A quantity is
+ *                    matched to a given node by SI value AND dimension, one
+ *                    to one, so a distractor of another dimension never counts
  */
 import type { Node } from "../expr/parser.ts";
 import { parse } from "../expr/parser.ts";
 import { polyDegree } from "../cas/numeric.ts";
+import { parseUnit, sameDimension } from "../units.ts";
 import type { Complexity, Quantity, SolutionGraph } from "../qr/types.ts";
 
 export const COMPLEXITY_VERSION = "eie-06/1";
@@ -81,6 +85,7 @@ export function complexityProfile(
     (n) => n.kind === "formula" || n.kind === "compute" || n.kind === "lookup",
   );
   const steps = derived.length;
+  if (!steps) return { ok: false, reason: "the graph has no step to profile" };
 
   const refs = new Set(derived.flatMap((n) => (n.kind === "formula" && n.ref ? [n.ref] : [])));
   for (const r of refs)
@@ -116,11 +121,23 @@ export function complexityProfile(
   // A stated quantity is used when a given node carries its SI value.
   const givens = graph.nodes.filter((n) => n.kind === "given" && n.value !== undefined);
   const close = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
-  const conversions = (input.quantities ?? []).filter(
-    (q) =>
-      givens.some((g) => close(g.value!, q.si)) &&
-      (OFFSET_UNITS.has(q.unit) || !close(q.value, q.si)),
-  );
+  const dimOk = (gUnit: string | undefined, qUnit: string) => {
+    if (OFFSET_UNITS.has(qUnit)) return gUnit === "K";
+    try {
+      return sameDimension(parseUnit(gUnit ?? "1").dim, parseUnit(qUnit).dim);
+    } catch {
+      return false;
+    }
+  };
+  // One to one: each given node accounts for at most one stated quantity.
+  const free = new Set(givens.map((g) => g.id));
+  const conversions: Quantity[] = [];
+  for (const q of input.quantities ?? []) {
+    const g = givens.find((x) => free.has(x.id) && close(x.value!, q.si) && dimOk(x.unit, q.unit));
+    if (!g) continue;
+    free.delete(g.id);
+    if (OFFSET_UNITS.has(q.unit) || !close(q.value, q.si)) conversions.push(q);
+  }
   const unitConversions = conversions.length;
 
   if (steps) reasons.push(`${steps} step${steps === 1 ? "" : "s"}`);
