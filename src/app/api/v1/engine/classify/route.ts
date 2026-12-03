@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { err, ok } from "@/lib/result";
 import { getSessionUser } from "@/server/auth";
-import { classify, classifyHierarchical } from "@/server/engine";
+import { classifyQuestion } from "@/server/engine";
 import { jsonResult } from "@/server/http/json";
 import { loadTrackIndex } from "@/server/questions";
 import { createUserClient } from "@/server/supabase/server";
@@ -18,8 +18,9 @@ const bodySchema = z.object({
 
 /**
  * POST /api/v1/engine/classify — where a question sits in one track's current
- * syllabus (or an abstention). Signed-in users only. Without a subject, the
- * subject is chosen first and reported.
+ * syllabus (or a reasoned abstention, e.g. "not taught in this track").
+ * Signed-in users only. Without a subject, the subject is chosen first and
+ * reported. Classifier v3 (concept cards + BM25), docs/AI_ARCHITECTURE.md §2.
  */
 export async function POST(request: NextRequest) {
   const client = await createUserClient();
@@ -30,11 +31,8 @@ export async function POST(request: NextRequest) {
   const index = await loadTrackIndex(client, parsed.data.track);
   if (!index.ok) return jsonResult(index);
   const { text, subject } = parsed.data;
+  const { track } = parsed.data;
   return jsonResult(
-    ok(
-      subject
-        ? classify(index.value.index, text, { subjectCode: subject })
-        : classifyHierarchical(index.value.index, text),
-    ),
+    ok(classifyQuestion(index.value.index, track, text, subject ? { subjectCode: subject } : {})),
   );
 }

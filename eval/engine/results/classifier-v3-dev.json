@@ -1,0 +1,90 @@
+{
+  "v2_no_lexicon": {
+    "CBSE": {
+      "n": 82,
+      "subject_top1": 69,
+      "chapter_top1": 55,
+      "confident": 48,
+      "confident_correct": 42,
+      "none_items": 3,
+      "none_confident": 0,
+      "subject_top1_pct": "84.1%",
+      "chapter_top1_pct": "67.1%",
+      "precision_when_confident": "87.5%",
+      "coverage": "58.5%",
+      "none_confident_pct": "0%"
+    },
+    "JEE_MAIN": {
+      "n": 67,
+      "subject_top1": 62,
+      "chapter_top1": 47,
+      "confident": 44,
+      "confident_correct": 35,
+      "none_items": 12,
+      "none_confident": 1,
+      "subject_top1_pct": "92.5%",
+      "chapter_top1_pct": "70.1%",
+      "precision_when_confident": "79.5%",
+      "coverage": "65.7%",
+      "none_confident_pct": "8.3%"
+    },
+    "NEET_UG": {
+      "n": 63,
+      "subject_top1": 58,
+      "chapter_top1": 42,
+      "confident": 39,
+      "confident_correct": 33,
+      "none_items": 13,
+      "none_confident": 1,
+      "subject_top1_pct": "92.1%",
+      "chapter_top1_pct": "66.7%",
+      "precision_when_confident": "84.6%",
+      "coverage": "61.9%",
+      "none_confident_pct": "7.7%"
+    }
+  },
+  "v3": {
+    "CBSE": {
+      "n": 82,
+      "subject_top1": 77,
+      "chapter_top1": 74,
+      "confident": 72,
+      "confident_correct": 70,
+      "none_items": 3,
+      "none_confident": 0,
+      "subject_top1_pct": "93.9%",
+      "chapter_top1_pct": "90.2%",
+      "precision_when_confident": "97.2%",
+      "coverage": "87.8%",
+      "none_confident_pct": "0%"
+    },
+    "JEE_MAIN": {
+      "n": 67,
+      "subject_top1": 64,
+      "chapter_top1": 61,
+      "confident": 60,
+      "confident_correct": 57,
+      "none_items": 12,
+      "none_confident": 0,
+      "subject_top1_pct": "95.5%",
+      "chapter_top1_pct": "91%",
+      "precision_when_confident": "95%",
+      "coverage": "89.6%",
+      "none_confident_pct": "0%"
+    },
+    "NEET_UG": {
+      "n": 63,
+      "subject_top1": 58,
+      "chapter_top1": 57,
+      "confident": 54,
+      "confident_correct": 52,
+      "none_items": 13,
+      "none_confident": 0,
+      "subject_top1_pct": "92.1%",
+      "chapter_top1_pct": "90.5%",
+      "precision_when_confident": "96.3%",
+      "coverage": "85.7%",
+      "none_confident_pct": "0%"
+    }
+  }
+}

@@ -20,7 +20,6 @@ import {
   type SyllabusEntry,
   type SyllabusIndex,
 } from "../../src/server/engine/classify.ts";
-import { expandQuery } from "../../src/server/engine/lexicon.ts";
 import { fixtureFileSchema } from "../../src/server/questions/schemas.ts";
 
 const status = execFileSync("npx", ["supabase", "status", "-o", "json"], { encoding: "utf8" });
@@ -71,7 +70,11 @@ function rankChapters(
   const k1 = 1.2,
     b = 0.75,
     n = index.docs.length;
-  const q = [...new Set(tokenize(o.expand ? expandQuery(text) : text))];
+  // The concept lexicon was removed in classifier v3, so `expand` no longer
+  // changes anything here. To reproduce the M7 lexicon ablation (experiment
+  // D in eval/engine/results/diagnostics.json), check out commit 16fabf2.
+  void o.expand;
+  const q = [...new Set(tokenize(text))];
   const best = new Map<
     string,
     { chapter: string; subject: string; score: number; matched: string[] }

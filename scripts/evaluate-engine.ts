@@ -19,10 +19,10 @@ import {
   buildIndex,
   classify,
   classifyHierarchical,
-  classifySubject,
   type SyllabusEntry,
   type SyllabusIndex,
 } from "../src/server/engine/classify.ts";
+import { classifyQuestion } from "../src/server/engine/question-classifier.ts";
 import { checkOptionConsistency } from "../src/server/engine/consistency.ts";
 import { createEngine } from "../src/server/engine/engine.ts";
 import { ExprError, parse } from "../src/server/engine/expr/parser.ts";
@@ -375,9 +375,13 @@ const heldout = parseYaml(readFileSync("eval/engine/classifier-heldout.yaml", "u
 const held = scoreSet(heldout.items.map((i) => ({ text: i.stem, labels: i.labels })));
 out.classifier = { dev_fixtures_tuned_on: dev, heldout: held };
 
-// ---------------------------------------- 5b. Blind v2 set: subject, then chapter
-{
-  type V2 = {
+// ------------------------------------- 5b. Blind sets: subject, then chapter
+// The blind sets are read ONLY when EIE_BLIND_EVAL=1, once per frozen
+// classifier version (docs/EVALUATION_REPORT.md). Development runs never
+// open them. Each file's SHA-256 must match its committed .sha256 file.
+if (process.env.EIE_BLIND_EVAL === "1") {
+  const { createHash } = await import("node:crypto");
+  type Blind = {
     id: string;
     stem: string;
     subject: string;
@@ -385,67 +389,59 @@ out.classifier = { dev_fixtures_tuned_on: dev, heldout: held };
     off_syllabus?: boolean;
     labels: Record<string, string | string[]>;
   };
-  const v2 = parseYaml(readFileSync("eval/engine/classifier-v2.yaml", "utf8")) as { items: V2[] };
-  const res: Record<string, Record<string, number>> = {};
-  const errors: string[] = [];
-  for (const t of tracks) {
-    const r: Record<string, number> = {};
-    const inc = (k: string) => (r[k] = (r[k] ?? 0) + 1);
-    for (const it of v2.items) {
-      const label = it.labels[t];
-      if (label === undefined) continue;
-      const subj = classifySubject(indexes[t]!, it.stem);
-      const flat = classify(indexes[t]!, it.stem);
-      const hier = classifyHierarchical(indexes[t]!, it.stem);
-      if (label === "none") {
-        inc("none_items");
-        if (flat.status === "classified") inc("none_flat_confident");
-        if (hier.status === "classified") inc("none_hier_confident");
-        continue;
-      }
-      const ok = Array.isArray(label) ? label : [label];
-      inc("n");
-      if (it.tricky) inc("tricky_n");
-      if (subj.candidates[0]?.subjectCode === it.subject) {
-        inc("subject_top1");
-        if (it.tricky) inc("tricky_subject_top1");
-      }
-      if (subj.status === "classified") {
-        inc("subject_classified");
-        if (subj.candidates[0]?.subjectCode === it.subject) inc("subject_classified_correct");
-      }
-      for (const [name, c] of [
-        ["flat", flat],
-        ["hier", hier],
-      ] as const) {
-        const top = c.candidates[0]?.chapterCode;
-        const right = !!top && ok.includes(top);
-        if (right) {
-          inc(`${name}_top1`);
-          if (it.tricky) inc(`tricky_${name}_top1`);
+  const blind: Record<string, unknown> = {};
+  for (const name of ["classifier-v2", "classifier-v3"]) {
+    const raw = readFileSync(`eval/engine/${name}.yaml`);
+    const sha = createHash("sha256").update(raw).digest("hex");
+    const want = readFileSync(`eval/engine/${name}.sha256`, "utf8").trim().split(/\s+/)[0];
+    if (sha !== want) throw new Error(`${name}.yaml does not match its committed SHA-256`);
+    const set = parseYaml(raw.toString("utf8")) as { items: Blind[] };
+    const res: Record<string, Record<string, number>> = {};
+    const errors: string[] = [];
+    for (const t of tracks) {
+      const r: Record<string, number> = {};
+      const inc = (k: string) => (r[k] = (r[k] ?? 0) + 1);
+      for (const it of set.items) {
+        const label = it.labels[t];
+        if (label === undefined) continue;
+        const hier = classifyHierarchical(indexes[t]!, it.stem);
+        const v3 = classifyQuestion(indexes[t]!, t, it.stem);
+        if (label === "none") {
+          inc("none_items");
+          if (hier.status === "classified") inc("none_v2hier_confident");
+          if (v3.status === "classified") inc("none_v3_confident");
+          continue;
         }
-        if (c.candidates.slice(0, 3).some((x) => ok.includes(x.chapterCode))) inc(`${name}_top3`);
-        if (c.status === "classified") {
-          inc(`${name}_classified`);
-          if (right) inc(`${name}_classified_correct`);
+        const ok = Array.isArray(label) ? label : [label];
+        inc("n");
+        if (it.tricky) inc("tricky_n");
+        for (const [m, c] of [
+          ["v2hier", hier],
+          ["v3", v3],
+        ] as const) {
+          if (c.subject.candidates[0]?.subjectCode === it.subject) inc(`${m}_subject_top1`);
+          const top = c.candidates[0]?.chapterCode;
+          const right = !!top && ok.includes(top);
+          if (right) {
+            inc(`${m}_top1`);
+            if (it.tricky) inc(`tricky_${m}_top1`);
+          }
+          if (c.candidates.slice(0, 3).some((x) => ok.includes(x.chapterCode))) inc(`${m}_top3`);
+          if (c.status === "classified") {
+            inc(`${m}_classified`);
+            if (right) inc(`${m}_classified_correct`);
+          }
+          if (m === "v3" && !right)
+            errors.push(`${t} ${it.id} -> ${top ?? "-"} [${c.status}] want ${ok.join("|")}`);
         }
-        if (name === "hier" && !right)
-          errors.push(
-            `${t} ${it.id} -> ${top ?? "-"} (want ${ok.join("|")}; subject ${subj.candidates[0]?.subjectCode}/${it.subject})`,
-          );
       }
-      // Chapter accuracy when the subject is given (as at ingest, where the source names its subject).
-      const given = classify(indexes[t]!, it.stem, { subjectCode: it.subject });
-      if (given.candidates[0] && ok.includes(given.candidates[0].chapterCode))
-        inc("subject_given_top1");
+      res[t] = r;
     }
-    res[t] = r;
+    blind[name] = { file_sha256: sha, per_track: res, v3_errors: errors };
   }
-  out.classifier_v2_blind = {
-    file_sha256: "see eval/engine/classifier-v2.sha256",
-    per_track: res,
-    hierarchical_errors: errors,
-  };
+  out.classifier_blind = blind;
+} else {
+  out.classifier_blind = "not run (set EIE_BLIND_EVAL=1 for the one frozen-version run)";
 }
 
 // ------------------------------------------------------- 6. Weakness (§8.6)

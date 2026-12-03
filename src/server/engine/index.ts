@@ -12,6 +12,14 @@ export {
   type SyllabusIndex,
 } from "./classify.ts";
 export {
+  classifyQuestion,
+  V3_PARAMS,
+  type AbstainReason,
+  type QuestionClassification,
+} from "./question-classifier.ts";
+export { CONCEPT_CARDS, type TrackCode } from "./concepts/cards.ts";
+export { extractConcepts, type ConceptEvidence } from "./concepts/features.ts";
+export {
   calibrate,
   estimateDifficulty,
   expectedCorrectForLevel,
