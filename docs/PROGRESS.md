@@ -276,7 +276,7 @@ the lexicon expansion; they remain suggestions only.
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
 - P1-M4 (EIE-04 verifier) **Implemented, tested** (2026-12-03): verifier
-  `eie-04/7` (own evaluator and root scan, six checks) and a 17-kind
+  `eie-04/8` (own evaluator and root scan, six checks) and a 17-kind
   mutation harness.
   - Held-out v1 on `eie-04/1`: 3 of 34 correct graphs refuted (8.8 %).
   - An independent review then found 7 wrong graphs that `eie-04/1`
@@ -301,7 +301,7 @@ the lexicon expansion; they remain suggestions only.
     dash minus, non-ASCII text, chemistry wording, a second object);
     `eie-04/6` closes them. Each fresh round has found more.
   - A sixth found 24 more in plain words (initial vs final, launch-speed
-    components, CO vs CO2) and 9 false alarms; `eie-04/7` closes them.
+    components, CO vs CO2) and 9 false alarms; `eie-04/7` and `eie-04/8` close them.
     EIE-04 is an engineering component: "verified" is not evidence of a
     correct reading, and never enough on its own to show an answer.
   - Report: `docs/phase1/P1-M4_REPORT.md`.

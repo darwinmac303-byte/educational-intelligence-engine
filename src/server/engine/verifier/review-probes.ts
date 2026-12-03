@@ -129,6 +129,13 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "A body with initial velocity 20 m/s accelerates at –5 m/s^2. Find its velocity after travelling 50 m.",
   ],
   round6: [
+    "A ball is projected at 30° above the horizontal with a speed of 20 m/s along the horizontal. Find its range. Take g = 10 m/s^2.",
+    "A ball is projected at 60° above the horizontal. Its speed is 10 m/s at maximum height. Find its range. Take g = 10 m/s^2.",
+    "A ball is projected at 60° above the horizontal. Its speed is 10 m/s at the highest point of its flight. Find its range. Take g = 10 m/s^2.",
+    "A ball is projected at 45° above the horizontal and moves at 15 m/s across the horizontal. Find the maximum height. Take g = 10 m/s^2.",
+    "A ball is projected at 60° above the horizontal with 10 m/s horizontal velocity. Find its range. Take g = 10 m/s^2.",
+    "A ball is projected at 20 m/s at 30° above the horizontal. Find the time in which it attains its peak. Take g = 10 m/s^2.",
+    "A ball is projected at 20 m/s at 30° above the horizontal. Find the time in which it covers half its range. Take g = 10 m/s^2.",
     "A 2 kg ball moving at 10 m/s accelerates at 2 m/s^2 for 5 s. Find its initial kinetic energy.",
     "A 2 kg ball accelerates from 10 m/s at 2 m/s^2 for 5 s. Find its kinetic energy initially.",
     "Find the root of a + b x + c x^2 = 0 given by the + sign of the quadratic formula, with a = 6, b = -5, c = 1.",

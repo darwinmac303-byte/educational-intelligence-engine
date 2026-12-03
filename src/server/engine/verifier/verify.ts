@@ -36,7 +36,7 @@ import { parseUnit, sameDimension } from "../units.ts";
 import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
 import { scanRoots } from "./roots.ts";
 
-export const VERIFIER_VERSION = "eie-04/7";
+export const VERIFIER_VERSION = "eie-04/8";
 
 export type VerifierFormula = {
   readonly id: string;
@@ -89,16 +89,30 @@ const prefix = (subject: string) => (subject === "mathematics" ? "mat" : "sci");
 function bindingProblem(nodeId: string, matches: readonly Quantity[], stem: string): string | null {
   const before = (q: Quantity) => stem.slice(Math.max(0, q.span[0] - 12), q.span[0]);
   // A launch speed is the speed along the launch direction, not a component
-  // or the speed at the top ("a horizontal velocity of 20 m/s").
+  // or the speed at the top. The whole sentence holding the value is read, on
+  // both sides: "a horizontal velocity of 20 m/s", "20 m/s along the
+  // horizontal", "10 m/s at maximum height".
+  const sentence = (q: Quantity) => {
+    const a =
+      Math.max(stem.lastIndexOf(".", q.span[0] - 1), stem.lastIndexOf("?", q.span[0] - 1)) + 1;
+    const ends = [".", "?"].map((c) => stem.indexOf(c, q.span[1])).filter((k) => k >= 0);
+    return stem.slice(a, ends.length ? Math.min(...ends) : stem.length);
+  };
   if (
     nodeId === "sci_u" &&
-    matches.every((q) =>
-      /\bhorizontal\w*\s+(?:velocity|speed|component)|\balong\s+the\s+horizontal|\b(?:velocity|speed)\s+(?:along|in)\b|\bcomponent\b|\bat\s+(?:its\s+|the\s+)?(?:maximum\s+height|top|highest)/i.test(
-        stem.slice(Math.max(0, q.span[0] - 40), q.span[0]),
-      ),
-    )
+    matches.every((q) => {
+      const t = sentence(q).replace(/\b(?:above|below|with|to|from)\s+the\s+horizontal\b/gi, " ");
+      if (/\bhorizontal\w*|\bcomponent\b/i.test(t)) return true;
+      // "launched at 50 m/s reaches a maximum height of 80 m" names the launch
+      // speed; "its speed is 10 m/s at maximum height" does not.
+      const launched =
+        /\b(?:launched|projected|thrown|fired)\s+(?:\w+\s+){0,2}(?:at|with)\s+(?:a\s+(?:speed|velocity)\s+of\s+)?$/i.test(
+          stem.slice(Math.max(0, q.span[0] - 40), q.span[0]),
+        );
+      return !launched && /\bmaximum\s+height\b|\btop\b|\bhighest\b|\bpeak\b/i.test(t);
+    })
   )
-    return "the question gives this speed as a component or at the top of the path, not the launch speed";
+    return "the sentence giving this speed makes it a component or the speed at the top, not the launch speed";
   if (
     nodeId === "sci_u" &&
     matches.every(
