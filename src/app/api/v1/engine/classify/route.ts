@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { err, ok } from "@/lib/result";
 import { getSessionUser } from "@/server/auth";
-import { classifyQuestion } from "@/server/engine";
+import { CLASSIFIER_RELEASE_GATE, classifyQuestion } from "@/server/engine";
 import { jsonResult } from "@/server/http/json";
 import { loadTrackIndex } from "@/server/questions";
 import { createUserClient } from "@/server/supabase/server";
@@ -21,6 +21,8 @@ const bodySchema = z.object({
  * syllabus (or a reasoned abstention, e.g. "not taught in this track").
  * Signed-in users only. Without a subject, the subject is chosen first and
  * reported. Classifier v3 (concept cards + BM25), docs/AI_ARCHITECTURE.md §2.
+ * `advisory: true` while the classifier has not met its release gate: the
+ * result is a suggestion for a person to confirm, never a placement.
  */
 export async function POST(request: NextRequest) {
   const client = await createUserClient();
@@ -32,7 +34,11 @@ export async function POST(request: NextRequest) {
   if (!index.ok) return jsonResult(index);
   const { text, subject } = parsed.data;
   const { track } = parsed.data;
-  return jsonResult(
-    ok(classifyQuestion(index.value.index, track, text, subject ? { subjectCode: subject } : {})),
+  const result = classifyQuestion(
+    index.value.index,
+    track,
+    text,
+    subject ? { subjectCode: subject } : {},
   );
+  return jsonResult(ok({ ...result, advisory: !CLASSIFIER_RELEASE_GATE.met }));
 }

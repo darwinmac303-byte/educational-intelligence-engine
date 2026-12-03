@@ -61,6 +61,25 @@ export const V3_PARAMS = {
   notTaughtMinEvidence: 1,
 } as const;
 
+/**
+ * Release gate (owner decision, 2026-12-03): the classifier is a suggestion
+ * system until blind evaluation meets the approved targets. While `met` is
+ * false, nothing may store a placement on the classifier's word alone; a
+ * person confirms it by naming the topic. Changing `met` needs a blind run
+ * on a human-reviewed set that meets every target, and the owner's approval.
+ */
+export const CLASSIFIER_RELEASE_GATE = {
+  met: false,
+  targets: {
+    subjectTop1: 0.95,
+    chapterTop1: 0.85,
+    precisionWhenConfident: 0.95,
+    coverage: 0.6,
+    notTaughtPlacedMax: 0.05,
+  },
+  evidence: "docs/EVALUATION_REPORT.md §8 (blind v3 at 964540d: targets not met)",
+} as const;
+
 const round = (x: number) => Math.round(x * 1000) / 1000;
 
 /** Concept id → chapter codes teaching it in this track. */

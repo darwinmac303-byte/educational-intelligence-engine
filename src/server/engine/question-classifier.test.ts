@@ -4,7 +4,7 @@ import { buildIndex, type SyllabusEntry } from "./classify";
 import { CONCEPT_CARDS } from "./concepts/cards";
 import { extractConcepts } from "./concepts/features";
 import { CONCEPT_BY_ID, CONCEPTS } from "./concepts/library";
-import { classifyQuestion } from "./question-classifier";
+import { CLASSIFIER_RELEASE_GATE, classifyQuestion } from "./question-classifier";
 
 /** Chapter codes per track from the generated curriculum seed. */
 function seedChapters(): Record<string, string[]> {
@@ -151,5 +151,12 @@ describe("classifyQuestion", () => {
     const adv = buildIndex([E("physics", "adv-x", "Mechanics", "kinematics")]);
     const r = classifyQuestion(adv, "JEE_ADV", "Find the escape velocity from the planet.");
     expect(r.status).not.toBe("classified");
+  });
+});
+
+describe("release gate", () => {
+  it("stays closed: the classifier is a suggestion system until blind targets are met", () => {
+    expect(CLASSIFIER_RELEASE_GATE.met).toBe(false);
+    expect(CLASSIFIER_RELEASE_GATE.targets.chapterTop1).toBe(0.85);
   });
 });

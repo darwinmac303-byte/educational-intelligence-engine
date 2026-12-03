@@ -210,6 +210,12 @@ run: chapter top-1 66–71 % (was 45–58 %), precision when confident
 ADR-028 (local embedding model, prepared only, nothing installed) are
 Proposed.
 
+Release gate (owner decision, 2026-12-03): the classifier is a suggestion
+system until it meets the approved targets on a human-reviewed blind set.
+`CLASSIFIER_RELEASE_GATE.met = false`; ingestion with `auto` now returns a
+suggested topic and stores nothing, and the classify API marks results
+`advisory: true`. **Tested** locally: check:quick PASS, integration 232/232.
+
 ## Next actions
 
 1. Owner reviews the stabilisation report and decides on merging, in the
