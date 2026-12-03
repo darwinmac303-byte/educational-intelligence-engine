@@ -345,7 +345,9 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
   // negative given value means the question uses signed components throughout.
   const givenSI = qs.map((q) => toSI(q.value, q.unit));
   const moving = givenSI.some((g) => g && sameDimension(g.dim, VELOCITY) && g.si > 0);
-  const signed = givenSI.some((g) => g && g.si < 0);
+  const signed = givenSI.some(
+    (g) => g && g.si < 0 && (sameDimension(g.dim, VELOCITY) || sameDimension(g.dim, ACCELERATION)),
+  );
   qs.forEach((q, i) => {
     const si = toSI(q.value, q.unit);
     if (!si) return;
@@ -793,6 +795,16 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
         "the formula gives the size of the velocity; its direction depends on which pass is meant",
       );
   }
+  if (
+    (chosen.target === "sci:v" || chosen.target === "sci:u") &&
+    td.si < 0 &&
+    /\b(?:speed|magnitude|how\s+fast)\b/.test(asked)
+  )
+    // A speed is |v|; the graph has no abs step, so do not report a negative value as a speed.
+    return abstain(
+      "sign_ambiguous",
+      "the question asks for a speed (a magnitude) but the computed velocity is negative",
+    );
   if (chosen.target === "sci:s" && /\b(?:distance|far|travel\w*|cover\w*)\b/.test(asked)) {
     // Distance equals |displacement| only if the body does not turn back.
     const u = chosen.known.get("sci:u")?.si;
