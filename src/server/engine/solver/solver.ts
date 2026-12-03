@@ -796,14 +796,14 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
       );
   }
   if (
-    (chosen.target === "sci:v" || chosen.target === "sci:u") &&
     td.si < 0 &&
-    /\b(?:speed|magnitude|how\s+fast)\b/.test(asked)
+    /\b(?:speed|magnitude|how\s+(?:fast|far)|distance|travel\w*|cover\w*)\b/.test(asked)
   )
-    // A speed is |v|; the graph has no abs step, so do not report a negative value as a speed.
+    // A speed or distance is a magnitude; the graph has no abs step, so a
+    // negative computed value is never reported as one.
     return abstain(
       "sign_ambiguous",
-      "the question asks for a speed (a magnitude) but the computed velocity is negative",
+      "the question asks for a magnitude (speed or distance) but the computed value is negative",
     );
   if (chosen.target === "sci:s" && /\b(?:distance|far|travel\w*|cover\w*)\b/.test(asked)) {
     // Distance equals |displacement| only if the body does not turn back.

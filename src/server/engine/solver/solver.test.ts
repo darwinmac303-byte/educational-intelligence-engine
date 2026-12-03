@@ -384,12 +384,15 @@ describe("EIE-03 regressions from the re-review", () => {
     }
   });
 
-  it("never reports a negative velocity as a speed", () => {
+  it("never reports a negative value as a speed or distance", () => {
     for (const stem of [
       "A body has initial velocity 10 m/s and acceleration -2 m/s^2. Find its speed after 8 s.",
       "A body has initial velocity -5 m/s and acceleration 2 m/s^2. Find its speed after 1 s.",
       "A body has initial velocity 10 m/s and acceleration -2 m/s^2. Find the magnitude of its velocity after 8 s.",
       "A car at -20 m/s has an acceleration of 2 m/s^2. Find its speed after 5 s.",
+      "A body has initial velocity -10 m/s and acceleration -2 m/s^2. Find the distance travelled in 3 s.",
+      "A body has initial velocity -10 m/s and acceleration -2 m/s^2. How far does it travel in 3 s?",
+      "A body has initial velocity -10 m/s and acceleration 0 m/s^2. Find the distance covered in 3 s.",
     ]) {
       const v = value(stem);
       expect(typeof v === "number" && v < 0, stem).toBe(false);

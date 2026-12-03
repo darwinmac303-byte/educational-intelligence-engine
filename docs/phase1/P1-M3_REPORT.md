@@ -95,7 +95,7 @@ output must never reach a student without EIE-04's independent verdict
 (P1-M4) and, for release, human-reviewed evidence. Both held-out sets are
 now spent; the next solver change needs a new one.
 
-**4. Seven further re-reviews.** The first confirmed every finding of step 2
+**4. Eight further re-reviews.** The first confirmed every finding of step 2
 fixed and found a new wrong-answer class that the "moving at" fix had
 exposed: deceleration verbs ("decelerates at", "slows down at", "is
 retarded at") kept a positive acceleration (525 m for a car that stops
@@ -130,7 +130,9 @@ positive acceleration only with a speeding-up verb ("accelerates", "speeds
 up", "gains speed") or when the question uses signed values, and adds
 opposing words (friction, resist, oppos, gravity, rises, skyward…) to the
 cues. An eighth re-review found a
-negative velocity reported as a "speed"; the solver now abstains there.
+negative velocity reported as a "speed", and a ninth a negative
+displacement as a "distance"; the solver now abstains on any negative value
+asked as a magnitude.
 These cost one dev answer (28 → 27 of 30, still 0 wrong), and the tests (bare velocity, "brakes
 fail", six deceleration phrasings) are in `solver.test.ts`. Each review
 round found a new class of wording the binding heuristics mishandle, so
