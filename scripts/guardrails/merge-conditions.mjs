@@ -43,7 +43,8 @@ export function evaluateMergeConditions(input) {
   if (pr.draft) failures.push("PR is a draft");
   if (!allowedBases.includes(pr.base))
     failures.push(`base is ${pr.base}, not ${allowedBases.join("/")}`);
-  if (input.expectedHeadSha && input.expectedHeadSha !== pr.headSha)
+  const want = input.expectedHeadSha;
+  if (want && (want.length < 7 || !pr.headSha.startsWith(want)))
     failures.push(`head moved: expected ${input.expectedHeadSha}, found ${pr.headSha}`);
   if (pr.mergeable !== true || pr.mergeableState !== "clean")
     failures.push(`not cleanly mergeable (mergeable=${pr.mergeable}, state=${pr.mergeableState})`);

@@ -44,6 +44,9 @@ test("merge conditions: conflicts, wrong base, moved head, drafts block", () => 
   );
   assert.equal(evaluateMergeConditions({ ...g, pr: { ...g.pr, base: "feature" } }).ok, false);
   assert.equal(evaluateMergeConditions({ ...g, expectedHeadSha: "def" }).ok, false);
+  const full = { ...g, pr: { ...g.pr, headSha: "169a089fa4cdb355cce4777abc890127567d4ec0" } };
+  assert.equal(evaluateMergeConditions({ ...full, expectedHeadSha: "169a089" }).ok, true);
+  assert.equal(evaluateMergeConditions({ ...full, expectedHeadSha: "169a" }).ok, false);
   assert.equal(evaluateMergeConditions({ ...g, pr: { ...g.pr, draft: true } }).ok, false);
 });
 
