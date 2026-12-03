@@ -276,14 +276,14 @@ the lexicon expansion; they remain suggestions only.
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
 - P1-M4 (EIE-04 verifier) **Implemented, tested** (2026-12-03): verifier
-  `eie-04/1` (own evaluator and root scan, six checks) and a 13-kind
+  `eie-04/2` (own evaluator and root scan, six checks) and a 17-kind
   mutation harness.
-  - Development corpus: 72/72 correct graphs verified and every mutant
-    caught. These sets were tuned against.
-  - Independent 70-item held-out set, run once at `ee7f6e0`: 29 of 34
-    correct graphs verified, **3 refuted (8.8 % false alarms; gate ≤ 2 %
-    not met)**, all 332 mutants caught.
-  - The solver `eie-03/4` on the same set: 34/60 correct, 0 wrong.
+  - Held-out v1 on `eie-04/1`: 3 of 34 correct graphs refuted (8.8 %).
+  - An independent review then found 7 wrong graphs that `eie-04/1`
+    verified; all are fixed in `eie-04/2`.
+  - New held-out v2 on `eie-04/2`: 44 of 48 correct graphs verified, **1
+    refuted (2.1 %, gate ≤ 2 % not met)**, all 755 mutants caught.
+  - The solver `eie-03/4` on v2: 48/69 correct, 0 wrong.
   - Report: `docs/phase1/P1-M4_REPORT.md`.
 - P1-M3 (EIE-03 solver core) **Implemented, tested** (2026-12-03): in-house
   symbolic engine `eie-cas/1`; 215-problem ADR-029 comparison (in-house 188

@@ -115,10 +115,11 @@ each item (default: the solver and verifier development sets) and reports:
   refutes;
 - verify rate: correct graphs that EIE-04 verifies (the rest stay unverified);
 - caught: wrong solver graphs, and mutants of verified graphs, that are not
-  verified, per error class (`src/server/engine/verifier/mutate.ts`, 13 kinds:
-  misread or unconverted givens, swapped givens, wrong constants, altered or
-  mis-cited formulas, perturbed or rounded values, wrong answer node, wrong
-  unit label, other root).
+  verified, per error class (`src/server/engine/verifier/mutate.ts`, 17 kinds:
+  misread or unconverted givens, swapped givens of the same or different
+  kinds, wrong or misbound constants, altered, mis-cited or foreign formulas,
+  inserted compute steps, perturbed or rounded values, wrong answer node,
+  wrong unit label, other root).
 
 Planted errors are designed by the verifier's author, so catch rates on them
 are development indicators. A held-out set (`blind: true`) is refused unless

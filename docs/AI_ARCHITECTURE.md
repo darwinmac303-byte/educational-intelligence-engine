@@ -422,11 +422,16 @@ shared with the solver. Six checks:
    answer node.
 
 "Verified" needs checks 1, 2, 3, 5 and 6 to pass and none to fail. A sign
-inferred from wording stays unverified. The mutation harness plants 13
-kinds of error to measure catch rates.
+inferred from wording stays unverified.
 
-On the independent held-out set (`eie-04/1`), 3 of 34 correct answers were
-refuted, an 8.8 % false-alarm rate against a 2 % gate, so the gate is not
+After an independent review found wrong graphs that `eie-04/1` verified,
+`eie-04/2` added the following, and the harness now plants 17 kinds of error:
+- dimension-aware given matching;
+- unused-quantity, constant-symbol and formula-binding rules;
+- a stricter target match.
+
+On a second independent held-out set, `eie-04/2` refuted 1 of 48 correct
+answers, a 2.1 % false-alarm rate against a 2 % gate, so the gate is not
 met. Every planted error was caught. Report: `docs/phase1/P1-M4_REPORT.md`.
 
 ## 6. Question generation (Phase 6+)

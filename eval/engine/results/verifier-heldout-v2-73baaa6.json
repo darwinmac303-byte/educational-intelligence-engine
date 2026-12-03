@@ -1,0 +1,174 @@
+{
+  "sets": {
+    "eval/engine/verifier-heldout-v2.yaml": "e1399288e6051893e4b05522d4495aa3cb1924e69bd03f07107ce13db69ad053"
+  },
+  "engine": {
+    "verifier": "eie-04/2",
+    "solver": "eie-03/4",
+    "understanding": "eie-01/4",
+    "knowledge": "a81c7ff9601f3a46"
+  },
+  "evidence": "development measurement on agent-written sets and planted errors; not human-reviewed, not a release-gate result",
+  "correctGraphs": {
+    "n": 48,
+    "verified": 44,
+    "unverified": 3,
+    "refuted": 1,
+    "falseAlarmRate": 0.0208,
+    "verifyRate": 0.9167
+  },
+  "wrongGraphs": {
+    "n": 0,
+    "verified": 0,
+    "unverified": 0,
+    "refuted": 0,
+    "caughtRate": null
+  },
+  "mutants": {
+    "n": 755,
+    "verified": 0,
+    "unverified": 58,
+    "refuted": 697,
+    "caughtRate": 1,
+    "refutedRate": 0.9232,
+    "byKind": {
+      "given_value_scaled": {
+        "n": 112,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 112,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "given_sign_flipped": {
+        "n": 86,
+        "verified": 0,
+        "unverified": 34,
+        "refuted": 52,
+        "caughtRate": 1,
+        "refutedRate": 0.6047
+      },
+      "unit_not_converted": {
+        "n": 17,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 17,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "givens_swapped": {
+        "n": 3,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 3,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "givens_swapped_across_kinds": {
+        "n": 66,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 66,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "constant_misbound": {
+        "n": 65,
+        "verified": 0,
+        "unverified": 22,
+        "refuted": 43,
+        "caughtRate": 1,
+        "refutedRate": 0.6615
+      },
+      "constant_wrong": {
+        "n": 3,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 3,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "formula_altered": {
+        "n": 43,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 43,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "formula_ref_swapped": {
+        "n": 44,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 44,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "step_value_perturbed": {
+        "n": 44,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 44,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "answer_perturbed": {
+        "n": 44,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 44,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "answer_rounded": {
+        "n": 17,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 17,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "answer_wrong_node": {
+        "n": 118,
+        "verified": 0,
+        "unverified": 2,
+        "refuted": 116,
+        "caughtRate": 1,
+        "refutedRate": 0.9831
+      },
+      "answer_unit_relabelled": {
+        "n": 44,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 44,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "compute_inserted": {
+        "n": 37,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 37,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "foreign_formula": {
+        "n": 11,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 11,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "other_root": {
+        "n": 1,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 1,
+        "caughtRate": 1,
+        "refutedRate": 1
+      }
+    }
+  },
+  "mode": "blind (aggregates only)"
+}
