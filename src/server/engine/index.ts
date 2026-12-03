@@ -14,6 +14,7 @@ export {
 export {
   classifyQuestion,
   V3_PARAMS,
+  CLASSIFIER_RELEASE_GATE,
   type AbstainReason,
   type QuestionClassification,
 } from "./question-classifier.ts";

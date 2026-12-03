@@ -76,9 +76,12 @@ and elasticity placed in biology, thermal expansion and RMS speed in maths,
 radioactive half-life in chemical kinetics, and adjacent chapters (rolling
 vs. laws of motion, redox vs. equilibrium).
 
-What protects students today: automatic placement only happens when the
-classifier is confident. It is recorded as `classified_by = engine`, and no
-question can be published without human review.
+What protects students today: since 2026-12-03 (owner decision) the
+classifier only suggests. Ingestion with topic `auto` returns the suggested
+topic and stores nothing; a person confirms by naming the topic. This stays
+so until `CLASSIFIER_RELEASE_GATE.met` is set, which needs a blind run on a
+human-reviewed set meeting every target and the owner's approval. No
+question can be published without human review in any case.
 
 ### 2.5 Weakness detection (AI_ARCHITECTURE §8.6, simulation, seed 42, 200 students)
 

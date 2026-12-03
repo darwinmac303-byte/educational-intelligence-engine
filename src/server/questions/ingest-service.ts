@@ -1,6 +1,11 @@
 import "server-only";
 import { err, ok, type Result } from "@/lib/result";
-import { classifyQuestion, CONCEPT_CARDS, type TrackCode } from "@/server/engine";
+import {
+  CLASSIFIER_RELEASE_GATE,
+  classifyQuestion,
+  CONCEPT_CARDS,
+  type TrackCode,
+} from "@/server/engine";
 import { log } from "@/server/log";
 import type { UserClient } from "@/server/supabase/types";
 import { prepareQuestion } from "./prepare";
@@ -87,6 +92,15 @@ export async function ingestQuestion(
                 .filter(Boolean)
                 .join(", ") || "no candidates",
           },
+        );
+      }
+      // Suggestion only until the classifier meets its release gate
+      // (owner decision 2026-12-03): a person confirms by naming the topic.
+      if (!CLASSIFIER_RELEASE_GATE.met) {
+        return err(
+          "invalid_input",
+          `Suggested ${track} topic: ${bestTopic}. Automatic placement is off until the classifier meets its release gate; confirm by naming the topic.`,
+          { [`tracks.${track}`]: `suggested: ${bestTopic}` },
         );
       }
       topicCode = bestTopic;
