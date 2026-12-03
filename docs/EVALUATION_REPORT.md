@@ -190,3 +190,47 @@ maths will be worse, and no real book was used (no licence permits it yet).
 OCR loses "×" and turns superscripts into letters (t² → "tt"), which halves
 formula recall and breaks some answer-key lines. Formula extraction from
 scans needs a maths-aware OCR step before scanned books can be ingested.
+
+## 7. Why chapter classification is weak (diagnostics, 2026-12-03)
+
+`scripts/dev/classifier-diagnostics.ts` → `eval/engine/results/diagnostics.json`.
+Development data only: the M7 held-out set (written after the classifier was
+frozen, seen once in M7) and the seed fixtures. **The blind v2 set was not read**;
+its hash still matches `classifier-v2.sha256`.
+
+M7 held-out items (CBSE 46, JEE Main 37, NEET 36 labelled item–track pairs):
+
+| Finding | CBSE | JEE Main | NEET |
+|---|---|---|---|
+| Chapter top-1 (current classifier) | 24 (52 %) | 25 (68 %) | 23 (64 %) |
+| Error: wrong subject | 10 | 5 | 4 |
+| Error: right subject, wrong chapter | 12 | 7 | 9 |
+| Gold chapter in top 3 | 41 (89 %) | 32 (86 %) | 31 (86 %) |
+| Top-1 if the true subject were given | 29 | 28 | 26 |
+| Top-1 **without** the concept lexicon | 30 | 27 | 26 |
+| Question shares ≥ 2 terms with its gold chapter | 35 | 30 | 31 |
+
+Conclusions:
+
+1. **The concept lexicon is overfitted.** It was written while looking at the
+   36 fixtures; it raises fixture accuracy but lowers held-out accuracy by 2–6
+   items per track.
+2. **The signal is usually present but not decisive.** The right chapter is in
+   the top 3 for 86–89 % of items and shares two or more terms with the
+   question for 76–86 %, so wrong chapters share as many words. Words in
+   syllabus topic names cannot separate adjacent chapters (rolling vs laws of
+   motion, redox vs equilibrium).
+3. **Syllabus text is thin, especially for CBSE.** 74 of 105 CBSE chapters
+   have a single topic row; the median chapter has 20 distinct terms. Merging
+   topic rows into one document per chapter changed nothing (24→25, 25→25,
+   23→23).
+4. **Subject errors are about 45 % of errors.** Knowing the subject would add
+   3–5 items per track (8–11 points); the rest are within-subject confusions.
+
+Improvement plan and targets: see the stabilisation report (section 7); in
+short, rebuild chapter knowledge as EIE-authored concept cards (terms,
+formulas, quantities and units per chapter), add quantity/formula features,
+subject-specific second stages, track-coverage abstention, and a reranker
+over the top three. Every change is developed on development data and
+judged on a new independently written blind set (v3); v2 stays a
+once-per-release regression check.
