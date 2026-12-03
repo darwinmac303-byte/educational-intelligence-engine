@@ -54,7 +54,44 @@ Precision is lower than recall: the parser reports numbers that the labels do no
 
 **Disclosure.** The blind-set agent's hand-back listed convention ambiguities it met. Some of these described individual items in passing, for example a "√3 = 1.732" assignment, a heart rate in beats per minute, and a coil's turns. The author read the hand-back after the last parser change and before the blind run. The parser was not changed after reading it, and the commit order shows this. Even so, blind v1 should not be used again for tuning, and the next blind set's agent is told to report ambiguities without item details.
 
+## Follow-up round: dev batch 2, engine `eie-01/3`, blind v2
+
+The dev set grew to 120 items. The 40 new items, by the same author, concentrate on JEE Advanced formats and NEET quantity styles. The parser was tuned on dev data only, then frozen at commit `e775cbd` as `eie-01/3`.
+
+Next, a new independent agent wrote blind v2: 160 original items, 40 per track, declared `blind: true`, SHA-256 `d6ae46e1…2366e8`. That agent read only the convention and `units.ts`, and its hand-back was limited to counts and ambiguities stated in general terms. Blind v2 was run once, with aggregates only.
+
+| Set | Track | n | Format | Quantity P | Quantity R | Quantity F1 | Target kind | Target unit |
+|---|---|---|---|---|---|---|---|---|
+| Dev (tuned on) | all | 120 | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| **Blind v2** | CBSE | 40 | 97.5 % | 93.0 % | 95.2 % | 94.1 % | 97.5 % | 100 % |
+| **Blind v2** | JEE Main | 40 | 100 % | 92.1 % | 96.7 % | 94.3 % | 100 % | 87.5 % |
+| **Blind v2** | JEE Advanced | 40 | 100 % | **68.4 %** | 100 % | **81.3 %** | 100 % | 97.5 % |
+| **Blind v2** | NEET-UG | 40 | 100 % | 97.6 % | 97.6 % | 97.6 % | 100 % | 100 % |
+| **Blind v2** | all | 160 | **99.4 %** | 85.2 % | 97.4 % | **90.9 %** | 99.4 % | 96.3 % |
+
+Result files: `eval/engine/results/understanding-dev-e775cbd.json` and `understanding-blind-v2-e775cbd.json`.
+
+**Reading.**
+- Format detection improved from 92.5 % to 99.4 %. JEE Advanced went from 70 % to 100 %. On this agent-labelled set, format is above the provisional 98 % threshold.
+- Quantity F1 fell from 94.4 % to 90.9 %, almost entirely through JEE Advanced precision (68 %). Recall is 100 % there, so the parser reports numbers that the labels leave out.
+- The blind agent's own ambiguity list (general terms only) explains the likely cause. It left out numbers in mathematical objects that are not what the question asks about: coordinates, set elements, vector components, intervals, and limits of integrals. The convention excludes only "the expression that is the object of the question".
+- This is a convention disagreement first and a parser question second. It needs the human reviewers' ruling before it is tuned. Tuning the parser to one agent's reading would only move the problem.
+
+**Gate.** Not met. Quantity F1 is below 95 %. In any case, neither blind set has been checked by humans.
+
+Blind v2 is now spent for tuning. `eie-01/3` is the merged parser, and its blind numbers are the ones above.
+
 ## Convention questions for the human reviewers
+
+Added by blind v2's agent:
+- Numbers in mathematical objects that are not the object of the question: coordinates, set elements, vector components, intervals, and limits of integrals and sums. This is the largest effect on the scores.
+- Equations given as constraints.
+- Numbers inside claims being judged, in Assertion and Statement items.
+- Percentage rates per annum.
+- Ranges of temperature differences.
+- Products of constants.
+- "Derive an expression for … in terms of …": is it a proof or an expression?
+
 
 These came from the blind-set agent and from building the dev set. Each needs a ruling before the human-reviewed blind set.
 

@@ -281,14 +281,18 @@ the lexicon expansion; they remain suggestions only.
   (aggregates only). Blind v1: format 92.5 % (JEE Advanced 70 %), quantity
   F1 94.4 %, both below the provisional gate, which stays unmet and needs a
   human-reviewed blind set in any case. Report: `docs/phase1/P1-M2_REPORT.md`.
+  Follow-up (parser `eie-01/3`, 120-item dev set, new independent blind v2):
+  format 99.4 % (JEE Advanced 100 %), quantity F1 90.9 % (JEE Advanced
+  precision 68 %: a convention disagreement on numbers inside mathematical
+  objects, left for the human reviewers). Gate not met.
 
 ## Next actions
 
 1. Owner recruits independent reviewers (docs/PHASE1_APPROVAL.md §4) when
    ready; release gates cannot be claimed without them.
 2. ADR-029: library adoption decided by the P1-M3 comparison.
-3. P1-M2 follow-up (wider dev set, blind v2), then P1-M3 to P1-M8 under
-   the standing authorization. Owner decision pending: the
+3. P1-M3 to P1-M8 under the standing authorization. EIE-01 quantity rules
+   wait for the reviewers' ruling on the convention questions (P1-M2 report). Owner decision pending: the
    `eie-engineering-knowledge` licence (P1-M1 report, Rights).
 4. Phase 0.5-B (PR #5 tooling): the owner confirms or corrects the syllabus
    maps, supplies the CBSE 2026-27 sample question papers and marking
