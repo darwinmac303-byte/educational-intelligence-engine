@@ -1,0 +1,169 @@
+{
+ "mathjs": {
+  "deriv": [
+   8,
+   8
+  ],
+  "integ": "n/a",
+  "defint": "n/a",
+  "solve": "n/a",
+  "equiv": [
+   2,
+   8
+  ],
+  "wrongEquiv": 0,
+  "limits": "n/a",
+  "errors": 0,
+  "ms": 107,
+  "fails": [
+   "equiv:(x+1)^2=x^2+2*x+1",
+   "equiv:sin(x)^2+cos(x)^2=1",
+   "equiv:(x^2-1)/(x-1)=x+1",
+   "equiv:tan(x)=sin(x)/cos(x)",
+   "equiv:log(x^2)=2*log(x)",
+   "equiv:cos(2*x)=1-2*sin(x)^2"
+  ]
+ },
+ "nerdamer@2": {
+  "deriv": [
+   8,
+   8
+  ],
+  "integ": [
+   10,
+   10
+  ],
+  "defint": [
+   5,
+   5
+  ],
+  "solve": [
+   8,
+   8
+  ],
+  "equiv": [
+   6,
+   8
+  ],
+  "wrongEquiv": 0,
+  "limits": [
+   3,
+   4
+  ],
+  "errors": 0,
+  "ms": 389,
+  "fails": [
+   "equiv:log(x^2)=2*log(x)",
+   "equiv:cos(2*x)=1-2*sin(x)^2",
+   "limits:(1-cos(x))/x^2"
+  ]
+ },
+ "nerdamer-prime": {
+  "deriv": [
+   8,
+   8
+  ],
+  "integ": [
+   9,
+   10
+  ],
+  "defint": [
+   5,
+   5
+  ],
+  "solve": [
+   8,
+   8
+  ],
+  "equiv": [
+   8,
+   8
+  ],
+  "wrongEquiv": 0,
+  "limits": [
+   3,
+   4
+  ],
+  "errors": 0,
+  "ms": 191,
+  "fails": [
+   "integ:1/(x^2+4*x+5)",
+   "limits:(1+1/x)^x"
+  ]
+ },
+ "algebrite": {
+  "deriv": [
+   8,
+   8
+  ],
+  "integ": [
+   6,
+   10
+  ],
+  "defint": [
+   1,
+   5
+  ],
+  "solve": [
+   6,
+   8
+  ],
+  "equiv": [
+   6,
+   8
+  ],
+  "wrongEquiv": 0,
+  "limits": "n/a",
+  "errors": 2,
+  "ms": 1032,
+  "fails": [
+   "integ:1/(1+x^2)!",
+   "integ:sec(x)^2!",
+   "integ:1/(x^2+4*x+5)",
+   "integ:exp(x)*sin(x)",
+   "defint:x^2",
+   "defint:sin(x)",
+   "defint:exp(x)",
+   "defint:1/(1+x^2)",
+   "solve:exp(x)-5",
+   "solve:x^3-1",
+   "equiv:tan(x)=sin(x)/cos(x)",
+   "equiv:cos(2*x)=1-2*sin(x)^2"
+  ]
+ },
+ "compute-engine": {
+  "deriv": [
+   8,
+   8
+  ],
+  "integ": [
+   10,
+   10
+  ],
+  "defint": [
+   5,
+   5
+  ],
+  "solve": [
+   8,
+   8
+  ],
+  "equiv": [
+   4,
+   8
+  ],
+  "wrongEquiv": 0,
+  "limits": [
+   4,
+   4
+  ],
+  "errors": 0,
+  "ms": 887,
+  "fails": [
+   "equiv:(x^2-1)/(x-1)=x+1",
+   "equiv:tan(x)=sin(x)/cos(x)",
+   "equiv:log(x^2)=2*log(x)",
+   "equiv:cos(2*x)=1-2*sin(x)^2"
+  ]
+ }
+}
