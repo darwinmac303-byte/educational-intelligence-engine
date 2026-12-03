@@ -27,7 +27,7 @@ import type { Quantity, SolutionGraph, SolutionNode, Target } from "../qr/types.
 import { toSI } from "../understand/understand.ts";
 import { parseUnit, sameDimension, type Dimension } from "../units.ts";
 
-export const SOLVER_VERSION = "eie-03/5";
+export const SOLVER_VERSION = "eie-03/6";
 
 export type SolverFormula = {
   readonly id: string;
@@ -77,6 +77,7 @@ export type AbstainReason =
   | "distance_vs_displacement"
   | "acceleration_sign_unclear"
   | "angle_reference_unclear"
+  | "beyond_single_formula"
   | "internal";
 
 export type SolveOutcome =
@@ -291,7 +292,22 @@ type Given = { readonly key: string; readonly si: number; readonly note: string 
 type Slot = { readonly options: readonly Var[]; readonly si: number; readonly text: string };
 
 const isAngleUnit = (u: string) => u === "deg" || u === "rad";
-const ANGLE_REFERENCE = /\bvertical\w*|\bbelow\s+the\s+horizontal|\bdepression\b|\bdownward\w*/i;
+const ANGLE_REFERENCE =
+  /\bvertical\w*|\bbelow\s+the\s+horizontal|\bdepression\b|\bdownward\w*|\by[\s-]*axis\b|\bupward\s+direction\b|\bincline\w*/i;
+/**
+ * Wording that a single formula chain on level ground does not cover: two
+ * phases or a total, an optimum or a special point, a changed condition, a
+ * height above a surface, several equal or combined parts. The solver does
+ * not model these, so it abstains rather than answer the simpler question.
+ */
+const BEYOND_SINGLE_FORMULA =
+  /\btotal\b|\baltogether\b|\bthen\b|\bafter\s+(?:it\s+)?reach\w*|\bmaximum\s+range\b|\bhighest\s+point\b|\bincline\w*|\bslope\b|\bcliff\b|\btower\b|\btop\s+of\b|\bnew\b|\bdoubled?\b|\bhalved?\b|\btripled?\b|\b(?:from|at)\s+a\s+height\b|\babove\s+(?:its|the)\s+surface\b|\beach\b|\bseries\b|\bparallel\b|\bfriction\w*/i;
+/** A force on a body moving vertically: gravity would have to be added. */
+const FORCE_WORD = /\bforce\b|\bpull\w*\b|\bpush\w*\b|\btension\b/i;
+const VERTICAL_WORD =
+  /\blift\w*|\bhoist\w*|\braise[sd]?\b|\bvertical\w*|\bupwards?\b|\brope\b|\belevator\b/i;
+const ASK_WORDS =
+  /\b(?:find|calculate|determine|compute|what\s+(?:is|are|will)|how\s+(?:much|long|far|high|many|fast))\b/gi;
 const ACCELERATION: Dimension = [1, 0, -2, 0, 0, 0, 0];
 const VELOCITY: Dimension = [1, 0, -1, 0, 0, 0, 0];
 const MOTION_WORD = /\b(?:(decelerat\w*|retard\w*|slow\w*\s+down|brak\w*)|accelerat\w*)\b/gi;
@@ -702,6 +718,19 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
       "angle_reference_unclear",
       "the angle is measured from the vertical or below the horizontal, not above the horizontal",
     );
+  if (
+    BEYOND_SINGLE_FORMULA.test(input.stem) ||
+    (FORCE_WORD.test(input.stem) && VERTICAL_WORD.test(input.stem))
+  )
+    return abstain(
+      "beyond_single_formula",
+      "the question has two phases, a special point, a changed condition, a height, combined parts or gravity on a lifted body; the solver does not model these",
+    );
+  if (
+    (input.stem.match(ASK_WORDS)?.length ?? 0) > 1 ||
+    /\b(?:find|calculate|determine)\b[^.?]*\band\s+(?:the|its|also)\b/i.test(input.stem)
+  )
+    return abstain("beyond_single_formula", "the question asks for more than one thing");
   const { vars, relations } = buildCatalogue(kb.formulas);
   const { fixed, slots, signUnclear } = bindQuantities(input.stem, input.quantities, vars);
   if (signUnclear)

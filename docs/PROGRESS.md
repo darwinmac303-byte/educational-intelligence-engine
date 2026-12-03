@@ -276,7 +276,7 @@ the lexicon expansion; they remain suggestions only.
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
 - P1-M4 (EIE-04 verifier) **Implemented, tested** (2026-12-03): verifier
-  `eie-04/3` (own evaluator and root scan, six checks) and a 17-kind
+  `eie-04/4` (own evaluator and root scan, six checks) and a 17-kind
   mutation harness.
   - Held-out v1 on `eie-04/1`: 3 of 34 correct graphs refuted (8.8 %).
   - An independent review then found 7 wrong graphs that `eie-04/1`
@@ -288,6 +288,10 @@ the lexicon expansion; they remain suggestions only.
     angle "with the vertical"), plus particle constants and velocity order.
   - All fixed in solver `eie-03/5` and verifier `eie-04/3`; neither is
     held-out measured.
+  - A third, fresh review found 11 natural wrong answers verified (two
+    phases, special points, inclines, heights, combined parts, gravity).
+    Solver `eie-03/6` abstains on that wording; verifier `eie-04/4` keeps
+    it unverified. Not held-out measured.
   - Report: `docs/phase1/P1-M4_REPORT.md`.
 - P1-M3 (EIE-03 solver core) **Implemented, tested** (2026-12-03): in-house
   symbolic engine `eie-cas/1`; 215-problem ADR-029 comparison (in-house 188

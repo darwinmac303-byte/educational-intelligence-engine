@@ -36,7 +36,7 @@ import { parseUnit, sameDimension } from "../units.ts";
 import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
 import { scanRoots } from "./roots.ts";
 
-export const VERIFIER_VERSION = "eie-04/3";
+export const VERIFIER_VERSION = "eie-04/4";
 
 export type VerifierFormula = {
   readonly id: string;
@@ -114,7 +114,58 @@ function bindingProblem(nodeId: string, matches: readonly Quantity[], stem: stri
 const CONSTANT_FOR: Readonly<Record<string, string>> = { g: "g_n" };
 
 /** An angle measured from the vertical, or below the horizontal: not θ above the horizontal. */
-const ANGLE_REFERENCE = /\bvertical\w*|\bbelow\b|\bdepression\b|\bdownward\w*|\bnormal\b/i;
+const ANGLE_REFERENCE =
+  /\bvertical\w*|\bbelow\b|\bdepression\b|\bdownward\w*|\bnormal\b|\by[\s-]*axis\b|\bupward\s+direction\b|\bincline\w*|\bslope\b/i;
+
+/**
+ * Wording that changes what a formula computes, or adds a part a single
+ * formula chain does not cover. EIE-04 cannot tell whether the solver dealt
+ * with it, so a graph for such a question is never verified. Deliberately
+ * broad: the cost is coverage, never a wrong "verified".
+ */
+const SCOPE_CUES: readonly (readonly [RegExp, string])[] = [
+  [
+    /\btotal\b|\baltogether\b|\bthen\b|\bafter\s+(?:it\s+)?reach\w*|\bafterwards?\b|\bnext\b/i,
+    "a second phase or a total",
+  ],
+  [
+    /\bmaximum\s+range\b|\bhighest\s+point\b|\btop\s+of\s+(?:its|the)\s+(?:path|flight|trajectory)\b|\bapex\b/i,
+    "a special point or an optimum",
+  ],
+  [
+    /\bincline\w*|\bslope\b|\bramp\b|\bcliff\b|\btower\b|\bbuilding\b|\btop\s+of\b|\bhill\b/i,
+    "a launch or landing that is not level ground",
+  ],
+  [
+    /\bnew\b|\bdoubled?\b|\bhalved?\b|\btripled?\b|\bif\s+(?:its|the)\b[^.?]*\b(?:is|are|were)\s+(?:increased|decreased|reduced|changed|made)\b/i,
+    "a changed condition",
+  ],
+  [
+    /\b(?:from|at)\s+a\s+height\b|\babove\s+(?:its|the)\s+surface\b|\bdepth\b/i,
+    "a point away from the surface",
+  ],
+  [
+    /\beach\b|\bseries\b|\bparallel\b|\bcombination\b|\bequivalent\b/i,
+    "several equal or combined parts",
+  ],
+  [/\bfriction\w*|\bdrag\b|\bair\s+resistance\b/i, "another force"],
+];
+/** Vertical motion: with a force in the graph, gravity may act and be left out. */
+const GRAVITY_CUE =
+  /\blift\w*|\bhoist\w*|\braise[sd]?\b|\bpull\w*\s+up|\bvertical\w*|\bupwards?\b|\bhang\w*|\bsuspend\w*|\brope\b|\bstring\b|\bcable\b|\belevator\b/i;
+/** Kinds whose sign is part of the answer (a deceleration, ΔG); others are magnitudes. */
+const SIGNED_KINDS = new Set([
+  "acceleration",
+  "velocity",
+  "gibbs",
+  "displacement",
+  "pd",
+  "root",
+  "angle",
+]);
+/** Ask words: two or more mean a multi-part question. */
+const ASK_WORD =
+  /\b(?:find|calculate|determine|compute|estimate|what\s+(?:is|are|will)|how\s+(?:much|long|far|high|many|fast))\b/gi;
 
 /** Positive wording for an initial and a final velocity just before the value. */
 const INITIAL_CUE =
@@ -291,7 +342,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       }
       if (n.kind === "lookup") {
         outs.push("inconclusive");
-        notes.push(`${n.id}: lookups are not re-checked in eie-04/3`);
+        notes.push(`${n.id}: lookups are not re-checked in eie-04`);
         if (n.value !== undefined) values.set(n.id, n.value);
         continue;
       }
@@ -451,7 +502,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       }
       if (n.kind === "compute" || n.kind === "lookup") {
         outs.push("inconclusive");
-        notes.push(`${n.id}: units of ${n.kind} steps are not checked in eie-04/3`);
+        notes.push(`${n.id}: units of ${n.kind} steps are not checked in eie-04`);
         continue;
       }
       if (n.kind !== "formula") continue;
@@ -579,18 +630,23 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     }
     // A stated quantity no step uses may be the one the question turns on
     // ("a bus stop 27 m ahead"): never verified then.
-    for (const q of usable) {
+    // Counted, not just matched: two stated "5 s" need two given nodes, or one
+    // of them is unused ("for 5 s, then for 5 s").
+    const fits = (q: Quantity, n: (typeof graph.nodes)[number]) => {
+      if (n.kind !== "given" || n.value === undefined) return false;
+      const u = unitOf(n.unit);
       const qd = quantityDim(q);
-      const used = graph.nodes.some((n) => {
-        if (n.kind !== "given" || n.value === undefined) return false;
-        const u = unitOf(n.unit);
-        return (
-          !!u &&
-          !!qd &&
-          sameDimension(u.dim, qd) &&
-          close(Math.abs(n.value * u.scale), Math.abs(q.si))
-        );
-      });
+      return (
+        !!u &&
+        !!qd &&
+        sameDimension(u.dim, qd) &&
+        close(Math.abs(n.value * u.scale), Math.abs(q.si))
+      );
+    };
+    for (const q of usable) {
+      const same = usable.filter((o) => graph.nodes.some((n) => fits(q, n) && fits(o, n)));
+      const nodes = graph.nodes.filter((n) => fits(q, n));
+      const used = nodes.length > 0 && nodes.length >= same.length;
       if (!used) {
         outs.push("inconclusive");
         notes.push(`the stated ${q.value} ${q.unit} is not used`);
@@ -627,6 +683,26 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       const tags = new Set((meanings.get(id) ?? []).flatMap((m) => [...meaningTags(m)]));
       return [...asked].filter((t) => tags.has(t)).length;
     };
+    // Wording a single formula chain may not have dealt with: never verified.
+    const stem = input.stem;
+    const cue = SCOPE_CUES.find(([re]) => re.test(stem));
+    const hasForce = graph.nodes.some((n) =>
+      (meanings.get(n.id) ?? []).some((m) => meaningTags(m).has("force")),
+    );
+    const asks = stem.match(ASK_WORD)?.length ?? 0;
+    const answerValue = graph.nodes.find((n) => n.id === graph.answer)?.value;
+    const scopeNote = cue
+      ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
+      : hasForce && GRAVITY_CUE.test(stem)
+        ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
+        : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
+          ? "the question asks for more than one thing"
+          : answerValue !== undefined &&
+              answerValue < 0 &&
+              ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
+              !input.quantities.some((q) => Number.isFinite(q.si) && q.si < 0)
+            ? "a negative answer to a question that states no signed value: a magnitude may be asked"
+            : null;
     let outcome: Outcome;
     let detail: string;
     if (!answerNode || !asked.size) {
@@ -665,6 +741,9 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       } else if (tie) {
         outcome = "inconclusive";
         detail = `asked "${desc.slice(0, 60)}"; ${tie.id} fits as well as the answer ${answerNode.id}`;
+      } else if (scopeNote) {
+        outcome = "inconclusive";
+        detail = scopeNote;
       } else if (mine > 0) {
         outcome = "pass";
         detail = `the answer ${answerNode.id} (${meaningText.slice(0, 80)}) is what is asked`;

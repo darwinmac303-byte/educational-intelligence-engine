@@ -280,6 +280,53 @@ describe("EIE-04 verifier", () => {
     expect(v.status).not.toBe("verified");
   });
 
+  it("closes the third review's cases: no wrong pipeline answer is verified", () => {
+    // A fresh reviewer found these stems verified with a wrong answer (eie-04/3, eie-03/5).
+    const stems = [
+      "A car starts from rest and accelerates at 2 m/s^2 for 5 s, then moves with uniform velocity for 5 s. Find the total distance covered.",
+      "A ball is thrown at 60° with the y-axis with a speed of 20 m/s. Find the maximum height.",
+      "A ball is thrown with a speed of 20 m/s making an angle of 60° with the upward direction. Find the maximum height.",
+      "A 2 kg block is lifted upward by a force of 30 N. Find its acceleration.",
+      "A force of 30 N lifts a 2 kg body vertically upwards. Find its acceleration.",
+      "A 12 V battery is connected across two resistors of 3 ohm each in series. Find the current.",
+      "A projectile is fired at 30° with 40 m/s. Find the time taken to reach the highest point.",
+      "A projectile is fired at 30° with 40 m/s. Find the maximum range.",
+      "A projectile is fired at an angle of 30° with 40 m/s. Find the range on the inclined plane of inclination 30°.",
+      "A planet has mass 6e24 kg and radius 6.4e6 m. Find the escape speed from a height of 6.4e6 m above its surface.",
+      "A wire of resistance 10 ohm carries 2 A. If its length is doubled, find the new potential difference.",
+      "A car starts from rest and accelerates at 4 m/s^2. Find the time taken to reach 20 m/s, and the distance covered in this time.",
+      "A car of mass 1000 kg moving at 20 m/s is brought to rest in 4 s. Find the braking force.",
+      "A projectile is fired at 30° with 40 m/s from the top of a cliff. Find the horizontal range.",
+      "A body moving at 10 m/s accelerates at 2 m/s^2. Find the distance covered by it in the 5 s after it reaches 20 m/s.",
+    ];
+    for (const stem of stems) {
+      const u = understand(stem);
+      const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
+      if (out.status !== "solved") continue;
+      const v = verifySolution(
+        { graph: out.graph, stem, quantities: u.quantities, target: u.target },
+        kb,
+      );
+      expect(v.status, stem).not.toBe("verified");
+    }
+    // The verifier alone, on the solver's earlier graph for the two-phase stem:
+    // one stated "5 s" is unused, and the question asks for a total.
+    const twoPhase = stems[0]!;
+    const tu = understand(twoPhase);
+    const simple =
+      "A car starts from rest and accelerates at 2 m/s^2 for 5 s. Find the distance covered.";
+    const su = understand(simple);
+    const g = solveQuestion({ stem: simple, quantities: su.quantities, target: su.target }, kb);
+    expect(g.status).toBe("solved");
+    if (g.status === "solved")
+      expect(
+        verifySolution(
+          { graph: g.graph, stem: twoPhase, quantities: tu.quantities, target: tu.target },
+          kb,
+        ).status,
+      ).not.toBe("verified");
+  });
+
   it("closes the second review's cases: angle reference, particle constants, u/v order", () => {
     // The solver abstains on an angle measured from the vertical ...
     const angleStem =

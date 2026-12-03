@@ -2,7 +2,7 @@
 
 Date: 2026-12-03. Milestone P1-M4 of `docs/PHASE1_APPROVAL.md` §5 (ADR-030).
 
-**Status: Implemented, tested (engineering).** The EIE-04 release gate
+**Status: Implemented, tested (engineering).** Current versions: verifier `eie-04/4`, solver `eie-03/6`. The EIE-04 release gate
 (catch ≥ 99 %, false alarms ≤ 2 %, `PHASE1_APPROVAL.md` §2) is **not met**.
 On the second independent held-out set, `eie-04/2` refuted 1 of 48 correct
 solver answers, a 2.1 % false-alarm rate, just above the gate. Every planted
@@ -18,13 +18,13 @@ human review is done.
 |---|---|
 | EIE-04's own expression evaluator, sharing no code with the solver's `expr/` | `src/server/engine/verifier/evaluate.ts` |
 | Root scan and bisection for formula steps solved for an input, sharing no code with the CAS root finder | `verifier/roots.ts` |
-| Verifier `eie-04/3`: six checks and a verdict | `verifier/verify.ts` |
+| Verifier `eie-04/4`: six checks and a verdict | `verifier/verify.ts` |
 | Mutation harness: 17 kinds of planted error | `verifier/mutate.ts` |
 | Evaluation script (blind mode prints aggregates only) | `scripts/evaluate-verifier.ts` (`npm run eval:verifier`) |
 | Development corpus: 51 original items, keys computed by script | `eval/engine/verifier-dev-v1.yaml`, generator `docs/research/verifier-p1m4/` |
 | Held-out corpora: v1 (70 items) and v2 (80 items), each by an agent that saw neither the solver nor the verifier | `eval/engine/verifier-heldout-v1.yaml` (SHA-256 `5e245024…`), `verifier-heldout-v2.yaml` (`e1399288…`), both `blind: true` and now spent |
 | QR contract: new check methods `given_provenance` and `target_match` (neither establishes a value) | `src/server/engine/qr/types.ts` |
-| 15 tests | `verifier/verify.test.ts` |
+| 16 tests | `verifier/verify.test.ts` |
 
 ### The checks
 
@@ -36,7 +36,7 @@ human review is done.
 3. **dimensional_analysis**: every variable of a formula step carries the unit (dimension and scale) the formula requires, and the answer keeps the unit of the node it reports. A formula step must be the variable its formula defines (or, when solved, one of its other variables). Compute and lookup steps are not unit-checked, so a graph containing one is never verified.
 4. **validity_conditions**: formula domains hold, and no speed reaches c.
 5. **given_provenance**: every given value is a quantity stated in the question with the same dimension (compared in SI), or a zero stated in words that EIE-04 itself recognises ("from rest", "comes to rest", "stops" as a verb, never "a bus stop"). Every stated quantity must be used. A constant must stand for its own symbol exactly (the one alias: g_n as g), so an electron's mass is never "a mass". An angle whose wording says "vertical" or "below" is refuted as θ above the horizontal. When both an initial and a final velocity are stated, each must be marked as such in the wording ("from", "initial", "moving at" / "to", "reaches", "later"), otherwise the graph stays unverified. The check fails if the question's own wording contradicts the binding: EIE-01 gave the value another symbol, or "from X to Y" puts X as the final velocity. A sign the solver inferred from wording (a deceleration) is *inconclusive*: EIE-04 cannot confirm it.
-6. **target_match**: EIE-04's own coarse reading of what is asked (time, distance, speed, force, …) must fit the answer node. Another computed step that fits better refutes the graph; a tie, or an answer that only repeats a given, leaves it unverified.
+6. **target_match**: EIE-04's own coarse reading of what is asked (time, distance, speed, force, …) must fit the answer node. Another computed step that fits better refutes the graph; a tie, or an answer that only repeats a given, leaves it unverified. So does any wording a single formula chain may not cover: a total or a second phase, a special point or an optimum ("highest point", "maximum range"), an incline, cliff or tower, a changed condition ("new", "doubled"), a height above a surface, several equal or combined parts ("each", "series"), friction, a force on a body moving vertically (gravity), a question that asks for more than one thing, and a negative answer where a magnitude is asked. These rules are broad on purpose: they cost coverage, not correctness.
 
 **Verdict.**
 - **verified**: checks 1, 2, 3, 5 and 6 all pass, and none fails. This meets the contract rule of two value-establishing methods (recompute and back-substitution).
@@ -86,7 +86,15 @@ Fixed in solver `eie-03/5` and verifier `eie-04/3`:
 
 Each fix has a test. **`eie-04/3` and `eie-03/5` have not been measured on a held-out set**, and v1 and v2 are both spent.
 
-**Development corpus** (tuned against, not evidence), on `eie-04/3`: 72 of 72 correct graphs verified, and all 1,217 mutants caught. The solver dev set gives 27 of 30 correct and 0 wrong.
+**5. Third review, by a fresh reviewer who did not know the earlier probes** (changes requested). Of 78 realistic stems run through the real pipeline, **11 got a wrong answer that `eie-04/3` verified**: a two-phase motion solved as one phase, angles "with the y-axis" or "the upward direction", gravity left out of a lifted block, two resistors "of 3 ohm each in series", "time to reach the highest point", "maximum range", range on an incline, escape speed from a height, and "if its length is doubled". These are natural solver errors, so the earlier "0 wrong" figures said more about the test sets than about the solver.
+
+Fixed in solver `eie-03/6` and verifier `eie-04/4`:
+- the solver abstains (`beyond_single_formula`) on that wording, on multi-part questions, and on angles from the y-axis, the upward direction or an incline;
+- the verifier keeps such graphs unverified (the scope rule in check 6), and counts stated quantities, so two stated "5 s" need two given nodes.
+
+After the fix, none of the reviewer's 78 stems gets a wrong answer verified (22 verified, all correct on hand check; 3 unverified; 53 abstained). The 15 failing stems are a regression test. Neither version is held-out measured.
+
+**Development corpus** (tuned against, not evidence), on `eie-04/4`: 72 of 72 correct graphs verified, and all 1,217 mutants caught. The solver dev set gives 27 of 30 correct and 0 wrong.
 
 **Reading these numbers.**
 - **False alarms.** The rate fell from 8.8 % to 2.1 %, but 1 in 48 is still above the gate. That item is held out and not inspected; a human reviewer would have to look at it.
@@ -96,7 +104,7 @@ Each fix has a test. **`eie-04/3` and `eie-03/5` have not been measured on a hel
 
 ## Known limits
 
-- **Wording checks.** The binding and target checks are hand-written word rules. Each review round found wording they mishandle, so more almost certainly exists. Until a human-reviewed set says otherwise, a "verified" verdict means only "consistent, and not contradicted by the wording EIE-04 knows".
+- **Wording checks.** The binding and target checks are hand-written word rules. Each of three review rounds found wording they mishandle, and the third found 11 wrong answers verified, so more almost certainly exists. The verifier checks that a computation is consistent; it does not establish that the question was read correctly. Until a human-reviewed set says otherwise, a "verified" verdict means only "consistent, and not contradicted by the wording EIE-04 knows".
 - **Scope.** EIE-04 checks computation and a few wording contradictions. It does not re-read the question, so whether the solver understood it correctly stays, in the end, with human review.
 - **Signs.** Any graph whose given sign was inferred from wording stays unverified, which is a coverage cost.
 - **Lookups.** Lookup nodes (atomic data) are not re-checked yet, so a graph with one is never verified.
