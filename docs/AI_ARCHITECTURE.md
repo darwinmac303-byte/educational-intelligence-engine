@@ -397,7 +397,10 @@ SolutionGraph. It abstains when a given value lies outside a formula's
 domain, when g would have to be assumed off Earth, when a square-root
 value's sign matters, and when "distance" could differ from displacement. A formula node solved for one of its inputs carries an
 `equation` instead of an `expr`. Nothing is shown as correct before
-EIE-04 gives a verdict. Held-out set: 23 of 32 answerable correct, 0 wrong,
+EIE-04 gives a verdict. Held-out set v2 (60 items, realistic wording):
+25 of 44 answerable agree with the key, 3 answers do not (2 wrong, 1 where
+an abstention was expected), 0 shown as correct. Held-out v1 on the first
+version: 23 of 32 answerable correct, 0 wrong,
 1 answer where the key expects an abstention (agent-written key, not
 human-reviewed; gate not met). Report: `docs/phase1/P1-M3_REPORT.md`.
 

@@ -15,13 +15,14 @@ ADR-029 stays **Proposed**; nerdamer-prime is **not** installed.
 
 | Part | Where |
 |---|---|
-| Symbolic interface `SymbolicEngine` and in-house engine `eie-cas/1`: rule-based derivatives (self-checked against finite differences), table antiderivatives (checked by differentiating back), adaptive Simpson quadrature, polynomial roots to degree 6 plus interval scans, numeric limits by extrapolation, numeric equivalence with a domain-mismatch check. Every operation returns a result or an abstention with a reason | `src/server/engine/cas/` |
+| Symbolic interface `SymbolicEngine` and in-house engine `eie-cas/2`: rule-based derivatives (self-checked against finite differences), table antiderivatives (checked by differentiating back), adaptive Simpson quadrature, polynomial roots to degree 6 plus interval scans, numeric limits by extrapolation, numeric equivalence with a domain-mismatch check. Every operation returns a result or an abstention with a reason | `src/server/engine/cas/` |
 | ADR-029 comparison: 215 original problems, harness, raw results | `docs/research/cas-comparison-p1m3/` |
-| EIE-03 solver `eie-03/1`: binds EIE-01 quantities and the target to formula variables (symbol, dimension, nearby words, "from rest"/"comes to rest", Δ-symbols), forward-chains over the formula library (direct evaluation first, then a formula solved for another variable when exactly one root lies in the variable's domain), tries every reading of ambiguous quantities and answers only if all feasible readings agree; builds a SolutionGraph with Knowledge Layer refs and validity assumptions | `src/server/engine/solver/solver.ts` |
+| EIE-03 solver `eie-03/2`: binds EIE-01 quantities and the target to formula variables (symbol, dimension, nearby words, "from rest"/"comes to rest", Δ-symbols), forward-chains over the formula library (direct evaluation first, then a formula solved for another variable when exactly one root lies in the variable's domain), tries every reading of ambiguous quantities and answers only if all feasible readings agree; builds a SolutionGraph with Knowledge Layer refs and validity assumptions | `src/server/engine/solver/solver.ts` |
 | QR contract extension: a formula node may carry `equation` (root = node value) instead of `expr`, for a formula solved for one of its inputs; EIE-04 checks it by back-substitution. Validated by `validateGraph` | `src/server/engine/qr/types.ts`, `invariants.ts` |
 | Scoring and evaluation script (blind mode prints aggregates only, decided before parsing) | `src/server/engine/solver/score.ts`, `scripts/evaluate-solver.ts` (`npm run eval:solver`) |
 | Development set: 40 original items, written and keyed by the solver's author | `eval/engine/solver-dev-v1.yaml` (SHA-256 `53d12ed2…`) |
-| Held-out set: 40 original items written and keyed (by script) by a separate agent that never saw the solver or the dev set | `eval/engine/solver-heldout-v1.yaml` (SHA-256 `3ff3e3d0…`, `blind: true`) |
+| Held-out set v1: 40 original items written and keyed (by script) by a separate agent that never saw the solver or the dev set | `eval/engine/solver-heldout-v1.yaml` (SHA-256 `3ff3e3d0…`, `blind: true`) |
+| Held-out set v2: 60 original items, realistic wording and traps, by another independent agent | `eval/engine/solver-heldout-v2.yaml` (SHA-256 `b09db3d9…`, `blind: true`) |
 | Tests: 28 CAS, 12 solver and scoring, 1 new contract test | `src/server/engine/cas/cas.test.ts`, `solver/solver.test.ts`, `qr/invariants.test.ts` |
 
 ## ADR-029 comparison (215 problems)
@@ -31,7 +32,7 @@ Details, failures and limits: `docs/research/cas-comparison-p1m3/README.md`.
 
 | | Correct | Wrong | Wrongly equal | Abstained | Time |
 |---|---|---|---|---|---|
-| In-house `eie-cas/1` | 188 | **0** | **0** | 27 | 90 ms |
+| In-house `eie-cas/2` | 188 | **0** | **0** | 27 | 90 ms |
 | nerdamer-prime 1.5.0 alone | 195 | 6 | 1 | 14 | 2034 ms |
 | nerdamer-prime behind EIE's checks | 190 | **0** | **0** | 25 | 1770 ms |
 | In-house first, then gated nerdamer-prime | 210 | 0 | 0 | 5 | — |
@@ -48,49 +49,74 @@ run), so this is an engineering indicator, not a blind result.
 
 ## Solver results
 
-**Held-out set, run once at the frozen commit `4415d18`** (aggregates only;
-result file `eval/engine/results/solver-heldout-v1-4415d18.json`):
+Three independent measurements, each run once on a frozen commit, aggregates
+only. All keys were written by agents (computed by script) and no human has
+reviewed them: engineering indicators, not release-gate evidence.
 
-| Track | Items | Answerable | Correct | Wrong | Abstained | Should have abstained | Correctly abstained |
+**1. Held-out set v1 (40 items) on `eie-03/1` at `4415d18`**
+(`eval/engine/results/solver-heldout-v1-4415d18.json`): 23 of 32 answerable
+agreed with the key, 0 disagreed, 9 abstained; 1 answer given where the key
+expects an abstention; 7 of 8 correct abstentions; 0 shown as correct.
+
+**2. Independent code review of `eie-03/1`** (changes requested). The
+reviewer, who wrote its own probes, found wrong answers returned as solved
+on ordinary wording that v1 did not contain: "a car moving at 20 m/s … find
+the final velocity" answered 10 m/s; SI-scale values (1.6e-19 J) rounded to
+0 kg; a 120° launch angle gave a negative range; Earth's g used on the
+Moon; one of two valid times picked through the square-root formula;
+displacement reported as distance for a body that turns back. In the CAS:
+aliased definite integrals and limits returned as results, and repeated
+polynomial roots lost. All fixed in `eie-03/2` / `eie-cas/2`, each with a
+regression test.
+
+**3. Held-out set v2 (60 items, written afterwards as a robustness test of
+realistic wording and traps by an agent that saw neither the code nor the
+review) on `eie-03/2` at `d240437`**
+(`eval/engine/results/solver-heldout-v2-d240437.json`, set SHA-256 `b09db3d9…`):
+
+| Track | Items | Answerable | Agree with key | Disagree | Abstained | Answered, key says abstain | Correctly abstained |
 |---|---|---|---|---|---|---|---|
-| CBSE | 12 | 10 | 6 | 0 | 4 | 1 | 1 |
-| JEE Main | 12 | 10 | 7 | 0 | 3 | 0 | 2 |
-| JEE Advanced | 4 | 3 | 2 | 0 | 1 | 0 | 1 |
-| NEET UG | 12 | 9 | 8 | 0 | 1 | 0 | 3 |
-| **All** | 40 | 32 | **23** (72 %) | **0** | 9 | **1** | 7 |
+| CBSE | 18 | 13 | 7 | **2** | 4 | **1** | 4 |
+| JEE Main | 18 | 13 | 8 | 0 | 5 | 0 | 5 |
+| JEE Advanced | 6 | 5 | 2 | 0 | 3 | 0 | 1 |
+| NEET UG | 18 | 13 | 8 | 0 | 5 | 0 | 5 |
+| **All** | 60 | 44 | **25** (57 %) | **2** | 17 | **1** | 15 of 16 |
 
-Abstention reasons: no plan 8, target not in the library 3, conflicting
-values 2, target ambiguous 2, readings disagree 1. Answers shown as
-correct: **0**.
+Abstention reasons: no plan 15, target ambiguous 8, out of domain 4, target
+not in the library 3, readings disagree 1, distance vs displacement 1.
+Answers shown as correct: **0**.
 
-Of the 24 answers given, 23 agree with the key; one CBSE answer was given
-where the key says the solver should abstain. Counted as a wrong answer,
-that is 1 of 24 (4.2 %), above the ≤ 1 % gate; with 24 answers no rate this
-low could be shown anyway. The item has not been inspected (held-out), so
-whether the key or the solver is at fault is not known; a human reviewer
-must decide.
+So on harder wording **3 of 28 answers given (11 %) do not agree with the
+key**, all in CBSE. The items are held out and have not been inspected, so it
+is not known whether the solver or the key is at fault in each case; that
+needs a human reviewer. This is far from the ≤ 1 % gate and is why EIE-03
+output must never reach a student without EIE-04's independent verdict
+(P1-M4) and, for release, human-reviewed evidence. Both held-out sets are
+now spent; the next solver change needs a new one.
 
-**Development set** (tuned against, not evidence; at `4415d18`): 29 of 30
-answerable correct, 0 wrong, 1 abstained ("retardation" is not mapped to
-acceleration, deliberately: its sign convention differs), 10 of 10
-correct abstentions. One dev key was corrected after the first run (d38:
-"for the first time" makes t = 2 s determinate; it had been keyed as
-abstain). Dev-driven fixes before freezing: Δ-symbols, word cues taking
-priority over numbers, subscripted library symbols (R → R_g).
+**Development set** (tuned against, not evidence; `eie-03/2` at `d240437`):
+28 of 30 answerable correct, 0 wrong, 2 abstained, 10 of 10 correct
+abstentions. One dev key was corrected after the first run (d38: "for the
+first time" makes t = 2 s determinate; it had been keyed as abstain);
+`eie-03/2` now abstains on it.
 
 ## Known limits
 
 - The pilot library has 16 formulas; anything outside it abstains.
-- `v` is one variable for velocity (v = u + at) and speed (v = √(u² + 2as));
-  a route through the square root takes the positive root. EIE-04 must
-  check signs; a later library version should separate them.
-- If the question does not give g, the solver uses standard gravity
-  9.80665 m/s² from the constants store and records it as a constant node;
-  a key using 9.8 still agrees within 1 %.
-- Binding by nearby words is heuristic; ambiguity is handled by trying all
-  readings and abstaining when they disagree, which costs coverage.
+- Binding quantities by nearby words is heuristic and is the main source of
+  error (held-out v2 above). Ambiguity is handled by trying every reading
+  and abstaining when they disagree, which costs coverage.
+- `v` is one variable for velocity and speed; a value from v = √(u² + 2as)
+  cannot feed another formula and is answered only when the question asks
+  for speed or nothing decelerates.
+- If an Earth question does not give g, standard gravity 9.80665 m/s² is
+  used and recorded as a constant node; questions mentioning the Moon,
+  another planet etc. never default to it.
+- The CAS checks are numerical, not proofs.
 - Mathematics coverage is limited to the two pilot formulas; equations and
   calculus questions stated as expressions are not yet routed to the CAS.
+- Formula domains were added in this milestone (draft entries, versions
+  bumped); like every Knowledge Layer entry they await two human reviewers.
 
 ## Checks run
 

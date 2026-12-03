@@ -278,10 +278,13 @@ the lexicon expansion; they remain suggestions only.
 - P1-M3 (EIE-03 solver core) **Implemented, tested** (2026-12-03): in-house
   symbolic engine `eie-cas/1`; 215-problem ADR-029 comparison (in-house 188
   correct, 0 wrong; nerdamer-prime 195 correct, 7 wrong; nerdamer-prime
-  behind EIE checks 0 wrong); plan-search solver `eie-03/1` over the 16-formula
-  pilot library. Held-out set (agent-written, run once at `4415d18`): 23 of 32
-  answerable correct, 0 wrong, 1 answered where an abstention was expected,
-  0 answers shown as correct. Gate not met (needs human-reviewed sets).
+  behind EIE checks 0 wrong); plan-search solver over the 16-formula
+  pilot library, revised to `eie-03/2` / `eie-cas/2` after an independent
+  review found wrong answers on wording outside the first held-out set.
+  Held-out v2 (60 agent-written items, run once at `d240437`): 25 of 44
+  answerable agree with the key, 3 answers do not, 17 abstained, 0 answers
+  shown as correct. Gate (≤ 1 % wrong) not met; needs EIE-04 and
+  human-reviewed sets.
   ADR-029 awaits the owner. Report: `docs/phase1/P1-M3_REPORT.md`.
 - P1-M2 (EIE-01 deterministic understanding) **Implemented, tested**:
   format, quantity and target parser; annotation convention; 80-item dev
