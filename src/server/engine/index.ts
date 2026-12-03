@@ -56,3 +56,19 @@ export {
   type WeaknessReport,
 } from "./weakness.ts";
 export { checkOptionConsistency, type ConsistencyOutcome } from "./consistency.ts";
+export {
+  detectFormat,
+  detectTarget,
+  extractQuantities,
+  MAX_STEM_LENGTH,
+  toSI as quantityToSI,
+  understand,
+  // understand() and its helpers throw UnderstandingInputError for stems over
+  // MAX_STEM_LENGTH; a service caller maps it to a typed Result.
+  UnderstandingInputError,
+  UNDERSTANDING_RELEASE_GATE,
+  UNDERSTANDING_VERSION,
+  type Format as QuestionFormat,
+  type FormatConfidence,
+  type Understanding,
+} from "./understand/understand.ts";

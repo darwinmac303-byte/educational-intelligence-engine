@@ -4,7 +4,9 @@ import { ExprError, parse, type Node } from "./expr/parser.ts";
  * Units and dimensional analysis. A unit is a scale factor to SI plus a
  * dimension vector over the seven SI base quantities. Offset units
  * (°C, °F) are deliberately not supported: a temperature *difference*
- * in K is unambiguous, an absolute °C value is not.
+ * in K is unambiguous, an absolute °C value is not. EIE-01 labels
+ * absolute Celsius readings "degC" in Quantity.unit; understand.ts toSI()
+ * converts them, and this parser still refuses them.
  */
 export type Dimension = readonly [number, number, number, number, number, number, number];
 // order: length, mass, time, current, temperature, amount, luminous intensity
@@ -42,6 +44,8 @@ const BASE: Record<string, UnitValue> = {
   cal: { scale: 4.184, dim: D(2, 1, -2) },
   min: { scale: 60, dim: D(0, 0, 1) },
   h: { scale: 3600, dim: D(0, 0, 1) },
+  day: { scale: 86400, dim: D(0, 0, 1) },
+  yr: { scale: 3.15576e7, dim: D(0, 0, 1) }, // Julian year, 365.25 d
   rad: { scale: 1, dim: DIMENSIONLESS },
   deg: { scale: Math.PI / 180, dim: DIMENSIONLESS },
   M: { scale: 1000, dim: D(-3, 0, 0, 0, 0, 1) }, // molarity, mol/L
@@ -52,6 +56,8 @@ const BASE: Record<string, UnitValue> = {
 const NO_PREFIX = new Set([
   "min",
   "h",
+  "day",
+  "yr",
   "atm",
   "bar",
   "deg",

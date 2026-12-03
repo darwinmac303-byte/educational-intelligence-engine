@@ -87,6 +87,15 @@ In CI it runs in `.github/workflows/eval.yml` on standard GitHub-hosted
 Ubuntu runners, only when `eval/`, `docs/eval/` or that workflow changes.
 How to run it locally: `eval/README.md`.
 
+### Engine parse evaluation (EIE-01, P1-M2)
+
+`npm run eval:understanding [set.yaml]` scores the EIE-01 parser on a
+labelled set (format accuracy, quantity P/R/F1, target kind and unit) per
+track. With `EIE_BLIND_EVAL=1` it prints aggregates only. A blind set is run
+once per frozen engine commit and never used for tuning; the parser's author
+does not read it. A unit test guards the dev set against regressions; it is
+not a release-gate measurement.
+
 ## 4. Coverage
 
 Target ≥ 80 % line coverage on `src/server/`; coverage is a guide, the

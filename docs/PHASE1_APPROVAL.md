@@ -181,7 +181,7 @@ blind numbers per track; ₹0; no models; nothing deployed.
   for every store in §3.1, including sub-concepts, prerequisites and
   question–concept links; entry envelope of §3.2. Exit: schemas validated,
   sample entries load, track-separation tests pass.
-- [ ] **P1-M2 EIE-01 deterministic understanding.** Parser for formats,
+- [x] **P1-M2 EIE-01 deterministic understanding.** (Implemented and tested 2026-12-03; gate not met; `docs/phase1/P1-M2_REPORT.md`.) Parser for formats,
   quantities, targets; annotated development set; blind parse set drafted
   for human review. Exit: dev numbers reported; gate status stated.
 - [ ] **P1-M3 EIE-03 solver core.** Plan search and execution over a pilot

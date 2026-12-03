@@ -1,0 +1,1438 @@
+# SYNTHETIC BLIND SET for EIE-01 (question understanding: format, quantities, target).
+#
+# Every item below is SYNTHETIC: written fresh on 2026-12-03 by the
+# question-classifier agent (an AI assistant), independently of the EIE-01
+# parser author, without reading the parser code or its development set.
+# Items are original and in the author's own words. They are NOT official
+# exam questions, are not taken or paraphrased from any past paper, NCERT,
+# coaching or publisher material, and must never be presented as such.
+#
+# Labels are AGENT-LABELLED. Results on this set are an engineering
+# indicator only, not a release-gate measurement, until two independent
+# human reviewers have checked the labels with adjudication
+# (docs/PHASE1_APPROVAL.md). Labelling convention:
+# docs/phase1/EIE-01_ANNOTATION.md.
+set: understanding-blind-v1
+written_by: "question-classifier agent (independent of the EIE-01 author)"
+written_on: "2026-12-03"
+items:
+  # ================================================================ CBSE
+  # ---------------------------------------------------------- Physics
+  - id: ub1-cbse-001
+    track: CBSE
+    stem: "A stone is dropped from the top of a tower 45 metres high. Taking g = 10 m s⁻², calculate the time it takes to reach the ground."
+    format: numerical
+    quantities:
+      - { value: 45, unit: "m" }
+      - { value: 10, unit: "m/s^2", symbol: g }
+    target: { kind: numeric }
+
+  - id: ub1-cbse-002
+    track: CBSE
+    stem: "Using the work-energy theorem, derive an expression for the kinetic energy of a body of mass m moving with speed v."
+    format: subjective
+    quantities: []
+    target: { kind: proof }
+
+  - id: ub1-cbse-003
+    track: CBSE
+    stem: "State Lenz's law. Explain how it is consistent with the principle of conservation of energy."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+
+  - id: ub1-cbse-004
+    track: CBSE
+    stem: "A wire of resistance 12 Ω is stretched uniformly until its length is doubled. Find its new resistance in ohms."
+    format: numerical
+    quantities:
+      - { value: 12, unit: "ohm" }
+    target: { kind: numeric, unit: "ohm" }
+
+  - id: ub1-cbse-005
+    track: CBSE
+    stem: "Resistors of 4 Ω and 6 Ω are joined in parallel across a 12 V battery of negligible internal resistance. What current does the battery supply?"
+    options: { A: "2 A", B: "5 A", C: "1.2 A", D: "3 A" }
+    format: mcq_single
+    quantities:
+      - { value: 4, unit: "ohm" }
+      - { value: 6, unit: "ohm" }
+      - { value: 12, unit: "V" }
+    target: { kind: choice }
+
+  - id: ub1-cbse-006
+    track: CBSE
+    stem: "A concave mirror has a focal length of 15 cm. An object is placed 25 cm in front of it. Find the position of the image (in cm)."
+    format: numerical
+    quantities:
+      - { value: 15, unit: "cm" }
+      - { value: 25, unit: "cm" }
+    target: { kind: numeric, unit: "cm" }
+
+  - id: ub1-cbse-007
+    track: CBSE
+    stem: "Assertion (A): A coin lying at the bottom of a beaker of water appears to be raised when viewed from above. Reason (R): Light passing from water into air bends away from the normal."
+    options: { A: "Both A and R are true and R is the correct explanation of A.", B: "Both A and R are true but R is not the correct explanation of A.", C: "A is true but R is false.", D: "A is false but R is true." }
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-cbse-008
+    track: CBSE
+    stem: "A point charge of 2 × 10⁻⁶ C is placed in a uniform electric field of magnitude 5 × 10³ N C⁻¹. Calculate the magnitude of the force acting on the charge."
+    format: numerical
+    quantities:
+      - { value: 2.0e-6, unit: "C" }
+      - { value: 5000, unit: "N/C" }
+    target: { kind: numeric }
+
+  - id: ub1-cbse-009
+    track: CBSE
+    stem: "Draw a labelled ray diagram showing image formation by a compound microscope, and write the expression for its magnifying power when the final image is at the near point."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+
+  - id: ub1-cbse-010
+    track: CBSE
+    stem: "The work function of a metal surface is 2.3 eV. Photons of energy 3.1 eV fall on it. The maximum kinetic energy of the emitted photoelectrons is (a) 0.8 eV (b) 5.4 eV (c) 2.3 eV (d) 3.1 eV"
+    format: mcq_single
+    quantities:
+      - { value: 2.3, unit: "eV" }
+      - { value: 3.1, unit: "eV" }
+    target: { kind: choice }
+
+  - id: ub1-cbse-011
+    track: CBSE
+    stem: "An electric heater rated at 1000 W is operated for a total of 60 hours. Find the electrical energy it consumes, in kilowatt hours."
+    format: numerical
+    quantities:
+      - { value: 1000, unit: "W" }
+      - { value: 60, unit: "h" }
+    target: { kind: numeric, unit: "kW*h" }
+
+  - id: ub1-cbse-012
+    track: CBSE
+    stem: "Distinguish between nuclear fission and nuclear fusion. Give one example of each."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+
+  # -------------------------------------------------------- Chemistry
+  - id: ub1-cbse-013
+    track: CBSE
+    stem: "Calculate the molarity of a solution made by dissolving 4 g of NaOH in enough water to give 250 mL of solution. (Molar mass of NaOH = 40 g mol⁻¹)"
+    format: numerical
+    quantities:
+      - { value: 4, unit: "g" }
+      - { value: 250, unit: "mL" }
+      - { value: 40, unit: "g/mol" }
+    target: { kind: numeric }
+
+  - id: ub1-cbse-014
+    track: CBSE
+    stem: "Ethanol and dimethyl ether both have the molecular formula C2H6O. Explain why ethanol has the higher boiling point."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+
+  - id: ub1-cbse-015
+    track: CBSE
+    stem: "What is the oxidation state of manganese in KMnO4?"
+    options: { A: "+2", B: "+4", C: "+6", D: "+7" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-cbse-016
+    track: CBSE
+    stem: "A first-order reaction has a rate constant of 0.0693 min⁻¹. Calculate its half-life in minutes."
+    format: numerical
+    quantities:
+      - { value: 0.0693, unit: "1/min" }
+    target: { kind: numeric, unit: "min" }
+
+  - id: ub1-cbse-017
+    track: CBSE
+    stem: "Assertion (A): An aqueous solution of NH4Cl turns blue litmus red. Reason (R): NH4+ ions react with water to give H3O+ ions."
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-cbse-018
+    track: CBSE
+    stem: "A sample of gas occupies 2.5 L at 27 °C and 1 atm. What volume will it occupy at 127 °C if the pressure is unchanged? Give your answer in litres."
+    format: numerical
+    quantities:
+      - { value: 2.5, unit: "L" }
+      - { value: 27, unit: "degC" }
+      - { value: 1, unit: "atm" }
+      - { value: 127, unit: "degC" }
+    target: { kind: numeric, unit: "L" }
+
+  - id: ub1-cbse-019
+    track: CBSE
+    stem: "Write the IUPAC name of CH3-CH(CH3)-CH2-OH and state whether it is a primary, secondary or tertiary alcohol."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+
+  - id: ub1-cbse-020
+    track: CBSE
+    stem: "The standard electrode potential of the Zn2+/Zn couple is −0.76 V and that of the Cu2+/Cu couple is +0.34 V. The standard emf of a cell built from these two electrodes is"
+    options: { A: "0.42 V", B: "1.10 V", C: "−1.10 V", D: "−0.42 V" }
+    format: mcq_single
+    quantities:
+      - { value: -0.76, unit: "V" }
+      - { value: 0.34, unit: "V" }
+    target: { kind: choice }
+
+  - id: ub1-cbse-021
+    track: CBSE
+    stem: "Calculate the depression in freezing point when 1.8 g of glucose is dissolved in 100 g of water. (Kf for water = 1.86 K kg mol⁻¹; molar mass of glucose = 180 g mol⁻¹)"
+    format: numerical
+    quantities:
+      - { value: 1.8, unit: "g" }
+      - { value: 100, unit: "g" }
+      - { value: 1.86, unit: "K*kg/mol", symbol: Kf }
+      - { value: 180, unit: "g/mol" }
+    target: { kind: numeric }
+
+  - id: ub1-cbse-022
+    track: CBSE
+    stem: "Give reasons: transition metals and many of their compounds act as good catalysts."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+
+  # ------------------------------------------------------ Mathematics
+  - id: ub1-cbse-023
+    track: CBSE
+    stem: "Find dy/dx if y = sin(x^2) + e^(3x)."
+    format: expression
+    quantities: []
+    target: { kind: expression }
+
+  - id: ub1-cbse-024
+    track: CBSE
+    stem: "Prove that the function f(x) = x^3 + 2x is strictly increasing on R."
+    format: subjective
+    quantities: []
+    target: { kind: proof }
+
+  - id: ub1-cbse-025
+    track: CBSE
+    stem: "Evaluate the definite integral of (2x + 1) with respect to x from x = 0 to x = 2."
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+
+  - id: ub1-cbse-026
+    track: CBSE
+    stem: "A bag holds 5 red balls and 3 black balls. One ball is drawn at random. What is the probability that it is black?"
+    options: { A: "3/8", B: "5/8", C: "3/5", D: "1/8" }
+    format: mcq_single
+    quantities:
+      - { value: 5, unit: "1" }
+      - { value: 3, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-cbse-027
+    track: CBSE
+    stem: "The sides of a triangle measure 13 cm, 14 cm and 15 cm. Find its area in cm²."
+    format: numerical
+    quantities:
+      - { value: 13, unit: "cm" }
+      - { value: 14, unit: "cm" }
+      - { value: 15, unit: "cm" }
+    target: { kind: numeric, unit: "cm^2" }
+
+  - id: ub1-cbse-028
+    track: CBSE
+    stem: "Show that the relation R on the set of integers given by a R b if a − b is even is an equivalence relation."
+    format: subjective
+    quantities: []
+    target: { kind: proof }
+
+  - id: ub1-cbse-029
+    track: CBSE
+    stem: "A is a square matrix of order 3 with |A| = 4. Then |2A| equals (A) 8 (B) 32 (C) 12 (D) 64"
+    format: mcq_single
+    quantities:
+      - { value: 3, unit: "1" }
+      - { value: 4, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-cbse-030
+    track: CBSE
+    stem: "The mean of 10 observations is 20. If every observation is increased by 5, find the new mean."
+    format: numerical
+    quantities:
+      - { value: 10, unit: "1" }
+      - { value: 20, unit: "1" }
+      - { value: 5, unit: "1" }
+    target: { kind: numeric }
+
+  - id: ub1-cbse-031
+    track: CBSE
+    stem: "Find the indefinite integral of x e^x with respect to x."
+    format: expression
+    quantities: []
+    target: { kind: expression }
+
+  - id: ub1-cbse-032
+    track: CBSE
+    stem: "Assertion (A): The function f(x) = |x| is continuous at x = 0. Reason (R): Every function that is continuous at a point is differentiable at that point."
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+
+  # ---------------------------------------------------------- Biology
+  - id: ub1-cbse-033
+    track: CBSE
+    stem: "Describe the process of double fertilisation in flowering plants."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+
+  - id: ub1-cbse-034
+    track: CBSE
+    stem: "Draw a labelled diagram of a human sperm."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+
+  - id: ub1-cbse-035
+    track: CBSE
+    stem: "Pure-breeding tall pea plants were crossed with pure-breeding dwarf plants and the F1 plants were self-pollinated, giving 400 plants in the F2 generation. About how many of these are expected to be dwarf?"
+    options: { A: "100", B: "200", C: "300", D: "400" }
+    format: mcq_single
+    quantities:
+      - { value: 400, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-cbse-036
+    track: CBSE
+    stem: "In a double-stranded DNA molecule, 20% of the bases are adenine. What percentage of the bases are cytosine?"
+    format: numerical
+    quantities:
+      - { value: 20, unit: "%" }
+    target: { kind: numeric, unit: "%" }
+
+  - id: ub1-cbse-037
+    track: CBSE
+    stem: "Assertion (A): Restriction endonucleases cut DNA only at particular sites. Reason (R): Each restriction endonuclease recognises a specific palindromic nucleotide sequence."
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-cbse-038
+    track: CBSE
+    stem: "Compare innate immunity with acquired immunity under any three headings."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+
+  - id: ub1-cbse-039
+    track: CBSE
+    stem: "Which hormone is secreted in large amounts by the corpus luteum after ovulation?"
+    options: { A: "Oestrogen", B: "Progesterone", C: "Luteinising hormone", D: "Relaxin" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-cbse-040
+    track: CBSE
+    stem: "Explain why a population introduced into a habitat with unlimited resources grows exponentially, and write the equation that describes such growth."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+
+  # ============================================================ JEE_MAIN
+  # ---------------------------------------------------------- Physics
+  - id: ub1-jm-001
+    track: JEE_MAIN
+    stem: "A projectile is launched with a speed of 50 m s⁻¹ at 37° above the horizontal. Take g = 10 m s⁻². The maximum height it reaches is"
+    options: { A: "45 m", B: "80 m", C: "125 m", D: "36 m" }
+    format: mcq_single
+    quantities:
+      - { value: 50, unit: "m/s" }
+      - { value: 37, unit: "deg" }
+      - { value: 10, unit: "m/s^2", symbol: g }
+    target: { kind: choice }
+
+  - id: ub1-jm-002
+    track: JEE_MAIN
+    stem: "A 2 kg block rests on a rough horizontal floor with coefficient of static friction 0.4. A horizontal push of 5 N is applied (g = 10 m/s^2). The friction force on the block is (1) 8 N (2) 5 N (3) 3 N (4) zero"
+    format: mcq_single
+    quantities:
+      - { value: 2, unit: "kg" }
+      - { value: 0.4, unit: "1" }
+      - { value: 5, unit: "N" }
+      - { value: 10, unit: "m/s^2", symbol: g }
+    target: { kind: choice }
+
+  - id: ub1-jm-003
+    track: JEE_MAIN
+    stem: "A spring of force constant 800 N m⁻¹ is compressed by 5 cm. The elastic potential energy stored in it is ____ J. (Give the answer to the nearest integer.)"
+    format: integer
+    quantities:
+      - { value: 800, unit: "N/m" }
+      - { value: 5, unit: "cm" }
+    target: { kind: numeric, unit: "J" }
+
+  - id: ub1-jm-004
+    track: JEE_MAIN
+    stem: "A planet has radius 3.2 × 10^6 m and the acceleration due to gravity at its surface is 4 m/s^2. The escape speed from its surface is"
+    options: { A: "3.2 km/s", B: "5.1 km/s", C: "7.2 km/s", D: "11.2 km/s" }
+    format: mcq_single
+    quantities:
+      - { value: 3200000, unit: "m" }
+      - { value: 4, unit: "m/s^2" }
+    target: { kind: choice }
+
+  - id: ub1-jm-005
+    track: JEE_MAIN
+    stem: "One mole of an ideal monatomic gas is heated at constant pressure from 300 K to 400 K. Taking R = 8.3 J mol⁻¹ K⁻¹, the heat supplied to the gas is ____ J."
+    format: numerical
+    quantities:
+      - { value: 300, unit: "K" }
+      - { value: 400, unit: "K" }
+      - { value: 8.3, unit: "J/(mol*K)", symbol: R }
+    target: { kind: numeric, unit: "J" }
+
+  - id: ub1-jm-006
+    track: JEE_MAIN
+    stem: "A transverse wave on a string is given by y = 0.02 sin(4πx − 50πt), with x and y in metres and t in seconds. The speed of the wave is"
+    options: { A: "12.5 m/s", B: "25 m/s", C: "50 m/s", D: "6.25 m/s" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-007
+    track: JEE_MAIN
+    stem: "A parallel-plate capacitor has plates of area 0.02 m² separated by 0.5 mm of air. Using ε0 = 8.85 × 10⁻¹² F/m, its capacitance is approximately"
+    options: { A: "35 pF", B: "354 pF", C: "3.5 nF", D: "0.35 pF" }
+    format: mcq_single
+    quantities:
+      - { value: 0.02, unit: "m^2" }
+      - { value: 0.5, unit: "mm" }
+      - { value: 8.85e-12, unit: "F/m", symbol: ε0 }
+    target: { kind: choice }
+
+  - id: ub1-jm-008
+    track: JEE_MAIN
+    stem: "A straight wire 40 cm long carries a current of 10 A in a uniform magnetic field of 0.5 T directed perpendicular to the wire. The magnitude of the force on the wire is ____ N (nearest integer)."
+    format: integer
+    quantities:
+      - { value: 40, unit: "cm" }
+      - { value: 10, unit: "A" }
+      - { value: 0.5, unit: "T" }
+    target: { kind: numeric, unit: "N" }
+
+  - id: ub1-jm-009
+    track: JEE_MAIN
+    stem: "Statement I: In a series LCR circuit at resonance, the current is in phase with the applied voltage. Statement II: At resonance, the inductive reactance is equal to the capacitive reactance. In the light of the above statements, choose the correct answer."
+    options: { A: "Both Statement I and Statement II are true.", B: "Both Statement I and Statement II are false.", C: "Statement I is true but Statement II is false.", D: "Statement I is false but Statement II is true." }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-010
+    track: JEE_MAIN
+    stem: "A convex lens of focal length 20 cm is placed in contact with a concave lens of focal length 30 cm. The power of the combination is"
+    options: { A: "+1.67 D", B: "−1.67 D", C: "+8.33 D", D: "+5 D" }
+    format: mcq_single
+    quantities:
+      - { value: 20, unit: "cm" }
+      - { value: 30, unit: "cm" }
+    target: { kind: choice }
+
+  - id: ub1-jm-011
+    track: JEE_MAIN
+    stem: "A radioactive sample has a half-life of 2 h. After 6 h, the fraction of the original nuclei that remains undecayed is x/8. The value of x is ____."
+    format: numerical
+    quantities:
+      - { value: 2, unit: "h" }
+      - { value: 6, unit: "h" }
+    target: { kind: numeric }
+
+  - id: ub1-jm-012
+    track: JEE_MAIN
+    stem: "In a double-slit interference experiment the slits are 0.1 mm apart and the screen is 1.0 m from the slits. With light of wavelength 600 nm, the fringe width is"
+    options: { A: "0.6 mm", B: "6 mm", C: "60 mm", D: "0.06 mm" }
+    format: mcq_single
+    quantities:
+      - { value: 0.1, unit: "mm" }
+      - { value: 1.0, unit: "m" }
+      - { value: 600, unit: "nm" }
+    target: { kind: choice }
+
+  - id: ub1-jm-013
+    track: JEE_MAIN
+    stem: "An electron initially at rest is accelerated through a potential difference of 100 V. Its de Broglie wavelength is approximately"
+    options: { A: "0.123 nm", B: "1.23 nm", C: "12.3 nm", D: "0.0123 nm" }
+    format: mcq_single
+    quantities:
+      - { value: 100, unit: "V" }
+    target: { kind: choice }
+
+  - id: ub1-jm-014
+    track: JEE_MAIN
+    stem: "A body of mass 5 kg moving at 10 m/s collides head-on with a body of mass 5 kg at rest, and the two stick together. The loss of kinetic energy in the collision is ____ J (nearest integer)."
+    format: integer
+    quantities:
+      - { value: 5, unit: "kg" }
+      - { value: 10, unit: "m/s" }
+      - { value: 5, unit: "kg" }
+    target: { kind: numeric, unit: "J" }
+
+  # -------------------------------------------------------- Chemistry
+  - id: ub1-jm-015
+    track: JEE_MAIN
+    stem: "The number of moles of oxygen atoms present in 9.8 g of H2SO4 (molar mass 98 g mol⁻¹) is"
+    options: { A: "0.1", B: "0.4", C: "0.2", D: "0.04" }
+    format: mcq_single
+    quantities:
+      - { value: 9.8, unit: "g" }
+      - { value: 98, unit: "g/mol" }
+    target: { kind: choice }
+
+  - id: ub1-jm-016
+    track: JEE_MAIN
+    stem: "Which of the following elements has the highest first ionisation enthalpy?"
+    options: { A: "B", B: "C", C: "N", D: "O" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-017
+    track: JEE_MAIN
+    stem: "The number of unpaired electrons in the complex ion [Fe(CN)6]3- is ____. (The answer is an integer.)"
+    format: integer
+    quantities: []
+    target: { kind: numeric }
+
+  - id: ub1-jm-018
+    track: JEE_MAIN
+    stem: "For the reaction N2(g) + 3H2(g) → 2NH3(g), ΔH° = −92.4 kJ mol⁻¹. The standard enthalpy change for forming 1 mol of NH3 from its elements is ____ kJ mol⁻¹."
+    format: numerical
+    quantities:
+      - { value: -92.4, unit: "kJ/mol" }
+      - { value: 1, unit: "mol" }
+    target: { kind: numeric, unit: "kJ/mol" }
+
+  - id: ub1-jm-019
+    track: JEE_MAIN
+    stem: "The pH of a 0.001 M aqueous HCl solution at 25 °C is"
+    options: { A: "1", B: "2", C: "3", D: "11" }
+    format: mcq_single
+    quantities:
+      - { value: 0.001, unit: "M" }
+      - { value: 25, unit: "degC" }
+    target: { kind: choice }
+
+  - id: ub1-jm-020
+    track: JEE_MAIN
+    stem: "The IUPAC name of CH3CH2C(CH3)2CH2CH3 is"
+    options: { A: "3,3-dimethylpentane", B: "2,2-diethylpropane", C: "3-ethyl-3-methylbutane", D: "heptane" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-021
+    track: JEE_MAIN
+    stem: "A solution of 2.0 g of a non-electrolyte in 100 g of water freezes at −0.186 °C. Kf for water is 1.86 K kg mol⁻¹. The molar mass of the solute is ____ g mol⁻¹ (nearest integer)."
+    format: integer
+    quantities:
+      - { value: 2.0, unit: "g" }
+      - { value: 100, unit: "g" }
+      - { value: -0.186, unit: "degC" }
+      - { value: 1.86, unit: "K*kg/mol", symbol: Kf }
+    target: { kind: numeric, unit: "g/mol" }
+
+  - id: ub1-jm-022
+    track: JEE_MAIN
+    stem: "The rate of a reaction doubles when the temperature is raised from 300 K to 310 K. The activation energy is approximately (R = 8.314 J K⁻¹ mol⁻¹)"
+    options: { A: "53.6 kJ/mol", B: "26.8 kJ/mol", C: "107 kJ/mol", D: "5.36 kJ/mol" }
+    format: mcq_single
+    quantities:
+      - { value: 300, unit: "K" }
+      - { value: 310, unit: "K" }
+      - { value: 8.314, unit: "J/(K*mol)", symbol: R }
+    target: { kind: choice }
+
+  - id: ub1-jm-023
+    track: JEE_MAIN
+    stem: "Statement I: Aniline does not undergo Friedel-Crafts alkylation. Statement II: The amino group forms a complex with the Lewis acid catalyst AlCl3, which deactivates the ring. Choose the most appropriate answer."
+    options: { A: "Both statements are correct.", B: "Both statements are incorrect.", C: "Statement I is correct and Statement II is incorrect.", D: "Statement I is incorrect and Statement II is correct." }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-024
+    track: JEE_MAIN
+    stem: "The work function of caesium is 2.14 eV. Using h = 6.63e-34 J s, c = 3e8 m/s and e = 1.6e-19 C, the threshold wavelength for caesium is ____ nm."
+    format: numerical
+    quantities:
+      - { value: 2.14, unit: "eV" }
+      - { value: 6.63e-34, unit: "J*s", symbol: h }
+      - { value: 3.0e+8, unit: "m/s", symbol: c }
+      - { value: 1.6e-19, unit: "C", symbol: e }
+    target: { kind: numeric, unit: "nm" }
+
+  - id: ub1-jm-025
+    track: JEE_MAIN
+    stem: "The correct order of acid strength of the following carboxylic acids is"
+    options: { A: "CCl3COOH > CHCl2COOH > CH2ClCOOH > CH3COOH", B: "CH3COOH > CH2ClCOOH > CHCl2COOH > CCl3COOH", C: "CHCl2COOH > CCl3COOH > CH2ClCOOH > CH3COOH", D: "CH2ClCOOH > CH3COOH > CCl3COOH > CHCl2COOH" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-026
+    track: JEE_MAIN
+    stem: "Which of the following ions has the largest spin-only magnetic moment? (1) Mn2+ (2) Fe2+ (3) Cr3+ (4) Cu2+"
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-027
+    track: JEE_MAIN
+    stem: "At 350 K the vapour pressure of pure liquid A is 80 kPa and that of pure liquid B is 40 kPa. For an ideal solution in which the mole fraction of A is 0.25, the total vapour pressure is"
+    options: { A: "50 kPa", B: "60 kPa", C: "70 kPa", D: "45 kPa" }
+    format: mcq_single
+    quantities:
+      - { value: 350, unit: "K" }
+      - { value: 80, unit: "kPa" }
+      - { value: 40, unit: "kPa" }
+      - { value: 0.25, unit: "1" }
+    target: { kind: choice }
+
+  # ------------------------------------------------------ Mathematics
+  - id: ub1-jm-028
+    track: JEE_MAIN
+    stem: "If the roots of x^2 − 6x + k = 0 are real and equal, then k equals"
+    options: { A: "6", B: "9", C: "36", D: "3" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-029
+    track: JEE_MAIN
+    stem: "The number of ways in which 6 boys and 4 girls can sit in a row so that no two girls sit next to each other is"
+    options: { A: "6! × 7P4", B: "6! × 4!", C: "10!/4!", D: "7! × 4!" }
+    format: mcq_single
+    quantities:
+      - { value: 6, unit: "1" }
+      - { value: 4, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-jm-030
+    track: JEE_MAIN
+    stem: "The coefficient of x^4 in the expansion of (1 + x)^8 is ____ (the answer is an integer)."
+    format: integer
+    quantities: []
+    target: { kind: numeric }
+
+  - id: ub1-jm-031
+    track: JEE_MAIN
+    stem: "Let A be the area of the region enclosed between the curves y = x^2 and y = x. The value of 6A is ____."
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+
+  - id: ub1-jm-032
+    track: JEE_MAIN
+    stem: "The eccentricity of the ellipse x^2/25 + y^2/16 = 1 is"
+    options: { A: "3/5", B: "4/5", C: "3/4", D: "5/4" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-033
+    track: JEE_MAIN
+    stem: "A fair die is rolled 3 times. The probability of obtaining at least one six is"
+    options: { A: "91/216", B: "125/216", C: "1/2", D: "1/6" }
+    format: mcq_single
+    quantities:
+      - { value: 3, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-jm-034
+    track: JEE_MAIN
+    stem: "Let A be a square matrix of order 3 with det A = 5. Then det(adj A) is ____ (enter the integer value)."
+    format: integer
+    quantities:
+      - { value: 3, unit: "1" }
+      - { value: 5, unit: "1" }
+    target: { kind: numeric }
+
+  - id: ub1-jm-035
+    track: JEE_MAIN
+    stem: "The limit of (sin 3x)/x as x tends to 0 is"
+    options: { A: "0", B: "1", C: "3", D: "1/3" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-036
+    track: JEE_MAIN
+    stem: "The number of real solutions of the equation e^x = x^2 is"
+    options: { A: "0", B: "1", C: "2", D: "3" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-037
+    track: JEE_MAIN
+    stem: "The modulus of the complex number (3 + 4i)/(1 − i) is"
+    options: { A: "5/√2", B: "5√2", C: "5", D: "√2/5" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-jm-038
+    track: JEE_MAIN
+    stem: "The standard deviation of the observations 2, 4, 6, 8, 10 is"
+    options: { A: "2√2", B: "8", C: "2", D: "√10" }
+    format: mcq_single
+    quantities:
+      - { value: 2, unit: "1" }
+      - { value: 4, unit: "1" }
+      - { value: 6, unit: "1" }
+      - { value: 8, unit: "1" }
+      - { value: 10, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-jm-039
+    track: JEE_MAIN
+    stem: "From a point on level ground 30 m from the foot of a vertical tower, the angle of elevation of its top is 60°. Taking √3 = 1.732, the height of the tower is ____ m."
+    format: numerical
+    quantities:
+      - { value: 30, unit: "m" }
+      - { value: 60, unit: "deg" }
+      - { value: 1.732, unit: "1" }
+    target: { kind: numeric, unit: "m" }
+
+  - id: ub1-jm-040
+    track: JEE_MAIN
+    stem: "If f(x) = 2x + 3 and g(x) = x^2, then (f∘g)(2) equals"
+    options: { A: "7", B: "11", C: "49", D: "19" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  # ============================================================= JEE_ADV
+  # ---------------------------------------------------------- Physics
+  - id: ub1-ja-001
+    track: JEE_ADV
+    stem: "A particle of mass 1 kg moves along the x-axis. Its potential energy is U(x) = x^2 − 4x, with U in joules and x in metres. Which of the following statements is(are) correct?"
+    options: { A: "The particle has a stable equilibrium at x = 2 m.", B: "The force on the particle at x = 0 is 4 N in the +x direction.", C: "The motion about equilibrium is simple harmonic.", D: "The minimum potential energy is −4 J." }
+    format: mcq_multi
+    quantities:
+      - { value: 1, unit: "kg" }
+    target: { kind: choice }
+
+  - id: ub1-ja-002
+    track: JEE_ADV
+    stem: "A uniform rod of mass 3 kg and length 2 m is pivoted at one end and released from rest with the rod horizontal. Take g = 10 m s⁻². When the rod is vertical its angular speed is √k rad s⁻¹. What is the value of k? The final answer will be a non-negative integer."
+    format: integer
+    quantities:
+      - { value: 3, unit: "kg" }
+      - { value: 2, unit: "m" }
+      - { value: 10, unit: "m/s^2", symbol: g }
+    target: { kind: numeric }
+
+  - id: ub1-ja-003
+    track: JEE_ADV
+    stem: "A thin film of refractive index 1.5 and thickness 200 nm, surrounded by air, is illuminated normally with white light. The visible wavelength (in nm) that is most strongly reflected is ____."
+    format: numerical
+    quantities:
+      - { value: 1.5, unit: "1" }
+      - { value: 200, unit: "nm" }
+    target: { kind: numeric, unit: "nm" }
+
+  - id: ub1-ja-004
+    track: JEE_ADV
+    stem: "An ideal gas undergoes the processes in List-I. Match each process with the correct description in List-II. List-I: (P) isothermal expansion (Q) adiabatic expansion (R) isochoric heating (S) isobaric compression. List-II: (1) no work is done by the gas (2) internal energy does not change (3) temperature falls with no heat exchange (4) heat is given out by the gas and its volume decreases."
+    options: { A: "P-2, Q-3, R-1, S-4", B: "P-3, Q-2, R-1, S-4", C: "P-2, Q-3, R-4, S-1", D: "P-1, Q-3, R-2, S-4" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-005
+    track: JEE_ADV
+    stem: "Point charges +q and −q are fixed at (a, 0) and (−a, 0) respectively. Which of the following statements is(are) correct?"
+    options: { A: "The electric potential is zero everywhere on the y-axis.", B: "The electric field is zero at the origin.", C: "The electric field on the y-axis is parallel to the x-axis.", D: "No work is done in moving a test charge along the y-axis." }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-006
+    track: JEE_ADV
+    stem: "A capacitor of capacitance 2 μF is charged to 100 V and then connected across an uncharged capacitor of capacitance 3 μF. The heat dissipated in the connecting wires (in mJ) is ____. The final answer will be a non-negative integer."
+    format: integer
+    quantities:
+      - { value: 2, unit: "uF" }
+      - { value: 100, unit: "V" }
+      - { value: 3, unit: "uF" }
+    target: { kind: numeric, unit: "mJ" }
+
+  - id: ub1-ja-007
+    track: JEE_ADV
+    stem: "A block of mass 0.5 kg attached to a spring of force constant 200 N/m oscillates on a smooth horizontal surface with amplitude 4 cm. Its maximum speed is ____ m/s."
+    format: numerical
+    quantities:
+      - { value: 0.5, unit: "kg" }
+      - { value: 200, unit: "N/m" }
+      - { value: 4, unit: "cm" }
+    target: { kind: numeric, unit: "m/s" }
+
+  - id: ub1-ja-008
+    track: JEE_ADV
+    stem: "A satellite moves in a circular orbit at a height above the Earth's surface equal to the Earth's radius R. The acceleration due to gravity at the surface is g = 9.8 m/s². Only one option is correct. The orbital speed of the satellite is"
+    options: { A: "√(gR/2)", B: "√(gR)", C: "√(2gR)", D: "√(gR)/4" }
+    format: mcq_single
+    quantities:
+      - { value: 9.8, unit: "m/s^2", symbol: g }
+    target: { kind: choice }
+
+  - id: ub1-ja-009
+    track: JEE_ADV
+    stem: "Light of frequency 1.5 × 10^15 Hz falls on a metal of work function 4.0 eV. Take h = 6.6 × 10^-34 J s and e = 1.6 × 10^-19 C. Which of the following is(are) correct?"
+    options: { A: "Photoelectrons are emitted.", B: "The maximum kinetic energy of the photoelectrons is about 2.2 eV.", C: "The stopping potential is about 6.2 V.", D: "Doubling the intensity doubles the stopping potential." }
+    format: mcq_multi
+    quantities:
+      - { value: 1.5e+15, unit: "Hz" }
+      - { value: 4.0, unit: "eV" }
+      - { value: 6.6e-34, unit: "J*s", symbol: h }
+      - { value: 1.6e-19, unit: "C", symbol: e }
+    target: { kind: choice }
+
+  - id: ub1-ja-010
+    track: JEE_ADV
+    stem: "Two identical cells, each of emf 6 V and internal resistance 1 Ω, are connected in parallel across an external resistor of 2.5 Ω. The current through the external resistor (in A) is ____. The final answer will be a non-negative integer."
+    format: integer
+    quantities:
+      - { value: 6, unit: "V" }
+      - { value: 1, unit: "ohm" }
+      - { value: 2.5, unit: "ohm" }
+    target: { kind: numeric, unit: "A" }
+
+  - id: ub1-ja-011
+    track: JEE_ADV
+    stem: "A metal rod of length 1 m rotates about one of its ends with angular velocity 20 rad/s in a uniform magnetic field of 0.2 T parallel to the axis of rotation. The emf induced between the ends of the rod (in volts) is ____."
+    format: numerical
+    quantities:
+      - { value: 1, unit: "m" }
+      - { value: 20, unit: "rad/s" }
+      - { value: 0.2, unit: "T" }
+    target: { kind: numeric, unit: "V" }
+
+  - id: ub1-ja-012
+    track: JEE_ADV
+    stem: "Match the physical quantities in Column I with their dimensional formulae in Column II. Column I: (P) Planck's constant (Q) surface tension (R) magnetic flux (S) coefficient of viscosity. Column II: (1) [M T^-2] (2) [M L^2 T^-1] (3) [M L^-1 T^-1] (4) [M L^2 T^-2 A^-1]."
+    options: { A: "P-2, Q-1, R-4, S-3", B: "P-1, Q-2, R-4, S-3", C: "P-2, Q-1, R-3, S-4", D: "P-4, Q-1, R-2, S-3" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-013
+    track: JEE_ADV
+    stem: "A block of mass 10 kg rests on a rough plane inclined at 30 degrees to the horizontal. The coefficient of static friction between the block and the plane is 0.7, and g = 10 m s⁻². Which of the following statements is(are) correct?"
+    options: { A: "The block remains at rest.", B: "The friction force on the block is 50 N.", C: "The normal reaction on the block is about 86.6 N.", D: "The friction force on the block is about 60.6 N." }
+    format: mcq_multi
+    quantities:
+      - { value: 10, unit: "kg" }
+      - { value: 30, unit: "deg" }
+      - { value: 0.7, unit: "1" }
+      - { value: 10, unit: "m/s^2", symbol: g }
+    target: { kind: choice }
+
+  - id: ub1-ja-014
+    track: JEE_ADV
+    stem: "A source emitting sound of frequency 500 Hz moves at 30 m/s directly towards a stationary observer. The speed of sound in air is 330 m s⁻¹. The frequency heard by the observer (in Hz) is ____. The final answer will be a non-negative integer."
+    format: integer
+    quantities:
+      - { value: 500, unit: "Hz" }
+      - { value: 30, unit: "m/s" }
+      - { value: 330, unit: "m/s" }
+    target: { kind: numeric, unit: "Hz" }
+
+  # -------------------------------------------------------- Chemistry
+  - id: ub1-ja-015
+    track: JEE_ADV
+    stem: "Which of the following statements about the complex [Co(NH3)6]Cl3 is(are) correct?"
+    options: { A: "Cobalt is in the +3 oxidation state.", B: "The complex is diamagnetic.", C: "One mole of the complex gives three moles of chloride ions in solution.", D: "The complex shows geometrical isomerism." }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-016
+    track: JEE_ADV
+    stem: "The number of lone pairs of electrons on the central atom of XeF4 is ____. The final answer will be a non-negative integer."
+    format: integer
+    quantities: []
+    target: { kind: numeric }
+
+  - id: ub1-ja-017
+    track: JEE_ADV
+    stem: "At 298 K the standard Gibbs energy change of a reaction is −11.4 kJ mol⁻¹. Taking R = 8.314 J K⁻¹ mol⁻¹, the equilibrium constant of the reaction, correct to two decimal places, is ____."
+    format: numerical
+    quantities:
+      - { value: 298, unit: "K" }
+      - { value: -11.4, unit: "kJ/mol" }
+      - { value: 8.314, unit: "J/(K*mol)", symbol: R }
+    target: { kind: numeric }
+
+  - id: ub1-ja-018
+    track: JEE_ADV
+    stem: "Match each reaction in List-I with the type of product it mainly forms in List-II. List-I: (P) ethanal with dilute NaOH (Q) benzaldehyde with concentrated NaOH (R) propanone with HCN (S) ethanol heated with excess concentrated H2SO4. List-II: (1) a cyanohydrin (2) an alkene (3) an aldol (4) an alcohol and a carboxylate salt."
+    options: { A: "P-3, Q-4, R-1, S-2", B: "P-4, Q-3, R-1, S-2", C: "P-3, Q-4, R-2, S-1", D: "P-1, Q-4, R-3, S-2" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-019
+    track: JEE_ADV
+    stem: "One mole of an ideal gas expands isothermally and reversibly at 300 K from 2 L to 20 L. Which of the following is(are) correct?"
+    options: { A: "The change in internal energy is zero.", B: "The work done by the gas is about 5.7 kJ.", C: "The heat absorbed equals the work done by the gas.", D: "The entropy of the gas decreases." }
+    format: mcq_multi
+    quantities:
+      - { value: 300, unit: "K" }
+      - { value: 2, unit: "L" }
+      - { value: 20, unit: "L" }
+    target: { kind: choice }
+
+  - id: ub1-ja-020
+    track: JEE_ADV
+    stem: "A current of 9.65 A is passed through molten NaCl for 1000 s (F = 96500 C mol⁻¹). The amount of electrons passed is x × 10⁻² mol. The value of x is ____. The final answer will be a non-negative integer."
+    format: integer
+    quantities:
+      - { value: 9.65, unit: "A" }
+      - { value: 1000, unit: "s" }
+      - { value: 96500, unit: "C/mol", symbol: F }
+    target: { kind: numeric }
+
+  - id: ub1-ja-021
+    track: JEE_ADV
+    stem: "A 0.1 M aqueous solution of a weak monobasic acid is 1.5 % ionised at 25 °C. The pH of the solution, correct to two decimal places, is ____."
+    format: numerical
+    quantities:
+      - { value: 0.1, unit: "M" }
+      - { value: 1.5, unit: "%" }
+      - { value: 25, unit: "degC" }
+    target: { kind: numeric }
+
+  - id: ub1-ja-022
+    track: JEE_ADV
+    stem: "Only one option is correct. The major product of the reaction of propene with HBr in the presence of benzoyl peroxide is"
+    options: { A: "1-bromopropane", B: "2-bromopropane", C: "1,2-dibromopropane", D: "propan-2-ol" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-023
+    track: JEE_ADV
+    stem: "Which of the following species is(are) paramagnetic according to molecular orbital theory?"
+    options: { A: "O2", B: "NO", C: "CO", D: "B2" }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-024
+    track: JEE_ADV
+    stem: "A metal crystallises in a face-centred cubic lattice with edge length 3.6e-10 m. The atomic radius of the metal (in pm) is ____."
+    format: numerical
+    quantities:
+      - { value: 3.6e-10, unit: "m" }
+    target: { kind: numeric, unit: "pm" }
+
+  - id: ub1-ja-025
+    track: JEE_ADV
+    stem: "The total number of structural isomers of the alkane C5H12 is ____. The final answer will be a non-negative integer."
+    format: integer
+    quantities: []
+    target: { kind: numeric }
+
+  - id: ub1-ja-026
+    track: JEE_ADV
+    stem: "Match the species in Column I with the magnetic behaviour or colour in Column II. Column I: (P) [Ti(H2O)6]3+ (Q) [Zn(H2O)6]2+ (R) [Cu(NH3)4]2+ (S) [Fe(CN)6]4-. Column II: (1) colourless and diamagnetic (2) one unpaired electron, deep blue (3) diamagnetic low-spin d6 (4) one unpaired electron, violet."
+    options: { A: "P-4, Q-1, R-2, S-3", B: "P-2, Q-1, R-4, S-3", C: "P-4, Q-3, R-2, S-1", D: "P-1, Q-4, R-2, S-3" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-027
+    track: JEE_ADV
+    stem: "A first-order reaction has a rate constant of 2.303 × 10⁻³ s⁻¹. Which of the following statements is(are) correct?"
+    options: { A: "The half-life is about 301 s.", B: "The time for 90 % completion is 1000 s.", C: "The half-life depends on the initial concentration.", D: "The rate constant has units of mol L⁻¹ s⁻¹." }
+    format: mcq_multi
+    quantities:
+      - { value: 0.002303, unit: "1/s" }
+    target: { kind: choice }
+
+  # ------------------------------------------------------ Mathematics
+  - id: ub1-ja-028
+    track: JEE_ADV
+    stem: "Let f: R → R be defined by f(x) = x^3 − 3x + 1. Which of the following is(are) TRUE?"
+    options: { A: "f has a local maximum at x = −1.", B: "f has exactly three real roots.", C: "f is increasing on (−1, 1).", D: "f(x) = 0 has a root in (0, 1)." }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-029
+    track: JEE_ADV
+    stem: "The number of distinct real roots of x^4 − 4x^2 + 3 = 0 is ____. The final answer will be a non-negative integer."
+    format: integer
+    quantities: []
+    target: { kind: numeric }
+
+  - id: ub1-ja-030
+    track: JEE_ADV
+    stem: "Let I be the integral of sin^2 x from x = 0 to x = π/2. The value of 4I/π is ____."
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+
+  - id: ub1-ja-031
+    track: JEE_ADV
+    stem: "Three fair dice are thrown together. Only one option is correct. The probability that the sum of the numbers shown is 10 is"
+    options: { A: "1/8", B: "27/216", C: "25/216", D: "1/9" }
+    format: mcq_single
+    quantities:
+      - { value: 10, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-ja-032
+    track: JEE_ADV
+    stem: "Let z be a complex number satisfying |z − 2| = 1. Which of the following is(are) correct?"
+    options: { A: "The maximum value of |z| is 3.", B: "The minimum value of |z| is 1.", C: "z lies on a circle centred at 2 + 0i.", D: "The maximum value of arg z is π/6." }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-033
+    track: JEE_ADV
+    stem: "Match each function in List-I with a property in List-II. List-I: (P) f(x) = |x| (Q) f(x) = x|x| (R) f(x) = sin(1/x) for x ≠ 0, f(0) = 0 (S) f(x) = e^x. List-II: (1) differentiable everywhere but not twice differentiable at 0 (2) continuous at 0 but not differentiable at 0 (3) discontinuous at 0 (4) infinitely differentiable everywhere."
+    options: { A: "P-2, Q-1, R-3, S-4", B: "P-1, Q-2, R-3, S-4", C: "P-2, Q-3, R-1, S-4", D: "P-3, Q-1, R-2, S-4" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-034
+    track: JEE_ADV
+    stem: "A committee of 5 people is to be chosen from 6 men and 4 women so that it includes at least 2 women. The number of such committees is ____. The final answer will be a non-negative integer."
+    format: integer
+    quantities:
+      - { value: 5, unit: "1" }
+      - { value: 6, unit: "1" }
+      - { value: 4, unit: "1" }
+      - { value: 2, unit: "1" }
+    target: { kind: numeric }
+
+  - id: ub1-ja-035
+    track: JEE_ADV
+    stem: "The area of the region {(x, y) : x^2 ≤ y ≤ 2 − x^2}, correct to two decimal places, is ____."
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+
+  - id: ub1-ja-036
+    track: JEE_ADV
+    stem: "Only one option is correct. The value of tan^-1(1) + tan^-1(2) + tan^-1(3) is"
+    options: { A: "π/2", B: "π", C: "3π/4", D: "0" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-037
+    track: JEE_ADV
+    stem: "Let M be a real square matrix of order 2 such that M^2 = I and M is neither I nor −I. Which of the following is(are) TRUE?"
+    options: { A: "The trace of M is 0.", B: "det M = −1.", C: "M is invertible.", D: "M = M^T always." }
+    format: mcq_multi
+    quantities:
+      - { value: 2, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-ja-038
+    track: JEE_ADV
+    stem: "The number of diagonals of a convex polygon with 12 sides is ____. The final answer will be a non-negative integer."
+    format: integer
+    quantities:
+      - { value: 12, unit: "1" }
+    target: { kind: numeric }
+
+  - id: ub1-ja-039
+    track: JEE_ADV
+    stem: "Only one option is correct. If the line y = mx + 1 is a tangent to the parabola y^2 = 4x, then m equals"
+    options: { A: "1", B: "2", C: "−1", D: "1/2" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-ja-040
+    track: JEE_ADV
+    stem: "For the circle x^2 + y^2 − 4x − 6y + 9 = 0, which of the following statements is(are) correct?"
+    options: { A: "Its centre is (2, 3).", B: "Its radius is 2.", C: "It touches the y-axis.", D: "It touches the x-axis." }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+
+  # ============================================================= NEET_UG
+  # ---------------------------------------------------------- Physics
+  - id: ub1-neet-001
+    track: NEET_UG
+    stem: "A car moving at 36 km/h is brought to rest with uniform retardation in 5 seconds. The distance it covers while braking is"
+    options: { A: "25 m", B: "50 m", C: "12.5 m", D: "100 m" }
+    format: mcq_single
+    quantities:
+      - { value: 36, unit: "km/h" }
+      - { value: 5, unit: "s" }
+    target: { kind: choice }
+
+  - id: ub1-neet-002
+    track: NEET_UG
+    stem: "A copper wire has length 2 m and cross-sectional area 10⁻⁶ m². The resistivity of copper is 1.7 × 10⁻⁸ Ω m. The resistance of the wire is"
+    options: { A: "0.034 Ω", B: "0.34 Ω", C: "3.4 Ω", D: "0.0034 Ω" }
+    format: mcq_single
+    quantities:
+      - { value: 2, unit: "m" }
+      - { value: 1.0e-6, unit: "m^2" }
+      - { value: 1.7e-8, unit: "ohm*m" }
+    target: { kind: choice }
+
+  - id: ub1-neet-003
+    track: NEET_UG
+    stem: "Assertion (A): A body moving along a circle with constant speed is accelerated. Reason (R): The direction of its velocity changes continuously."
+    options: { A: "Both A and R are true and R is the correct explanation of A.", B: "Both A and R are true but R is not the correct explanation of A.", C: "A is true but R is false.", D: "A is false but R is true." }
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-004
+    track: NEET_UG
+    stem: "Match List-I with List-II. List-I (physical quantity): (A) magnetic flux (B) inductance (C) capacitance (D) magnetic field. List-II (SI unit): (I) farad (II) tesla (III) weber (IV) henry. Choose the correct answer from the options given below."
+    options: { "1": "A-III, B-IV, C-I, D-II", "2": "A-IV, B-III, C-I, D-II", "3": "A-III, B-IV, C-II, D-I", "4": "A-II, B-IV, C-I, D-III" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-005
+    track: NEET_UG
+    stem: "The temperature of 5 moles of an ideal gas is raised by 10 K at constant volume. If Cv = 12.5 J mol⁻¹ K⁻¹, the heat absorbed by the gas is (1) 625 J (2) 125 J (3) 1250 J (4) 62.5 J"
+    format: mcq_single
+    quantities:
+      - { value: 5, unit: "mol" }
+      - { value: 10, unit: "K" }
+      - { value: 12.5, unit: "J/(mol*K)", symbol: Cv }
+    target: { kind: choice }
+
+  - id: ub1-neet-006
+    track: NEET_UG
+    stem: "A thin lens made of glass of refractive index 1.5 has a focal length of 20 cm in air. When it is immersed in water of refractive index 4/3, its focal length becomes"
+    options: { A: "40 cm", B: "60 cm", C: "80 cm", D: "20 cm" }
+    format: mcq_single
+    quantities:
+      - { value: 1.5, unit: "1" }
+      - { value: 20, unit: "cm" }
+      - { value: 1.3333333333, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-neet-007
+    track: NEET_UG
+    stem: "An ideal transformer has 200 turns in its primary coil and 1000 turns in its secondary coil. If the primary voltage is 220 V, the secondary voltage is"
+    options: { A: "44 V", B: "1100 V", C: "220 V", D: "550 V" }
+    format: mcq_single
+    quantities:
+      - { value: 200, unit: "1" }
+      - { value: 1000, unit: "1" }
+      - { value: 220, unit: "V" }
+    target: { kind: choice }
+
+  - id: ub1-neet-008
+    track: NEET_UG
+    stem: "Assertion (A): Nuclei such as 56Fe are among the most stable nuclei. Reason (R): The binding energy per nucleon is close to its maximum value for nuclei of intermediate mass."
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-009
+    track: NEET_UG
+    stem: "Light of wavelength 500 nm in vacuum enters a glass slab of refractive index 1.5. Its wavelength inside the glass is"
+    options: { A: "333 nm", B: "750 nm", C: "500 nm", D: "250 nm" }
+    format: mcq_single
+    quantities:
+      - { value: 500, unit: "nm" }
+      - { value: 1.5, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-neet-010
+    track: NEET_UG
+    stem: "Two point charges of 2 μC and −3 μC are placed 30 cm apart in air. Take 1/(4πε0) = 9 × 10^9 N m² C⁻². The magnitude of the force between them is"
+    options: { A: "0.6 N", B: "0.06 N", C: "6 N", D: "1.8 N" }
+    format: mcq_single
+    quantities:
+      - { value: 2, unit: "uC" }
+      - { value: -3, unit: "uC" }
+      - { value: 30, unit: "cm" }
+      - { value: 9.0e+9, unit: "N*m^2/C^2" }
+    target: { kind: choice }
+
+  - id: ub1-neet-011
+    track: NEET_UG
+    stem: "Match the logic gates in Column I with their behaviour in Column II. Column I: (A) AND (B) OR (C) NAND (D) NOR. Column II: (I) output is high only when all inputs are high (II) output is low only when all inputs are high (III) output is high only when all inputs are low (IV) output is high when at least one input is high."
+    options: { "1": "A-I, B-IV, C-II, D-III", "2": "A-IV, B-I, C-II, D-III", "3": "A-I, B-IV, C-III, D-II", "4": "A-II, B-IV, C-I, D-III" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-012
+    track: NEET_UG
+    stem: "A body of mass 4 kg is raised vertically through 2.5 m. Taking g = 9.8 m s⁻², the increase in its gravitational potential energy is"
+    options: { A: "98 J", B: "49 J", C: "9.8 J", D: "196 J" }
+    format: mcq_single
+    quantities:
+      - { value: 4, unit: "kg" }
+      - { value: 2.5, unit: "m" }
+      - { value: 9.8, unit: "m/s^2", symbol: g }
+    target: { kind: choice }
+
+  - id: ub1-neet-013
+    track: NEET_UG
+    stem: "Given below are two statements. Statement I: The SI unit of magnetic flux is the weber. Statement II: Magnetic flux is a vector quantity. In the light of the above statements, choose the correct answer from the options given below."
+    options: { "1": "Both Statement I and Statement II are true.", "2": "Both Statement I and Statement II are false.", "3": "Statement I is true but Statement II is false.", "4": "Statement I is false but Statement II is true." }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  # -------------------------------------------------------- Chemistry
+  - id: ub1-neet-014
+    track: NEET_UG
+    stem: "The mass of 0.5 mol of CO2 is"
+    options: { A: "22 g", B: "44 g", C: "11 g", D: "88 g" }
+    format: mcq_single
+    quantities:
+      - { value: 0.5, unit: "mol" }
+    target: { kind: choice }
+
+  - id: ub1-neet-015
+    track: NEET_UG
+    stem: "Which of the following is the strongest base in aqueous solution?"
+    options: { A: "Aniline", B: "Methylamine", C: "Dimethylamine", D: "Ammonia" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-016
+    track: NEET_UG
+    stem: "Assertion (A): A 0.1 M aqueous NaCl solution boils at a higher temperature than a 0.1 M aqueous glucose solution. Reason (R): NaCl dissociates into ions in water, so it gives more solute particles."
+    options: { A: "Both A and R are true and R is the correct explanation of A.", B: "Both A and R are true but R is not the correct explanation of A.", C: "A is true but R is false.", D: "A is false but R is true." }
+    format: assertion_reason
+    quantities:
+      - { value: 0.1, unit: "M" }
+      - { value: 0.1, unit: "M" }
+    target: { kind: choice }
+
+  - id: ub1-neet-017
+    track: NEET_UG
+    stem: "Match List-I (molecule) with List-II (shape). List-I: (A) BF3 (B) NH3 (C) SF6 (D) CO2. List-II: (I) linear (II) trigonal pyramidal (III) octahedral (IV) trigonal planar."
+    options: { "1": "A-IV, B-II, C-III, D-I", "2": "A-II, B-IV, C-III, D-I", "3": "A-IV, B-II, C-I, D-III", "4": "A-I, B-II, C-III, D-IV" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-018
+    track: NEET_UG
+    stem: "The hybridisation of each carbon atom in ethyne is (1) sp (2) sp2 (3) sp3 (4) dsp2"
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-019
+    track: NEET_UG
+    stem: "For the reaction 2A → B, the rate of disappearance of A is 0.04 mol L⁻¹ s⁻¹. The rate of formation of B is"
+    options: { A: "0.02 mol L⁻¹ s⁻¹", B: "0.04 mol L⁻¹ s⁻¹", C: "0.08 mol L⁻¹ s⁻¹", D: "0.01 mol L⁻¹ s⁻¹" }
+    format: mcq_single
+    quantities:
+      - { value: 0.04, unit: "mol/(L*s)" }
+    target: { kind: choice }
+
+  - id: ub1-neet-020
+    track: NEET_UG
+    stem: "Given below are two statements. Statement I: Fluorine has a less negative electron gain enthalpy than chlorine. Statement II: The small size of fluorine causes strong repulsion between the added electron and the existing electrons. Choose the correct answer from the options given below."
+    options: { "1": "Both Statement I and Statement II are correct.", "2": "Both Statement I and Statement II are incorrect.", "3": "Statement I is correct but Statement II is incorrect.", "4": "Statement I is incorrect but Statement II is correct." }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-021
+    track: NEET_UG
+    stem: "How many grams of glucose (C6H12O6, molar mass 180 g mol⁻¹) are needed to make 500 mL of a 0.2 M solution?"
+    options: { A: "9 g", B: "18 g", C: "36 g", D: "90 g" }
+    format: mcq_single
+    quantities:
+      - { value: 180, unit: "g/mol" }
+      - { value: 500, unit: "mL" }
+      - { value: 0.2, unit: "M" }
+    target: { kind: choice }
+
+  - id: ub1-neet-022
+    track: NEET_UG
+    stem: "The standard enthalpy of combustion of methane is −890 kJ/mol. The heat released when 4 g of methane (molar mass 16 g/mol) burns completely is"
+    options: { A: "222.5 kJ", B: "890 kJ", C: "445 kJ", D: "3560 kJ" }
+    format: mcq_single
+    quantities:
+      - { value: -890, unit: "kJ/mol" }
+      - { value: 4, unit: "g" }
+      - { value: 16, unit: "g/mol" }
+    target: { kind: choice }
+
+  - id: ub1-neet-023
+    track: NEET_UG
+    stem: "Assertion (A): Phenol is a stronger acid than ethanol. Reason (R): The phenoxide ion is stabilised by resonance, whereas the ethoxide ion is not."
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-024
+    track: NEET_UG
+    stem: "Match the elements in Column I with the block of the periodic table in Column II. Column I: (A) Cr (B) Ca (C) Ce (D) Cl. Column II: (I) s-block (II) p-block (III) d-block (IV) f-block."
+    options: { "1": "A-III, B-I, C-IV, D-II", "2": "A-I, B-III, C-IV, D-II", "3": "A-III, B-I, C-II, D-IV", "4": "A-IV, B-I, C-III, D-II" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-025
+    track: NEET_UG
+    stem: "The number of sigma bonds in buta-1,3-diene, CH2=CH−CH=CH2, is"
+    options: { A: "9", B: "7", C: "11", D: "3" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-026
+    track: NEET_UG
+    stem: "At 27 °C, the osmotic pressure of a 0.01 M solution of a non-electrolyte is (R = 0.0821 L atm mol⁻¹ K⁻¹)"
+    options: { A: "0.246 atm", B: "2.46 atm", C: "0.0246 atm", D: "0.0221 atm" }
+    format: mcq_single
+    quantities:
+      - { value: 27, unit: "degC" }
+      - { value: 0.01, unit: "M" }
+      - { value: 0.0821, unit: "L*atm/(mol*K)", symbol: R }
+    target: { kind: choice }
+
+  # ---------------------------------------------------------- Biology
+  - id: ub1-neet-027
+    track: NEET_UG
+    stem: "Which of the following is not a function of the smooth endoplasmic reticulum?"
+    options: { A: "Lipid synthesis", B: "Detoxification", C: "Protein synthesis", D: "Steroid hormone synthesis" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-028
+    track: NEET_UG
+    stem: "In a dihybrid cross between two plants heterozygous for both genes, with independent assortment and complete dominance, the phenotypic ratio expected in the F2 generation is"
+    options: { A: "9:3:3:1", B: "3:1", C: "1:2:1", D: "1:1:1:1" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-029
+    track: NEET_UG
+    stem: "A person has a stroke volume of 70 mL and a heart rate of 72 beats per minute. The cardiac output is about"
+    options: { A: "5 L/min", B: "7 L/min", C: "3.5 L/min", D: "50 L/min" }
+    format: mcq_single
+    quantities:
+      - { value: 70, unit: "mL" }
+      - { value: 72, unit: "1/min" }
+    target: { kind: choice }
+
+  - id: ub1-neet-030
+    track: NEET_UG
+    stem: "Assertion (A): Mitochondria are called the powerhouses of the cell. Reason (R): Most of the ATP of an aerobic cell is made by oxidative phosphorylation in mitochondria."
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-031
+    track: NEET_UG
+    stem: "Match List-I (hormone) with List-II (source gland). List-I: (A) thyroxine (B) insulin (C) cortisol (D) melatonin. List-II: (I) adrenal cortex (II) pineal gland (III) thyroid (IV) pancreas."
+    options: { "1": "A-III, B-IV, C-I, D-II", "2": "A-IV, B-III, C-I, D-II", "3": "A-III, B-IV, C-II, D-I", "4": "A-I, B-IV, C-III, D-II" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-032
+    track: NEET_UG
+    stem: "A double-stranded segment of DNA has 120 base pairs. The total number of nucleotides in the segment is"
+    options: { A: "60", B: "120", C: "240", D: "480" }
+    format: mcq_single
+    quantities:
+      - { value: 120, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-neet-033
+    track: NEET_UG
+    stem: "Given below are two statements. Statement I: Leaves of C4 plants show Kranz anatomy. Statement II: In C4 plants, the first stable product of CO2 fixation is a 4-carbon acid. In the light of the above statements, choose the correct answer from the options given below."
+    options: { "1": "Both Statement I and Statement II are true.", "2": "Both Statement I and Statement II are false.", "3": "Statement I is true but Statement II is false.", "4": "Statement I is false but Statement II is true." }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-034
+    track: NEET_UG
+    stem: "Which of the following is a sex-linked recessive disorder in humans? (a) Haemophilia (b) Sickle-cell anaemia (c) Phenylketonuria (d) Thalassaemia"
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-035
+    track: NEET_UG
+    stem: "Assertion (A): Griffith's experiments with pneumococcus in 1928 showed that some transforming principle could pass between bacteria. Reason (R): Live R-strain bacteria mixed with heat-killed S-strain bacteria became virulent."
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-036
+    track: NEET_UG
+    stem: "A population of 500 individuals is in Hardy-Weinberg equilibrium for a gene with two alleles. The frequency of the recessive allele is 0.4. The expected number of heterozygous individuals is"
+    options: { A: "240", B: "120", C: "200", D: "80" }
+    format: mcq_single
+    quantities:
+      - { value: 500, unit: "1" }
+      - { value: 0.4, unit: "1" }
+    target: { kind: choice }
+
+  - id: ub1-neet-037
+    track: NEET_UG
+    stem: "Match Column I (enzyme) with Column II (substrate). Column I: (A) pepsin (B) lipase (C) amylase (D) trypsin. Column II: (I) starch (II) fats (III) proteins in the stomach (IV) proteins in the small intestine."
+    options: { "1": "A-III, B-II, C-I, D-IV", "2": "A-IV, B-II, C-I, D-III", "3": "A-III, B-I, C-II, D-IV", "4": "A-II, B-III, C-I, D-IV" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-038
+    track: NEET_UG
+    stem: "In a healthy adult after an overnight fast, the blood glucose concentration is normally about"
+    options: { A: "20 mg/dL", B: "80 to 100 mg/dL", C: "250 mg/dL", D: "500 mg/dL" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+
+  - id: ub1-neet-039
+    track: NEET_UG
+    stem: "Assertion (A): About 70 % of the carbon dioxide carried in blood is transported as bicarbonate. Reason (R): Carbonic anhydrase in red blood cells speeds up the conversion of CO2 and water to carbonic acid."
+    format: assertion_reason
+    quantities:
+      - { value: 70, unit: "%" }
+    target: { kind: choice }
+
+  - id: ub1-neet-040
+    track: NEET_UG
+    stem: "Read the following statements about meiosis. A. Crossing over occurs during prophase I. B. Homologous chromosomes separate in anaphase II. C. Meiosis II resembles mitosis. D. Synapsis occurs in zygotene. Choose the correct answer from the options given below."
+    options: { "1": "A, C and D only", "2": "A and B only", "3": "B and C only", "4": "A, B, C and D" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
