@@ -24,7 +24,7 @@ See `docs/PROGRESS.md` for the live status. The roadmap is in
 `docs/DEVELOPMENT_ROADMAP.md`. **Do not skip a phase's dependencies to make
 visible progress.** The owner reviews at the end of every phase.
 
-## 3. Stack (owner-preferred stack from the master specification; ADR-001, 002, 003, 004, 012 and 013 were accepted by the owner on 2026-11-29, and ADR-008 for `eval/` only on 2026-12-01; every other ADR in `docs/DECISIONS.md` stays Proposed until accepted individually)
+## 3. Stack (owner-preferred stack from the master specification; ADR-001, 002, 003, 004, 012 and 013 were accepted by the owner on 2026-11-29, ADR-008 for `eval/` only on 2026-12-01, and ADR-030 (Phase 1 architecture) on 2026-12-03; every other ADR in `docs/DECISIONS.md` stays Proposed until accepted individually)
 
 | Layer | Choice |
 |---|---|
@@ -103,6 +103,18 @@ docs/                  Project documentation (see §9)
 Everything else (code, docs, tests, refactors, research, plans) proceeds
 without asking.
 
+**Standing merge authorization (owner, 2026-12-03).** Claude may merge
+routine internal PRs itself, only through `node scripts/dev/merge-pr.mjs`,
+when all seven conditions in `docs/PHASE1_APPROVAL.md` §0 hold (approved
+scope; required CI green on the exact final commit; tests and security
+checks pass; no unresolved high-severity issue; no benchmark content,
+credentials or private data exposed; no spending, external service or
+production change; no required human educational or legal review
+bypassed). Otherwise fix it, or escalate a genuine decision. Hosted or
+external AI models, contacting outside people, spending, deploying and
+claiming a release gate without human-reviewed evidence still need the
+owner.
+
 ## 7. Engineering standards
 
 - TypeScript `strict: true`, `noUncheckedIndexedAccess: true`. No `any`
@@ -156,7 +168,7 @@ Details: `docs/CLAUDE_CODE.md`. In short:
   reviews diffs it did not write). Disagreements are settled by computation or
   a cited source, never by vote.
 - **Hooks catch** common breaches of the rules in §5 and §6 that can be checked mechanically
-  (no merges, pushes to main, deploys, hosted-DB commands, secrets, hand edits
+  (direct merges outside `scripts/dev/merge-pr.mjs`, pushes to main, deploys, hosted-DB commands, secrets, hand edits
   of generated files or applied migrations; doc duties at Stop). They fail
   open and are not a security boundary; branch protection, RLS and CI are.
   Do not work around a hook; if one is wrong, fix the guardrail and its test in a PR.

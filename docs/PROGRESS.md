@@ -219,12 +219,25 @@ locally, CI on the head commit before merge. Not re-measured: the content
 pipeline's chapter suggestions (old BM25 `suggestChapter`), which also lost
 the lexicon expansion; they remain suggestions only.
 
+## 2026-12-03 — Phase 0 closed; Phase 1 decisions recorded
+
+- PR #14 (foundation and stabilisation, containing #6–#13) **merged** into
+  main as `0903a23` with the owner's approval, after re-checking ancestry,
+  migrations and CI on the exact merge result. #7–#13 closed as included.
+- PR #5 updated with main merged in (conflicts resolved); awaiting CI and a
+  separate approval. PR #15 retargeted to main; classifier made
+  suggestion-only until its release gate is met.
+- Owner decisions (architecture, order, provisional release gates,
+  independent human review, Knowledge Layer scope; symbolic algebra not yet
+  approved; ADR-028 deferred) recorded in `docs/PHASE1_APPROVAL.md`,
+  ADR-029 (comparison with a measured spike in `docs/research/cas-comparison/`)
+  and ADR-030. **No Phase 1 implementation has started.**
+
 ## Next actions
 
-1. Owner reviews the stabilisation report and decides on merging, in the
-   order it gives (#6 → #7 → #8 → #9 → #10 → #11 → #12 and #13 → the
-   stabilisation PR; #5 is independent). Nothing is merged without that.
-2. Owner decisions still open: G-2 (hosted-model processing of EIE-owned
-   content stays off until approved), ADR acceptance (020–026), draft
-   syllabi confirmation, Google OAuth client, hosted Supabase and Vercel.
-3. No new development phase starts before the owner has read the report.
+1. Owner recruits independent reviewers (docs/PHASE1_APPROVAL.md §4) when
+   ready; release gates cannot be claimed without them.
+2. ADR-029: library adoption decided by the P1-M3 comparison.
+3. Standing authorization (2026-12-03 10:24 UTC): merge #15, #16, #5 under
+   the seven conditions, then build P1-M1 → P1-M8 without routine approval
+   stops. ADR-030 accepted; ADR-029 direction set (in-house first).

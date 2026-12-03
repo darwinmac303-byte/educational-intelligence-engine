@@ -2,7 +2,8 @@
  * Shell-command guardrails for Claude Code (PreToolUse hook on Bash).
  *
  * These encode CLAUDE.md §6 and the owner's standing rules as deterministic
- * checks: no merges, no pushes to main, no force pushes, nothing that touches
+ * checks: no direct merges (only scripts/dev/merge-pr.mjs, under the owner's
+ * standing merge conditions), no pushes to main, no force pushes, nothing that touches
  * a hosted Supabase project or deploys, no paid model APIs or GPUs without
  * approval, no destructive deletes. "deny" blocks; "ask" asks the person.
  *
@@ -19,7 +20,7 @@ import path from "node:path";
 
 const REASONS = {
   merge:
-    "Merging pull requests needs the owner's approval (CLAUDE.md §6). Open or update the PR and ask.",
+    "Merge only through `node scripts/dev/merge-pr.mjs <number>`, which checks the owner's merge conditions on the exact head commit (standing authorization 2026-12-03, docs/PHASE1_APPROVAL.md §0). PRs that need a human decision are never self-merged.",
   "push-to-main":
     "Never push to main directly (CLAUDE.md §7). Push your feature branch and open a PR.",
   "force-push":
