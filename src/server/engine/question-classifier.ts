@@ -30,7 +30,10 @@ import { extractConcepts, type ConceptEvidence } from "./concepts/features.ts";
 import type { Subject } from "./concepts/library.ts";
 
 export type AbstainReason =
-  "no_evidence" | "subject_not_in_track" | "not_in_track" | "weak_evidence";
+  | "no_evidence"
+  | "subject_not_in_track"
+  | "not_in_track"
+  | "weak_evidence";
 
 export type QuestionClassification = Classification & {
   readonly subject: SubjectClassification;

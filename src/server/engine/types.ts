@@ -62,7 +62,12 @@ export type Verification = {
   readonly status: VerificationStatus;
   /** How the decision was made, for audit and explanations. */
   readonly method:
-    "choice_match" | "numeric" | "numeric_with_units" | "integer_rounding" | "symbolic" | "none";
+    | "choice_match"
+    | "numeric"
+    | "numeric_with_units"
+    | "integer_rounding"
+    | "symbolic"
+    | "none";
   readonly detail?: string;
 };
 

@@ -100,6 +100,9 @@ describe("review fixes (eie-01/2)", () => {
   it("handles Celsius readings, Celsius changes and Fahrenheit", () => {
     expect(q("at 27 ℃")).toEqual([[27, "degC"]]);
     expect(q("the temperature rises by 20 °C")).toEqual([[20, "K"]]);
+    expect(q("ΔT = 15 °C")).toEqual([[15, "K"]]);
+    expect(q("surrounded by 25 °C air")).toEqual([[25, "degC"]]);
+    expect(q("a 12 V-1 battery")).toEqual([[12, "1"]]);
     expect(q("a fever of 98.6 °F")).toEqual([]);
     expect(toSI(27, "degC")?.si).toBeCloseTo(300.15);
     expect(toSI(5, "%")?.si).toBeCloseTo(0.05);

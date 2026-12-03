@@ -246,7 +246,6 @@ function normaliseUnitText(u: string): string {
       .replace(/µ/g, "μ")
       .replace(/−/g, "-")
       .replace(/·/g, " ")
-      .replace(/([A-Za-zΩμ])-(\d)/g, "$1^-$2")
       .replace(/([A-Za-zΩμ])⁻/g, "$1^-")
       .replace(/([A-Za-zΩμ])([⁰¹²³⁴⁵⁶⁷⁸⁹])/g, "$1^$2"),
   )
@@ -307,7 +306,11 @@ function leadingUnit(
       continue;
     // "°C" inside a compound unit (J g⁻¹ °C⁻¹) is a temperature interval: K.
     const mapped = parts.map((p) => UNIT_WORDS[p.toLowerCase()] ?? p.replace(/^°\s*C/, "K"));
-    const candidate = normaliseUnitText(mapped.join(" "));
+    // "m s-1", "J kg-1 K-1": a trailing "-digit" is an exponent only inside a
+    // compound unit, so labels like "V-1" stay labels.
+    const joined =
+      n > 1 ? mapped.join(" ").replace(/([A-Za-zΩμ])-(\d)/g, "$1^-$2") : mapped.join(" ");
+    const candidate = normaliseUnitText(joined);
     if (!candidate || NOT_UNITS.has(candidate)) continue;
     try {
       const u = parseUnit(candidate);
@@ -475,7 +478,7 @@ export function extractQuantities(stem: string): Quantity[] {
     // A Celsius change ("rises by 20 °C") is a temperature interval: K.
     const interval =
       unit?.unit === "degC" &&
-      /\b(?:by|(?:rise|increase|decrease|fall|drop|change|difference)\s+(?:in\s+temperature\s+)?of)\s*$/i.test(
+      /(?:\b(?:rises?|rose|risen|raised|increases?|increased|decreases?|decreased|falls?|fell|drops?|dropped|cooled|heated|lowered|warmed|changes?|changed)\s+by|\b(?:rise|increase|decrease|fall|drop|change|difference)\s+(?:in\s+temperature\s+)?of|Δ\s*T\s*=)\s*$/i.test(
         stem.slice(Math.max(0, start - 40), start),
       );
     const unitText = interval ? "K" : (unit?.unit ?? "1");

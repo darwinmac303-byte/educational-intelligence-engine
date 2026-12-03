@@ -63,6 +63,8 @@ export {
   MAX_STEM_LENGTH,
   toSI as quantityToSI,
   understand,
+  // understand() and its helpers throw UnderstandingInputError for stems over
+  // MAX_STEM_LENGTH; a service caller maps it to a typed Result.
   UnderstandingInputError,
   UNDERSTANDING_RELEASE_GATE,
   UNDERSTANDING_VERSION,

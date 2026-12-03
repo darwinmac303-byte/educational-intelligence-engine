@@ -32,13 +32,22 @@ const args = process.argv.slice(2);
 const validateOnly = args.includes("--validate-only");
 const path = args.find((a) => !a.startsWith("--")) ?? "eval/engine/understanding-dev.yaml";
 const raw = readFileSync(path, "utf8");
-const doc: unknown = parse(raw);
 // Fail closed: a set is blind if the caller says so, its path says so, or
 // the file says so. Nothing item-level is printed for a blind set, and no
-// flag turns that off.
+// flag turns that off. Decided before parsing, so a YAML error (whose
+// message quotes source lines) cannot leak items either.
+const blindBeforeParse =
+  process.env.EIE_BLIND_EVAL === "1" || /blind/i.test(path) || /^blind:\s*true\b/m.test(raw);
+let doc: unknown;
+try {
+  doc = parse(raw, { prettyErrors: false });
+} catch (e) {
+  console.error(blindBeforeParse ? "set is not valid YAML" : String(e));
+  process.exit(1);
+}
 const declaredBlind =
   typeof doc === "object" && doc !== null && (doc as { blind?: unknown }).blind === true;
-const blind = process.env.EIE_BLIND_EVAL === "1" || /blind/i.test(path) || declaredBlind;
+const blind = blindBeforeParse || declaredBlind;
 
 const parsed = parseSetSchema.safeParse(doc);
 if (!parsed.success) {

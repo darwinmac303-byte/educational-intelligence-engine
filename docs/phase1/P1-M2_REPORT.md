@@ -81,6 +81,8 @@ An independent reviewer (code-reviewer agent; it did not read the blind or class
 | Quadratic time on long input | Stems over 8,000 characters are refused with `UnderstandingInputError`; the slow regex is bounded |
 | Nits: empty-track aggregate showed 100 %; loose dev regression threshold; "Find x" read as descriptive | Null metrics for n = 0; the dev test asserts 100 %; fixed |
 
+A second independent review of these fixes found one leak, fixed before merge: a YAML syntax error in a blind set printed the offending source lines. Blindness is now decided before the YAML is parsed (environment, path, or a `blind: true` line), and a blind set's parse error prints only "set is not valid YAML". It also narrowed the Celsius-change rule to change verbs and `ΔT =` (so "surrounded by 25 °C air" stays a reading), and the `-1` exponent style is read only inside compound units ("V-1" stays a label).
+
 The blind v1 numbers above belong to `eie-01/1`. `eie-01/2` has **not** been measured on a blind set: blind v1 is spent, and its next measurement is blind v2. Convention additions made with these fixes (Celsius changes, ranges, Indian grouping, Fahrenheit) apply from blind v2.
 
 **Independence record.** The blind-set agent's hand-back states that it read only the annotation convention, the top of the question fixtures file and `units.ts`, ran no EIE-01 code, and did not open the parser, the dev set or the classifier blind sets. It reported SHA-256 `22ca598b…5e5b46`; the evaluation script hashed the same value for the committed file. Nothing but convention keeps a later session from reading the committed blind set; a read-blocking guardrail hook for blind files is a follow-up.
