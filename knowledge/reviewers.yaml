@@ -1,0 +1,7 @@
+# People the owner has appointed to review Knowledge Layer entries.
+# OWNER-CONTROLLED: only the owner adds or removes reviewers. Agents never
+# edit this file (scripts/guardrails/check-pr.mjs refuses agent commits that
+# change it or add review records). The owner may always review as "owner".
+store: reviewers
+store_version: 1
+reviewers: []

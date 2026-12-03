@@ -259,14 +259,31 @@ the lexicon expansion; they remain suggestions only.
   ADR-029 (comparison with a measured spike in `docs/research/cas-comparison/`)
   and ADR-030. **No Phase 1 implementation has started.**
 
+## 2026-12-03 — Merge sequence done; P1-M1 Knowledge Layer implemented
+
+- Merged under the standing authorization, each through
+  `scripts/dev/merge-pr.mjs` after its conditions passed on the exact head:
+  #15 → `35aecfa`, #16 → `5975349`, #5 → `071dc08`. Main CI green after
+  #15 and #16; #5 touches only `eval/`, `docs/` and Markdown, so only the
+  guardrails and eval workflows apply to it.
+- P1-M1 (contracts and knowledge schemas) **Implemented, tested**: QR and
+  SolutionGraph contract with invariants; Knowledge Layer schemas, loader,
+  checker, generated seed and migration with RLS; 84 draft pilot entries.
+  51 unit tests for the new code and 197/197 pgTAP (25 new) pass locally;
+  an independent review's two high-severity findings (verdict rule, review
+  binding) were fixed before merge. Report:
+  `docs/phase1/P1-M1_REPORT.md`. Every entry is a draft; nothing is
+  displayable until the owner decides the engineering-knowledge licence and
+  two reviewers accept an entry.
+
 ## Next actions
 
 1. Owner recruits independent reviewers (docs/PHASE1_APPROVAL.md §4) when
    ready; release gates cannot be claimed without them.
 2. ADR-029: library adoption decided by the P1-M3 comparison.
-3. Standing authorization (2026-12-03 10:24 UTC): merge #15, #16, #5 under
-   the seven conditions, then build P1-M1 → P1-M8 without routine approval
-   stops. ADR-030 accepted; ADR-029 direction set (in-house first).
+3. P1-M2 (EIE-01 deterministic understanding) next, then P1-M3 to P1-M8
+   under the standing authorization. Owner decision pending: the
+   `eie-engineering-knowledge` licence (P1-M1 report, Rights).
 4. Phase 0.5-B (PR #5 tooling): the owner confirms or corrects the syllabus
    maps, supplies the CBSE 2026-27 sample question papers and marking
    schemes and the JEE (Advanced) documents, and approves the pilot

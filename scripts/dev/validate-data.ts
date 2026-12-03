@@ -9,11 +9,15 @@
  *    (CLAUDE.md §5.5, docs/CONTENT_PIPELINE.md §1).
  * 2. Syllabus maps (eval/syllabus/*.yaml, when present): schema and sources.
  * 3. Evaluation fixtures (eval/fixtures/*.yaml): parse.
+ * 4. Knowledge Layer (knowledge/*.yaml): schemas, cross-references,
+ *    dimensions, per-track maps against each track's syllabus, review rules.
  *
  * Prints every problem; exit 1 if any.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
+import { checkKnowledge } from "../../src/server/knowledge/check.ts";
+import { knowledgeContext, loadKnowledge } from "../../src/server/knowledge/load.ts";
 import { syllabusMapSchema } from "../../src/lib/curriculum/syllabus-map.ts";
 import { prepareQuestion } from "../../src/server/questions/prepare.ts";
 import { fixtureFileSchema } from "../../src/server/questions/schemas.ts";
@@ -79,6 +83,26 @@ for (const f of readdirSync("eval/fixtures").filter((x) => /\.ya?ml$/.test(x))) 
   } catch (e) {
     problems.push(`eval/fixtures/${f}: ${(e as Error).message}`);
   }
+}
+
+// ------------------------------------------------------------ 4. Knowledge Layer
+const knowledge = loadKnowledge();
+if (!knowledge.ok) {
+  problems.push(...knowledge.problems);
+} else {
+  const report = checkKnowledge(knowledge.base, knowledgeContext());
+  for (const i of report.issues) {
+    const line = `knowledge ${i.id}: ${i.message}`;
+    if (i.severity === "error") problems.push(line);
+    else notes.push(`warning: ${line}`);
+  }
+  const entries = report.effectiveUses.size;
+  const displayable = [...report.effectiveUses.values()].filter((u) =>
+    u.includes("display"),
+  ).length;
+  notes.push(
+    `Knowledge Layer ${knowledge.version}: ${entries} entries checked; ${displayable} may be displayed under an active licence.`,
+  );
 }
 
 for (const n of notes) console.log(n);

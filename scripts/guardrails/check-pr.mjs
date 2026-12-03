@@ -10,6 +10,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dependenciesChanged, docDuties, MIGRATION_NAME } from "./files.mjs";
 import { changedSince, existsOnRef, git, mainRef } from "./git.mjs";
+import { agentReviewViolations } from "./knowledge-reviews.mjs";
 import { findSecrets, forbiddenPath } from "./secrets.mjs";
 
 const args = process.argv.slice(2);
@@ -50,6 +51,28 @@ for (const f of changed) {
     }
   }
 }
+// Agent commits never add human review records or change the reviewer list.
+const commitShas = (git(["rev-list", `${base}..HEAD`]) ?? "").split("\n").filter(Boolean);
+const commits = commitShas.map((sha) => {
+  const message = git(["log", "-1", "--format=%B", sha]) ?? "";
+  const changes = [];
+  const files = (git(["diff-tree", "--no-commit-id", "--name-status", "-r", sha]) ?? "")
+    .split("\n")
+    .filter(Boolean);
+  for (const line of files) {
+    const [st, path] = line.split("\t");
+    if (!path || !path.startsWith("knowledge/")) continue;
+    const patch = git(["show", "--format=", "--unified=0", sha, "--", path]) ?? "";
+    const added = patch
+      .split("\n")
+      .filter((l) => l.startsWith("+") && !l.startsWith("+++"))
+      .map((l) => l.slice(1));
+    changes.push({ path, added, status: st === "A" ? "added" : "modified" });
+  }
+  return { sha, message, changes };
+});
+errors.push(...agentReviewViolations(commits));
+
 const depsChanged =
   changed.includes("package.json") &&
   dependenciesChanged(

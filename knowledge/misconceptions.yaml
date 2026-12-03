@@ -1,0 +1,75 @@
+store: misconceptions
+store_version: 1
+entries:
+  - id: misc.phy.projectile.horizontal_slows
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    concept: phy.projectile
+    belief: The horizontal velocity of a projectile decreases as it flies.
+    correction:
+      With no air resistance the only force is gravity, which is vertical, so the horizontal
+      component u cos θ stays constant for the whole flight.
+  - id: misc.phy.kinematics.zero_velocity_zero_acceleration
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    concept: phy.kinematics_1d
+    belief: If a body's velocity is zero at an instant, its acceleration must also be zero.
+    correction:
+      Acceleration is the rate of change of velocity. A ball thrown upward has zero velocity
+      at the top but its acceleration is still g downward.
+  - id: misc.phy.projectile.range_sin_theta
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    concept: phy.projectile
+    belief: The range of a projectile is u² sin θ / g.
+    correction:
+      The range is the horizontal speed u cos θ times the time of flight 2u sin θ / g, which
+      is u² sin 2θ / g. Using sin θ drops the cos θ factor and the 2.
+    wrongExpr: u^2*sin(theta)/g
+    formula: phy.proj.range
+  - id: misc.che.mole.grams_in_si
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    concept: che.mole
+    belief: Molar mass in g/mol can be used directly with a mass in kilograms.
+    correction:
+      "Units must match: use grams with g/mol, or kilograms with kg/mol. Mixing them gives an
+      amount 1000 times too small or too large."
+    wrongExpr: m/(1000*M_m)
+    formula: che.mole.amount_from_mass

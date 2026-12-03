@@ -150,6 +150,25 @@ in the content pipeline. The YAML registry used by the offline tools is
 authorised by PR review, so `content/registry/` should have the owner as
 code owner.
 
+## Knowledge Layer (P1-M1, 2026-12-03)
+
+- `knowledge_entries`, `knowledge_track_map` and `concept_edges` are
+  read-only to every signed-in role; the seed and the service role write
+  them. Anon and students see only entries that are `approved` and whose
+  effective uses include `display`; content staff see all. Reviewer ids in
+  approved entries are visible with them (pseudonymous `reviewer:<id>`).
+- Effective uses are computed when the seed is built. A licence change
+  needs a reseed; licences with start or expiry dates are refused by the
+  checker until licence validity is checked at read time.
+- Human review records are bound to the entry's version and content hash
+  and to the owner-controlled `knowledge/reviewers.yaml`. A guardrail
+  refuses agent commits that add review records or edit the reviewer list,
+  and `scripts/dev/merge-pr.mjs` never self-merges such a PR. These are
+  mechanical checks, not a security boundary.
+- `question_concepts`: content admins write; `confirmed_by` is set to the
+  confirming user by trigger; `assigned_by` never changes; engine rows stay
+  suggestions.
+
 ## 11. Implementation status (stabilisation, 2026-12-02)
 
 Implemented and tested (pgTAP, unit, integration or E2E):

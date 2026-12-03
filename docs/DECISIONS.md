@@ -45,6 +45,7 @@ explicit go-ahead.
 | ADR-028 | **Deferred** by the owner | 2026-12-03 | Free locally running embedding model for classification and retrieval; deferred 2026-12-03 until the non-embedding improvements are implemented and benchmarked; proposed again only with measured evidence of a meaningful gain; dependency NOT added |
 | ADR-029 | Proposed; **direction set by the owner 2026-12-03**, dependency NOT approved | 2026-12-03 | Build the in-house symbolic interface and implementations now; run the ≥200-problem comparison in P1-M3; nerdamer-prime is the preferred candidate, adopted only if that evaluation supports it and the verifier independently catches incorrect results; not installed until then |
 | ADR-030 | **Accepted** | 2026-12-03 | Owner, explicit acceptance by number (Phase 1 integrated architecture and build order P1-M1..P1-M8; docs/PHASE1_APPROVAL.md) |
+| ADR-031 | Proposed | 2026-12-03 | Knowledge Layer format: canonical YAML in git, database mirror built by a checked generator; not accepted |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -855,3 +856,47 @@ number. Full record: `docs/PHASE1_APPROVAL.md`.
 
 **Consequences.** Coverage grows chapter by chapter and abstention is high
 at first; that is the intended, honest behaviour.
+
+---
+## ADR-031 — Knowledge Layer format: canonical files, generated database mirror
+
+**Status:** Proposed (2026-12-03, P1-M1). Within ADR-030; not accepted.
+
+**Context.** ADR-030 requires one versioned Knowledge Layer whose every
+entry carries provenance, version, validation status and usage permissions,
+with the four tracks mapped independently. Entries are reviewed by people,
+and review must be auditable.
+
+**Decision.**
+
+- The canonical copy of each store is a YAML file under `knowledge/`,
+  changed only through pull requests. Diffs are the review record of
+  content changes; `reviews` inside an entry are the record of human
+  acceptance.
+- `src/server/knowledge/check.ts` enforces what the schema cannot:
+  unique ids, concept references, prerequisite cycles, formula parsing,
+  declared variables, units and dimensions, per-track chapter maps against
+  that track's syllabus and concept cards, no JEE Advanced mapping without
+  a syllabus map, two distinct human accepts for reviewed statuses from
+  the owner or reviewers on the owner-controlled `knowledge/reviewers.yaml`,
+  each review bound to the entry's version and content hash, no
+  self-review, origin matching the registry tier. Agent commits may not
+  add review records (guardrail), and such PRs are never self-merged.
+- Effective uses = the entry's permitted uses ∩ the active licence of its
+  registry source, computed when the seed is built.
+- The database mirrors the files (`knowledge_entries`, `knowledge_track_map`,
+  `concept_edges`) through a deterministic generated seed. Only the seed or
+  the service role writes; RLS shows students only approved, displayable
+  entries. Constraints repeat the key rules as defence in depth.
+- `question_concepts` is database-native (it grows with the question bank);
+  the engine may only suggest.
+
+**Alternatives.** Database as the canonical store with an admin UI: better
+for non-engineer editors later, but review history and diffs would need to
+be built first. Revisit when reviewers edit content directly.
+
+**Consequences.** Changing knowledge needs a PR and a seed rebuild
+(`npm run knowledge:seed`; `check:quick` fails on a stale seed). Hosted
+environments will need a migration-style loader instead of the seed; that
+is designed when hosting is approved.
+

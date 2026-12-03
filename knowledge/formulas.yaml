@@ -1,0 +1,730 @@
+store: formulas
+store_version: 1
+entries:
+  - id: phy.kin.v_from_u_a_t
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Final velocity under constant acceleration
+    subject: physics
+    concepts:
+      - phy.kinematics_1d
+      - phy.kinematics_1d.equations_of_motion
+    defines: v
+    expr: u + a*t
+    variables:
+      - symbol: v
+        meaning: final velocity
+        unit: m/s
+      - symbol: u
+        meaning: initial velocity
+        unit: m/s
+      - symbol: a
+        meaning: acceleration
+        unit: m/s^2
+      - symbol: t
+        meaning: time elapsed
+        unit: s
+    validity:
+      - acceleration is constant
+      - motion along one straight line
+    domains:
+      t:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c02
+      JEE_MAIN:
+        - jm-phy-u02-c1
+      NEET_UG:
+        - neet-phy-u02-c1
+    explanation: Velocity changes by a every second, so after t seconds it has changed by a times t.
+  - id: phy.kin.s_from_u_a_t
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Displacement under constant acceleration
+    subject: physics
+    concepts:
+      - phy.kinematics_1d
+      - phy.kinematics_1d.equations_of_motion
+    defines: s
+    expr: u*t + a*t^2/2
+    variables:
+      - symbol: s
+        meaning: displacement
+        unit: m
+      - symbol: u
+        meaning: initial velocity
+        unit: m/s
+      - symbol: a
+        meaning: acceleration
+        unit: m/s^2
+      - symbol: t
+        meaning: time elapsed
+        unit: s
+    validity:
+      - acceleration is constant
+      - motion along one straight line
+    domains:
+      t:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c02
+      JEE_MAIN:
+        - jm-phy-u02-c1
+      NEET_UG:
+        - neet-phy-u02-c1
+    explanation: Displacement is the average velocity (u + v)/2 multiplied by the time, with v = u + at.
+  - id: phy.kin.v_from_u_a_s
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Speed after a displacement under constant acceleration
+    subject: physics
+    concepts:
+      - phy.kinematics_1d
+      - phy.kinematics_1d.equations_of_motion
+    defines: v
+    expr: sqrt(u^2 + 2*a*s)
+    variables:
+      - symbol: v
+        meaning: final speed
+        unit: m/s
+      - symbol: u
+        meaning: initial velocity
+        unit: m/s
+      - symbol: a
+        meaning: acceleration
+        unit: m/s^2
+      - symbol: s
+        meaning: displacement
+        unit: m
+    validity:
+      - acceleration is constant
+      - motion along one straight line
+      - u^2 + 2as is not negative
+      - gives the magnitude of the final velocity
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c02
+      JEE_MAIN:
+        - jm-phy-u02-c1
+      NEET_UG:
+        - neet-phy-u02-c1
+    explanation:
+      Eliminating time from the two constant-acceleration equations links speed directly to
+      displacement.
+  - id: phy.proj.range
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Horizontal range of a projectile
+    subject: physics
+    concepts:
+      - phy.projectile
+      - phy.projectile.range
+    defines: R
+    expr: u^2*sin(2*theta)/g
+    variables:
+      - symbol: R
+        meaning: horizontal range
+        unit: m
+      - symbol: u
+        meaning: launch speed
+        unit: m/s
+      - symbol: theta
+        meaning: launch angle above the horizontal
+        unit: rad
+      - symbol: g
+        meaning: acceleration due to gravity
+        unit: m/s^2
+    validity:
+      - launch and landing points at the same height
+      - no air resistance
+      - uniform gravitational field
+    domains:
+      theta:
+        - 0
+        - 1.5707963267948966
+      u:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c03
+      JEE_MAIN:
+        - jm-phy-u02-c1
+      NEET_UG:
+        - neet-phy-u02-c1
+    explanation:
+      The horizontal speed u cos θ stays constant for the time of flight 2u sin θ / g; their
+      product simplifies with sin 2θ = 2 sin θ cos θ.
+  - id: phy.proj.time_of_flight
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Time of flight of a projectile
+    subject: physics
+    concepts:
+      - phy.projectile
+      - phy.projectile.time_of_flight
+    defines: T_f
+    expr: 2*u*sin(theta)/g
+    variables:
+      - symbol: T_f
+        meaning: time of flight
+        unit: s
+      - symbol: u
+        meaning: launch speed
+        unit: m/s
+      - symbol: theta
+        meaning: launch angle above the horizontal
+        unit: rad
+      - symbol: g
+        meaning: acceleration due to gravity
+        unit: m/s^2
+    validity:
+      - launch and landing points at the same height
+      - no air resistance
+      - uniform gravitational field
+    domains:
+      theta:
+        - 0
+        - 1.5707963267948966
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c03
+      JEE_MAIN:
+        - jm-phy-u02-c1
+      NEET_UG:
+        - neet-phy-u02-c1
+    explanation:
+      The vertical velocity goes from u sin θ to −u sin θ, a change of 2u sin θ at the rate
+      g.
+  - id: phy.proj.max_height
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Maximum height of a projectile
+    subject: physics
+    concepts:
+      - phy.projectile
+      - phy.projectile.max_height
+    defines: H
+    expr: u^2*sin(theta)^2/(2*g)
+    variables:
+      - symbol: H
+        meaning: maximum height above the launch point
+        unit: m
+      - symbol: u
+        meaning: launch speed
+        unit: m/s
+      - symbol: theta
+        meaning: launch angle above the horizontal
+        unit: rad
+      - symbol: g
+        meaning: acceleration due to gravity
+        unit: m/s^2
+    validity:
+      - no air resistance
+      - uniform gravitational field
+    domains:
+      theta:
+        - 0
+        - 1.5707963267948966
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c03
+      JEE_MAIN:
+        - jm-phy-u02-c1
+      NEET_UG:
+        - neet-phy-u02-c1
+    explanation:
+      At the top the vertical velocity is zero, so v² = u² − 2gs applied to the vertical motion
+      gives the height.
+  - id: phy.newton.second_law
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Newton's second law (constant mass)
+    subject: physics
+    concepts:
+      - phy.newton_laws
+    defines: F_net
+    expr: m*a
+    variables:
+      - symbol: F_net
+        meaning: net force
+        unit: N
+      - symbol: m
+        meaning: mass
+        unit: kg
+      - symbol: a
+        meaning: acceleration
+        unit: m/s^2
+    validity:
+      - inertial frame of reference
+      - mass does not change
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c04
+      JEE_MAIN:
+        - jm-phy-u03-c1
+      NEET_UG:
+        - neet-phy-u03-c1
+    explanation:
+      The net force equals the rate of change of momentum; with constant mass that is mass
+      times acceleration.
+  - id: phy.energy.kinetic
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Kinetic energy
+    subject: physics
+    concepts:
+      - phy.work_energy
+    defines: K
+    expr: m*v^2/2
+    variables:
+      - symbol: K
+        meaning: kinetic energy
+        unit: J
+      - symbol: m
+        meaning: mass
+        unit: kg
+      - symbol: v
+        meaning: speed
+        unit: m/s
+    validity:
+      - speed much less than the speed of light
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c05
+      JEE_MAIN:
+        - jm-phy-u04-c1
+      NEET_UG:
+        - neet-phy-u04-c1
+    explanation: The work a net force does to bring a body from rest to speed v is one half m v².
+  - id: phy.grav.escape_speed
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Escape speed from the surface of a body
+    subject: physics
+    concepts:
+      - phy.gravitation
+    defines: v_esc
+    expr: sqrt(2*G*M/R_b)
+    variables:
+      - symbol: v_esc
+        meaning: escape speed
+        unit: m/s
+      - symbol: G
+        meaning: gravitational constant
+        unit: m^3/(kg*s^2)
+      - symbol: M
+        meaning: mass of the body
+        unit: kg
+      - symbol: R_b
+        meaning: radius of the body
+        unit: m
+    validity:
+      - spherically symmetric body
+      - no atmosphere or other forces
+      - launched from the surface, ignoring rotation
+    domains:
+      M:
+        - 0
+        - null
+      R_b:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c07
+      JEE_MAIN:
+        - jm-phy-u06-c1
+      NEET_UG:
+        - neet-phy-u06-c1
+    explanation:
+      Escape needs kinetic energy at least equal to the depth of the gravitational potential
+      well at the surface, G M m / R.
+  - id: phy.elec.ohm
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Ohm's law
+    subject: physics
+    concepts:
+      - phy.current_electricity
+    defines: V_pd
+    expr: I*R_e
+    variables:
+      - symbol: V_pd
+        meaning: potential difference
+        unit: V
+      - symbol: I
+        meaning: current
+        unit: A
+      - symbol: R_e
+        meaning: resistance
+        unit: ohm
+    validity:
+      - ohmic conductor
+      - temperature and other physical conditions unchanged
+    taughtIn:
+      CBSE:
+        - cbse-phy-12-c03
+      JEE_MAIN:
+        - jm-phy-u12-c1
+      NEET_UG:
+        - neet-phy-u12-c1
+    explanation:
+      For an ohmic conductor the current is proportional to the potential difference across
+      it; the constant is 1/R.
+  - id: phy.ktg.ideal_gas_pressure
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Ideal gas equation (pressure)
+    subject: physics
+    concepts:
+      - phy.kinetic_theory
+    defines: p
+    expr: n*R_g*T/V_g
+    variables:
+      - symbol: p
+        meaning: pressure
+        unit: Pa
+      - symbol: n
+        meaning: amount of gas
+        unit: mol
+      - symbol: R_g
+        meaning: molar gas constant
+        unit: J/(mol*K)
+      - symbol: T
+        meaning: absolute temperature
+        unit: K
+      - symbol: V_g
+        meaning: volume
+        unit: m^3
+    validity:
+      - ideal gas behaviour (low pressure, temperature well above condensation)
+      - gas in equilibrium
+    domains:
+      T:
+        - 0
+        - null
+      V_g:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c12
+      JEE_MAIN:
+        - jm-phy-u09-c1
+      NEET_UG:
+        - neet-phy-u09-c1
+    explanation: For an ideal gas p V = n R T, so the pressure is n R T divided by the volume.
+  - id: che.mole.amount_from_mass
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Amount of substance from mass
+    subject: chemistry
+    concepts:
+      - che.mole
+      - che.mole.molar_mass
+    defines: n
+    expr: m/M_m
+    variables:
+      - symbol: n
+        meaning: amount of substance
+        unit: mol
+      - symbol: m
+        meaning: mass of the sample
+        unit: kg
+      - symbol: M_m
+        meaning: molar mass
+        unit: kg/mol
+    validity:
+      - pure substance of known formula
+      - mass and molar mass in consistent units (kg with kg/mol, or g with g/mol)
+    taughtIn:
+      CBSE:
+        - cbse-che-11-u01-c1
+      JEE_MAIN:
+        - jm-che-u01-c1
+      NEET_UG:
+        - neet-che-u01-c1
+    explanation:
+      Molar mass is the mass of one mole, so the number of moles is the mass divided by the
+      molar mass.
+  - id: che.sol.molarity
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Molarity
+    subject: chemistry
+    concepts:
+      - che.solutions
+      - che.solutions.molarity
+    defines: c_m
+    expr: n/V_s
+    variables:
+      - symbol: c_m
+        meaning: molarity
+        unit: mol/L
+      - symbol: n
+        meaning: amount of solute
+        unit: mol
+      - symbol: V_s
+        meaning: volume of solution
+        unit: L
+    validity:
+      - volume is of the solution, not of the solvent
+      - at a stated temperature (volume changes with temperature)
+    taughtIn:
+      CBSE:
+        - cbse-che-12-u01-c1
+      JEE_MAIN:
+        - jm-che-u05-c1
+      NEET_UG:
+        - neet-che-u05-c1
+    explanation: Molarity counts moles of solute per litre of solution.
+  - id: che.thermo.gibbs
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Gibbs energy change at constant temperature
+    subject: chemistry
+    concepts:
+      - che.chem_thermo
+    defines: dG
+    expr: dH - T*dS
+    variables:
+      - symbol: dG
+        meaning: Gibbs energy change
+        unit: J/mol
+      - symbol: dH
+        meaning: enthalpy change
+        unit: J/mol
+      - symbol: T
+        meaning: absolute temperature
+        unit: K
+      - symbol: dS
+        meaning: entropy change
+        unit: J/(mol*K)
+    validity:
+      - constant temperature and pressure
+    domains:
+      T:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-che-11-u05-c1
+      JEE_MAIN:
+        - jm-che-u04-c1
+      NEET_UG:
+        - neet-che-u04-c1
+    explanation:
+      At constant temperature and pressure the useful energy change is the enthalpy change
+      less the T ΔS term.
+  - id: mat.quad.root_plus
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Root of a quadratic equation (quadratic formula, + sign)
+    subject: mathematics
+    concepts:
+      - mat.quadratic
+      - mat.quadratic.roots
+    defines: x
+    expr: (-b + sqrt(b^2 - 4*a*c))/(2*a)
+    variables:
+      - symbol: x
+        meaning: root
+        unit: "1"
+      - symbol: a
+        meaning: coefficient of x^2
+        unit: "1"
+      - symbol: b
+        meaning: coefficient of x
+        unit: "1"
+      - symbol: c
+        meaning: constant term
+        unit: "1"
+    validity:
+      - a is not zero
+      - discriminant b^2 − 4ac is not negative for a real root
+      - the other root takes the − sign
+    taughtIn:
+      CBSE:
+        - cbse-mat-11-u02-c01
+      JEE_MAIN:
+        - jm-mat-u02-c1
+    explanation: Completing the square in a x² + b x + c = 0 gives x = (−b ± √(b² − 4ac)) / 2a.
+  - id: mat.calc.power_rule
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: Derivative of a power
+    subject: mathematics
+    concepts:
+      - mat.limits_derivatives
+    defines: dydx
+    expr: k*x^(k-1)
+    variables:
+      - symbol: dydx
+        meaning: derivative of x^k with respect to x
+        unit: "1"
+      - symbol: x
+        meaning: variable
+        unit: "1"
+      - symbol: k
+        meaning: constant exponent
+        unit: "1"
+    validity:
+      - k is a real constant
+      - x > 0 when k is not an integer
+    taughtIn:
+      CBSE:
+        - cbse-mat-11-u04-c01
+      JEE_MAIN:
+        - jm-mat-u07-c1
+    explanation:
+      From the definition of the derivative, ((x + h)^k − x^k)/h tends to k x^(k−1) as h tends
+      to 0.

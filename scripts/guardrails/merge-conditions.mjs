@@ -19,6 +19,8 @@ const FORBIDDEN_PATHS = [
   { re: /(^|\/)student-data\//, why: "student data" },
 ];
 
+import { addedLines, REVIEWERS_FILE, touchesHumanReview } from "./knowledge-reviews.mjs";
+
 const BLOCKING_LABELS = new Set(["needs-owner", "needs-human-review", "do-not-merge"]);
 const OK_CONCLUSIONS = new Set(["success", "neutral", "skipped"]);
 
@@ -28,7 +30,7 @@ const OK_CONCLUSIONS = new Set(["success", "neutral", "skipped"]);
  *         mergeable: boolean | null, mergeableState: string, labels: string[] },
  *   checkRuns: { id?: number, name: string, status: string, conclusion: string | null }[],
  *   reviews: { user: string, state: string }[],
- *   files: string[],
+ *   files: (string | { filename: string, status?: string, patch?: string })[],
  *   expectedHeadSha?: string,
  *   allowedBases?: string[],
  * }} input
@@ -74,8 +76,17 @@ export function evaluateMergeConditions(input) {
     if (BLOCKING_LABELS.has(l)) failures.push(`label "${l}" requires a human decision`);
 
   // Condition 5: nothing secret, private-benchmark or student data in the diff.
-  for (const f of files)
+  for (const entry of files) {
+    const f = typeof entry === "string" ? entry : entry.filename;
     for (const { re, why } of FORBIDDEN_PATHS) if (re.test(f)) failures.push(`${f}: ${why}`);
+    // Condition 7: human review records and the reviewer list are the owner's to merge.
+    if (typeof entry !== "string" && touchesHumanReview(f, addedLines(entry.patch), entry.status))
+      failures.push(
+        `${f}: records human review or changes the reviewer list; the owner merges this`,
+      );
+    if (typeof entry === "string" && f === REVIEWERS_FILE)
+      failures.push(`${f}: reviewer list changed; the owner merges this`);
+  }
 
   return { ok: failures.length === 0, failures };
 }
