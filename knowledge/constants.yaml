@@ -111,8 +111,8 @@ entries:
       - derive_questions
       - model_evaluation
     symbol: R_g
-    name: molar gas constant (N_A k_B; value shown to 10 significant figures)
-    value: 8.314462618
+    name: molar gas constant (exactly N_A k_B)
+    value: 8.31446261815324
     unit: J/(mol*K)
     exact: true
   - id: const.f_c
@@ -130,8 +130,8 @@ entries:
       - derive_questions
       - model_evaluation
     symbol: F_c
-    name: Faraday constant (N_A e; value shown to 10 significant figures)
-    value: 96485.33212
+    name: Faraday constant (exactly N_A e; value to double precision)
+    value: 96485.33212331001
     unit: C/mol
     exact: true
   - id: const.sigma
@@ -149,8 +149,8 @@ entries:
       - derive_questions
       - model_evaluation
     symbol: sigma
-    name: Stefan-Boltzmann constant (value shown to 10 significant figures)
-    value: 5.670374419e-08
+    name: Stefan-Boltzmann constant (exact in SI; value to double precision)
+    value: 5.670374419184429e-08
     unit: W/(m^2*K^4)
     exact: true
   - id: const.g_n

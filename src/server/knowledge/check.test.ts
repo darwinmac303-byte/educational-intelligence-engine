@@ -3,6 +3,7 @@ import { CONTENT_USES } from "../content/policy";
 import { QR_CONTENT_USES } from "../engine";
 import { checkKnowledge, prerequisiteCycle, type KnowledgeBase } from "./check";
 import { knowledgeContext, loadKnowledge } from "./load";
+import { entryContentHash } from "./hash";
 import type { ConceptEdge, Formula } from "./schema";
 
 const loaded = loadKnowledge();
@@ -95,6 +96,9 @@ describe("formula rules", () => {
     expect(errors(withFormula({ taughtIn: { CBSE: ["cbse-phy-11-c99"] } }))).toContainEqual(
       expect.stringContaining("not a CBSE chapter"),
     );
+    expect(errors(withFormula({ taughtIn: { CBSE: ["constructor"] } }))).toContainEqual(
+      expect.stringContaining("not a CBSE chapter"),
+    );
     expect(errors(withFormula({ taughtIn: { NEET_UG: ["neet-phy-u12-c1"] } }))).toContainEqual(
       expect.stringContaining("does not teach"),
     );
@@ -111,30 +115,99 @@ describe("formula rules", () => {
 });
 
 describe("review and provenance rules", () => {
+  const people = new Set(["reviewer:anita", "reviewer:ravi", "reviewer:meera"]);
+  const ctxR = { ...ctx, reviewers: people };
+  const errs = (k: KnowledgeBase) =>
+    checkKnowledge(k, ctxR)
+      .issues.filter((i) => i.severity === "error")
+      .map((i) => `${i.id}: ${i.message}`);
+  const review = (
+    reviewer: string,
+    outcome: "accept" | "reject" | "revise" = "accept",
+    f: Formula = range,
+    date = "2026-12-03",
+  ) => ({ reviewer, outcome, date, version: f.version, contentHash: entryContentHash(f) });
+  const twoAccepts = () => [review("reviewer:anita"), review("reviewer:ravi")];
+
   it("refuses a reviewed status without two different human accepts", () => {
-    expect(errors(withFormula({ status: "reviewed", reviews: [] }))).toContainEqual(
+    expect(errs(withFormula({ status: "reviewed", reviews: [] }))).toContainEqual(
       expect.stringContaining("two different people"),
     );
-    const one = { reviewer: "reviewer:anita", outcome: "accept" as const, date: "2026-12-03" };
-    expect(errors(withFormula({ status: "approved", reviews: [one, one] }))).toContainEqual(
+    const one = review("reviewer:anita");
+    expect(errs(withFormula({ status: "approved", reviews: [one, one] }))).toContainEqual(
       expect.stringContaining("two different people"),
+    );
+    expect(errs(withFormula({ status: "reviewed", reviews: twoAccepts() }))).toEqual([]);
+  });
+
+  it("refuses reviews by people the owner has not appointed (review H2)", () => {
+    const fabricated = [review("reviewer:a1"), review("reviewer:b2")];
+    const m = errs(withFormula({ status: "approved", reviews: fabricated }));
+    expect(m).toContainEqual(expect.stringContaining("reviewer:a1 is not an appointed reviewer"));
+    expect(m).toContainEqual(expect.stringContaining("two different people"));
+    // The real list is empty today, so no review counts yet.
+    expect(errors(withFormula({ status: "reviewed", reviews: twoAccepts() }))).toContainEqual(
+      expect.stringContaining("not an appointed reviewer"),
+    );
+  });
+
+  it("voids reviews when the entry changes after review (review H2)", () => {
+    const edited = withFormula({
+      status: "approved",
+      reviews: twoAccepts(),
+      expr: "u^2*sin(theta)/g",
+    });
+    expect(errs(edited)).toContainEqual(expect.stringContaining("another version or content"));
+    const bumped = withFormula({ status: "approved", reviews: twoAccepts(), version: 2 });
+    expect(errs(bumped)).toContainEqual(expect.stringContaining("another version or content"));
+  });
+
+  it("does not let an unresolved objection pass as reviewed or adjudicated (review M2)", () => {
+    const split = [...twoAccepts(), review("reviewer:meera", "reject")];
+    expect(errs(withFormula({ status: "reviewed", reviews: split }))).toContainEqual(
+      expect.stringContaining("outstanding reject or revise"),
+    );
+    expect(errs(withFormula({ status: "adjudicated", reviews: split }))).toContainEqual(
+      expect.stringContaining("owner's accept as adjudicator"),
+    );
+    expect(errs(withFormula({ status: "approved", reviews: split }))).toContainEqual(
+      expect.stringContaining("owner's adjudication"),
     );
     expect(
-      errors(
-        withFormula({
-          status: "reviewed",
-          reviews: [one, { ...one, reviewer: "reviewer:ravi" }],
-        }),
-      ),
+      errs(withFormula({ status: "adjudicated", reviews: [...split, review("owner")] })),
     ).toEqual([]);
   });
 
+  it("counts only each reviewer's latest outcome", () => {
+    const changedMind = [
+      review("reviewer:anita", "reject", range, "2026-12-01"),
+      review("reviewer:anita", "accept", range, "2026-12-03"),
+      review("reviewer:ravi"),
+    ];
+    expect(errs(withFormula({ status: "reviewed", reviews: changedMind }))).toEqual([]);
+    const withdrew = [
+      review("reviewer:anita", "accept", range, "2026-12-01"),
+      review("reviewer:anita", "revise", range, "2026-12-03"),
+      review("reviewer:ravi"),
+    ];
+    expect(errs(withFormula({ status: "reviewed", reviews: withdrew }))).toContainEqual(
+      expect.stringContaining("two different people"),
+    );
+  });
+
   it("does not let the author review their own entry", () => {
+    const ownerAuthored = { ...range, provenance: { ...range.provenance, author: "owner" } };
     const owned = withFormula({
-      provenance: { ...range.provenance, author: "owner" },
-      reviews: [{ reviewer: "owner", outcome: "accept", date: "2026-12-03" }],
+      provenance: ownerAuthored.provenance,
+      reviews: [review("owner", "accept", ownerAuthored)],
     });
-    expect(errors(owned)).toContainEqual(expect.stringContaining("cannot review it"));
+    expect(errs(owned)).toContainEqual(expect.stringContaining("cannot review it"));
+  });
+
+  it("ties owner_authored provenance to the owner (review L3)", () => {
+    expect(
+      errs(withFormula({ provenance: { ...range.provenance, origin: "owner_authored" } })),
+    ).toContainEqual(expect.stringContaining("must have the owner as author"));
   });
 
   it("checks the source exists and matches the origin", () => {
@@ -235,6 +308,7 @@ describe("solution bank", () => {
           graph: {
             nodes: [
               { id: "u", kind: "given", inputs: [], assumes: [] },
+              { id: "k", kind: "constant", ref: "phy.proj.range", inputs: [], assumes: [] },
               {
                 id: "R",
                 kind: "formula",
@@ -254,5 +328,6 @@ describe("solution bank", () => {
     const m = errors(k);
     expect(m).toContainEqual(expect.stringContaining("unknown entry phy.proj.nope"));
     expect(m).toContainEqual(expect.stringContaining("unknown input ghost"));
+    expect(m).toContainEqual(expect.stringContaining("(constant) cannot cite a formulas entry"));
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   inheritUses,
+  solutionHash,
   qrId,
   showableAsCorrect,
   validateGraph,
@@ -52,6 +53,7 @@ const verified = (): QuestionRepresentation => ({
     status: "verified",
     by: "EIE-04",
     version: "test",
+    solutionHash: solutionHash(graph()),
     checks: [
       { method: "recompute_independent", outcome: "pass" },
       { method: "dimensional_analysis", outcome: "pass" },
@@ -172,7 +174,13 @@ describe("validateQR and showableAsCorrect", () => {
   it("refuses refuted without a failing check and classified without a chapter", () => {
     const qr: QuestionRepresentation = {
       ...base(),
-      verdict: { status: "refuted", by: "EIE-04", version: "t", checks: [] },
+      verdict: {
+        status: "refuted",
+        by: "EIE-04",
+        version: "t",
+        solutionHash: "0".repeat(64),
+        checks: [],
+      },
       placement: {
         track: "JEE_MAIN",
         status: "classified",
@@ -188,7 +196,68 @@ describe("validateQR and showableAsCorrect", () => {
   });
 });
 
+describe("value-establishing checks and graph binding (review H1)", () => {
+  it("refuses verified on dimensions and validity alone, even for a wrong value", () => {
+    const g = graph();
+    const wrong: SolutionGraph = {
+      ...g,
+      nodes: [
+        ...g.nodes.filter((n) => n.id !== "ans"),
+        { id: "ans", kind: "answer", expr: "R", inputs: ["R"], value: 999, assumes: [] },
+      ],
+    };
+    const qr: QuestionRepresentation = {
+      ...verified(),
+      solution: wrong,
+      verdict: {
+        ...verified().verdict!,
+        solutionHash: solutionHash(wrong),
+        checks: [
+          { method: "dimensional_analysis", outcome: "pass" },
+          { method: "validity_conditions", outcome: "pass" },
+        ],
+      },
+    };
+    expect(validateQR(qr).map((p) => p.message)).toContain(
+      "verified needs a passing check that establishes the value",
+    );
+    expect(showableAsCorrect(qr)).toBe(false);
+  });
+
+  it("voids the verdict when the graph changes after verification", () => {
+    const qr = verified();
+    const swapped = graph();
+    swapped.nodes[0] = { ...swapped.nodes[0]!, value: 25 };
+    const tampered = { ...qr, solution: swapped };
+    expect(validateQR(tampered).map((p) => p.message)).toContain(
+      "verdict was given for a different solution graph",
+    );
+    expect(showableAsCorrect(tampered)).toBe(false);
+  });
+
+  it("hashes graphs independently of key order", () => {
+    const g = graph();
+    const reordered = { producedBy: g.producedBy, answer: g.answer, nodes: g.nodes };
+    expect(solutionHash(reordered)).toBe(solutionHash(g));
+  });
+
+  it("refuses an answer node not derived from anything", () => {
+    const g = graph();
+    g.nodes[4] = { id: "ans", kind: "answer", inputs: [], value: 999, assumes: [] };
+    expect(validateGraph(g).map((p) => p.message)).toContain(
+      "answer node must be derived from at least one input",
+    );
+  });
+});
+
 describe("withPart and inheritUses", () => {
+  it("counts an empty write (abstention) as the engine's one write", () => {
+    const once = withPart(base(), "EIE-05", {}, { version: "t", outcome: "abstained", used: [] });
+    expect(() =>
+      withPart(once, "EIE-05", {}, { version: "t", outcome: "abstained", used: [] }),
+    ).toThrow(/already written/);
+  });
+
   it("lets an engine write only its own part, once", () => {
     const qr = withPart(
       base(),

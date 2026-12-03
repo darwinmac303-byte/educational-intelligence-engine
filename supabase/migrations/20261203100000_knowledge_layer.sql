@@ -21,6 +21,21 @@ create type public.knowledge_status as enum (
   'draft', 'agent_prechecked', 'reviewed', 'adjudicated', 'approved', 'retired'
 );
 
+-- Number of distinct reviewers whose review is an accept (defence in depth
+-- for the checker in src/server/knowledge/check.ts, which also binds each
+-- review to the entry's content and to the owner's reviewer list).
+create or replace function private.accepting_reviewers(reviews jsonb)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select count(distinct r ->> 'reviewer')::integer
+  from jsonb_array_elements(case when jsonb_typeof(reviews) = 'array' then reviews else '[]'::jsonb end) r
+  where r ->> 'outcome' = 'accept';
+$$;
+revoke all on function private.accepting_reviewers(jsonb) from public;
+
 -- ---------------------------------------------------------------------------
 -- 1. Entries
 -- ---------------------------------------------------------------------------
@@ -47,7 +62,7 @@ create table public.knowledge_entries (
   constraint knowledge_effective_within_permitted check (effective_uses <@ permitted_uses),
   -- Defence in depth for the checker's review rule (two distinct accepts).
   constraint knowledge_reviewed_needs_reviews check (
-    status not in ('reviewed', 'adjudicated', 'approved') or jsonb_array_length(reviews) >= 2
+    status not in ('reviewed', 'adjudicated', 'approved') or private.accepting_reviewers(reviews) >= 2
   ),
   -- Agent-drafted entries never reach students without human review.
   constraint knowledge_agent_entries_not_displayed check (
@@ -70,7 +85,9 @@ create table public.knowledge_track_map (
 create index knowledge_track_map_track_idx on public.knowledge_track_map (track_id, chapter_id);
 create index knowledge_track_map_chapter_idx on public.knowledge_track_map (chapter_id);
 
--- A chapter can be mapped for a track only if that track's syllabus has it.
+-- A chapter can be mapped for a track only if a live (draft or confirmed)
+-- syllabus version of that track has it. Maps are rebuilt from the files on
+-- every seed, so a later syllabus change is re-checked at the next seed.
 create or replace function private.guard_knowledge_track_map()
 returns trigger
 language plpgsql
@@ -83,6 +100,8 @@ begin
     from public.chapter_track_map ctm
     join public.syllabus_versions sv on sv.id = ctm.version_id
     where ctm.chapter_id = new.chapter_id and sv.track_id = new.track_id
+      and sv.status in ('draft', 'confirmed')
+      and not ctm.is_deleted_from_syllabus
   ) then
     raise exception 'chapter % is not in a syllabus of track %', new.chapter_id, new.track_id
       using errcode = 'check_violation';
@@ -125,10 +144,39 @@ create table public.question_concepts (
   primary key (question_id, concept_id, role),
   constraint question_concepts_status check (status <> 'unmapped'),
   -- The engine only suggests (EIE-02 has not met its release gate).
-  constraint question_concepts_engine_suggests check (assigned_by <> 'engine' or status = 'suggested'),
+  -- The engine only suggests (EIE-02 has not met its release gate); staff may
+  -- reject a suggestion, and confirm a concept only as their own mapping.
+  constraint question_concepts_engine_suggests check (assigned_by <> 'engine' or status in ('suggested', 'rejected')),
   constraint question_concepts_confirmed_by check (status <> 'confirmed' or confirmed_by is not null)
 );
 create index question_concepts_concept_idx on public.question_concepts (concept_id, status);
+-- Who confirmed is the person doing it, and the origin of a row never changes
+-- (an engine suggestion cannot be relabelled as an author's mapping).
+create or replace function private.guard_question_concepts()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'UPDATE' and new.assigned_by is distinct from old.assigned_by then
+    raise exception 'assigned_by cannot change' using errcode = 'check_violation';
+  end if;
+  if (select auth.uid()) is not null then
+    if new.status = 'confirmed' and (tg_op = 'INSERT' or old.status is distinct from 'confirmed') then
+      new.confirmed_by := (select auth.uid());
+    elsif new.status <> 'confirmed' then
+      new.confirmed_by := null;
+    elsif tg_op = 'UPDATE' then
+      new.confirmed_by := old.confirmed_by;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.guard_question_concepts() from public;
+create trigger question_concepts_guard before insert or update on public.question_concepts
+  for each row execute function private.guard_question_concepts();
 create trigger question_concepts_set_updated_at before update on public.question_concepts
   for each row execute function private.set_updated_at();
 

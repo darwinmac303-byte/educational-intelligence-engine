@@ -269,7 +269,9 @@ the lexicon expansion; they remain suggestions only.
 - P1-M1 (contracts and knowledge schemas) **Implemented, tested**: QR and
   SolutionGraph contract with invariants; Knowledge Layer schemas, loader,
   checker, generated seed and migration with RLS; 84 draft pilot entries.
-  40 new unit tests and 19 new pgTAP tests pass (191/191 pgTAP). Report:
+  51 unit tests for the new code and 197/197 pgTAP (25 new) pass locally;
+  an independent review's two high-severity findings (verdict rule, review
+  binding) were fixed before merge. Report:
   `docs/phase1/P1-M1_REPORT.md`. Every entry is a draft; nothing is
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.

@@ -1,7 +1,7 @@
 -- Knowledge Layer (P1-M1): seed integrity, track separation, review rules and RLS.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(19);
+select plan(25);
 
 -- ---------------------------------------------------------------- seed
 select ok((select count(*) from public.knowledge_entries) > 0, 'the knowledge seed loaded');
@@ -40,6 +40,11 @@ select throws_ok(
      values ('t12.reviewed', 'formula', 1, 'reviewed', 'owner_authored', 'owner', 'eie-engineering-knowledge', '{}', '{}', '{}', '0123456789abcdef') $$,
   '23514', null, 'reviewed needs review records');
 select throws_ok(
+  $$ insert into public.knowledge_entries (id, store, version, status, origin, author, source_code, payload, permitted_uses, effective_uses, reviews, knowledge_version)
+     values ('t12.rejects', 'formula', 1, 'approved', 'owner_authored', 'owner', 'eie-engineering-knowledge', '{}', '{}', '{}',
+       '[{"reviewer": "reviewer:a1", "outcome": "reject"}, {"reviewer": "reviewer:b2", "outcome": "reject"}]', '0123456789abcdef') $$,
+  '23514', null, 'approved needs two accepting reviewers, not any two reviews');
+select throws_ok(
   $$ insert into public.knowledge_entries (id, store, version, status, origin, author, source_code, payload, permitted_uses, effective_uses, knowledge_version)
      values ('t12.wider', 'formula', 1, 'draft', 'owner_authored', 'owner', 'eie-engineering-knowledge', '{}', '{store}', '{store,display}', '0123456789abcdef') $$,
   '23514', null, 'effective uses cannot exceed permitted uses');
@@ -47,6 +52,10 @@ select throws_ok(
   $$ insert into public.knowledge_entries (id, store, version, status, origin, author, source_code, payload, permitted_uses, effective_uses, knowledge_version)
      values ('t12.agent', 'formula', 1, 'draft', 'eie_engineering', 'agent:claude', 'eie-engineering-knowledge', '{}', '{display}', '{display}', '0123456789abcdef') $$,
   '23514', null, 'an unreviewed agent-drafted entry cannot be displayable');
+
+select ok(
+  (select prosrc from pg_proc where proname = 'guard_knowledge_track_map') like '%sv.status in (''draft'', ''confirmed'')%',
+  'the track-map guard ignores superseded and retired syllabus versions');
 
 -- An approved, displayable entry (owner-authored, two reviews) for the RLS checks below.
 insert into public.knowledge_entries (id, store, version, status, origin, author, source_code, payload, permitted_uses, effective_uses, reviews, knowledge_version)
@@ -100,6 +109,23 @@ select lives_ok(
   $$ insert into public.question_concepts (question_id, concept_id, role, assigned_by)
      select id, 'phy.projectile', 'tests', 'engine' from public.questions limit 1 $$,
   'a content admin can record an engine suggestion');
+select throws_ok(
+  $$ update public.question_concepts set assigned_by = 'author', status = 'confirmed'
+     where concept_id = 'phy.projectile' $$,
+  '23514', null, 'an engine suggestion cannot be relabelled as an author mapping');
+select lives_ok(
+  $$ insert into public.question_concepts (question_id, concept_id, role, assigned_by, status, confirmed_by)
+     select id, 'phy.projectile', 'uses', 'reviewer', 'confirmed', 'c1211111-1111-4111-8111-111111111111'
+     from public.questions limit 1 $$,
+  'a content admin can confirm a mapping');
+select is(
+  (select confirmed_by from public.question_concepts where concept_id = 'phy.projectile' and role = 'uses'),
+  'c1222222-2222-4222-8222-222222222222'::uuid,
+  'confirmed_by is the person confirming, whatever the client sends');
+select lives_ok(
+  $$ update public.question_concepts set status = 'rejected'
+     where concept_id = 'phy.projectile' and role = 'tests' $$,
+  'staff can reject an engine suggestion');
 select throws_ok(
   $$ insert into public.knowledge_entries (id, store, version, status, origin, author, source_code, payload, knowledge_version)
      values ('t12.admin', 'formula', 1, 'draft', 'owner_authored', 'owner', 'eie-engineering-knowledge', '{}', '0123456789abcdef') $$,

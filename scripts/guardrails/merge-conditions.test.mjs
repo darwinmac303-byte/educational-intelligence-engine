@@ -106,3 +106,61 @@ test("merge conditions: the merge script is the only path the Bash guardrail all
   assert.equal(checkCommand("node scripts/dev/merge-pr.mjs 15 --expect abc"), null);
   assert.equal(checkCommand("gh api -X PUT repos/o/r/pulls/12/merge")?.rule, "merge");
 });
+
+test("knowledge reviews: agent commits cannot add review records or edit the reviewer list", async () => {
+  const { agentReviewViolations, touchesHumanReview } = await import("./knowledge-reviews.mjs");
+  const agent = "feat: x\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
+  const human = "review: accept phy.proj.range";
+  const reviewLine = ["      - reviewer: reviewer:anita", "        outcome: accept"];
+  const commits = (message, path, added, status) => [
+    { sha: "abcdef1234", message, changes: [{ path, added, status }] },
+  ];
+  assert.equal(
+    agentReviewViolations(commits(agent, "knowledge/formulas.yaml", reviewLine)).length,
+    1,
+  );
+  assert.equal(
+    agentReviewViolations(
+      commits(agent, "knowledge/formulas.yaml", ['  - { reviewer: "owner", outcome: accept }']),
+    ).length,
+    1,
+  );
+  assert.equal(
+    agentReviewViolations(commits(human, "knowledge/formulas.yaml", reviewLine)).length,
+    0,
+  );
+  assert.equal(
+    agentReviewViolations(commits(agent, "knowledge/formulas.yaml", ['    author: "agent:claude"']))
+      .length,
+    0,
+  );
+  assert.equal(
+    agentReviewViolations(commits(agent, "knowledge/reviewers.yaml", ["  - reviewer:x1"])).length,
+    1,
+  );
+  // Creating the empty list is allowed; adding a name or editing it is not.
+  assert.equal(touchesHumanReview("knowledge/reviewers.yaml", ["reviewers: []"], "added"), false);
+  assert.equal(touchesHumanReview("knowledge/reviewers.yaml", ["reviewers: []"], "modified"), true);
+});
+
+test("merge conditions: a PR recording human reviews is never self-merged", () => {
+  const withReview = good();
+  withReview.files = [
+    {
+      filename: "knowledge/formulas.yaml",
+      status: "modified",
+      patch: "@@\n+      - reviewer: reviewer:anita",
+    },
+  ];
+  assert.equal(evaluateMergeConditions(withReview).ok, false);
+  const listEdit = good();
+  listEdit.files = [
+    { filename: "knowledge/reviewers.yaml", status: "modified", patch: "@@\n+  - reviewer:x1" },
+  ];
+  assert.equal(evaluateMergeConditions(listEdit).ok, false);
+  const plain = good();
+  plain.files = [
+    { filename: "knowledge/formulas.yaml", status: "modified", patch: "@@\n+    expr: u + a*t" },
+  ];
+  assert.equal(evaluateMergeConditions(plain).ok, true);
+});

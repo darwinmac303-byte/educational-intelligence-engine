@@ -11,6 +11,7 @@ import { parseRegistry, sourceIndex } from "../content/registry.ts";
 import { CONCEPT_CARDS, CONCEPTS } from "../engine/index.ts";
 import type { KnowledgeBase, KnowledgeContext } from "./check.ts";
 import {
+  reviewersFileSchema,
   conceptGraphFileSchema,
   STORES,
   storeFileSchema,
@@ -80,7 +81,11 @@ export function loadKnowledge(dir: string = KNOWLEDGE_DIR): LoadResult {
 }
 
 /** The concept library, per-track concept cards and the source registry. */
-export function knowledgeContext(registryPath = "content/registry/sources.yaml"): KnowledgeContext {
+export function knowledgeContext(
+  registryPath = "content/registry/sources.yaml",
+  reviewersPath = `${KNOWLEDGE_DIR}/reviewers.yaml`,
+): KnowledgeContext {
+  const reviewers = reviewersFileSchema.parse(parse(readFileSync(reviewersPath, "utf8"))).reviewers;
   const registry = parseRegistry(parse(readFileSync(registryPath, "utf8")));
   const cards: Partial<Record<Track, Readonly<Record<string, readonly string[]>>>> = {};
   // A track without a syllabus map has no cards and cannot be mapped (JEE Advanced today).
@@ -90,5 +95,6 @@ export function knowledgeContext(registryPath = "content/registry/sources.yaml")
     concepts: new Map(CONCEPTS.map((c) => [c.id, c.subject])),
     cards,
     sources: sourceIndex(registry),
+    reviewers: new Set(reviewers),
   };
 }

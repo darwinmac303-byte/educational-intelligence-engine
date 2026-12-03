@@ -18,6 +18,7 @@ import {
   type Dimension,
 } from "../engine/index.ts";
 import { dimensionOf, unitDimension } from "./dimensions.ts";
+import { entryContentHash } from "./hash.ts";
 import {
   HUMAN_REVIEWED,
   type ConceptEdge,
@@ -49,6 +50,8 @@ export type KnowledgeContext = {
   /** Per track: chapter code → concept ids on that chapter's card. Absent track = no syllabus map. */
   readonly cards: Readonly<Partial<Record<Track, Readonly<Record<string, readonly string[]>>>>>;
   readonly sources: ReadonlyMap<string, SourceEntry>;
+  /** Reviewers the owner has appointed (knowledge/reviewers.yaml); "owner" is always allowed. */
+  readonly reviewers: ReadonlySet<string>;
   /** Date for licence validity (YYYY-MM-DD). */
   readonly onDate?: string;
 };
@@ -112,6 +115,13 @@ export function checkKnowledge(k: KnowledgeBase, ctx: KnowledgeContext): Knowled
     } else {
       if (!ORIGIN_TIERS[e.provenance.origin].includes(source.tier))
         err(e.id, `origin ${e.provenance.origin} cannot come from a ${source.tier} source`);
+      // Effective uses are fixed when the seed is built, so a licence whose
+      // validity depends on the date would go stale in the database.
+      if (source.licences.some((l) => l.starts_on || l.expires_on))
+        err(
+          e.id,
+          `source ${source.code} has a date-bounded licence; the seed cannot track its expiry yet`,
+        );
       const granted = permittedUses(toSourceRights(source), ctx.onDate);
       effectiveUses.set(
         e.id,
@@ -121,23 +131,9 @@ export function checkKnowledge(k: KnowledgeBase, ctx: KnowledgeContext): Knowled
     if (e.provenance.origin === "official_public_data" && !e.provenance.citation)
       err(e.id, "official public data needs a citation");
 
-    // Review rules: only people review, never the author, two distinct accepts.
-    const accepts = new Set(
-      e.reviews.filter((r) => r.outcome === "accept").map((r) => person(r.reviewer)),
-    );
-    for (const r of e.reviews)
-      if (person(r.reviewer) === person(e.provenance.author))
-        err(e.id, `${r.reviewer} authored this entry and cannot review it`);
-    if (HUMAN_REVIEWED.has(e.status)) {
-      if (accepts.size < 2)
-        err(e.id, `status ${e.status} needs accept reviews from two different people`);
-      if (
-        e.reviews.some((r) => r.outcome === "reject" || r.outcome === "revise") &&
-        e.status === "approved"
-      )
-        if (!e.reviews.some((r) => r.outcome === "accept" && r.reviewer === "owner"))
-          err(e.id, "approved over a reject or revise review needs the owner's adjudication");
-    }
+    if (e.provenance.origin === "owner_authored" && person(e.provenance.author) !== "owner")
+      err(e.id, "owner_authored entries must have the owner as author");
+    checkReviews(e, ctx.reviewers, err, warn);
   }
 
   // ------------------------------------------------------------- concepts
@@ -178,7 +174,7 @@ export function checkKnowledge(k: KnowledgeBase, ctx: KnowledgeContext): Knowled
         continue;
       }
       for (const ch of chapters) {
-        const card = cards[ch];
+        const card = Object.hasOwn(cards, ch) ? cards[ch] : undefined;
         if (!card) err(id, `${ch} is not a ${track} chapter`);
         else if (!card.some((c) => roots.has(c)))
           err(id, `${track} chapter ${ch} does not teach any of ${[...roots].join(", ")}`);
@@ -299,6 +295,14 @@ export function checkKnowledge(k: KnowledgeBase, ctx: KnowledgeContext): Knowled
   }
 
   // ------------------------------------------------------------- solution bank
+  const storeOf = new Map<string, string>([
+    ...k.formulas.map((x) => [x.id, "formulas"] as const),
+    ...k.constants.map((x) => [x.id, "constants"] as const),
+    ...k.elements.map((x) => [x.id, "elements"] as const),
+    ...k.factCards.map((x) => [x.id, "fact-cards"] as const),
+    ...k.misconceptions.map((x) => [x.id, "misconceptions"] as const),
+    ...k.subConcepts.map((x) => [x.id, "sub-concepts"] as const),
+  ]);
   for (const s of k.solutionBank) {
     const g = solutionGraphSchema.safeParse(s.graph);
     if (!g.success) {
@@ -309,11 +313,79 @@ export function checkKnowledge(k: KnowledgeBase, ctx: KnowledgeContext): Knowled
       continue;
     }
     for (const p of validateGraph(g.data)) err(s.id, `graph ${p.path}: ${p.message}`);
-    for (const n of g.data.nodes)
-      if (n.ref && !seen.has(n.ref)) err(s.id, `graph node ${n.id} cites unknown entry ${n.ref}`);
+    for (const n of g.data.nodes) {
+      if (!n.ref) continue;
+      const store = storeOf.get(n.ref);
+      if (!store) err(s.id, `graph node ${n.id} cites unknown entry ${n.ref}`);
+      else if (!REF_STORES[n.kind]?.includes(store))
+        err(s.id, `graph node ${n.id} (${n.kind}) cannot cite a ${store} entry`);
+    }
   }
 
   return { issues, effectiveUses };
+}
+
+/** Which stores each solution-node kind may cite. */
+const REF_STORES: Readonly<Record<string, readonly string[]>> = {
+  formula: ["formulas"],
+  constant: ["constants"],
+  lookup: ["elements", "fact-cards"],
+  compute: [],
+  given: [],
+  answer: [],
+};
+
+/**
+ * Human review rules. A review counts only if its reviewer is the owner or
+ * an appointed reviewer, it is not by the author, and it was given for the
+ * entry's current version and content. Only each person's latest outcome
+ * counts.
+ *   reviewed     two accepts, no outstanding reject or revise
+ *   adjudicated  two accepts, one of them the owner's (the adjudicator)
+ *   approved     two accepts; over an outstanding reject or revise only
+ *                with the owner's accept
+ */
+function checkReviews(
+  e: Envelope,
+  reviewers: ReadonlySet<string>,
+  err: (id: string, m: string) => void,
+  warn: (id: string, m: string) => void,
+): void {
+  const reviewedStatus = HUMAN_REVIEWED.has(e.status);
+  const hash = entryContentHash(e);
+  const latest = new Map<string, Envelope["reviews"][number]>();
+  for (const r of e.reviews) {
+    const who = person(r.reviewer);
+    if (r.reviewer !== "owner" && !reviewers.has(r.reviewer)) {
+      err(e.id, `${r.reviewer} is not an appointed reviewer (knowledge/reviewers.yaml)`);
+      continue;
+    }
+    if (who === person(e.provenance.author)) {
+      err(e.id, `${r.reviewer} authored this entry and cannot review it`);
+      continue;
+    }
+    if (r.version !== e.version || r.contentHash !== hash) {
+      (reviewedStatus ? err : warn)(
+        e.id,
+        `review by ${r.reviewer} was for another version or content of this entry`,
+      );
+      continue;
+    }
+    const prev = latest.get(who);
+    if (!prev || r.date >= prev.date) latest.set(who, r);
+  }
+  if (!reviewedStatus) return;
+  const outcomes = [...latest.entries()];
+  const accepts = outcomes.filter(([, r]) => r.outcome === "accept").length;
+  const objections = outcomes.some(([, r]) => r.outcome !== "accept");
+  const ownerAccepts = latest.get("owner")?.outcome === "accept";
+  if (accepts < 2) err(e.id, `status ${e.status} needs accept reviews from two different people`);
+  if (e.status === "reviewed" && objections)
+    err(e.id, "reviewed with an outstanding reject or revise; it needs adjudication");
+  if (e.status === "adjudicated" && !ownerAccepts)
+    err(e.id, "adjudicated needs the owner's accept as adjudicator");
+  if (e.status === "approved" && objections && !ownerAccepts)
+    err(e.id, "approved over a reject or revise review needs the owner's adjudication");
 }
 
 /** A prerequisite cycle as a list of concept ids, or null. */

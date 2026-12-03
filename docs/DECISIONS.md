@@ -877,8 +877,11 @@ and review must be auditable.
   unique ids, concept references, prerequisite cycles, formula parsing,
   declared variables, units and dimensions, per-track chapter maps against
   that track's syllabus and concept cards, no JEE Advanced mapping without
-  a syllabus map, two distinct human accepts for reviewed statuses, no
-  self-review, origin matching the registry tier.
+  a syllabus map, two distinct human accepts for reviewed statuses from
+  the owner or reviewers on the owner-controlled `knowledge/reviewers.yaml`,
+  each review bound to the entry's version and content hash, no
+  self-review, origin matching the registry tier. Agent commits may not
+  add review records (guardrail), and such PRs are never self-merged.
 - Effective uses = the entry's permitted uses ∩ the active licence of its
   registry source, computed when the seed is built.
 - The database mirrors the files (`knowledge_entries`, `knowledge_track_map`,

@@ -4,6 +4,7 @@
  */
 import { createHash } from "node:crypto";
 import { freeVariables, parse } from "../expr/parser.ts";
+import { VALUE_METHODS } from "./types.ts";
 import type {
   EngineId,
   QuestionRepresentation,
@@ -26,6 +27,22 @@ export function qrId(stem: string, options?: Readonly<Record<string, string>>): 
   return createHash("sha256")
     .update(`${norm(stem)}\u0000${opts}`)
     .digest("hex");
+}
+
+/** Canonical JSON (sorted keys) so equal graphs hash equally. */
+function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
+  if (v && typeof v === "object")
+    return `{${Object.keys(v)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`)
+      .join(",")}}`;
+  return JSON.stringify(v) ?? "null";
+}
+
+/** SHA-256 of a solution graph; EIE-04 records it in the verdict. */
+export function solutionHash(g: SolutionGraph): string {
+  return createHash("sha256").update(canonical(g)).digest("hex");
 }
 
 const NEEDS_REF = new Set(["constant", "lookup", "formula"]);
@@ -57,6 +74,8 @@ export function validateGraph(g: SolutionGraph): Problem[] {
       problems.push({ path: at, message: `${n.kind} node needs an expr` });
     if ((n.kind === "given" || n.kind === "constant" || n.kind === "lookup") && n.inputs.length)
       problems.push({ path: at, message: `${n.kind} node takes no inputs` });
+    if (n.kind === "answer" && n.inputs.length === 0)
+      problems.push({ path: at, message: "answer node must be derived from at least one input" });
     if (n.expr) {
       try {
         const vars = freeVariables(parse(n.expr));
@@ -117,6 +136,16 @@ export function validateQR(qr: QuestionRepresentation): Problem[] {
         path: "verdict",
         message: "verified needs at least two passing checks by different methods",
       });
+    if (!passed.some((c) => VALUE_METHODS.has(c.method)))
+      problems.push({
+        path: "verdict",
+        message: "verified needs a passing check that establishes the value",
+      });
+    if (qr.solution && qr.verdict.solutionHash !== solutionHash(qr.solution))
+      problems.push({
+        path: "verdict",
+        message: "verdict was given for a different solution graph",
+      });
     if (qr.verdict.checks.some((c) => c.outcome === "fail"))
       problems.push({ path: "verdict", message: "verified with a failing check" });
   }
@@ -174,11 +203,10 @@ export function withPart(
   part: Partial<QuestionRepresentation>,
   trace: Omit<TraceEntry, "engine">,
 ): QuestionRepresentation {
-  for (const key of Object.keys(part) as (keyof QuestionRepresentation)[]) {
+  if (qr.trace.some((t) => t.engine === engine))
+    throw new Error(`${engine} has already written this QR`);
+  for (const key of Object.keys(part) as (keyof QuestionRepresentation)[])
     if (!OWNED[engine].includes(key)) throw new Error(`${engine} may not set ${String(key)}`);
-    if (qr.trace.some((t) => t.engine === engine))
-      throw new Error(`${engine} has already written this QR`);
-  }
   return { ...qr, ...part, trace: [...qr.trace, { ...trace, engine }] };
 }
 

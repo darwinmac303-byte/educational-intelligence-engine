@@ -22,7 +22,12 @@ Rules:
 - Every entry has `id`, `version`, `status`, `provenance`, `permittedUses`
   and `reviews`. Change an entry by raising its `version`.
 - `status` moves past `agent_prechecked` only with two `accept` reviews by
-  different people (`reviewer:<id>` or `owner`). An agent never reviews.
+  different people: the owner, or reviewers the owner lists in
+  `reviewers.yaml` (owner-controlled). Each review records the entry
+  `version` and `contentHash` it saw (`npm run knowledge:review-stub -- <id>
+  <reviewer> <outcome>` prints one), so editing an entry voids its reviews.
+  Only each reviewer's latest outcome counts; `adjudicated` needs the
+  owner's accept. An agent never reviews and never edits `reviewers.yaml`.
 - Entries drafted by Claude are `draft` with `author: agent:claude`. They
   are used inside the engine in development and tests only; nothing is
   shown to students until it is `approved`.

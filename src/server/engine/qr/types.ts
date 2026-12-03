@@ -13,8 +13,11 @@
  *
  * Contract rules (enforced by validateQR in ./invariants.ts):
  *   - an answer is shown as correct only with verdict "verified", which
- *     needs at least two passing checks by different methods, none of them
- *     the solver re-running itself;
+ *     needs at least two passing checks by different methods, at least one
+ *     of them establishing the value itself (VALUE_METHODS), no failing
+ *     check, and a solutionHash matching the graph it judged. That the
+ *     value check is independent of the solver (a separate evaluator, not
+ *     a re-run) is EIE-04's duty, tested in P1-M4; this contract cannot see it;
  *   - an explanation may only be built from a graph with a verified verdict;
  *   - provenance never loosens: derived parts inherit the question's uses.
  */
@@ -158,6 +161,18 @@ export const CHECK_METHODS = [
   "validity_conditions",
 ] as const;
 
+/**
+ * Checks that establish the answer's value. Dimensions, validity conditions
+ * and option consistency are necessary but never sufficient on their own.
+ */
+export const VALUE_METHODS: ReadonlySet<(typeof CHECK_METHODS)[number]> = new Set([
+  "recompute_independent",
+  "alternative_route",
+  "back_substitution",
+  "symbolic_equivalence",
+  "key_comparison",
+]);
+
 export const checkSchema = z
   .object({
     method: z.enum(CHECK_METHODS),
@@ -172,6 +187,8 @@ export const verdictSchema = z
     checks: z.array(checkSchema),
     by: z.literal("EIE-04"),
     version: z.string(),
+    /** solutionHash() of the graph this verdict judged; a changed graph voids it. */
+    solutionHash: z.string().regex(/^[0-9a-f]{64}$/),
   })
   .strict();
 

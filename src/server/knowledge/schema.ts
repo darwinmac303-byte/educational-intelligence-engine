@@ -52,6 +52,9 @@ const reviewerId = z
 export const reviewSchema = z
   .object({
     reviewer: reviewerId,
+    /** Entry version and entryContentHash() the reviewer saw; a later edit voids the review. */
+    version: z.number().int().min(1),
+    contentHash: z.string().regex(/^[0-9a-f]{64}$/),
     outcome: z.enum(["accept", "reject", "revise"]),
     date: isoDate,
     note: z.string().max(2000).optional(),
@@ -228,6 +231,21 @@ export const storeFileSchema = <T extends z.ZodTypeAny>(entry: T) =>
       entries: z.array(entry).default([]),
     })
     .strict();
+
+/**
+ * People the owner has appointed as reviewers (knowledge/reviewers.yaml).
+ * Owner-controlled: an agent never edits it (guardrail in check-pr.mjs).
+ */
+export const reviewersFileSchema = z
+  .object({
+    store: z.literal("reviewers"),
+    store_version: z.number().int().min(1),
+    reviewers: z
+      .array(z.string().regex(/^reviewer:[a-z0-9_-]{2,40}$/))
+      .nullable()
+      .transform((r) => r ?? []),
+  })
+  .strict();
 
 export const conceptGraphFileSchema = z
   .object({

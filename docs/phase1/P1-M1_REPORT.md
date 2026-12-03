@@ -32,8 +32,9 @@ the cited source** before any review status changes.
 | Check | Result |
 |---|---|
 | Schema + integrity checker on the pilot files | 0 errors, 0 warnings |
-| Unit tests (QR invariants 17, dimensions 6, knowledge checker 17) | 40 / 40 pass; each checker rule is shown to fire on a mutated copy of the real files |
-| pgTAP (all files) | 191 / 191 pass, 19 new in `12_knowledge_layer` |
+| Unit tests for QR invariants, dimensions and the knowledge checker | 51 / 51 pass; each checker rule is shown to fire on a mutated copy of the real files |
+| pgTAP (all files, local) | 197 / 197 pass, 25 in `12_knowledge_layer`; CI runs the same suite on the PR head |
+| Guardrail tests | 19 / 19 pass (2 new: agent commits cannot add review records; such PRs are never self-merged) |
 | Seed integrity | every mapped chapter exists (the seed raises if a row would be dropped) |
 
 ### Per track (explicit `taughtIn` maps, checked against each track's own syllabus and concept cards)
@@ -48,6 +49,35 @@ the cited source** before any review status changes.
 There are no dev or blind accuracy numbers for this milestone: it builds
 contracts and data, not an engine that answers. EIE-01 (P1-M2) is the first
 milestone with an accuracy measurement.
+
+## Independent review and fixes
+
+An independent code-reviewer agent reviewed the first version and found two
+high-severity issues, both fixed before merge:
+
+- **Verdicts could be "verified" without a value check.** Now a verified
+  verdict needs at least one passing check that establishes the value
+  (recompute, alternative route, back-substitution, symbolic equivalence or
+  key comparison), and it records the hash of the graph it judged; editing
+  the graph afterwards voids it. An answer node must be derived from inputs.
+  That a recompute is truly independent of the solver is tested in P1-M4.
+- **Review records were not bound to anything.** Each review now records the
+  entry version and content hash it saw (a later edit voids it), reviewers
+  must be on the owner-controlled `knowledge/reviewers.yaml` (empty today,
+  so no review counts yet), only each person's latest outcome counts, and
+  `adjudicated` needs the owner. A guardrail refuses agent commits that add
+  review records or change the reviewer list, and the merge script never
+  self-merges such a PR. These are mechanical checks, not a security
+  boundary; the owner's review of such PRs is the real control.
+
+Medium and low findings were also fixed: an empty write by an engine now
+counts as its one write; licences with start or expiry dates are refused
+until read-time licence checking exists; the database counts only accepting
+reviewers; the track-map guard ignores superseded syllabus versions;
+`confirmed_by` is always the confirming user and an engine suggestion cannot
+be relabelled; `owner_authored` needs the owner as author; solution-graph
+references must point at the right store; R, F and σ are stored at full
+double precision.
 
 ## Rights
 

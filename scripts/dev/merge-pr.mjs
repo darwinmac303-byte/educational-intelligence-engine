@@ -67,7 +67,11 @@ const reviews = pages(`${repo}/pulls/${number}/reviews`).map((r) => ({
   user: r.user?.login ?? "?",
   state: r.state,
 }));
-const files = pages(`${repo}/pulls/${number}/files`).map((f) => f.filename);
+const files = pages(`${repo}/pulls/${number}/files`).map((f) => ({
+  filename: f.filename,
+  status: f.status,
+  patch: f.patch,
+}));
 
 const verdict = evaluateMergeConditions({ pr, checkRuns, reviews, files, expectedHeadSha });
 console.log(

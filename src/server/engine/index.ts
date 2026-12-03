@@ -39,6 +39,7 @@ export {
   inheritUses,
   qrId,
   showableAsCorrect,
+  solutionHash,
   validateGraph,
   validateQR,
   withPart,
