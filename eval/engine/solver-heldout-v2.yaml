@@ -1,0 +1,377 @@
+set: solver-heldout-v2
+blind: true
+author: agent:claude-subagent (independent of the solver code)
+note: Original questions written for EIE; not from any book or past paper. Answers computed by script.
+items:
+  - id: k01
+    track: CBSE
+    stem: "A body moving at 4 m/s along a straight road accelerates uniformly at 2 m/s^2 and covers 21 m. What is its speed at the end of this distance?"
+    expect:
+      value: 10.0
+      unit: "m/s"
+      rel_tol: 0.01
+  - id: k02
+    track: CBSE
+    stem: "A cricket ball of mass 160 g is bowled at 126 km/h. Calculate its kinetic energy."
+    expect:
+      value: 98.0
+      unit: "J"
+      rel_tol: 0.01
+  - id: k03
+    track: JEE_MAIN
+    stem: "A train travelling with a speed of 72 km/h is brought to rest by applying brakes that make it retard uniformly at 0.8 m/s^2. After how much time does the train stop?"
+    expect:
+      value: 25.0
+      unit: "s"
+      rel_tol: 0.01
+  - id: k04
+    track: CBSE
+    stem: "Find the real root of the equation x^2 + 2x + 5 = 0."
+    expect: abstain
+  - id: k05
+    track: NEET_UG
+    stem: "A projectile is fired with a speed of 49 m/s at an angle of 60° with the horizontal. Find the maximum height it reaches. (g = 9.8 m/s^2)"
+    expect:
+      value: 91.875
+      unit: "m"
+      rel_tol: 0.01
+  - id: k06
+    track: NEET_UG
+    stem: "Calculate the amount of substance (in mol) present in 4.4 mg of CO2 (molar mass 44 g/mol)."
+    expect:
+      value: 0.0001
+      unit: "mol"
+      rel_tol: 0.01
+  - id: k07
+    track: JEE_MAIN
+    stem: "0.5 mol of nitrogen gas is enclosed in a 10 L rigid container at 127 °C. Treating it as ideal, find the pressure of the gas in pascal."
+    expect:
+      value: 166352.0
+      unit: "Pa"
+      rel_tol: 0.01
+  - id: k08
+    track: JEE_MAIN
+    stem: "A car moving at 90 km/h is brought to rest with uniform retardation over a distance of 62.5 m. Find the magnitude of the retardation."
+    expect:
+      value: 5.0
+      unit: "m/s^2"
+      rel_tol: 0.01
+  - id: k09
+    track: NEET_UG
+    stem: "What net force is needed to take a 1200 kg car uniformly from rest to 72 km/h in 8 s?"
+    expect:
+      value: 3000.0
+      unit: "N"
+      rel_tol: 0.01
+  - id: k10
+    track: NEET_UG
+    stem: "A dart is thrown at 14 m/s at an angle of π/6 rad above the horizontal and lands at the same height from which it was thrown. Find its time of flight. (g = 9.8 m/s^2)"
+    expect:
+      value: 1.42857
+      unit: "s"
+      rel_tol: 0.01
+  - id: k11
+    track: JEE_ADV
+    stem: "A particle moving along a straight line at 12 m/s starts to retard uniformly at 1.5 m/s^2. Find its displacement during the first 6 s of the retardation."
+    expect:
+      value: 45.0
+      unit: "m"
+      rel_tol: 0.01
+  - id: k12
+    track: NEET_UG
+    stem: "A car has a speed of 54 km/h and decelerates uniformly at 2.5 m/s^2. What is its speed 4 s later, in km/h?"
+    expect:
+      value: 18.0
+      unit: "km/h"
+      rel_tol: 0.01
+  - id: k13
+    track: CBSE
+    stem: "A trolley of mass 1500 g is pushed so that it accelerates at 4 m/s^2 on a smooth floor. Find the net force acting on it."
+    expect:
+      value: 6.0
+      unit: "N"
+      rel_tol: 0.01
+  - id: k14
+    track: CBSE
+    stem: "A ball is thrown from level ground with a speed of 20 m/s at an angle of 30 degrees above the horizontal. Find its horizontal range. (Take g = 10 m/s^2)"
+    expect:
+      value: 34.641
+      unit: "m"
+      rel_tol: 0.01
+  - id: k15
+    track: JEE_MAIN
+    stem: "5.85 g of NaCl (molar mass 58.5 g/mol) is dissolved in water and the solution is made up to 250 mL. What is the molarity of the solution?"
+    expect:
+      value: 0.4
+      unit: "mol/L"
+      rel_tol: 0.01
+  - id: k16
+    track: CBSE
+    stem: "For a reaction at 310 K, ΔH = −85.4 kJ/mol and ΔS = −176 J/(mol K). Calculate ΔG for the reaction in J/mol."
+    expect:
+      value: -30840.0
+      unit: "J/mol"
+      rel_tol: 0.01
+  - id: k17
+    track: NEET_UG
+    stem: "0.025 mol of glucose is dissolved in water to make 500 mL of solution. Calculate the molarity."
+    expect:
+      value: 0.05
+      unit: "mol/L"
+      rel_tol: 0.01
+  - id: k18
+    track: CBSE
+    stem: "A car accelerates uniformly at 2 m/s^2 for 5 s. Find its final velocity."
+    expect: abstain
+  - id: k19
+    track: JEE_MAIN
+    stem: "Find the time period of a simple pendulum of length 1 m. (g = 9.8 m/s^2)"
+    expect: abstain
+  - id: k20
+    track: JEE_MAIN
+    stem: "A potential difference of 1.5 V drives a steady current of 300 µA through a sensor element. What is the resistance of the element?"
+    expect:
+      value: 5000.0
+      unit: "ohm"
+      rel_tol: 0.01
+  - id: k21
+    track: JEE_ADV
+    stem: "An exoplanet has a mass of 3.0 × 10^25 kg and a radius of 2.5 × 10^7 m. Find the escape speed from its surface. (G = 6.67 × 10^-11 N m^2 kg^-2)"
+    expect:
+      value: 12652.3
+      unit: "m/s"
+      rel_tol: 0.01
+  - id: k22
+    track: CBSE
+    stem: "1 mol of an ideal gas is held at a temperature of −10 K in a container of volume 0.02 m^3. Find its pressure."
+    expect: abstain
+  - id: k23
+    track: NEET_UG
+    stem: "A 2 kg block has a kinetic energy of 64 J. Find its speed."
+    expect:
+      value: 8.0
+      unit: "m/s"
+      rel_tol: 0.01
+  - id: k24
+    track: JEE_MAIN
+    stem: "A net force of 0.24 N acts on an object of mass 60 g. Find the acceleration produced."
+    expect:
+      value: 4.0
+      unit: "m/s^2"
+      rel_tol: 0.01
+  - id: k25
+    track: CBSE
+    stem: "A scooter moving at 36 km/h accelerates uniformly at 1.5 m/s^2 for 6 s. Find its final velocity in m/s."
+    expect:
+      value: 19.0
+      unit: "m/s"
+      rel_tol: 0.01
+  - id: k26
+    track: JEE_ADV
+    stem: "A proton of mass 1.67 × 10^-27 kg has a kinetic energy of 3.2 × 10^-19 J. Find its speed."
+    expect:
+      value: 19576.4
+      unit: "m/s"
+      rel_tol: 0.01
+  - id: k27
+    track: CBSE
+    stem: "A ball is released from rest from the top of an 80 m tall tower. Taking g = 10 m/s^2 and neglecting air resistance, what is its velocity 2.5 s after release?"
+    expect:
+      value: 25.0
+      unit: "m/s"
+      rel_tol: 0.01
+  - id: k28
+    track: JEE_MAIN
+    stem: "A cyclist of mass 70 kg (with her bicycle) starts from rest and accelerates uniformly at 0.6 m/s^2 for 15 s. How far does she travel in this time?"
+    expect:
+      value: 67.5
+      unit: "m"
+      rel_tol: 0.01
+  - id: k29
+    track: JEE_MAIN
+    stem: "An electron enters a region with a speed of 2.0 × 10^6 m/s and is accelerated uniformly at 3.0 × 10^14 m/s^2 along its direction of motion over a distance of 1.5 cm. Find its speed on leaving the region."
+    expect:
+      value: 3605550.0
+      unit: "m/s"
+      rel_tol: 0.01
+  - id: k30
+    track: JEE_MAIN
+    stem: "Find the larger root of x^2 − 7x + 11 = 0."
+    expect:
+      value: 4.61803
+      unit: "1"
+      rel_tol: 0.01
+  - id: k31
+    track: CBSE
+    stem: "Find the derivative of y = x^5 with respect to x at x = 2."
+    expect:
+      value: 80.0
+      unit: "1"
+      rel_tol: 0.01
+  - id: k32
+    track: NEET_UG
+    stem: "An electric bulb is rated 60 W, 220 V. Find the resistance of its filament when it glows normally."
+    expect: abstain
+  - id: k33
+    track: JEE_MAIN
+    stem: "If y = x^(3/2), find dy/dx at x = 4."
+    expect:
+      value: 3.0
+      unit: "1"
+      rel_tol: 0.01
+  - id: k34
+    track: JEE_MAIN
+    stem: "A particle moving along a straight line has an initial velocity of 10 m/s and a constant acceleration of −2 m/s^2. Find the distance travelled by the particle in the first 8 s."
+    expect: abstain
+  - id: k35
+    track: NEET_UG
+    stem: "Calculate the escape speed from the surface of the Moon, taking its mass as 7.35 × 10^22 kg and its radius as 1740 km."
+    expect:
+      value: 2374.58
+      unit: "m/s"
+      rel_tol: 0.01
+  - id: k36
+    track: CBSE
+    stem: "A stone is projected from level ground with a speed of 20 m/s at an angle of 110° above the horizontal. Find its horizontal range. (g = 10 m/s^2)"
+    expect: abstain
+  - id: k37
+    track: NEET_UG
+    stem: "For a process, ΔH = 12.6 kJ/mol and ΔS = 35 J/(mol K). Find ΔG at 25 °C in J/mol."
+    expect:
+      value: 2164.75
+      unit: "J/mol"
+      rel_tol: 0.01
+  - id: k38
+    track: NEET_UG
+    stem: "An astronaut standing on the Moon throws a rock at 8 m/s at an angle of 45° to the horizontal. Find the horizontal range of the rock."
+    expect: abstain
+  - id: k39
+    track: NEET_UG
+    stem: "2 mol of an ideal gas is kept at 27 °C in a vessel of volume 0.05 m^3. Find the pressure exerted by the gas."
+    expect:
+      value: 99823.4
+      unit: "Pa"
+      rel_tol: 0.01
+  - id: k40
+    track: JEE_ADV
+    stem: "A block moving at 4 m/s on a rough horizontal floor decelerates uniformly at 2 m/s^2. Find its speed after it has covered 6 m in its original direction of motion."
+    expect: abstain
+  - id: k41
+    track: JEE_MAIN
+    stem: "A ball is thrown from the edge of a cliff 45 m high with a speed of 10 m/s at 30° above the horizontal and lands on the flat ground below. Find the horizontal distance from the foot of the cliff to where it lands. (g = 10 m/s^2)"
+    expect: abstain
+  - id: k42
+    track: CBSE
+    stem: "A ball is thrown vertically upward with a speed of 20 m/s. At what time is it 15 m above the point of projection? (g = 10 m/s^2)"
+    expect: abstain
+  - id: k43
+    track: CBSE
+    stem: "An electric heater coil of resistance 40 ohm is connected to a 220 V supply and is used for 2 hours every day. Find the current drawn by the coil."
+    expect:
+      value: 5.5
+      unit: "A"
+      rel_tol: 0.01
+  - id: k44
+    track: JEE_ADV
+    stem: "Find the slope of the tangent to the curve y = x^(-2) at x = 0.5."
+    expect:
+      value: -16.0
+      unit: "1"
+      rel_tol: 0.01
+  - id: k45
+    track: NEET_UG
+    stem: "A block slides from rest down a frictionless incline with an acceleration of 3.2 m/s^2. What is its speed after it has slid 5 m along the incline?"
+    expect:
+      value: 5.65685
+      unit: "m/s"
+      rel_tol: 0.01
+  - id: k46
+    track: NEET_UG
+    stem: "A stone is dropped from a bridge and hits the water 2.4 s later. Neglecting air resistance, how high is the bridge above the water? (g = 9.8 m/s^2)"
+    expect:
+      value: 28.224
+      unit: "m"
+      rel_tol: 0.01
+  - id: k47
+    track: JEE_MAIN
+    stem: "Mars has a mass of 6.4 × 10^23 kg. Calculate the escape speed from its surface."
+    expect: abstain
+  - id: k48
+    track: JEE_ADV
+    stem: "A shell is fired from a gun on level ground with a muzzle speed of 300 m/s at an elevation of 15°. Ignoring air resistance and taking g = 9.8 m/s^2, find the horizontal range."
+    expect:
+      value: 4591.84
+      unit: "m"
+      rel_tol: 0.01
+  - id: k49
+    track: JEE_MAIN
+    stem: "Solve the equation x^2 − 5x + 6 = 0 for x."
+    expect: abstain
+  - id: k50
+    track: NEET_UG
+    stem: "Calculate the pH of a 0.01 M solution of HCl at 25 °C."
+    expect: abstain
+  - id: k51
+    track: JEE_MAIN
+    stem: "For a gas-phase reaction, ΔH = +41.2 kJ/mol and ΔS = +120 J/(mol K). Calculate ΔG at 400 °C in J/mol."
+    expect:
+      value: -39578.0
+      unit: "J/mol"
+      rel_tol: 0.01
+  - id: k52
+    track: NEET_UG
+    stem: "A 12 V battery is connected across a 4.8 kΩ resistor. Find the current through the resistor in ampere."
+    expect:
+      value: 0.0025
+      unit: "A"
+      rel_tol: 0.01
+  - id: k53
+    track: CBSE
+    stem: "An athlete launches a javelin at 15 m/s at an angle of 45° to the horizontal. Neglecting air resistance and the height of release, how high does the javelin rise above the launch point?"
+    expect:
+      value: 5.7359
+      unit: "m"
+      rel_tol: 0.01
+  - id: k54
+    track: NEET_UG
+    stem: "A net force of 12 N acts on a body of mass −3 kg. Find the acceleration of the body."
+    expect: abstain
+  - id: k55
+    track: JEE_MAIN
+    stem: "A football is kicked from level ground with a speed of 25 m/s at 53° above the horizontal. How long does it stay in the air? (g = 9.8 m/s^2)"
+    expect:
+      value: 4.07467
+      unit: "s"
+      rel_tol: 0.01
+  - id: k56
+    track: JEE_MAIN
+    stem: "An electron (mass 9.11 × 10^-31 kg) is moving with a speed of 1.5 × 10^6 m/s. Calculate its kinetic energy in joule."
+    expect:
+      value: 1.02488e-18
+      unit: "J"
+      rel_tol: 0.01
+  - id: k57
+    track: CBSE
+    stem: "Find the positive root of the equation 2x^2 − 3x − 5 = 0."
+    expect:
+      value: 2.5
+      unit: "1"
+      rel_tol: 0.01
+  - id: k58
+    track: CBSE
+    stem: "A motorbike travelling with a speed of 18 km/h accelerates uniformly at 0.5 m/s^2 for 10 s. Find its displacement during these 10 s."
+    expect:
+      value: 75.0
+      unit: "m"
+      rel_tol: 0.01
+  - id: k59
+    track: CBSE
+    stem: "A current of 2.5 mA flows through a 2.2 kΩ resistor. What is the potential difference across the resistor?"
+    expect:
+      value: 5.5
+      unit: "V"
+      rel_tol: 0.01
+  - id: k60
+    track: NEET_UG
+    stem: "Find the de Broglie wavelength of an electron moving at 2 × 10^6 m/s."
+    expect: abstain

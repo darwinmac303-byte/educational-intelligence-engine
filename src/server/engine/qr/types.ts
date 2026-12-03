@@ -127,6 +127,12 @@ export const solutionNodeSchema = z
     ref: z.string().optional(),
     /** Expression over input node ids (formula / compute / answer). */
     expr: z.string().optional(),
+    /**
+     * Instead of expr, for a formula solved for one of its other variables:
+     * an expression over the inputs and this node's own id whose root (= 0)
+     * is the node's value. EIE-04 checks it by back-substitution.
+     */
+    equation: z.string().optional(),
     inputs: z.array(nodeId).default([]),
     value: z.number().optional(),
     unit: z.string().optional(),

@@ -72,3 +72,11 @@ export {
   type FormatConfidence,
   type Understanding,
 } from "./understand/understand.ts";
+export {
+  inHouseEngine as symbolicEngine,
+  printExpression,
+  type CasResult,
+  type Domain as SymbolicDomain,
+  type Roots,
+  type SymbolicEngine,
+} from "./cas/index.ts";

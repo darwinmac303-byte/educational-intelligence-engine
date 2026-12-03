@@ -1,0 +1,469 @@
+{
+ "problems": 215,
+ "counts": {
+  "antiderivatives": 40,
+  "definite": 30,
+  "derivatives": 50,
+  "equations": 40,
+  "equivalences": 30,
+  "limits": 25
+ },
+ "results": {
+  "eie-in-house": {
+   "deriv": [
+    50,
+    50
+   ],
+   "anti": [
+    15,
+    40
+   ],
+   "def": [
+    30,
+    30
+   ],
+   "solve": [
+    40,
+    40
+   ],
+   "limit": [
+    23,
+    25
+   ],
+   "equiv": [
+    30,
+    30
+   ],
+   "wronglyEqual": 0,
+   "wrongAnswers": 0,
+   "abstained": 27,
+   "failures": [
+    [
+     "anti",
+     "x*exp(x)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "x*sin(x)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "ln(x)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "x^2*exp(x)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "1/(x^2+4*x+5)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "x/(x^2+1)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "exp(x)*sin(x)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "sin(x)^2",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "cos(x)^2",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "x*cos(x)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "1/sqrt(1-x^2)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "1/(x^2-1)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "x*ln(x)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "tan(x)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "x*exp(x^2)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "sin(x)*cos(x)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "1/(x*ln(x))",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "x^-3",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "(x+1)/x",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "3*x^2*sqrt(x^3+1)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "exp(x)*(x+1)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "x^(1/3)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "2*x/(x^2+5)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "atan(x)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "anti",
+     "1/(x^2+2*x+2)",
+     "abstain: no antiderivative in the table"
+    ],
+    [
+     "limit",
+     "x*ln(x)",
+     "abstain: no limit found numerically (it may not exist or be infinite)"
+    ],
+    [
+     "limit",
+     "x^x",
+     "abstain: no limit found numerically (it may not exist or be infinite)"
+    ]
+   ],
+   "ms": 162
+  },
+  "nerdamer-prime@1.5.0": {
+   "deriv": [
+    48,
+    50
+   ],
+   "anti": [
+    38,
+    40
+   ],
+   "def": [
+    29,
+    30
+   ],
+   "solve": [
+    40,
+    40
+   ],
+   "limit": [
+    21,
+    25
+   ],
+   "equiv": [
+    19,
+    30
+   ],
+   "wronglyEqual": 1,
+   "wrongAnswers": 6,
+   "abstained": 14,
+   "failures": [
+    [
+     "deriv",
+     "sqrt(x)*exp(x)",
+     "wrong: (1/2)*e^x*x^(-1/2)+e^x*sqrt((1/2)*x^(-1/2))"
+    ],
+    [
+     "deriv",
+     "cbrt(x^2+1)",
+     "abstain: unevaluated"
+    ],
+    [
+     "anti",
+     "1/(x^2+4*x+5)",
+     "wrong: ((2+x)^2-4-4*x-x^2)^(-1)*log((2+x)^2+1)"
+    ],
+    [
+     "anti",
+     "1/(x^2+2*x+2)",
+     "wrong: ((1+x)^2-1-2*x-x^2)^(-1)*log((1+x)^2+1)"
+    ],
+    [
+     "def",
+     "sqrt(4-x^2)",
+     "wrong: 12.566370614359172"
+    ],
+    [
+     "limit",
+     "(1+1/x)^x",
+     "abstain: unevaluated"
+    ],
+    [
+     "limit",
+     "(1+2/x)^x",
+     "abstain: unevaluated"
+    ],
+    [
+     "limit",
+     "atan(x)",
+     "abstain: unevaluated"
+    ],
+    [
+     "limit",
+     "sqrt(x^2+x)-x",
+     "wrong: -Infinity"
+    ],
+    [
+     "equiv",
+     "sqrt(x^2) = x",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "(x+2)^3 = x^3+8",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "ln(x^2) = 2*ln(x)",
+     "got true, expected false"
+    ],
+    [
+     "equiv",
+     "(a+b)^2 = a^2+b^2",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "cosh(x)^2-sinh(x)^2 = 1",
+     "got null, expected true"
+    ],
+    [
+     "equiv",
+     "tan(2*x) = 2*tan(x)/(1-tan(x)^2)",
+     "got null, expected true"
+    ],
+    [
+     "equiv",
+     "log(100*x) = 2+log(x)",
+     "abstain"
+    ],
+    [
+     "equiv",
+     "(x-1)^2 = x^2-1",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "sin(x)/x = 1",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "abs(x) = x",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "atan(x)+atan(1/x) = pi/2",
+     "got null, expected true"
+    ]
+   ],
+   "ms": 1856
+  },
+  "nerdamer-prime + EIE checks": {
+   "deriv": [
+    46,
+    50
+   ],
+   "anti": [
+    37,
+    40
+   ],
+   "def": [
+    29,
+    30
+   ],
+   "solve": [
+    40,
+    40
+   ],
+   "limit": [
+    19,
+    25
+   ],
+   "equiv": [
+    19,
+    30
+   ],
+   "wronglyEqual": 0,
+   "wrongAnswers": 0,
+   "abstained": 25,
+   "failures": [
+    [
+     "deriv",
+     "tan(x)",
+     "abstain: rejected by EIE check"
+    ],
+    [
+     "deriv",
+     "sqrt(x)*exp(x)",
+     "abstain: rejected by EIE check"
+    ],
+    [
+     "deriv",
+     "tanh(2*x)",
+     "abstain: rejected by EIE check"
+    ],
+    [
+     "deriv",
+     "cbrt(x^2+1)",
+     "abstain: unevaluated"
+    ],
+    [
+     "anti",
+     "1/(x^2+4*x+5)",
+     "abstain: rejected by EIE check"
+    ],
+    [
+     "anti",
+     "tan(x)",
+     "abstain: rejected by EIE check"
+    ],
+    [
+     "anti",
+     "1/(x^2+2*x+2)",
+     "abstain: rejected by EIE check"
+    ],
+    [
+     "def",
+     "sqrt(4-x^2)",
+     "abstain: rejected by EIE check"
+    ],
+    [
+     "limit",
+     "(1+1/x)^x",
+     "abstain: unevaluated"
+    ],
+    [
+     "limit",
+     "(1+2/x)^x",
+     "abstain: unevaluated"
+    ],
+    [
+     "limit",
+     "x*ln(x)",
+     "abstain: rejected by EIE check"
+    ],
+    [
+     "limit",
+     "atan(x)",
+     "abstain: unevaluated"
+    ],
+    [
+     "limit",
+     "sqrt(x^2+x)-x",
+     "abstain: rejected by EIE check"
+    ],
+    [
+     "limit",
+     "x^x",
+     "abstain: rejected by EIE check"
+    ],
+    [
+     "equiv",
+     "sqrt(x^2) = x",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "(x+2)^3 = x^3+8",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "ln(x^2) = 2*ln(x)",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "(a+b)^2 = a^2+b^2",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "cosh(x)^2-sinh(x)^2 = 1",
+     "got null, expected true"
+    ],
+    [
+     "equiv",
+     "tan(2*x) = 2*tan(x)/(1-tan(x)^2)",
+     "got null, expected true"
+    ],
+    [
+     "equiv",
+     "log(100*x) = 2+log(x)",
+     "abstain"
+    ],
+    [
+     "equiv",
+     "(x-1)^2 = x^2-1",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "sin(x)/x = 1",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "abs(x) = x",
+     "got null, expected false"
+    ],
+    [
+     "equiv",
+     "atan(x)+atan(1/x) = pi/2",
+     "got null, expected true"
+    ]
+   ],
+   "ms": 132
+  }
+ }
+}

@@ -1,0 +1,76 @@
+{
+  "set": "solver-heldout-v1",
+  "sha256": "3ff3e3d0f020077cec3774a815fb9a18ede28bfbf6aef2b2fc1020214beae881",
+  "engine": {
+    "solver": "eie-03/1",
+    "understanding": "eie-01/4",
+    "knowledge": "1cdc5ac2fac3473d"
+  },
+  "mode": "blind (aggregates only)",
+  "evidence": "engineering indicator (agent-written key); not EIE-04 verification, not human review",
+  "shownAsCorrect": 0,
+  "overall": {
+    "n": 40,
+    "answerable": 32,
+    "correct": 23,
+    "wrong": 0,
+    "abstained": 9,
+    "correctAbstain": 7,
+    "shouldAbstain": 1,
+    "coverage": 0.7188,
+    "precision": 0.9583
+  },
+  "byTrack": {
+    "CBSE": {
+      "n": 12,
+      "answerable": 10,
+      "correct": 6,
+      "wrong": 0,
+      "abstained": 4,
+      "correctAbstain": 1,
+      "shouldAbstain": 1,
+      "coverage": 0.6,
+      "precision": 0.8571
+    },
+    "JEE_MAIN": {
+      "n": 12,
+      "answerable": 10,
+      "correct": 7,
+      "wrong": 0,
+      "abstained": 3,
+      "correctAbstain": 2,
+      "shouldAbstain": 0,
+      "coverage": 0.7,
+      "precision": 1
+    },
+    "JEE_ADV": {
+      "n": 4,
+      "answerable": 3,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 1,
+      "correctAbstain": 1,
+      "shouldAbstain": 0,
+      "coverage": 0.6667,
+      "precision": 1
+    },
+    "NEET_UG": {
+      "n": 12,
+      "answerable": 9,
+      "correct": 8,
+      "wrong": 0,
+      "abstained": 1,
+      "correctAbstain": 3,
+      "shouldAbstain": 0,
+      "coverage": 0.8889,
+      "precision": 1
+    }
+  },
+  "abstainReasons": {
+    "no_plan": 8,
+    "conflicting_values": 2,
+    "target_not_in_library": 3,
+    "target_ambiguous": 2,
+    "readings_disagree": 1
+  }
+}

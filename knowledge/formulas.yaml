@@ -143,7 +143,7 @@ entries:
       Eliminating time from the two constant-acceleration equations links speed directly to
       displacement.
   - id: phy.proj.range
-    version: 1
+    version: 2
     status: draft
     provenance:
       origin: eie_engineering
@@ -185,6 +185,12 @@ entries:
       u:
         - 0
         - null
+      R:
+        - 0
+        - null
+      g:
+        - 0
+        - null
     taughtIn:
       CBSE:
         - cbse-phy-11-c03
@@ -196,7 +202,7 @@ entries:
       The horizontal speed u cos θ stays constant for the time of flight 2u sin θ / g; their
       product simplifies with sin 2θ = 2 sin θ cos θ.
   - id: phy.proj.time_of_flight
-    version: 1
+    version: 2
     status: draft
     provenance:
       origin: eie_engineering
@@ -235,6 +241,15 @@ entries:
       theta:
         - 0
         - 1.5707963267948966
+      T_f:
+        - 0
+        - null
+      u:
+        - 0
+        - null
+      g:
+        - 0
+        - null
     taughtIn:
       CBSE:
         - cbse-phy-11-c03
@@ -246,7 +261,7 @@ entries:
       The vertical velocity goes from u sin θ to −u sin θ, a change of 2u sin θ at the rate
       g.
   - id: phy.proj.max_height
-    version: 1
+    version: 2
     status: draft
     provenance:
       origin: eie_engineering
@@ -284,6 +299,15 @@ entries:
       theta:
         - 0
         - 1.5707963267948966
+      H:
+        - 0
+        - null
+      u:
+        - 0
+        - null
+      g:
+        - 0
+        - null
     taughtIn:
       CBSE:
         - cbse-phy-11-c03
@@ -295,7 +319,7 @@ entries:
       At the top the vertical velocity is zero, so v² = u² − 2gs applied to the vertical motion
       gives the height.
   - id: phy.newton.second_law
-    version: 1
+    version: 2
     status: draft
     provenance:
       origin: eie_engineering
@@ -325,6 +349,10 @@ entries:
     validity:
       - inertial frame of reference
       - mass does not change
+    domains:
+      m:
+        - 0
+        - null
     taughtIn:
       CBSE:
         - cbse-phy-11-c04
@@ -336,7 +364,7 @@ entries:
       The net force equals the rate of change of momentum; with constant mass that is mass
       times acceleration.
   - id: phy.energy.kinetic
-    version: 1
+    version: 2
     status: draft
     provenance:
       origin: eie_engineering
@@ -365,6 +393,13 @@ entries:
         unit: m/s
     validity:
       - speed much less than the speed of light
+    domains:
+      K:
+        - 0
+        - null
+      m:
+        - 0
+        - null
     taughtIn:
       CBSE:
         - cbse-phy-11-c05
@@ -374,7 +409,7 @@ entries:
         - neet-phy-u04-c1
     explanation: The work a net force does to bring a body from rest to speed v is one half m v².
   - id: phy.grav.escape_speed
-    version: 1
+    version: 2
     status: draft
     provenance:
       origin: eie_engineering
@@ -413,6 +448,9 @@ entries:
         - 0
         - null
       R_b:
+        - 0
+        - null
+      v_esc:
         - 0
         - null
     taughtIn:
@@ -467,7 +505,7 @@ entries:
       For an ohmic conductor the current is proportional to the potential difference across
       it; the constant is 1/R.
   - id: phy.ktg.ideal_gas_pressure
-    version: 1
+    version: 2
     status: draft
     provenance:
       origin: eie_engineering
@@ -510,6 +548,12 @@ entries:
       V_g:
         - 0
         - null
+      p:
+        - 0
+        - null
+      n:
+        - 0
+        - null
     taughtIn:
       CBSE:
         - cbse-phy-11-c12
@@ -519,7 +563,7 @@ entries:
         - neet-phy-u09-c1
     explanation: For an ideal gas p V = n R T, so the pressure is n R T divided by the volume.
   - id: che.mole.amount_from_mass
-    version: 1
+    version: 2
     status: draft
     provenance:
       origin: eie_engineering
@@ -550,6 +594,16 @@ entries:
     validity:
       - pure substance of known formula
       - mass and molar mass in consistent units (kg with kg/mol, or g with g/mol)
+    domains:
+      n:
+        - 0
+        - null
+      m:
+        - 0
+        - null
+      M_m:
+        - 0
+        - null
     taughtIn:
       CBSE:
         - cbse-che-11-u01-c1
@@ -561,7 +615,7 @@ entries:
       Molar mass is the mass of one mole, so the number of moles is the mass divided by the
       molar mass.
   - id: che.sol.molarity
-    version: 1
+    version: 2
     status: draft
     provenance:
       origin: eie_engineering
@@ -592,6 +646,16 @@ entries:
     validity:
       - volume is of the solution, not of the solvent
       - at a stated temperature (volume changes with temperature)
+    domains:
+      c_m:
+        - 0
+        - null
+      n:
+        - 0
+        - null
+      V_s:
+        - 0
+        - null
     taughtIn:
       CBSE:
         - cbse-che-12-u01-c1

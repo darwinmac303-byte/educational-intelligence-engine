@@ -1,0 +1,256 @@
+# EIE-03 development set (P1-M3). Tuned against: not a held-out measurement.
+# d38 key corrected 2026-12-03: "for the first time" makes the answer determinate (t = 2 s); it was wrongly keyed abstain.
+set: solver-dev-v1
+author: 'agent:claude (also the solver''s author: development set, not evidence)'
+note: Original questions written for EIE; not from any book or past paper. Values computed by script.
+items:
+- id: d01
+  track: CBSE
+  stem: A scooter speeds up uniformly from 5 m/s to 25 m/s in 4 s. Find its acceleration.
+  expect:
+    value: 5.0
+    unit: m/s^2
+    rel_tol: 0.01
+- id: d02
+  track: CBSE
+  stem: A bus starting from rest attains an acceleration of 1.5 m/s^2. Find the distance it covers in 10 s.
+  expect:
+    value: 75.0
+    unit: m
+    rel_tol: 0.01
+- id: d03
+  track: CBSE
+  stem: A cyclist moving at 8 m/s applies brakes and comes to rest in 4 s. Find the retardation.
+  expect:
+    value: -2.0
+    unit: m/s^2
+    rel_tol: 0.01
+- id: d04
+  track: CBSE
+  stem: Calculate the force needed to give a 5 kg trolley an acceleration of 3 m/s^2.
+  expect:
+    value: 15.0
+    unit: N
+    rel_tol: 0.01
+- id: d05
+  track: CBSE
+  stem: Find the kinetic energy of a 0.5 kg ball moving at 12 m/s.
+  expect:
+    value: 36.0
+    unit: J
+    rel_tol: 0.01
+- id: d06
+  track: CBSE
+  stem: A current of 2 A flows through a resistor of 6 ohm. What is the potential difference across it?
+  expect:
+    value: 12.0
+    unit: V
+    rel_tol: 0.01
+- id: d07
+  track: CBSE
+  stem: How many moles are present in 36 g of water? (Molar mass of water = 18 g/mol)
+  expect:
+    value: 2.0
+    unit: mol
+    rel_tol: 0.01
+- id: d08
+  track: CBSE
+  stem: 0.25 mol of NaOH is dissolved to make 500 mL of solution. Calculate the molarity of the solution.
+  expect:
+    value: 0.5
+    unit: mol/L
+    rel_tol: 0.01
+- id: d09
+  track: CBSE
+  stem: A stone is dropped from a cliff. Find its speed after 3 s. Take g = 9.8 m/s^2.
+  expect: abstain
+- id: d10
+  track: CBSE
+  stem: A body moving in a circle of radius 2 m at 4 m/s. Find its centripetal acceleration.
+  expect: abstain
+- id: d11
+  track: CBSE
+  stem: A potential difference of 9 V drives a current of 0.5 A through a wire. Find its resistance.
+  expect:
+    value: 18.0
+    unit: ohm
+    rel_tol: 0.01
+- id: d12
+  track: CBSE
+  stem: Find the work done by a force of 10 N moving a box 3 m along its direction.
+  expect: abstain
+- id: d13
+  track: JEE_MAIN
+  stem: A particle is projected with a speed of 30 m/s at an angle of 60° to the horizontal. Find its maximum height. Take g = 10 m/s^2.
+  expect:
+    value: 33.75
+    unit: m
+    rel_tol: 0.01
+- id: d14
+  track: JEE_MAIN
+  stem: A projectile is launched at 25 m/s at 45° above the horizontal. Find its time of flight (g = 10 m/s^2).
+  expect:
+    value: 3.535533906
+    unit: s
+    rel_tol: 0.01
+- id: d15
+  track: JEE_MAIN
+  stem: A ball is thrown with an initial velocity of 40 m/s at 30° to the horizontal. Find the horizontal range. Take g = 9.8 m/s^2.
+  expect:
+    value: 141.3919027
+    unit: m
+    rel_tol: 0.01
+- id: d16
+  track: JEE_MAIN
+  stem: A car has an initial velocity of 10 m/s and a uniform acceleration of 2 m/s^2. Find its velocity after it has travelled 24 m.
+  expect:
+    value: 14.0
+    unit: m/s
+    rel_tol: 0.01
+- id: d17
+  track: JEE_MAIN
+  stem: A body starts from rest with a uniform acceleration of 4 m/s^2. How long does it take to cover 50 m?
+  expect:
+    value: 5.0
+    unit: s
+    rel_tol: 0.01
+- id: d18
+  track: JEE_MAIN
+  stem: 2 mol of an ideal gas is held at 300 K in a volume of 0.05 m^3. Find its pressure. (R = 8.314 J/(mol K))
+  expect:
+    value: 99768.0
+    unit: Pa
+    rel_tol: 0.002
+- id: d19
+  track: JEE_MAIN
+  stem: Find the escape speed from a planet of mass 6e24 kg and radius 6.4e6 m. Take G = 6.67e-11 N m^2/kg^2.
+  expect:
+    value: 11183.13462
+    unit: m/s
+    rel_tol: 0.002
+- id: d20
+  track: JEE_MAIN
+  stem: For a reaction, ΔH = -40 kJ/mol and ΔS = -100 J/(mol K). Find ΔG at 300 K.
+  expect:
+    value: -10000.0
+    unit: J/mol
+    rel_tol: 0.01
+- id: d21
+  track: JEE_MAIN
+  stem: Find the positive root of the quadratic with a = 1, b = -5, c = 6 taking the + sign in the quadratic formula.
+  expect:
+    value: 3.0
+    unit: '1'
+    rel_tol: 0.01
+- id: d22
+  track: JEE_MAIN
+  stem: A block slides down a rough incline of angle 30° with coefficient of friction 0.2. Find its acceleration.
+  expect: abstain
+- id: d23
+  track: JEE_MAIN
+  stem: An electron accelerates from rest through a potential of 100 V. Find its de Broglie wavelength.
+  expect: abstain
+- id: d24
+  track: JEE_MAIN
+  stem: A body of mass 4 kg moving at 6 m/s. Find the force on it.
+  expect: abstain
+- id: d25
+  track: NEET_UG
+  stem: A truck moving at 72 km/h is brought to rest in 10 s by uniform braking. Find the acceleration.
+  expect:
+    value: -2.0
+    unit: m/s^2
+    rel_tol: 0.01
+- id: d26
+  track: NEET_UG
+  stem: A trolley of mass 20 kg experiences a net force of 50 N. What is its acceleration?
+  expect:
+    value: 2.5
+    unit: m/s^2
+    rel_tol: 0.01
+- id: d27
+  track: NEET_UG
+  stem: Find the kinetic energy of a 1500 kg car travelling at 20 m/s.
+  expect:
+    value: 300000.0
+    unit: J
+    rel_tol: 0.01
+- id: d28
+  track: NEET_UG
+  stem: How many moles of carbon dioxide are there in 88 g of CO2? Take molar mass 44 g/mol.
+  expect:
+    value: 2.0
+    unit: mol
+    rel_tol: 0.01
+- id: d29
+  track: NEET_UG
+  stem: Calculate the molarity of a solution containing 0.1 mol of glucose in 250 mL of solution.
+  expect:
+    value: 0.4
+    unit: mol/L
+    rel_tol: 0.01
+- id: d30
+  track: NEET_UG
+  stem: Find ΔG for a process at 400 K with ΔH = 20 kJ/mol and ΔS = 80 J/(mol K).
+  expect:
+    value: -12000.0
+    unit: J/mol
+    rel_tol: 0.01
+- id: d31
+  track: NEET_UG
+  stem: A wire carries 3 A when connected to a 12 V battery. Find its resistance.
+  expect:
+    value: 4.0
+    unit: ohm
+    rel_tol: 0.01
+- id: d32
+  track: NEET_UG
+  stem: Find the pH of a 0.01 M HCl solution.
+  expect: abstain
+- id: d33
+  track: NEET_UG
+  stem: A ball is projected at 20 m/s at 30° to the horizontal. What is its range? Take g = 10 m/s^2.
+  expect:
+    value: 34.64101615
+    unit: m
+    rel_tol: 0.01
+- id: d34
+  track: NEET_UG
+  stem: An object starting from rest falls freely for 2 s. How far does it fall? Take g = 9.8 m/s^2.
+  expect: abstain
+- id: d35
+  track: NEET_UG
+  stem: Find the number of molecules in 2 mol of oxygen gas.
+  expect: abstain
+- id: d36
+  track: NEET_UG
+  stem: A car accelerates from 36 km/h to 54 km/h in 5 s. Find its acceleration.
+  expect:
+    value: 1.0
+    unit: m/s^2
+    rel_tol: 0.01
+- id: d37
+  track: JEE_ADV
+  stem: A projectile launched at 50 m/s reaches a maximum height of 80 m. Find its launch angle in radians. Take g = 10 m/s^2.
+  expect:
+    value: 0.927295218
+    unit: rad
+    rel_tol: 0.01
+- id: d38
+  track: JEE_ADV
+  stem: A particle has initial velocity 12 m/s and acceleration -3 m/s^2. Find the time at which its displacement is 18 m for the first time.
+  expect:
+    value: 2.0
+    unit: s
+    rel_tol: 0.01
+- id: d39
+  track: JEE_ADV
+  stem: For a quadratic with coefficients a = 2, b = 3, c = -2, find the root given by the + sign of the quadratic formula.
+  expect:
+    value: 0.5
+    unit: '1'
+    rel_tol: 0.01
+- id: d40
+  track: JEE_ADV
+  stem: A satellite orbits at height 600 km above the Earth. Find its orbital period.
+  expect: abstain

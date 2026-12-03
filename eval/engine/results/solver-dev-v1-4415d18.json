@@ -1,0 +1,81 @@
+{
+  "set": "solver-dev-v1",
+  "sha256": "53d12ed22b2c037f3f3b57e07184889c0c5e9eabff3d98fc4ab0d2506b2c6ff8",
+  "engine": {
+    "solver": "eie-03/1",
+    "understanding": "eie-01/4",
+    "knowledge": "1cdc5ac2fac3473d"
+  },
+  "mode": "development",
+  "evidence": "engineering indicator (agent-written key); not EIE-04 verification, not human review",
+  "shownAsCorrect": 0,
+  "overall": {
+    "n": 40,
+    "answerable": 30,
+    "correct": 29,
+    "wrong": 0,
+    "abstained": 1,
+    "correctAbstain": 10,
+    "shouldAbstain": 0,
+    "coverage": 0.9667,
+    "precision": 1
+  },
+  "byTrack": {
+    "CBSE": {
+      "n": 12,
+      "answerable": 9,
+      "correct": 8,
+      "wrong": 0,
+      "abstained": 1,
+      "correctAbstain": 3,
+      "shouldAbstain": 0,
+      "coverage": 0.8889,
+      "precision": 1
+    },
+    "JEE_MAIN": {
+      "n": 12,
+      "answerable": 9,
+      "correct": 9,
+      "wrong": 0,
+      "abstained": 0,
+      "correctAbstain": 3,
+      "shouldAbstain": 0,
+      "coverage": 1,
+      "precision": 1
+    },
+    "JEE_ADV": {
+      "n": 4,
+      "answerable": 3,
+      "correct": 3,
+      "wrong": 0,
+      "abstained": 0,
+      "correctAbstain": 1,
+      "shouldAbstain": 0,
+      "coverage": 1,
+      "precision": 1
+    },
+    "NEET_UG": {
+      "n": 12,
+      "answerable": 9,
+      "correct": 9,
+      "wrong": 0,
+      "abstained": 0,
+      "correctAbstain": 3,
+      "shouldAbstain": 0,
+      "coverage": 1,
+      "precision": 1
+    }
+  },
+  "abstainReasons": {
+    "target_not_in_library": 6,
+    "no_plan": 5
+  },
+  "items": [
+    {
+      "id": "d03",
+      "outcome": "abstained",
+      "got": "target_not_in_library: no library quantity matches \"retardation\"",
+      "expect": "-2 m/s^2"
+    }
+  ]
+}

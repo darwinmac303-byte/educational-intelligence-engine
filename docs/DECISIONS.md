@@ -43,8 +43,8 @@ explicit go-ahead.
 | ADR-026 | Proposed | 2026-12-02 | Knowledge infrastructure (content tiers, per-use licences); not accepted |
 | ADR-027 | Proposed | 2026-12-03 | Classifier v3: concept cards, quantity features, subject stage, not-taught abstention; not accepted |
 | ADR-028 | **Deferred** by the owner | 2026-12-03 | Free locally running embedding model for classification and retrieval; deferred 2026-12-03 until the non-embedding improvements are implemented and benchmarked; proposed again only with measured evidence of a meaningful gain; dependency NOT added |
-| ADR-029 | Proposed; **direction set by the owner 2026-12-03**, dependency NOT approved | 2026-12-03 | Build the in-house symbolic interface and implementations now; run the ≥200-problem comparison in P1-M3; nerdamer-prime is the preferred candidate, adopted only if that evaluation supports it and the verifier independently catches incorrect results; not installed until then |
-| ADR-030 | **Accepted** | 2026-12-03 | Owner, explicit acceptance by number (Phase 1 integrated architecture and build order P1-M1..P1-M8; docs/PHASE1_APPROVAL.md) |
+| ADR-029 | Proposed; **direction set by the owner 2026-12-03**, dependency NOT approved; **215-problem comparison done in P1-M3, awaiting owner decision** | 2026-12-03 | In-house symbolic engine built (188/215, 0 wrong); nerdamer-prime alone 195/215 with 7 wrong; behind EIE checks 0 wrong. Not installed |
+| ADR-030 | **Accepted** | 2026-12-03 | Owner, explicit acceptance by number (Phase 1 integrated architecture and build order P1-M1..P1-M8; docs/PHASE1_APPROVAL.md). P1-M3 adds an optional `equation` field to solution nodes (a formula solved for one of its inputs), within the accepted contract |
 | ADR-031 | Proposed | 2026-12-03 | Knowledge Layer format: canonical YAML in git, database mirror built by a checked generator; not accepted |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
@@ -823,6 +823,28 @@ P1-M3 can build the interface and the in-house parts only.
 **Consequences if accepted.** One runtime dependency of about 3 MB with two
 small transitive dependencies; a licence line in this ADR; a regression
 suite of symbolic cases in CI.
+
+**P1-M3 evidence (2026-12-03, 215 problems).** Details and limits in
+`docs/research/cas-comparison-p1m3/README.md`. Every answer checked
+numerically with mathjs, independently of both engines; problems written
+by Claude, not yet human-reviewed (engineering indicator only).
+
+| | Correct | Wrong | Wrongly equal | Abstained |
+|---|---|---|---|---|
+| In-house (`src/server/engine/cas/`, built in P1-M3) | 188 | 0 | 0 | 27 |
+| nerdamer-prime 1.5.0 alone | 195 | 6 | 1 | 14 |
+| nerdamer-prime behind EIE's own checks | 190 | 0 | 0 | 25 |
+| In-house first, then gated nerdamer-prime | 210 | 0 | 0 | 5 |
+
+The in-house engine's gap is indefinite integration (15 of 40). On this
+set EIE's checks turned every wrong nerdamer-prime answer into an
+abstention. **Recommendation, for the owner to decide:** keep the in-house
+engine as the default; if more coverage is wanted, adopt nerdamer-prime
+1.5.0 (exact pin) **only** as a fallback whose every answer must pass
+EIE's checks, starting with indefinite integration. Against adoption:
+nerdamer-prime returned different output for repeated identical calls in
+one process, so an adapter would need a fresh instance or caching. Status
+stays **Proposed**; nothing is installed.
 
 ---
 

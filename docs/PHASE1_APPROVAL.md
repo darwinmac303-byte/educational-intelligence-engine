@@ -184,7 +184,7 @@ blind numbers per track; ₹0; no models; nothing deployed.
 - [x] **P1-M2 EIE-01 deterministic understanding.** (Implemented and tested 2026-12-03; gate not met; `docs/phase1/P1-M2_REPORT.md`.) Parser for formats,
   quantities, targets; annotated development set; blind parse set drafted
   for human review. Exit: dev numbers reported; gate status stated.
-- [ ] **P1-M3 EIE-03 solver core.** Plan search and execution over a pilot
+- [x] **P1-M3 EIE-03 solver core.** (Implemented and tested 2026-12-03; gate not met; ADR-029 awaiting the owner; `docs/phase1/P1-M3_REPORT.md`.) Plan search and execution over a pilot
   formula library (kinematics, mole concept, algebra and calculus basics);
   symbolic interface with in-house parts; library adoption only after the
   owner decides ADR-029. Exit: solved/abstained counts, zero unverified
