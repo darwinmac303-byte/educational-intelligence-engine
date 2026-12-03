@@ -2,7 +2,7 @@
 
 Date: 2026-12-03. Milestone P1-M4 of `docs/PHASE1_APPROVAL.md` §5 (ADR-030).
 
-**Status: Implemented, tested (engineering).** Current versions: verifier `eie-04/8`, solver `eie-03/6`. The EIE-04 release gate
+**Status: Implemented, tested (engineering).** Current versions: verifier `eie-04/9`, solver `eie-03/6`. The EIE-04 release gate
 (catch ≥ 99 %, false alarms ≤ 2 %, `PHASE1_APPROVAL.md` §2) is **not met**.
 On the second independent held-out set, `eie-04/2` refuted 1 of 48 correct
 solver answers, a 2.1 % false-alarm rate, just above the gate. Every planted
@@ -18,13 +18,13 @@ human review is done.
 |---|---|
 | EIE-04's own expression evaluator, sharing no code with the solver's `expr/` | `src/server/engine/verifier/evaluate.ts` |
 | Root scan and bisection for formula steps solved for an input, sharing no code with the CAS root finder | `verifier/roots.ts` |
-| Verifier `eie-04/8`: six checks and a verdict | `verifier/verify.ts` |
+| Verifier `eie-04/9`: six checks and a verdict | `verifier/verify.ts` |
 | Mutation harness: 17 kinds of planted error | `verifier/mutate.ts` |
 | Evaluation script (blind mode prints aggregates only) | `scripts/evaluate-verifier.ts` (`npm run eval:verifier`) |
 | Development corpus: 51 original items, keys computed by script | `eval/engine/verifier-dev-v1.yaml`, generator `docs/research/verifier-p1m4/` |
 | Held-out corpora: v1 (70 items) and v2 (80 items), each by an agent that saw neither the solver nor the verifier | `eval/engine/verifier-heldout-v1.yaml` (SHA-256 `5e245024…`), `verifier-heldout-v2.yaml` (`e1399288…`), both `blind: true` and now spent |
 | QR contract: new check methods `given_provenance` and `target_match` (neither establishes a value) | `src/server/engine/qr/types.ts` |
-| 17 tests, plus 178 reviewer probe stems (`verifier/review-probes.ts`) | `verifier/verify.test.ts` |
+| 17 tests, plus 191 reviewer probe stems (`verifier/review-probes.ts`) | `verifier/verify.test.ts` |
 
 ### The checks
 
@@ -146,13 +146,20 @@ Fixed in `eie-04/7`:
 - the instant rule, the launch-speed binding rule, time with maximum height, CO2 as its own substance, and the quadratic form;
 - a symbol mismatch is now inconclusive, not a failure, and "equal to" no longer counts as "to".
 
-On the reviewer's 259 stems, `eie-04/7` verifies 66 answers and refutes none. When the same reviewer re-checked, all of their round-6 stems were closed, but four paraphrases still verified a wrong launch speed, with the cue placed after the value ("20 m/s along the horizontal", "10 m/s at maximum height"). `eie-04/8` reads the whole sentence that holds the value. The regression tests hold 46 stems that must not verify, plus 15 correct stems that must not be refuted: the reviewer's 9 false alarms and 6 related ones.
+On the reviewer's 259 stems, `eie-04/7` verifies 66 answers and refutes none. When the same reviewer re-checked, all of their round-6 stems were closed, but four paraphrases still verified a wrong launch speed, with the cue placed after the value ("20 m/s along the horizontal", "10 m/s at maximum height"). `eie-04/8` read the whole sentence that holds the value. A second re-check showed that this refuted common correct wording ("horizontal range", "on horizontal ground") and still missed "with the horizontal speed of 20 m/s".
+
+`eie-04/9` makes the launch-speed rule a doubt, never a failure: a reading cue is not proof that the answer is wrong. Several things changed with it:
+- It strips only an angle's reference ("30° above the horizontal") and level-ground phrases.
+- It splits sentences without breaking at decimal points.
+- It also doubts a speed "at the top" stated anywhere in the stem.
+
+The regression tests hold 53 stems that must not verify, and 21 correct stems that must not be refuted. The correct stems are the reviewer's 9 false alarms plus related ones.
 
 **What six reviews show.** Rounds 3 to 6 found 11, 42, 25 and 24 wrong answers verified. Every stem the reviewers found is fixed and tested. Close paraphrases may still pass, as the round-6 re-check showed, and each fresh reviewer has found new ones. We expect a seventh would too.
 
-EIE-04 is therefore merged as an engineering component. It checks that a computation is consistent and that the wording is plain. It is **not** evidence that the question was read correctly. A "verified" verdict alone must never put an answer in front of a student: the release gate and human review stay required, and no product route calls EIE-04.
+EIE-04 is therefore proposed for merge as an engineering component. It checks that a computation is consistent and that the wording is plain. It is **not** evidence that the question was read correctly. A "verified" verdict alone must never put an answer in front of a student: the release gate and human review stay required, and no product route calls EIE-04.
 
-**Development corpus** (tuned against, not evidence), on `eie-04/8`: 69 of 72 correct graphs verified (3 unverified by the vocabulary rule), and all 1,176 mutants caught. The solver dev set gives 27 of 30 correct and 0 wrong.
+**Development corpus** (tuned against, not evidence), on `eie-04/9`: 69 of 72 correct graphs verified (3 unverified by the vocabulary rule), and all 1,176 mutants caught. The solver dev set gives 27 of 30 correct and 0 wrong.
 
 **Reading these numbers.**
 - **False alarms.** The rate fell from 8.8 % to 2.1 %, but 1 in 48 is still above the gate. That item is held out and not inspected; a human reviewer would have to look at it.

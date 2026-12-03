@@ -36,7 +36,7 @@ import { parseUnit, sameDimension } from "../units.ts";
 import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
 import { scanRoots } from "./roots.ts";
 
-export const VERIFIER_VERSION = "eie-04/8";
+export const VERIFIER_VERSION = "eie-04/9";
 
 export type VerifierFormula = {
   readonly id: string;
@@ -86,33 +86,56 @@ const prefix = (subject: string) => (subject === "mathematics" ? "mat" : "sci");
  * a), or "from X to Y" puts X as the final or Y as the initial velocity.
  * Only contradictions are reported; agreement is not inferred.
  */
+/**
+ * Doubt (never a failure) that a stated speed is the launch speed: the
+ * sentence holding it also speaks of a horizontal speed or component, or of
+ * the top of the path. A reading cue is not proof of a wrong answer, so this
+ * keeps the graph unverified rather than refuting it.
+ */
+function launchSpeedDoubt(matches: readonly Quantity[], stem: string): string | null {
+  // Sentences end at "." or "?" followed by a space or the end, never at a decimal point.
+  const sentence = (q: Quantity): readonly [string, string] => {
+    let a = 0;
+    for (const m of stem.slice(0, q.span[0]).matchAll(/[.?](?=\s|$)/g)) a = m.index + 1;
+    const rest = stem.slice(q.span[1]).search(/[.?](?=\s|$)/);
+    return [
+      stem.slice(a, q.span[0]),
+      stem.slice(q.span[1], rest < 0 ? stem.length : q.span[1] + rest),
+    ];
+  };
+  const doubt = matches.every((q) => {
+    const [pre, post] = sentence(q);
+    // An angle's reference ("30° above the horizontal") and level ground are not a component.
+    const strip = (t: string) =>
+      t
+        .replace(
+          /(?:°|\bdeg\w*|\brad\w*)\s*(?:above|below|to|with|from)\s+the\s+horizontal\b/gi,
+          " ",
+        )
+        .replace(/\bhorizontal\s+(?:range|ground|level|surface|plane|distance|floor)\b/gi, " ");
+    const t = strip(`${pre} ${post}`);
+    if (/\bhorizontal\w*|\bcomponent\b/i.test(t)) return true;
+    const launched =
+      /\b(?:launched|projected|thrown|fired)\b/i.test(pre) &&
+      !/\b(?:its|is|has|was)\b/i.test(
+        pre.slice(pre.search(/\b(?:launched|projected|thrown|fired)\b/i)),
+      );
+    if (/\bat\s+(?:its\s+|the\s+)?(?:maximum\s+height|top|highest|peak)/i.test(t)) return true;
+    return !launched && /\bmaximum\s+height\b|\btop\b|\bhighest\b|\bpeak\b/i.test(t);
+  });
+  if (doubt)
+    return "the sentence giving this speed may make it a component or the speed at the top";
+  if (
+    /\b(?:speed|velocity)\s+at\s+(?:its\s+|the\s+)?(?:maximum\s+height|top|highest\s+point|peak)/i.test(
+      stem,
+    )
+  )
+    return "the question gives a speed at the top of the path";
+  return null;
+}
+
 function bindingProblem(nodeId: string, matches: readonly Quantity[], stem: string): string | null {
   const before = (q: Quantity) => stem.slice(Math.max(0, q.span[0] - 12), q.span[0]);
-  // A launch speed is the speed along the launch direction, not a component
-  // or the speed at the top. The whole sentence holding the value is read, on
-  // both sides: "a horizontal velocity of 20 m/s", "20 m/s along the
-  // horizontal", "10 m/s at maximum height".
-  const sentence = (q: Quantity) => {
-    const a =
-      Math.max(stem.lastIndexOf(".", q.span[0] - 1), stem.lastIndexOf("?", q.span[0] - 1)) + 1;
-    const ends = [".", "?"].map((c) => stem.indexOf(c, q.span[1])).filter((k) => k >= 0);
-    return stem.slice(a, ends.length ? Math.min(...ends) : stem.length);
-  };
-  if (
-    nodeId === "sci_u" &&
-    matches.every((q) => {
-      const t = sentence(q).replace(/\b(?:above|below|with|to|from)\s+the\s+horizontal\b/gi, " ");
-      if (/\bhorizontal\w*|\bcomponent\b/i.test(t)) return true;
-      // "launched at 50 m/s reaches a maximum height of 80 m" names the launch
-      // speed; "its speed is 10 m/s at maximum height" does not.
-      const launched =
-        /\b(?:launched|projected|thrown|fired)\s+(?:\w+\s+){0,2}(?:at|with)\s+(?:a\s+(?:speed|velocity)\s+of\s+)?$/i.test(
-          stem.slice(Math.max(0, q.span[0] - 40), q.span[0]),
-        );
-      return !launched && /\bmaximum\s+height\b|\btop\b|\bhighest\b|\bpeak\b/i.test(t);
-    })
-  )
-    return "the sentence giving this speed makes it a component or the speed at the top, not the launch speed";
   if (
     nodeId === "sci_u" &&
     matches.every(
@@ -686,7 +709,11 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
           q.symbol === undefined ||
           q.symbol.toLowerCase() === sym ||
           sym.startsWith(`${q.symbol.toLowerCase()}_`);
-        if (!why && !matches.some(symbolOk)) {
+        const doubt = n.id === "sci_u" && !why ? launchSpeedDoubt(matches, input.stem) : null;
+        if (doubt) {
+          outs.push("inconclusive");
+          notes.push(`${n.id}: ${doubt}`);
+        } else if (!why && !matches.some(symbolOk)) {
           // "d = 100 m" for a displacement s: a usual symbol the library does not use.
           outs.push("inconclusive");
           notes.push(

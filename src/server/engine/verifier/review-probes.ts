@@ -129,6 +129,13 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "A body with initial velocity 20 m/s accelerates at –5 m/s^2. Find its velocity after travelling 50 m.",
   ],
   round6: [
+    "A ball is projected at 30° above the horizontal with the horizontal speed of 20 m/s. Find its range. Take g = 10 m/s^2.",
+    "A ball is projected at 60° above the horizontal and is thrown at 10 m/s at its highest point. Find its range. Take g = 10 m/s^2.",
+    "A ball is projected at 60° above the horizontal. It has a speed of 10 m/s. This is its speed at maximum height. Find its range. Take g = 10 m/s^2.",
+    "A ball is projected at 1.05 radians above the horizontal; its speed is 10 m/s at 0.5 of its maximum height. Find its range. Take g = 10 m/s^2.",
+    "A ball is projected at 60° above the horizontal; its speed is 10 m/s, and g = 9.8 m/s^2 at its maximum height. Find its range.",
+    "A ball is projected with 10 m/s at 60° above the horizontal at its maximum height. Find its range. Take g = 10 m/s^2.",
+    "A ball is projected at 60° above the horizontal; when it is at the top its speed is 10 m/s. Find its range. Take g = 10 m/s^2.",
     "A ball is projected at 30° above the horizontal with a speed of 20 m/s along the horizontal. Find its range. Take g = 10 m/s^2.",
     "A ball is projected at 60° above the horizontal. Its speed is 10 m/s at maximum height. Find its range. Take g = 10 m/s^2.",
     "A ball is projected at 60° above the horizontal. Its speed is 10 m/s at the highest point of its flight. Find its range. Take g = 10 m/s^2.",
@@ -180,6 +187,12 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
 
 /** Correct answers the sixth review saw refuted (usual symbols, "equal to"): never refuted. */
 export const REVIEW_CORRECT: readonly string[] = [
+  "Find the horizontal range of a ball projected at 20 m/s at 30° above the horizontal. Take g = 10 m/s^2.",
+  "Find the maximum height of a projectile launched at 30° above the horizontal at 20 m/s. Take g = 10 m/s^2.",
+  "Find the maximum height reached by a ball whose launch speed is 20 m/s at 30° above the horizontal. Take g = 10 m/s^2.",
+  "Find the time of flight of a ball projected at 30° above the horizontal with a speed of 20 m/s on horizontal ground. Take g = 10 m/s^2.",
+  "A ball projected at 20 m/s at 30° above the horizontal lands at the same horizontal level. Find its range. Take g = 10 m/s^2.",
+  "Find the maximum height of a stone thrown at 20 m/s at 30° above the horizontal. Take g = 10 m/s^2.",
   "Find the root of 2x^2 - 3x - 2 + x = 0 given by the + sign of the quadratic formula.",
   "Find the root of x^2 - 5x + 6 - x = 0 given by the + sign of the quadratic formula.",
   "Find the root of a x^2 + b x + c x = 0 given by the + sign of the quadratic formula, with a = 1, b = -5, c = 1.",
