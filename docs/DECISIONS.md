@@ -12,7 +12,7 @@ the owner has approved a principle or a product requirement that an ADR
 implements, the ADR says so, but the ADR itself stays Proposed until
 accepted by number.
 
-**Acceptance register (updated 2026-12-01).** On 2026-11-29 the owner
+**Acceptance register (updated 2026-12-03).** On 2026-11-29 the owner
 explicitly accepted six ADRs, each by its individual number. On 2026-12-01
 the owner accepted ADR-008 for `eval/` only (see ADR-008 for the exact
 scope). Each accepted
@@ -42,8 +42,8 @@ explicit go-ahead.
 | ADR-026 | Proposed | 2026-12-02 | Knowledge infrastructure (content tiers, per-use licences); not accepted |
 | ADR-027 | Proposed | 2026-12-03 | Classifier v3: concept cards, quantity features, subject stage, not-taught abstention; not accepted |
 | ADR-028 | **Deferred** by the owner | 2026-12-03 | Free locally running embedding model for classification and retrieval; deferred 2026-12-03 until the non-embedding improvements are implemented and benchmarked; proposed again only with measured evidence of a meaningful gain; dependency NOT added |
-| ADR-029 | Proposed, **dependency NOT approved** | 2026-12-03 | Symbolic algebra: comparison of open-source JavaScript libraries and an in-house implementation (owner asked for the comparative ADR; no dependency until the owner approves) |
-| ADR-030 | Proposed (records an owner decision) | 2026-12-03 | Phase 1 integrated architecture and build order. The owner APPROVED the architecture and the order P1-M1..P1-M8 on 2026-12-03 (docs/PHASE1_APPROVAL.md); under the acceptance rule the ADR itself awaits acceptance by number |
+| ADR-029 | Proposed; **direction set by the owner 2026-12-03**, dependency NOT approved | 2026-12-03 | Build the in-house symbolic interface and implementations now; run the ≥200-problem comparison in P1-M3; nerdamer-prime is the preferred candidate, adopted only if that evaluation supports it and the verifier independently catches incorrect results; not installed until then |
+| ADR-030 | **Accepted** | 2026-12-03 | Owner, explicit acceptance by number (Phase 1 integrated architecture and build order P1-M1..P1-M8; docs/PHASE1_APPROVAL.md) |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -688,7 +688,12 @@ not-taught abstention, which embeddings alone do not.
 ## ADR-029 — Symbolic algebra: open-source JavaScript library or in-house
 
 **Status:** Proposed (2026-12-03). **No dependency is approved or added.**
-The owner asked for this comparison (Phase 1 decision 3) and will decide.
+**Owner direction (2026-12-03):** proceed with the in-house symbolic
+interface and implementations; run the comparison on at least 200
+problems during P1-M3; nerdamer-prime is the preferred candidate but not an
+approved dependency; adopt it only if the larger evaluation supports it and
+the verifier can independently catch incorrect results; do not install it
+or any other unapproved dependency until then.
 
 **Context.** EIE-03 (solving) and EIE-04 (verification) need symbolic work
 for mathematics and for physics/chemistry derivations: simplification,
@@ -768,12 +773,11 @@ suite of symbolic cases in CI.
 
 ## ADR-030 — Phase 1 integrated architecture and build order
 
-**Status:** Proposed as an ADR (2026-12-03); it **records an owner
-decision**. On 2026-12-03 the owner approved the architecture (shared
-Question Representation, Knowledge Layer, six engines, independent
-verification and abstention rules) and the build order P1-M1 to P1-M8.
-Under the acceptance rule above, the ADR itself becomes Accepted only when
-the owner accepts it by number. Full record: `docs/PHASE1_APPROVAL.md`.
+**Status:** **Accepted** (owner, by number, 2026-12-03). The owner had
+approved the architecture (shared Question Representation, Knowledge
+Layer, six engines, independent verification and abstention rules) and the
+build order P1-M1 to P1-M8 earlier the same day, then accepted this ADR by
+number. Full record: `docs/PHASE1_APPROVAL.md`.
 
 **Decision.** EIE-01 to EIE-06 are one architecture, not six wrappers:
 

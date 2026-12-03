@@ -8,13 +8,35 @@ Specification reviewed: "EIE Phase 1 technical architecture and
 implementation specification" (Claude Doc, 2026-12-03). Architecture record:
 ADR-030.
 
+## 0. Standing authorization (2026-12-03, later the same day)
+
+The owner authorized autonomous execution of Phase 1: BUILD → TEST →
+EVALUATE → IMPROVE → VALIDATE → CONTINUE through P1-M1..P1-M8 without
+routine approval stops, and merging routine internal PRs when all seven
+conditions hold: (1) within the approved architecture and scope; (2) all
+required CI green on the exact final commit; (3) relevant tests and
+security checks pass; (4) no unresolved high-severity issues; (5) no
+protected benchmark content, credentials or private data exposed; (6) no
+unapproved spending, external services or production changes; (7) no
+required human educational or legal review bypassed. Each merge commit is
+recorded in PROGRESS.md and CI on main is checked after it.
+
+The boundaries of §5 stay mandatory, and also: no contacting reviewers,
+teachers, publishers, lawyers or organisations; no changing licence or
+rights classifications without review; agent-generated labels, items,
+cards and explanations never certify themselves or count as human
+validation; no claim that a release gate is met without independent
+human-reviewed evidence. ADR-030 accepted by number; ADR-029 direction set
+(in-house now, comparison of ≥ 200 problems in P1-M3, nerdamer-prime only
+if supported); ADR-028 stays deferred.
+
 ## 1. Owner decisions
 
 | # | Decision | Status | What it means in practice |
 |---|---|---|---|
-| 1 | Architecture: shared Question Representation, Knowledge Layer, six-engine architecture, independent verification, abstention rules | **APPROVED** | Built as specified; recorded in ADR-030 (the ADR itself awaits acceptance by number) |
+| 1 | Architecture: shared Question Representation, Knowledge Layer, six-engine architecture, independent verification, abstention rules | **APPROVED**; ADR-030 **Accepted** by number | Built as specified |
 | 2 | Implementation order P1-M1 → P1-M8 | **APPROVED** | Milestones run in that order, each a stacked PR with tests, docs and its own evaluation report |
-| 3 | Symbolic algebra | **NOT YET APPROVED** | Comparative ADR-029 prepared with a measured spike; no dependency until the owner approves. P1-M3 may build only the interface and the in-house parts until then |
+| 3 | Symbolic algebra | **Direction set**, dependency not approved | In-house interface and implementations now; ≥ 200-problem comparison in P1-M3; nerdamer-prime adopted only if the evaluation and the independent verifier support it |
 | 4 | ADR-028 local embeddings | **DEFERRED** | Implement and benchmark the non-embedding improvements first; propose embeddings only with measured evidence of a meaningful gain |
 | 5 | Independent evaluation | **APPROVED as a process** | Two independent subject reviewers, the owner overseeing, disagreements to an adjudicator; ₹0; agent self-validation never replaces human review (§4) |
 | 6 | Evaluation targets | **APPROVED as provisional release gates** | No automatic placement, verified-answer claim or authoritative explanation bypasses its gate (§2) |

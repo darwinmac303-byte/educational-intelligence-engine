@@ -25,8 +25,9 @@ The owner approved the integrated EIE-01..EIE-06 architecture (ADR-030) and
 the build order P1-M1 → P1-M8: contracts and knowledge schemas; EIE-01
 understanding; EIE-03 solver core; EIE-04 verifier battery; EIE-05
 explanations; EIE-06 complexity; EIE-02 integration; coverage and checkpoint.
-Scope, gates and checklist: `docs/PHASE1_APPROVAL.md`. P1-M1 starts only
-when the owner says so.
+Scope, gates and checklist: `docs/PHASE1_APPROVAL.md`. Standing
+authorization (2026-12-03): the milestones run in order without routine
+approval stops; qualifying internal PRs are self-merged (§0 there).
 
 ## 1. Dependency graph
 

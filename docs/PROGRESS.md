@@ -232,8 +232,9 @@ suggested topic and stores nothing, and the classify API marks results
 
 ## Next actions
 
-1. Owner approves merging #15, then the Phase 1 record PR, and #5
-   separately.
-2. Owner decides ADR-029 (symbolic algebra) and recruits independent
-   reviewers (docs/PHASE1_APPROVAL.md §4).
-3. P1-M1 starts when the owner says so.
+1. Owner recruits independent reviewers (docs/PHASE1_APPROVAL.md §4) when
+   ready; release gates cannot be claimed without them.
+2. ADR-029: library adoption decided by the P1-M3 comparison.
+3. Standing authorization (2026-12-03 10:24 UTC): merge #15, #16, #5 under
+   the seven conditions, then build P1-M1 → P1-M8 without routine approval
+   stops. ADR-030 accepted; ADR-029 direction set (in-house first).
