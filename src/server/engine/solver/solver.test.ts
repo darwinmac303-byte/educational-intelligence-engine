@@ -90,7 +90,7 @@ describe("EIE-03 solver core", () => {
   it("abstains when the same quantity is given two different values", () => {
     const r = solveQuestion(
       {
-        stem: "x",
+        stem: "A body accelerates.",
         quantities: [
           { symbol: "u", value: 2, unit: "m/s", si: 2, span: [0, 1] },
           { symbol: "u", value: 3, unit: "m/s", si: 3, span: [0, 1] },
@@ -289,6 +289,10 @@ describe("EIE-03 regressions from the re-review", () => {
       "is slowing at 2 m/s^2",
       "experiences a braking acceleration of 2 m/s^2",
       "experiences a negative acceleration of 2 m/s^2",
+      "is losing speed at 2 m/s^2",
+      "has its speed decreasing at 2 m/s^2",
+      "decreases its velocity uniformly at 2 m/s^2",
+      "has a uniform acceleration of magnitude 2 m/s^2 and its speed falls",
     ]) {
       const v = value(`A car moving at 20 m/s ${middle}. Find its velocity after 5 s.`);
       expect(v === 10 || typeof v === "string", middle).toBe(true);

@@ -395,7 +395,7 @@ another variable when exactly one root lies in its domain), answers only
 when every reading of ambiguous quantities agrees, and returns a
 SolutionGraph. It abstains when a given value lies outside a formula's
 domain, when g would have to be assumed off Earth, when a square-root
-value's sign matters, when the question signals slowing down but an acceleration's sign cannot be tied to its value, and when "distance" could differ from displacement. A formula node solved for one of its inputs carries an
+value's sign matters, when a positive acceleration is given without wording that says the body speeds up, or with any slowing cue, and when "distance" could differ from displacement. A formula node solved for one of its inputs carries an
 `equation` instead of an `expr`. Nothing is shown as correct before
 EIE-04 gives a verdict. Held-out set v2 (60 items, realistic wording) on
 `eie-03/2`: 25 of 44 answerable agree with the key, 3 answers do not (2

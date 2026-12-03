@@ -298,7 +298,9 @@ const MOTION_WORD = /\b(?:(decelerat\w*|retard\w*|slow\w*\s+down|brak\w*)|accele
  * merely nearby ("the brakes fail and it accelerates at 2").
  */
 const SIGN_CUE =
-  /\b(?:decelerat\w*|retard\w*|slow\w*|brak\w*|reduc\w*\s+(?:its\s+)?(?:speed|velocity)|negative|opposite|against)\b/i;
+  /\b(?:decelerat\w*|retard\w*|slow\w*|brak\w*|reduc\w*|decreas\w*|dimin\w*|declin\w*|los(?:e|es|ing|t)|fall\w*|drop\w*|negative|opposite|against|stop\w*|rest)\b/i;
+/** Words that state the body speeds up; a positive acceleration is used only with one of these. */
+const SPEEDS_UP = /\b(?:accelerat\w*|speeds?\s+up|speeding\s+up|gains?\s+speed|gaining\s+speed)\b/i;
 
 function lastMotionWordDecelerates(before: string): boolean {
   let last: RegExpExecArray | undefined;
@@ -374,9 +376,11 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
       if (lastMotionWordDecelerates(before)) {
         value = -value;
         note = `given: ${text}, a deceleration, so a = −${text}`;
-      } else if (SIGN_CUE.test(stem)) {
-        // "a 2 m/s^2 deceleration", "opposite to its motion", "reduces its speed at":
-        // the sign is stated in words the solver cannot attach reliably. Do not guess.
+      } else if (SIGN_CUE.test(stem.replace(/\bfrom\s+rest\b/gi, "")) || !SPEEDS_UP.test(stem)) {
+        // Safe default: a positive acceleration is used only when the stem says the
+        // body speeds up and nothing signals slowing ("a 2 m/s^2 deceleration",
+        // "is losing speed", "speed decreasing"). Otherwise the sign is not tied to
+        // the value reliably, so abstain rather than guess.
         signUnclear = true;
       }
     }

@@ -95,7 +95,7 @@ output must never reach a student without EIE-04's independent verdict
 (P1-M4) and, for release, human-reviewed evidence. Both held-out sets are
 now spent; the next solver change needs a new one.
 
-**4. Three further re-reviews.** The first confirmed every finding of step 2
+**4. Four further re-reviews.** The first confirmed every finding of step 2
 fixed and found a new wrong-answer class that the "moving at" fix had
 exposed: deceleration verbs ("decelerates at", "slows down at", "is
 retarded at") kept a positive acceleration (525 m for a car that stops
@@ -113,9 +113,12 @@ are reported incomplete; leading terms are dropped only as cancellation
 noise. The third re-review found deceleration stated without a nearby
 verb ("a uniform 2 m/s² deceleration", "opposite to its motion", "reduces
 its speed at") still solved with a positive acceleration, and that two
-regression tests this report claimed were missing. `eie-03/4` now abstains
-(`acceleration_sign_unclear`) when the stem signals slowing down but the
-sign cannot be tied to the value, and the tests (bare velocity, "brakes
+regression tests this report claimed were missing. A fifth re-review found
+"is losing speed", "speed decreasing" and "decreases its velocity" still
+answered with +a. `eie-03/4` now uses a positive acceleration only when the
+stem says the body speeds up ("accelerates", "speeds up") and nothing
+signals slowing; otherwise it abstains (`acceleration_sign_unclear`), so a
+new slowing phrasing becomes an abstention rather than a wrong answer, and the tests (bare velocity, "brakes
 fail", six deceleration phrasings) are in `solver.test.ts`. Each review
 round found a new class of wording the binding heuristics mishandle, so
 further classes almost certainly remain.
