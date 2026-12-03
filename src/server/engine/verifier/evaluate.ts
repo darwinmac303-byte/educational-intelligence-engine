@@ -4,7 +4,9 @@
  * Deliberately separate from `../expr/` (the parser and evaluator EIE-03
  * uses): a bug there must not be repeated here, so a re-computation with
  * this file is evidence independent of the solver's arithmetic (ADR-030).
- * It shares no code with `../expr/` and reads the same small language:
+ * It shares no code with `../expr/` and is written to read the same
+ * language (× ÷ − accepted; a name before "(" that is not a function is
+ * implicit multiplication, as in `../expr/`):
  *
  *   sum     := product (('+' | '-') product)*
  *   product := signed (('*' | '/') signed | <implicit> signed)*
@@ -46,6 +48,9 @@ const FN: Readonly<Record<string, { readonly n: number; readonly f: (...x: numbe
     atan2: { n: 2, f: Math.atan2 },
     min: { n: 2, f: Math.min },
     max: { n: 2, f: Math.max },
+    floor: { n: 1, f: Math.floor },
+    ceil: { n: 1, f: Math.ceil },
+    round: { n: 1, f: Math.round },
     deg: { n: 1, f: (r) => (r * 180) / Math.PI },
     rad: { n: 1, f: (d) => (d * Math.PI) / 180 },
   };
@@ -80,8 +85,9 @@ function lex(src: string): Tok[] {
       i += 2;
       continue;
     }
-    if ("+-*/^(),".includes(c)) {
-      out.push({ k: "sym", s: c });
+    const mapped = c === "×" ? "*" : c === "÷" ? "/" : c === "−" ? "-" : c;
+    if ("+-*/^(),".includes(mapped)) {
+      out.push({ k: "sym", s: mapped });
       i++;
       continue;
     }
@@ -151,7 +157,7 @@ export function parseVerifierExpr(src: string): Ast {
     }
     if (t.k === "name") {
       p++;
-      if (isSym("(")) {
+      if (isSym("(") && t.s in FN) {
         p++;
         const args = [sum()];
         while (isSym(",")) {

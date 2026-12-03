@@ -9,15 +9,20 @@
  *                          independent root scan (unique root in the domain)
  *   back_substitution      every formula node's values put into the Knowledge
  *                          Layer formula itself (not the graph's copy of it)
- *   dimensional_analysis   every value's unit matches the formula variable's
- *                          unit (dimension and scale); the answer keeps its unit
+ *   dimensional_analysis   every variable of a formula step carries the unit
+ *                          (dimension and scale) the formula requires; the
+ *                          answer keeps its unit; compute and lookup steps are
+ *                          not unit-checked and keep a graph unverified
  *   validity_conditions    formula domains hold; no speed reaches c
  *   given_provenance       every given value is a quantity read from the
- *                          question, or a zero stated in words EIE-04 itself
- *                          recognises ("from rest", "comes to rest")
+ *                          question with the same dimension, or a zero stated
+ *                          in words EIE-04 itself recognises ("from rest",
+ *                          "comes to rest"); every stated quantity is used
+ *   target_match           EIE-04's own coarse reading of what is asked fits
+ *                          the answer node better than any other step
  *
- * Verdict: "verified" only when recompute, back-substitution, dimensions and
- * given provenance all pass and nothing fails; "refuted" when any check
+ * Verdict: "verified" only when recompute, back-substitution, dimensions,
+ * given provenance and target match all pass and nothing fails; "refuted" when any check
  * fails; otherwise "unverified". A sign the solver inferred from wording (a
  * deceleration) cannot be confirmed here, so such graphs stay unverified.
  *
@@ -31,7 +36,7 @@ import { parseUnit, sameDimension } from "../units.ts";
 import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
 import { scanRoots } from "./roots.ts";
 
-export const VERIFIER_VERSION = "eie-04/1";
+export const VERIFIER_VERSION = "eie-04/2";
 
 export type VerifierFormula = {
   readonly id: string;
@@ -48,6 +53,7 @@ export type VerifierFormula = {
 
 export type VerifierConstant = {
   readonly id: string;
+  readonly symbol?: string;
   readonly name?: string;
   readonly value: number;
   readonly unit: string;
@@ -94,11 +100,19 @@ function bindingProblem(nodeId: string, matches: readonly Quantity[], stem: stri
   return null;
 }
 
+/** The dimension of a quantity as EIE-01 wrote it ("degC" and "%" included). */
+function quantityDim(q: Quantity) {
+  if (q.unit === "degC") return [0, 0, 0, 0, 1, 0, 0] as const;
+  if (q.unit === "%") return [0, 0, 0, 0, 0, 0, 0] as const;
+  return unitOf(q.unit)?.dim;
+}
+
 /** Zeros that may be stated in words, recognised by EIE-04's own patterns. */
 const WORD_ZEROS: Readonly<Record<string, RegExp>> = {
   sci_u: /\b(?:from|at)\s+rest\b|\binitially\s+(?:at\s+)?rest\b/i,
+  // "stops" only as a verb of the moving body ("and stops", "to stop"), never "a bus stop".
   sci_v:
-    /\b(?:comes?|came|coming|brought|bring\w*)\s+to\s+(?:a\s+)?(?:rest|stop|halt)\b|\bstops?\b|\bstopping\b/i,
+    /\b(?:comes?|came|coming|brought|bring\w*)\s+to\s+(?:a\s+)?(?:rest|stop|halt)\b|\b(?:to|and|then|finally|it)\s+stops?\b|\b(?:it|and)\s+stopped\b/i,
 };
 
 type Outcome = Check["outcome"];
@@ -204,6 +218,14 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
 
   /** The formula variable each node of a formula step stands for: node id = <prefix>_<symbol>. */
   function bindings(n: SolutionNode, f: VerifierFormula) {
+    const own = `${prefix(f.subject)}_${n.expr !== undefined ? f.defines : ""}`;
+    const isVar = f.variables.some((v) => `${prefix(f.subject)}_${v.symbol}` === n.id);
+    // With an expr the node is the variable the formula defines; with an
+    // equation it is one of the formula's other variables, solved for.
+    if (
+      n.expr !== undefined ? n.id !== own : !isVar || n.id === `${prefix(f.subject)}_${f.defines}`
+    )
+      return undefined;
     const allowed = new Set([n.id, ...n.inputs]);
     const map = new Map<string, SolutionNode>();
     for (const v of f.variables) {
@@ -236,7 +258,10 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       }
       if (n.kind === "constant") {
         const c = n.ref ? constants.get(n.ref) : undefined;
+        const sym = n.id.replace(/^(?:sci|mat)_/, "");
         if (!c) fail(`constant ${n.ref ?? "(no ref)"} is not in the Knowledge Layer`);
+        else if (c.symbol !== undefined && c.symbol !== sym && !c.symbol.startsWith(`${sym}_`))
+          fail(`${c.id} (${c.symbol}) is used as ${sym}`);
         else if (n.value === undefined || !close(n.value, c.value, 1e-12))
           fail(`value ${n.value} differs from ${c.id} = ${c.value}`);
         else values.set(n.id, c.value);
@@ -244,7 +269,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       }
       if (n.kind === "lookup") {
         outs.push("inconclusive");
-        notes.push(`${n.id}: lookups are not re-checked in eie-04/1`);
+        notes.push(`${n.id}: lookups are not re-checked in eie-04/2`);
         if (n.value !== undefined) values.set(n.id, n.value);
         continue;
       }
@@ -285,6 +310,14 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
             outs.push("inconclusive");
             notes.push(`${n.id}: no sign change found in the domain`);
             if (n.value !== undefined) values.set(n.id, n.value);
+          } else if (n.value !== undefined && scan.roots.some((r) => close(r, n.value!, 1e-7))) {
+            // The value is a root but not the only one (u from v = √(u² + 2as)):
+            // which one is meant is a reading question, not an error.
+            outs.push("inconclusive");
+            notes.push(
+              `${n.id}: ${scan.roots.length} roots in the domain; the value is one of them`,
+            );
+            values.set(n.id, n.value);
           } else {
             fail(
               `roots in the domain: ${scan.roots.slice(0, 4).join(", ")}; graph says ${n.value}`,
@@ -394,6 +427,11 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         }
         continue;
       }
+      if (n.kind === "compute" || n.kind === "lookup") {
+        outs.push("inconclusive");
+        notes.push(`${n.id}: units of ${n.kind} steps are not checked in eie-04/2`);
+        continue;
+      }
       if (n.kind !== "formula") continue;
       const f = n.ref ? formulas.get(n.ref) : undefined;
       const map = f && bindings(n, f);
@@ -471,7 +509,13 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       // Graph values are in the node's unit (a volume of solution in L); compare in SI.
       const scale = unitOf(n.unit)?.scale ?? 1;
       const v = n.value * scale;
-      const matches = usable.filter((q) => close(q.si, v));
+      const dim = unitOf(n.unit)?.dim;
+      // Same number AND same kind of quantity: "3 s" can never be bound as 3 m/s.
+      const sameKind = (q: Quantity) => {
+        const qd = quantityDim(q);
+        return !!dim && !!qd && sameDimension(dim, qd);
+      };
+      const matches = usable.filter((q) => close(q.si, v) && sameKind(q));
       if (matches.length) {
         const why = bindingProblem(n.id, matches, input.stem);
         if (why) {
@@ -484,13 +528,32 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         outs.push("pass");
         continue;
       }
-      if (usable.some((q) => close(q.si, -v))) {
+      if (usable.some((q) => close(q.si, -v) && sameKind(q))) {
         outs.push("inconclusive");
         notes.push(`${n.id}: sign inferred from wording (${v}); EIE-04 cannot confirm it`);
         continue;
       }
       outs.push("fail");
       notes.push(`${n.id}: ${v} is not a value stated in the question`);
+    }
+    // A stated quantity no step uses may be the one the question turns on
+    // ("a bus stop 27 m ahead"): never verified then.
+    for (const q of usable) {
+      const qd = quantityDim(q);
+      const used = graph.nodes.some((n) => {
+        if (n.kind !== "given" || n.value === undefined) return false;
+        const u = unitOf(n.unit);
+        return (
+          !!u &&
+          !!qd &&
+          sameDimension(u.dim, qd) &&
+          close(Math.abs(n.value * u.scale), Math.abs(q.si))
+        );
+      });
+      if (!used) {
+        outs.push("inconclusive");
+        notes.push(`the stated ${q.value} ${q.unit} is not used`);
+      }
     }
     const outcome = worst(outs);
     checks.push({
@@ -533,6 +596,15 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       const rival = graph.nodes.find(
         (n) => n.id !== answerNode.id && n.kind !== "answer" && overlap(n.id) > mine,
       );
+      // A question does not ask for what it states: a tie with a given is
+      // settled for the computed answer; a tie between computed steps is not.
+      const tie = graph.nodes.find(
+        (n) =>
+          n.id !== answerNode.id &&
+          (n.kind === "formula" || n.kind === "compute") &&
+          overlap(n.id) === mine,
+      );
+      const repeatsGiven = answerNode.kind === "given" || answerNode.kind === "constant";
       const meaningText = (meanings.get(answerNode.id) ?? []).join(" / ");
       const endWrong =
         (/\binitial\b/.test(desc) &&
@@ -546,6 +618,12 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         detail = rival
           ? `asked "${desc.slice(0, 60)}"; ${rival.id} fits better than the answer ${answerNode.id}`
           : `asked "${desc.slice(0, 60)}"; the answer ${answerNode.id} is the other end of the motion`;
+      } else if (repeatsGiven) {
+        outcome = "inconclusive";
+        detail = `the answer ${answerNode.id} only repeats a stated value`;
+      } else if (tie) {
+        outcome = "inconclusive";
+        detail = `asked "${desc.slice(0, 60)}"; ${tie.id} fits as well as the answer ${answerNode.id}`;
       } else if (mine > 0) {
         outcome = "pass";
         detail = `the answer ${answerNode.id} (${meaningText.slice(0, 80)}) is what is asked`;

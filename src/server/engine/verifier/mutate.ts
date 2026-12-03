@@ -20,6 +20,8 @@ export const MUTATION_KINDS = [
   "given_sign_flipped", // a given's sign flipped, propagated
   "unit_not_converted", // a given left in its written unit (72 km/h used as 72 m/s), propagated
   "givens_swapped", // two givens of the same dimension swapped, propagated
+  "givens_swapped_across_kinds", // two givens of different kinds swap numbers (3 s read as 3 m/s), propagated
+  "constant_misbound", // a library constant bound to a variable it is not (g used as a car's a), propagated
   "constant_wrong", // a library constant 2 % off, propagated
   "formula_altered", // a formula step's expression changed (operator or power), propagated
   "formula_ref_swapped", // a formula step cites another library formula
@@ -28,6 +30,8 @@ export const MUTATION_KINDS = [
   "answer_rounded", // the answer rounded to 2 significant figures
   "answer_wrong_node", // the answer reports a different node
   "answer_unit_relabelled", // the answer's unit label changed, value kept
+  "compute_inserted", // an extra compute step (a product of two values) reported as the answer
+  "foreign_formula", // the answer's step recomputed with another library formula over the same nodes
   "other_root", // a formula solved for an input takes another root, propagated
 ] as const;
 export type MutationKind = (typeof MUTATION_KINDS)[number];
@@ -143,12 +147,23 @@ export function mutants(
   for (const [a, b] of givens.flatMap((x, k) => givens.slice(k + 1).map((y) => [x, y] as const))) {
     const da = dimOf(a.unit);
     const db = dimOf(b.unit);
-    if (!da || !db || !sameDimension(da, db) || a.value === b.value) continue;
+    if (!da || !db || a.value === b.value) continue;
+    const kind = sameDimension(da, db) ? "givens_swapped" : "givens_swapped_across_kinds";
     const m = clone(g);
     m.nodes[idx(a.id)]!.value = b.value;
     m.nodes[idx(b.id)]!.value = a.value;
-    if (propagate(m, Math.min(idx(a.id), idx(b.id))))
-      push("givens_swapped", m, `${a.id} ↔ ${b.id}`);
+    if (propagate(m, Math.min(idx(a.id), idx(b.id)))) push(kind, m, `${a.id} ↔ ${b.id}`);
+  }
+  for (const n of givens) {
+    const d = dimOf(n.unit);
+    const c = kb.constants.find(
+      (x) => d && x.value !== n.value && sameDimension(dimOf(x.unit) ?? [9, 9, 9, 9, 9, 9, 9], d),
+    );
+    if (!c) continue;
+    const m = clone(g);
+    const i = idx(n.id);
+    Object.assign(m.nodes[i]!, { kind: "constant", ref: c.id, value: c.value, unit: c.unit });
+    if (propagate(m, i)) push("constant_misbound", m, `${n.id} bound to ${c.id}`);
   }
   for (const n of g.nodes.filter((x) => x.kind === "constant")) {
     const m = clone(g);
@@ -237,7 +252,56 @@ export function mutants(
     a.value = n.value;
     a.unit = n.unit;
     push("answer_wrong_node", m, `answer reports ${n.id}`);
-    break;
+  }
+  {
+    const nums = g.nodes.filter((x) => x.kind !== "answer" && x.value !== undefined);
+    const [x, y] = nums;
+    if (x && y) {
+      const m = clone(g);
+      const id = "mut_c";
+      const v = x.value! * y.value!;
+      m.nodes.splice(ai, 0, {
+        id,
+        kind: "compute",
+        expr: `${x.id} * ${y.id}`,
+        inputs: [x.id, y.id],
+        value: v,
+        unit: ans.unit,
+        assumes: [],
+      });
+      const a = m.nodes[ai + 1]!;
+      a.inputs = [id];
+      a.expr = id;
+      a.value = v;
+      push("compute_inserted", m, `answer = ${x.id} * ${y.id} via a compute step`);
+    }
+  }
+  {
+    const src = g.nodes.find((x) => x.id === ans.inputs[0]);
+    if (src?.kind === "formula") {
+      const have = new Set(g.nodes.filter((x) => x.id !== src.id).map((x) => x.id));
+      for (const f of kb.formulas) {
+        if (f.id === src.ref) continue;
+        const pre = f.subject === "mathematics" ? "mat" : "sci";
+        const vars = f.variables.map((v) => v.symbol).filter((v) => v !== f.defines);
+        if (!vars.length || !vars.every((v) => have.has(`${pre}_${v}`))) continue;
+        let expr = f.expr;
+        for (const v of [...vars].sort((p, q) => q.length - p.length))
+          expr = expr.replace(new RegExp(`\\b${v}\\b`, "g"), `${pre}_${v}`);
+        const m = clone(g);
+        const i = idx(src.id);
+        Object.assign(m.nodes[i]!, {
+          ref: f.id,
+          expr,
+          inputs: vars.map((v) => `${pre}_${v}`),
+        });
+        delete m.nodes[i]!.equation;
+        if (propagate(m, i - 1)) {
+          push("foreign_formula", m, `${src.id} computed with ${f.id}`);
+          break;
+        }
+      }
+    }
   }
   {
     const relabel: Readonly<Record<string, string>> = {

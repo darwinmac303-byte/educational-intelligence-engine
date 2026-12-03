@@ -72,17 +72,27 @@ for (const path of sets) {
     blind = true;
   }
   hashes[path] = createHash("sha256").update(raw).digest("hex");
+  // Mirrors evaluate-solver.ts: also blind when the parsed document says so,
+  // and a file that mentions "blind" at all never prints parser detail.
+  const quiet = blind || /blind/i.test(raw);
   let doc: unknown;
   try {
     doc = parse(raw, { prettyErrors: false });
   } catch (e) {
-    console.error(blind ? `${path}: not valid YAML` : String(e));
+    console.error(quiet ? `${path}: not valid YAML` : String(e));
     process.exit(1);
   }
   const parsed = solverSetSchema.safeParse(doc);
   if (!parsed.success) {
-    console.error(blind ? `${path}: set does not validate` : JSON.stringify(parsed.error.issues));
+    console.error(quiet ? `${path}: set does not validate` : JSON.stringify(parsed.error.issues));
     process.exit(1);
+  }
+  if ((doc as { blind?: unknown }).blind === true && !blind) {
+    if (!process.argv.includes("--blind")) {
+      console.error(`${path}: blind set; run once on a frozen commit with --blind`);
+      process.exit(1);
+    }
+    blind = true;
   }
   const set = parsed.data;
   for (const item of set.items) {

@@ -8,7 +8,11 @@
 
 export type RootScan = {
   readonly roots: readonly number[];
-  /** True when some interval could not be evaluated or a touching root may be missed. */
+  /**
+   * True when some interval could not be evaluated. A root that only touches
+   * zero (no sign change) is not found at all; callers treat "no root" as
+   * inconclusive, never as a pass.
+   */
   readonly uncertain: boolean;
 };
 

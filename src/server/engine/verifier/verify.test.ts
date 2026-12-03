@@ -204,6 +204,82 @@ describe("EIE-04 verifier", () => {
     ).toBe("refuted");
   });
 
+  it("never verifies the review's wrong graphs (re-review of eie-04/1)", () => {
+    const s = solved(
+      "A car moving at 5 m/s accelerates uniformly at 2 m/s^2 for 3 s. Find its final velocity.",
+    );
+    // An extra compute step reported as the answer: not unit-checked, so never verified.
+    const g = structuredClone(s.graph);
+    const ai = g.nodes.findIndex((n) => n.id === "answer");
+    g.nodes.splice(ai, 0, {
+      id: "x_c",
+      kind: "compute",
+      expr: "sci_u * sci_t",
+      inputs: ["sci_u", "sci_t"],
+      value: 15,
+      unit: "m/s",
+      assumes: [],
+    });
+    Object.assign(g.nodes[ai + 1]!, { inputs: ["x_c"], expr: "x_c", value: 15 });
+    expect(check(s, g).status).not.toBe("verified");
+    // "3 s" bound as u and "5 m/s" as t: same numbers, wrong kinds.
+    const swapped = structuredClone(s.graph);
+    swapped.nodes.find((n) => n.id === "sci_u")!.value = 3;
+    swapped.nodes.find((n) => n.id === "sci_t")!.value = 5;
+    swapped.nodes.find((n) => n.id === "sci_v")!.value = 13;
+    swapped.nodes.find((n) => n.id === "answer")!.value = 13;
+    expect(check(s, swapped).status).toBe("refuted");
+    // The answer repeats a given.
+    const repeat = edit(s.graph, "answer", (n) => {
+      Object.assign(n, { inputs: ["sci_u"], expr: "sci_u", value: 5 });
+    });
+    expect(check(s, repeat).status).not.toBe("verified");
+    // A library constant bound to a variable it is not.
+    const misbound = edit(s.graph, "sci_a", (n) => {
+      Object.assign(n, { kind: "constant", ref: "const.g_n", value: 9.80665 });
+    });
+    const v = misbound.nodes.find((n) => n.id === "sci_v")!;
+    v.value = 5 + 9.80665 * 3;
+    misbound.nodes.find((n) => n.id === "answer")!.value = v.value;
+    expect(check(s, misbound).status).toBe("refuted");
+  });
+
+  it("does not take 'a bus stop' as coming to rest, and wants every stated quantity used", () => {
+    const stem =
+      "A car moving at 12 m/s has an acceleration of -2 m/s^2. Find the time it takes to reach a bus stop 27 m ahead.";
+    const u = understand(stem);
+    const g: SolutionGraph = {
+      nodes: [
+        { id: "sci_u", kind: "given", value: 12, unit: "m/s", inputs: [], assumes: [] },
+        { id: "sci_v", kind: "given", value: 0, unit: "m/s", inputs: [], assumes: [] },
+        { id: "sci_a", kind: "given", value: -2, unit: "m/s^2", inputs: [], assumes: [] },
+        {
+          id: "sci_t",
+          kind: "formula",
+          ref: "phy.kin.v_from_u_a_t",
+          equation: "sci_v - (sci_u + sci_a * sci_t)",
+          inputs: ["sci_v", "sci_u", "sci_a"],
+          value: 6,
+          unit: "s",
+          assumes: [],
+        },
+        {
+          id: "answer",
+          kind: "answer",
+          expr: "sci_t",
+          inputs: ["sci_t"],
+          value: 6,
+          unit: "s",
+          assumes: [],
+        },
+      ],
+      answer: "answer",
+      producedBy: { engine: "EIE-03", version: "t", knowledgeVersion: "t" },
+    };
+    const v = verifySolution({ graph: g, stem, quantities: u.quantities, target: u.target }, kb);
+    expect(v.status).not.toBe("verified");
+  });
+
   it("refutes a malformed graph", () => {
     const s = solved("Find the kinetic energy of a 2 kg ball moving at 5 m/s.");
     const g = edit(s.graph, "sci_K", (n) => (n.inputs = ["nowhere"]));
