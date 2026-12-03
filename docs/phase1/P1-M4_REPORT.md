@@ -24,7 +24,7 @@ human review is done.
 | Development corpus: 51 original items, keys computed by script | `eval/engine/verifier-dev-v1.yaml`, generator `docs/research/verifier-p1m4/` |
 | Held-out corpora: v1 (70 items) and v2 (80 items), each by an agent that saw neither the solver nor the verifier | `eval/engine/verifier-heldout-v1.yaml` (SHA-256 `5e245024…`), `verifier-heldout-v2.yaml` (`e1399288…`), both `blind: true` and now spent |
 | QR contract: new check methods `given_provenance` and `target_match` (neither establishes a value) | `src/server/engine/qr/types.ts` |
-| 14 tests | `verifier/verify.test.ts` |
+| 15 tests | `verifier/verify.test.ts` |
 
 ### The checks
 
@@ -97,7 +97,6 @@ Each fix has a test. **`eie-04/3` and `eie-03/5` have not been measured on a hel
 ## Known limits
 
 - **Wording checks.** The binding and target checks are hand-written word rules. Each review round found wording they mishandle, so more almost certainly exists. Until a human-reviewed set says otherwise, a "verified" verdict means only "consistent, and not contradicted by the wording EIE-04 knows".
-
 - **Scope.** EIE-04 checks computation and a few wording contradictions. It does not re-read the question, so whether the solver understood it correctly stays, in the end, with human review.
 - **Signs.** Any graph whose given sign was inferred from wording stays unverified, which is a coverage cost.
 - **Lookups.** Lookup nodes (atomic data) are not re-checked yet, so a graph with one is never verified.
