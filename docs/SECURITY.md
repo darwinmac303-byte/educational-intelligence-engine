@@ -1,7 +1,8 @@
 # Security & Privacy
 
-Status: **Planned** (Phase 0). Policies here become requirements from
-Phase 1 onwards.
+Status: policies written in Phase 0; partly **Implemented** in M1–M7 and the
+2026-12-02 stabilisation. §11 lists what is implemented and tested versus
+still planned; a policy below that is not in §11 is not implemented yet.
 
 ## 1. Threat model (summary)
 
@@ -21,8 +22,14 @@ Phase 1 onwards.
 - Supabase Auth with `@supabase/ssr` cookie sessions; session refresh in
   middleware.
 - Email verification required before exam/tutor access.
-- Password policy: min 8 chars, checked against leaked-password list
-  (Supabase setting).
+- Sign-in methods: Google (Supabase Auth's Google provider, PKCE) and
+  email + password (owner directive 2026-12-02; note under ADR-003).
+- Password policy: min 8 chars with letters and digits (enforced by Supabase
+  Auth and by Zod before the request), checked against the leaked-password
+  list on the hosted project (Supabase setting).
+- The post-sign-in `next` parameter is accepted only as a same-origin path
+  (`src/lib/safe-redirect.ts`), so the callback cannot be used as an open
+  redirect.
 - Admin and reviewer accounts must use MFA.
 - Auth endpoints rate-limited (Supabase built-in + app-level).
 
@@ -57,8 +64,9 @@ Phase 1 onwards.
   output).
 - Security headers: CSP (nonce-based), HSTS, X-Content-Type-Options,
   Referrer-Policy, frame-ancestors none.
-- CSRF: Server Actions' built-in origin check; route handlers that mutate
-  require same-origin and JSON content type.
+- CSRF: Server Actions' built-in origin check; the proxy (`src/proxy.ts`,
+  `src/lib/same-origin.ts`) refuses any non-GET request whose Origin or
+  Referer names another host (403). Auth cookies are SameSite=Lax.
 - Rate limiting: per-user and per-IP on auth, tutor, answer-save and
   content endpoints. Start with a Postgres-backed limiter; move to an edge
   KV store only if needed (ADR required).
@@ -96,7 +104,8 @@ for (to be confirmed with legal advice before public launch):
   logs retained 12 months unless the student deletes them;
   analytics aggregated/anonymised for model improvement only with consent.
 - Model providers: only those contractually not training on our data;
-  minimise PII sent (no names/emails in prompts).
+  minimise PII sent (no names/emails in prompts). Content and student
+  data sent to a provider follow `AI_DATA_GOVERNANCE.md` (PROPOSED).
 
 ## 8. Logging & audit
 
@@ -116,3 +125,55 @@ for (to be confirmed with legal advice before public launch):
 RLS test suite (pgTAP) for every policy, auth tests, API authorisation
 tests (student A cannot read student B), dependency scanning, and an
 OWASP Top 10 review in Phase 12 before beta.
+
+## Content rights (2026-12-02, ADR-026 Proposed)
+
+Licences, source documents and extracted segments are readable only by
+content staff and rights managers; students and visitors have no access.
+Only rights managers (and super admins) create licences or change a
+source's tier. Rights checks run in the database (`source_permits` and
+triggers), so a service bug or a hand-built manifest cannot store,
+publish or export content its licence does not cover. Signed agreements
+are never in git; the registry cites their private-store path and
+SHA-256. Extraction tools are run with `execFile` and fixed arguments
+(no shell). Details: `CONTENT_PIPELINE.md` §6.
+
+Hardening (2026-12-02 stabilisation, `20261202220000_rights_hardening.sql`):
+provenance cannot be rewritten after storage (a document cannot move to a
+more permissive source, a segment cannot move between documents, a decided
+licence cannot go back to draft), a published question's rights are
+re-checked whenever its source changes, and a question whose stem copies
+stored text must name the segment it came from. Residual risks: a person
+with content-admin rights can still register a file under the wrong source
+at upload time, and can paraphrase stored text; both need the human review
+in the content pipeline. The YAML registry used by the offline tools is
+authorised by PR review, so `content/registry/` should have the owner as
+code owner.
+
+## 11. Implementation status (stabilisation, 2026-12-02)
+
+Implemented and tested (pgTAP, unit, integration or E2E):
+
+- RLS on every table, checked by `01_rls_enabled`; per-role tests 02–11.
+- Students' attempts, responses and analytics are isolated: E2E
+  `journey.spec.ts` signs in two synthetic students and checks that one
+  cannot read the other's attempt page, API record or list.
+- Exam integrity (`20261202230000`): answer keys and explanations of a
+  question in a running exam are not reachable through practice or review;
+  submission is idempotent; at most 5 open attempts.
+- Open-redirect guard on `next` (`src/lib/safe-redirect.ts`), including
+  `/.//host` style paths.
+- Cross-site write refusal in the proxy (above).
+- Responses that depend on the session are `private`, never shared-cache.
+- The engine classify endpoint requires a signed-in user.
+- Source registry: visitors and students see only `official_public`
+  sources (`20261202250000`); content staff see all.
+- Content rights gates and their bypass tests (08, 10) — see "Content
+  rights" below.
+
+Not implemented yet (still policy only): rate limiting; nonce-based CSP
+(other security headers are set in `next.config.ts`); MFA enforcement for
+staff; anomaly signals in exams; DPDP consent and export/delete flows;
+audit of service-role writes; Markdown/LaTeX rendering (content is shown
+as plain text today).
+

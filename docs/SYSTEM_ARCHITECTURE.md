@@ -104,6 +104,7 @@ for workers is a Phase 6 decision with a cost estimate.
 | auth | profiles, roles, consent | touch exam data |
 | curriculum | tracks, classes, subjects, chapters, topics, concepts, mappings | know about students |
 | questions | questions, options, answers, explanations, sources, review state | score attempts |
+| content (`src/server/content`) | source registry, licences, content tiers, extraction pipeline, rights-filtered exports (`CONTENT_PIPELINE.md` §6) | publish questions directly; release any segment except through `segments_for_use` / `exportSegments` |
 | exams | exam templates, sections, attempts, responses, scoring | compute long-term analytics |
 | analytics | aggregates, mastery estimates, weakness detection; keeps preliminary results separate from confirmed results | modify attempts |
 | recommendations | next-activity suggestions, generated from confirmed results only (see the rule below) | call LLMs for ranking without cache |
@@ -142,3 +143,16 @@ for analytics → 4. move heavy aggregates to materialised views/cron →
 5. Redis-class cache for hot reads → 6. split workers into a separate
 service → 7. dedicated vector store only if pgvector recall/latency fails
 targets at our corpus size.
+
+## 8. Public curriculum API (v1, Phase 1 M2)
+
+Read-only JSON, `{ data }` or `{ error: { code, message } }` with the HTTP
+status from the service error code. RLS applies; no sign-in needed.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/v1/curriculum/tracks` | Each track with its syllabus versions, status and known gaps |
+| `GET /api/v1/curriculum/tracks/{TRACK}/syllabus[?version=CODE]` | The current (or named) version as subject → class → unit → chapter → topic, with sources and counts |
+| `GET /api/v1/curriculum/subjects` | Shared subjects and the tracks that use each |
+| `GET /api/v1/curriculum/chapters/{code}` | A chapter, its topics and every syllabus version that maps it |
+

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Design tokens. Colours meet WCAG AA contrast on their paired backgrounds. */
+@theme {
+  --color-ink: #111827;
+  --color-ink-muted: #4b5563;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f4f6;
+  --color-line: #d1d5db;
+  --color-brand: #1d4ed8;
+  --color-brand-strong: #1e3a8a;
+  --color-danger: #b91c1c;
+  --color-success: #15803d;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}

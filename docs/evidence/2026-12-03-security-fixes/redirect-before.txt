@@ -1,0 +1,9 @@
+     × falls back to /dashboard for "/.//evil.example" 6ms
+     × falls back to /dashboard for "/a/..//evil.example" 1ms
+     × falls back to /dashboard for "/%2e//evil.example" 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/lib/safe-redirect.test.ts > safeRedirectPath > falls back to /dashboard for "/.//evil.example"
+ FAIL  src/lib/safe-redirect.test.ts > safeRedirectPath > falls back to /dashboard for "/a/..//evil.example"
+ FAIL  src/lib/safe-redirect.test.ts > safeRedirectPath > falls back to /dashboard for "/%2e//evil.example"
+AssertionError: expected '//evil.example' to be '/dashboard' // Object.is equality
+      Tests  3 failed | 14 passed (17)

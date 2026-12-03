@@ -1,0 +1,35 @@
+== 08_rights_bypass
+ok 1 - a stored document cannot be moved to a source with wider rights
+ok 2 - a segment cannot be moved to a document of another source
+ok 3 - restricted text never reaches retrieval
+ok 4 - an active licence cannot be sent back to draft to change its terms
+ok 5 - a published question cannot be re-pointed at a source that forbids display
+ok 6 - text copied from a stored segment is refused unless the question names that segment
+ok 7 - naming the restricted segment is refused too
+ok 8 - an original question that matches no stored segment is accepted
+== 09_exam_integrity
+ok 1 - practice started during an exam contains none of the exam's questions
+ok 2 - practice refuses to grade (and reveal) a question that is in a running exam
+ok 3 - practice review hides keys of questions in a running exam
+ok 4 - the exam submits
+ok 5 - a second submit is harmless
+ok 6 - submitting an expired exam again does not fail
+ok 7 - up to five attempts can be open
+ok 8 - a sixth open attempt is refused
+ok 9 - no unpublished explanation of a real question is visible
+== 10_publication_review
+ok 1 - a content admin cannot clear rights
+ok 2 - naming an unrelated permitted segment does not license copied restricted text
+ok 3 - an explanation cannot copy restricted text
+ok 4 - an option cannot copy restricted text
+ok 5 - a rights manager clears rights
+ok 6 - the author cannot publish without a review
+ok 7 - the author can record a review
+ok 8 - the author's own approval does not count
+ok 9 - an independent approval allows publishing
+ok 10 - nobody records a review in someone else's name
+== 11_source_visibility
+ok 1 - anon cannot see a restricted source
+ok 2 - anon still sees the official syllabus sources
+ok 3 - a student cannot see a restricted source
+ok 4 - a content admin can see it

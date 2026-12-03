@@ -1,0 +1,168 @@
+{
+  "generated_at": "2026-12-03T03:38:04.407Z",
+  "data": "development only: seed fixtures + M7 held-out (seen). Blind v2 set not read.",
+  "syllabus": {
+    "CBSE": {
+      "chapters": 105,
+      "topic_rows": 151,
+      "distinct_terms_per_chapter": {
+        "min": 6,
+        "median": 20,
+        "max": 40
+      },
+      "chapters_with_under_10_terms": 10,
+      "chapters_with_one_topic_row": 74
+    },
+    "JEE_MAIN": {
+      "chapters": 54,
+      "topic_rows": 148,
+      "distinct_terms_per_chapter": {
+        "min": 5,
+        "median": 30,
+        "max": 118
+      },
+      "chapters_with_under_10_terms": 4,
+      "chapters_with_one_topic_row": 25
+    },
+    "NEET_UG": {
+      "chapters": 50,
+      "topic_rows": 165,
+      "distinct_terms_per_chapter": {
+        "min": 15,
+        "median": 39,
+        "max": 136
+      },
+      "chapters_with_under_10_terms": 0,
+      "chapters_with_one_topic_row": 14
+    }
+  },
+  "results": {
+    "CBSE:fixtures": {
+      "n": 36,
+      "top1_correct": 33,
+      "gold_in_top3": 35,
+      "top1_with_true_subject": 35,
+      "subject_correct": 34,
+      "gold_shares_2plus_terms": 34,
+      "notation_heavy_n": 23,
+      "notation_heavy_top1": 20,
+      "source_fixtures_n": 36,
+      "source_fixtures_top1": 33,
+      "top1_without_concept_lexicon": 24,
+      "prose_n": 13,
+      "prose_top1": 13,
+      "gold_shares_1_term": 2,
+      "right_subject_wrong_chapter": 1,
+      "wrong_subject": 2
+    },
+    "JEE_MAIN:fixtures": {
+      "n": 30,
+      "top1_correct": 26,
+      "gold_in_top3": 30,
+      "top1_with_true_subject": 28,
+      "subject_correct": 29,
+      "top1_without_concept_lexicon": 22,
+      "gold_shares_2plus_terms": 29,
+      "notation_heavy_n": 22,
+      "notation_heavy_top1": 19,
+      "source_fixtures_n": 30,
+      "source_fixtures_top1": 26,
+      "prose_n": 8,
+      "prose_top1": 7,
+      "gold_shares_1_term": 1,
+      "right_subject_wrong_chapter": 2,
+      "wrong_subject": 2
+    },
+    "NEET_UG:fixtures": {
+      "n": 27,
+      "top1_correct": 24,
+      "gold_in_top3": 27,
+      "top1_with_true_subject": 25,
+      "subject_correct": 26,
+      "top1_without_concept_lexicon": 19,
+      "gold_shares_2plus_terms": 26,
+      "notation_heavy_n": 15,
+      "notation_heavy_top1": 13,
+      "source_fixtures_n": 27,
+      "source_fixtures_top1": 24,
+      "prose_n": 12,
+      "prose_top1": 11,
+      "gold_shares_1_term": 1,
+      "right_subject_wrong_chapter": 2,
+      "wrong_subject": 1
+    },
+    "CBSE:m7_heldout": {
+      "n": 46,
+      "wrong_subject": 10,
+      "gold_in_top3": 41,
+      "subject_correct": 38,
+      "top1_without_concept_lexicon": 30,
+      "gold_shares_2plus_terms": 35,
+      "prose_n": 37,
+      "source_m7_heldout_n": 46,
+      "top1_with_true_subject": 29,
+      "gold_shares_1_term": 7,
+      "notation_heavy_n": 9,
+      "right_subject_wrong_chapter": 12,
+      "top1_correct": 24,
+      "prose_top1": 19,
+      "source_m7_heldout_top1": 24,
+      "notation_heavy_top1": 5,
+      "gold_chapter_scores_zero": 4,
+      "gold_shares_0_terms": 4
+    },
+    "JEE_MAIN:m7_heldout": {
+      "n": 37,
+      "right_subject_wrong_chapter": 7,
+      "subject_correct": 33,
+      "gold_shares_2plus_terms": 30,
+      "prose_n": 29,
+      "source_m7_heldout_n": 37,
+      "top1_correct": 25,
+      "gold_in_top3": 32,
+      "top1_with_true_subject": 28,
+      "top1_without_concept_lexicon": 27,
+      "prose_top1": 18,
+      "source_m7_heldout_top1": 25,
+      "wrong_subject": 5,
+      "gold_shares_1_term": 7,
+      "notation_heavy_n": 8,
+      "notation_heavy_top1": 7
+    },
+    "NEET_UG:m7_heldout": {
+      "n": 36,
+      "wrong_subject": 4,
+      "subject_correct": 33,
+      "gold_shares_2plus_terms": 31,
+      "prose_n": 33,
+      "source_m7_heldout_n": 36,
+      "gold_in_top3": 31,
+      "top1_with_true_subject": 26,
+      "top1_without_concept_lexicon": 26,
+      "right_subject_wrong_chapter": 9,
+      "gold_shares_1_term": 5,
+      "notation_heavy_n": 3,
+      "top1_correct": 23,
+      "prose_top1": 21,
+      "source_m7_heldout_top1": 23,
+      "notation_heavy_top1": 2
+    }
+  },
+  "chapter_document_aggregation": {
+    "CBSE": {
+      "n": 46,
+      "topic_level_top1": 24,
+      "chapter_level_top1": 25
+    },
+    "JEE_MAIN": {
+      "n": 37,
+      "topic_level_top1": 25,
+      "chapter_level_top1": 25
+    },
+    "NEET_UG": {
+      "n": 36,
+      "topic_level_top1": 23,
+      "chapter_level_top1": 23
+    }
+  }
+}

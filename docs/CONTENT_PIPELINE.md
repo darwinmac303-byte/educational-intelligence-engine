@@ -35,6 +35,35 @@ trail) on the normal schedule; it does not wait for reviewers. Without
 reviewers, content simply stays unpublished, which the system already
 handles.
 
+### 0.1 Sourcing priority and ownership (owner decisions CA-1 and CA-5, 2026-12-02)
+
+**APPROVED (CA-1):** sourcing priority is (1) original content authored by
+the owner or commissioned for EIE, with documented rights; (2) official
+CBSE, NTA (JEE Main, NEET) and JEE Advanced papers, only after legal
+review confirms the permitted uses; (3) third-party content obtained
+through explicit licensing agreements. Intellectual property rights are
+never compromised for content volume.
+
+**APPROVED WITH CONDITIONS (CA-5):** the owner owns original content
+independently authored by the owner for EIE, provided it incorporates no
+third-party copyrighted material. Consequences, enforced as follows:
+- The registry licence `eie-owner-authored-v1` is active for store,
+  display, derive_questions, ai_retrieval and model_evaluation. AI
+  training and third-party AI processing are not granted: ownership never
+  grants them by itself (`AI_DATA_GOVERNANCE.md` §3). Until the owner
+  decides, retrieval and evaluation of owner content run only on a
+  self-hosted model.
+- An owner-authored item that quotes or adapts third-party material is
+  not covered; it must cite that material's own source and licence, or be
+  rewritten.
+- Commissioned content needs a written ownership or licensing agreement
+  with each author, recorded as a `contributor_agreement` licence with its
+  evidence path and SHA-256 (the registry check rejects an agreement
+  without them). Until then commissioned items permit nothing.
+- Every item keeps its provenance and ownership record: origin, author
+  (`created_by`), source and licence, and for derived items the segment it
+  came from (`derived_from_segment_id`).
+
 ## 1. Content origin classes
 
 Every content item (question, explanation, learning material, knowledge
@@ -230,3 +259,136 @@ See `DATABASE_SCHEMA.md` §4: `licences`, `contributor_agreements`,
 `content_versions`, `review_tasks`, `review_decisions`,
 `validation_reports`, `content_reports`, and the extended role set in
 `user_roles`.
+
+## 6. Knowledge infrastructure (Implemented 2026-12-02; ADR-026 Proposed)
+
+How third-party and internal material enters EIE, and how the system stops
+content without rights from reaching students, retrieval or training.
+Acquisition strategy and publisher research: `CONTENT_ACQUISITION.md`.
+
+### 6.1 Source registry
+
+`content/registry/sources.yaml` lists every work EIE holds, plans to hold,
+or has refused: publisher, authors, title, edition, year, ISBN (check digit
+verified), URL, subjects, tracks, classes, optional table of contents,
+`metadata_verified`, and its licences. `content/registry/publishers.yaml`
+records publisher-level licensing status (no content). `npm run
+content:check` validates both in CI. The database mirrors the registry in
+`public.sources` (new columns) and `public.licences`, synced by
+`syncRegistry` (rights managers only).
+
+### 6.2 Tiers and uses
+
+Each source has one **tier** (set only by a rights manager):
+
+| Tier | Meaning | Most a licence can grant |
+|---|---|---|
+| `open` | Openly licensed for commercial use | every use |
+| `official_public` | Official public documents | every use except AI training |
+| `licensed` | Under a signed agreement | every use |
+| `restricted` | Rights unclear, non-commercial, or reference only | `store`, `model_evaluation` |
+| `internal` | Owner-authored or contributor content | every use |
+| `synthetic` | Generated test material | every use except AI training and external sharing |
+
+Uses, each granted separately by a licence:
+
+| Use | Means | Kind |
+|---|---|---|
+| `store` | Keep a private copy, extract, index locally | Internal processing |
+| `display` | Show to students as published content | Publication |
+| `derive_questions` | Write new questions or explanations from it | Derivation |
+| `ai_retrieval` | EIE's retrieval may return it as context for an answer | AI retrieval |
+| `third_party_ai_processing` | It may be sent to an external AI provider's model for inference | Third-party model inference |
+| `model_evaluation` | It may be used to evaluate a model (offline) | AI evaluation |
+| `ai_training` | It may be used to train or fine-tune a model | Model training |
+| `external_share` | It may be given or redistributed to a third party (not AI inference) | Redistribution |
+
+Retrieval, evaluation and training through a model run by an external
+provider need the use itself AND `third_party_ai_processing`; only a model
+on EIE's own infrastructure avoids the second grant. `ai_training` and
+`third_party_ai_processing` are never implied by ownership, an open
+licence or any other grant: a licence lists them only with
+`ai_decision_ref` citing the decision (database constraint and registry
+check). Policy: `AI_DATA_GOVERNANCE.md`.
+
+A source may also carry a `use_assessment`: one status per use (including
+linking/citation and short quotation, which the system does not perform),
+with its basis and whether it needs legal review. It is advisory and
+grants nothing; the registry check rejects an open licence that grants a
+use the assessment says needs separate permission, and an "unclear" use
+must be marked for legal review. **A use is permitted only if the tier allows it AND an
+active, in-date licence for the source lists it.** No licence means
+nothing, not even storage. The rule is implemented once in SQL
+(`public.source_permits`) and mirrored in TypeScript
+(`src/server/content/policy.ts`); both are tested against the same table.
+
+Registry checks: a non-commercial licence forces the `restricted` tier; a
+no-derivatives licence cannot permit `derive_questions`; AI training is
+never inferred, and neither is third-party AI processing (both need
+`ai_decision_ref`);
+agreements need their evidence path and SHA-256 (the document itself stays
+in the private store); licence terms are immutable once decided (a change
+is a new licence).
+
+### 6.3 Gates (enforced in the database)
+
+- A document can be stored only if its source permits `store`.
+- A question can be derived from a segment only if the segment's source
+  permits `derive_questions`; it can be published only if its source
+  permits `display` (and the derivation is still permitted).
+- `licensed` and `official_exam` questions must name their source.
+- `retire_questions_without_rights()` retires published questions whose
+  licence expired or was withdrawn (to be scheduled daily).
+- `segments_for_use(use, max_rows, via_external_ai)` is the only read path for downstream systems
+  (retrieval indexing, training exports, evaluation sets); it returns only
+  segments whose source permits that use, with the attribution text the
+  licence requires. `via_external_ai` defaults to true, so retrieval,
+  evaluation and training rows also require `third_party_ai_processing`
+  unless the caller runs the model itself. Students cannot read licences,
+  documents or segments.
+- Offline exports (`npm run content:export`) re-check the current
+  registry, not the manifest's snapshot, and apply the same hosted-model
+  rule (`--self-hosted-model` only when the model runs on EIE
+  infrastructure).
+
+### 6.4 Extraction pipeline
+
+`npm run content:ingest -- --source <code> --file <pdf|txt|md>`:
+
+1. Rights gate (`store`) before the file is read.
+2. Text layer with Poppler `pdftotext`; pages with no text layer are
+   rendered (`pdftoppm`, 300 dpi) and OCR'd with Tesseract, with mean word
+   confidence recorded. Without Tesseract they are marked `needs_ocr`.
+3. Normalisation: superscripts/subscripts kept as `^`/`_` (before Unicode
+   normalisation, which would turn x² into x2), ligatures, hyphenation,
+   running headers/footers and page numbers removed.
+4. Structure: chapters (pattern or registry table of contents), numbered
+   sections, exercise headings, numbered questions, worked examples,
+   solutions, inline and stacked options, answer keys applied per chapter.
+5. Formulas: equation spans found in text, converted to LaTeX and to the
+   engine's expression syntax; parseable ones are marked `checkable`.
+6. Classification: question type, heuristic difficulty, and chapter
+   suggestions per track from the existing BM25 syllabus classifier
+   (chapter-level text and per question). All are suggestions with their
+   method recorded; a reviewer confirms mappings (§2 stage ③).
+7. Output: a manifest (git-ignored `content/work/`) with document hash,
+   tool versions, per-page method, and per-segment provenance (pages,
+   rule, content hash). `loadManifest` stores it; the database re-checks
+   rights.
+
+Known limits: two-line fractions, matrices and diagrams cannot be
+recovered from a text layer (an image-to-LaTeX model would be needed;
+none is approved); two-column layouts depend on Poppler's reading order;
+structure rules are tuned on synthetic layouts only and need per-publisher
+tuning (via the registry table of contents) once real licensed material
+exists. Accuracy on real books has **not** been measured: no licensed book
+is available.
+
+### 6.5 Adding a new source
+
+1. Add the work to `content/registry/sources.yaml` with tier and licence
+   (rights manager decision; evidence in the private store).
+2. `npm run content:check`.
+3. `npm run content:ingest -- --source <code> --file <path> --tracks ...`.
+4. Review the manifest; load it with `loadManifest` (content admin).
+5. Derive or import questions through the normal review workflow (§2).

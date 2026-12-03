@@ -33,6 +33,13 @@ explicit go-ahead.
 | ADR-008 | **Accepted for `eval/` only**; Proposed for `workers/` and everything else | 2026-12-01 | Owner, explicit approval by number, limited to `eval/` (Phase 0.5 decision A1) |
 | ADR-017 | Proposed, **NOT APPROVED** | 2026-11-29 | Owner asked for its full explanation first |
 | ADR-018 | Proposed | 2026-12-01 | Owner asked for it to be added as Proposed, not Accepted |
+| ADR-020 | Proposed | 2026-12-02 | Phase 1 toolchain record; not accepted |
+| ADR-021 | Proposed | 2026-12-02 | Curriculum model (M2); not accepted |
+| ADR-022 | Proposed | 2026-12-02 | Engine core: computation first (M3); not accepted |
+| ADR-023 | Proposed | 2026-12-02 | Grading in the database (M5); not accepted |
+| ADR-024 | Proposed | 2026-12-02 | Weakness detection rules (M6); not accepted |
+| ADR-025 | Proposed | 2026-12-02 | Claude Code engineering environment; not accepted |
+| ADR-026 | Proposed | 2026-12-02 | Knowledge infrastructure (content tiers, per-use licences); not accepted |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -91,6 +98,13 @@ risk).
 **Consequences:** RLS can use `auth.uid()` directly. A transactional email
 provider is needed before beta (cost estimate and owner approval at that
 time). SMS cost deferred.
+**Note (2026-12-02, owner directive):** the owner's 2026-12-02 execution
+directive lists "Authentication and Google SSO" in Phase 1. Google sign-in
+is added through Supabase Auth's built-in Google provider (OAuth 2.0 with
+PKCE), alongside email + password; no new vendor or paid service. It needs
+a free Google Cloud OAuth client created by the owner; its id and secret
+live only in environment variables. The accepted decision above is
+otherwise unchanged.
 
 ## ADR-004 — Defence-in-depth authorisation (service checks + RLS)
 **Status:** **Accepted** (2026-11-29, explicit owner approval of ADR-004 by
@@ -394,3 +408,199 @@ permissions, uses no secrets, and makes no model calls.
 Adding a real provider (Phase 0.5-C onwards, each with its own approval)
 means one adapter file, with no change to the runner, scorers or reports.
 Two toolchains exist in the repository (ADR-008).
+
+## ADR-020 — Phase 1 application toolchain and dependencies
+**Status:** Proposed (2026-12-02). Recorded under CLAUDE.md §3 ("adding any
+dependency requires a line in DECISIONS.md"). Implements accepted ADR-001,
+ADR-003 and ADR-012; it does not change them.
+**Decision:** The application uses these free, open-source packages, pinned
+by `package-lock.json`:
+- Runtime: `next` 16 (App Router; its request hook is now called *proxy*,
+  `src/proxy.ts`), `react`/`react-dom` 19, `@supabase/ssr` and
+  `@supabase/supabase-js` (ADR-003), `zod` 4 (validation at trust
+  boundaries), `server-only` (build error if server code reaches the
+  browser).
+- Development: `typescript` 5.9 (strict), `tailwindcss` 4 with
+  `@tailwindcss/postcss`, `eslint` 9 with `eslint-config-next`, `prettier`,
+  `vitest` (ADR-012), `@playwright/test` (ADR-012), and the `supabase` CLI
+  (local stack, migrations, pgTAP via `supabase test db`, type generation),
+  and `yaml` (reads the syllabus maps when building the curriculum seed; M2).
+**Conventions:** services take a Supabase client acting as the user, so RLS
+applies to every query; there is no service-role client until a listed
+system operation needs one (ADR-004). Database types are generated from
+the local schema into `src/lib/database.types.ts` and CI fails if they are
+stale. Integration and E2E tests run only against a local stack.
+**Alternatives considered:** Next.js 15 (older major; 16 is the current
+release); Jest (rejected in ADR-012); hand-written database types (drift).
+**Consequences:** One Node toolchain for the app, separate from the Python
+toolchain in `eval/` (ADR-008).
+
+## ADR-021 — Curriculum: shared catalogue plus per-version track syllabi
+**Status:** Proposed (2026-12-02, Phase 1 milestone M2).
+**Context:** The owner asked for Track → Class → Subject → Unit → Chapter →
+Topic, separate track mappings, versions per exam cycle, shared subjects
+without duplication, and room for more boards and an admin interface.
+The official documents group content differently: CBSE lists chapters
+under units by class; JEE (Main) and NEET list units only, with no class.
+**Decision:**
+1. A shared catalogue (`subjects`, `chapters`, `topics`) and a
+   track-specific layer per syllabus version (`syllabus_versions` →
+   `syllabus_units` → `chapter_track_map` → `topic_track_map`). Units belong
+   to a version because each track groups chapters its own way.
+2. A chapter is shared by two tracks only through an explicit mapping row;
+   nothing is merged because names match. The seed shares no chapters.
+3. Composite foreign keys keep a mapping's unit, version, subject, chapter
+   and topic consistent. Every unit and chapter mapping cites its source
+   and page; official sources need a URL, SHA-256 and retrieval date.
+4. Versions are `draft` until the owner confirms them. A confirmed version
+   is frozen by trigger; a corrected syllabus is a new version. One version
+   per track is current. Each version lists its known gaps.
+5. Everyone can read the curriculum; only `content_admin` and
+   `super_admin` write it (RLS), and their writes are audited, so an admin
+   interface can be added without schema changes.
+6. The seed is generated from the source-cited syllabus maps that
+   EIE-Bench also uses (`eval/syllabus/*.yaml`), so there is one extraction
+   of each document.
+**Consequences:** Cross-track sharing of chapters (for question reuse) is
+a later curation step. Adding a board or track needs rows, not code.
+
+
+## ADR-022 — Intelligence Engine core: computation first, model optional
+**Status:** Proposed (2026-12-02, Phase 1 milestone M3).
+**Context:** The owner asked for a real engine, not an LLM wrapper, and the
+₹0 constraint means no paid model is connected.
+**Decision:**
+1. `src/server/engine/` is a separate module with one entry point
+   (`index.ts`). It has no database handle and imports nothing from the
+   platform; the platform calls it through `createEngine()`.
+2. Answers are checked by computation: a safe expression parser (no
+   `eval`), SI units with dimension checks, tolerances, integer rounding,
+   and symbolic equivalence by evaluation at random points.
+3. Questions may carry an executable reference solution (parameters and
+   named steps). The engine recomputes the answer, and intake rejects a key
+   that disagrees (`key_mismatch`).
+4. Syllabus classification is BM25 over the official topic text plus a
+   curated concept lexicon; it abstains or reports ambiguity rather than
+   guess. Difficulty starts as a labelled heuristic and is replaced by a
+   Rasch calibration once real responses exist.
+5. A model provider is an interface (`SolverProvider`). The default is
+   `NullProvider`; anything a provider returns is verified against the key
+   and labelled `unverified` when it cannot be.
+6. Synthetic fixture questions (origin `synthetic_fixture`) exist for
+   local development only; the database prevents publishing them.
+**Consequences:** No new dependencies. Questions without a reference
+solution stay `unverified` until a reviewer checks them. Classification
+quality is limited by lexical matching until an embedding model is
+approved.
+
+## ADR-023 — Attempts: grading in the database, marking as cited data
+**Status:** Proposed (2026-12-02, Phase 1 milestone M5).
+**Decision:**
+1. Students never write attempt tables. `start_attempt`, `save_response`,
+   `submit_attempt` and `attempt_review` are security definer functions
+   that check ownership, attempt state, deadlines on server time (60 s
+   grace) and `client_seq`.
+2. The server normalises an answer with the engine (option labels, or a
+   number converted to the answer's unit, with a dimension check), and SQL
+   grades it against the hidden key. The key is never sent before grading,
+   and grading does not use the service-role key.
+3. Marking schemes are rows that cite their bulletin. A track with no
+   official scheme (CBSE now, JEE Advanced) gets no exam mode; practice
+   there uses `practice-default` (+1/0/0), shown as unofficial. An exam
+   only includes question types the track's bulletin marks.
+4. Practice reveals the key and explanation once an answer is checked and
+   locks it. An exam reveals them only after submission.
+5. Study sessions are derived from `answered_at` by analytics; no
+   `study_sessions` table yet (its schema is still PROPOSED).
+**Consequences:** Full-length mock blueprints (per-subject section counts)
+are a later step; JEE Advanced partial marking needs a `partial_rule`
+implementation when its documents are collected.
+
+## ADR-024 — Weakness detection: implemented rules and provisional values
+**Status:** Proposed (2026-12-02, Phase 1 milestone M6).
+**Decision:** `src/server/engine/weakness.ts` implements AI_ARCHITECTURE §8
+with these choices, each listed in `WEAKNESS_CONFIG.provisional` and
+shown as provisional in the API and on the dashboard:
+1. Approved rules are applied as written: sessions (§8.1, 30-minute gap on
+   answer time, an exam is one session, an exam start or end closes a
+   practice session), chapter minimums (15 items, 3 sessions; the span is
+   OPEN and not applied), first attempts only, tracks never mixed,
+   preliminary results shown separately and never used for recommendations.
+2. Provisional: subject minimums, the preliminary minimum (5 items), the
+   §8.5 confidence cut-offs, a 0.5-logit margin, per-track practice
+   sessions.
+3. Ability is a Rasch MAP estimate using each item's per-track difficulty
+   label, with a normal prior centred on the student's own ability in the
+   rest of the subject. A chapter is compared with the rest of its subject
+   (leave-one-out). This replaces the beta-binomial in §8.3 because it
+   adjusts for difficulty directly; the switch needs owner review.
+4. No stats tables or recommendations yet; time-ratio qualifiers and
+   trends wait for reference times and 14 days of data.
+**Validation (§8.6, synthetic students, 200 students × 6 chapters):**
+false positives at Moderate+ stay ≤ 5 % (about 1–3 %), but recall of
+truly weak chapters at High is below the 70 % target until evidence is
+large (see docs/EVALUATION_REPORT.md). The thresholds need owner review.
+
+## ADR-025 — Claude Code engineering environment: skills, agents, hooks
+**Status:** Proposed (2026-12-02). Requested by the owner (2026-12-02,
+"Build a specialised Claude Code engineering environment").
+**Context:** AI engineers work on EIE across many sessions. Rules written
+only in prose are forgotten or applied inconsistently, and the owner should
+not have to re-explain procedures or coordinate each task.
+**Decision:**
+1. Persistent rules stay in `CLAUDE.md`; reusable procedures are project
+   skills (`.claude/skills/`, 15); independent roles are subagents
+   (`.claude/agents/`, 12), chosen for independence of verification rather
+   than one per topic, read-only unless their job is writing tests or reports,
+   and `model: inherit` so none silently uses a costlier model.
+2. Rules that can be checked mechanically are hooks (`.claude/settings.json`)
+   whose logic lives in `scripts/guardrails/` and is unit-tested and run in CI
+   (`guardrails.yml`): no merges, pushes to main, force pushes, deploys,
+   hosted-Supabase commands, GPU/cloud instances or secret reads; asks before
+   hosted model APIs; no secrets, private benchmark paths or hand edits of
+   generated files and applied migrations; doc duties enforced at Stop.
+3. Gates and tools are scripts (`scripts/dev/`): `check:quick`/`check:full`
+   with an honest PASS/FAIL/SKIPPED report, `data:validate`, local-only DB
+   lifecycle, a pinned Python 3.12 eval environment, engine-evaluation
+   regression comparison, and a command-line answer verifier.
+**Dependencies:** none added. Hooks and guardrails use Node built-ins; the
+other scripts use packages already in `package.json` and `eval/requirements.lock`.
+**Consequences:** hooks are guardrails, not a security boundary; branch
+protection, the owner's merge, and keeping production credentials out of AI
+sessions remain the real controls. Details: `docs/CLAUDE_CODE.md`.
+
+
+## ADR-026 — Knowledge infrastructure: tiers, per-use licences, open-source extraction
+**Status:** Proposed (2026-12-02).
+**Context:** The owner asked for a legally compliant way to ingest
+textbooks, modules, question banks and notes as EIE acquires rights, with
+public, licensed, restricted and internal content kept apart, and nothing
+unauthorised reaching question banks, training data or retrieval.
+Research (`CONTENT_ACQUISITION.md`) found no large commercially usable
+open corpus: OpenStax is now CC BY-NC-SA with an LLM-training restriction,
+CK-12 and Khan Academy are non-commercial, NCERT asserts copyright.
+**Decision:**
+1. Every source has a tier (ceiling) and zero or more licences, each
+   granting named uses. Permission = tier allows AND an active, in-date
+   licence lists the use. Enforced in SQL (`source_permits`, triggers on
+   documents and questions, `segments_for_use`) and mirrored in
+   TypeScript for offline tools. Default is nothing.
+2. The registry is a reviewed YAML file in the repository; the database
+   mirrors it. Agreements are cited by private-store path and hash only.
+3. Extraction uses free open-source command-line tools (Poppler, GPL;
+   Tesseract, Apache-2.0) invoked with execFile; **no new npm
+   dependency**. CI installs them from Ubuntu packages (free runners).
+4. AI uses are separate grants: internal processing (`store`),
+   `ai_retrieval`, `third_party_ai_processing` (inference by an external
+   provider), `model_evaluation`, `ai_training`; `external_share` is
+   redistribution only. Retrieval, evaluation or training through a
+   hosted model also needs `third_party_ai_processing`. `ai_training` and
+   `third_party_ai_processing` require a cited decision
+   (`ai_decision_ref`); ownership never implies them
+   (`AI_DATA_GOVERNANCE.md`, PROPOSED).
+5. Extracted text stays out of git (`content/work/` ignored).
+**Consequences:** Nothing third-party is usable until the owner records
+rights decisions. Python OCR/layout tools (e.g. image-to-LaTeX models)
+are not used: Python outside `eval/` is not approved and such models need
+compute. Business logic for content lives in `src/server/content/`;
+`workers/` is still not created.
