@@ -75,6 +75,7 @@ export type AbstainReason =
   | "out_of_domain"
   | "sign_ambiguous"
   | "distance_vs_displacement"
+  | "acceleration_sign_unclear"
   | "internal";
 
 export type SolveOutcome =
@@ -296,6 +297,9 @@ const MOTION_WORD = /\b(?:(decelerat\w*|retard\w*|slow\w*\s+down|brak\w*)|accele
  * ("decelerates at 2", "a retardation of 2"), not when a deceleration word is
  * merely nearby ("the brakes fail and it accelerates at 2").
  */
+const SIGN_CUE =
+  /\b(?:decelerat\w*|retard\w*|slow\w*|brak\w*|reduc\w*\s+(?:its\s+)?(?:speed|velocity)|negative|opposite|against)\b/i;
+
 function lastMotionWordDecelerates(before: string): boolean {
   let last: RegExpExecArray | undefined;
   for (const m of before.matchAll(MOTION_WORD)) last = m;
@@ -309,6 +313,7 @@ const DELTA_LEAD = /^\s*(?:the\s+)?(?:Δ|\\Delta\s*)([A-Za-z])\b/;
 function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap<string, Var>) {
   const fixed: Given[] = [];
   const slots: Slot[] = [];
+  let signUnclear = false;
   const all = [...vars.values()];
   // Stated in words, not numbers; these take the variable before any number can.
   const cued = new Set<string>();
@@ -365,14 +370,20 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
     // magnitude is given, the acceleration is negative (along the initial velocity).
     let value = si.si;
     let note = `given: ${text}`;
-    if (sameDimension(si.dim, ACCELERATION) && lastMotionWordDecelerates(before) && value > 0) {
-      value = -value;
-      note = `given: ${text}, a deceleration, so a = −${text}`;
+    if (sameDimension(si.dim, ACCELERATION) && value > 0 && top.some((v) => v.key === "sci:a")) {
+      if (lastMotionWordDecelerates(before)) {
+        value = -value;
+        note = `given: ${text}, a deceleration, so a = −${text}`;
+      } else if (SIGN_CUE.test(stem)) {
+        // "a 2 m/s^2 deceleration", "opposite to its motion", "reduces its speed at":
+        // the sign is stated in words the solver cannot attach reliably. Do not guess.
+        signUnclear = true;
+      }
     }
     if (top.length === 1) fixed.push({ key: top[0]!.key, si: value, note });
     else slots.push({ options: top, si: value, text });
   });
-  return { fixed, slots };
+  return { fixed, slots, signUnclear };
 }
 
 const ASK_WORD = /\bhow (far|long|fast|high|much|many)\b/i;
@@ -657,7 +668,12 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
   if (!input.target || input.target.kind !== "numeric")
     return abstain("no_target", "no numeric target was read from the question");
   const { vars, relations } = buildCatalogue(kb.formulas);
-  const { fixed, slots } = bindQuantities(input.stem, input.quantities, vars);
+  const { fixed, slots, signUnclear } = bindQuantities(input.stem, input.quantities, vars);
+  if (signUnclear)
+    return abstain(
+      "acceleration_sign_unclear",
+      "the question describes slowing down, but the acceleration's sign could not be tied to its value",
+    );
   const fixedKeys = new Set(fixed.map((g) => g.key));
   const targets = targetCandidates(input.stem, input.target, vars);
   if (!targets.length)
@@ -694,6 +710,8 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
     for (const t of targets) {
       if (givens.some((g) => g.key === t.key)) continue;
       const res = chain(input.stem, givens, vars, relations, kb.constants, t.key);
+      // A reading that binds the target itself is not a reading of this question
+      // ("initial velocity" asked, 20 m/s could be u or v): the other reading answers.
       if (res.kind === "conflict") {
         conflicts++;
         continue;

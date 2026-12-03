@@ -259,6 +259,42 @@ describe("EIE-03 regressions from the re-review", () => {
     ).not.toBe(525);
   });
 
+  it("does not bind a bare 'velocity' to the final velocity alone", () => {
+    // Was 187.5 m (30 m/s read as v); both readings are tried and disagree.
+    expect(
+      value(
+        "A train moving with a velocity of 30 m/s has a deceleration of 3 m/s^2. Find the distance covered in 5 s.",
+      ),
+    ).not.toBe(187.5);
+    expect(
+      value(
+        "A car has a velocity of 20 m/s and accelerates at 2 m/s^2. Find the velocity after 3 s.",
+      ),
+    ).toBe(26);
+  });
+
+  it("negates only when the nearest motion word is a deceleration, and never guesses the sign", () => {
+    expect(
+      value(
+        "The brakes of a car fail and it accelerates at 2 m/s^2 from 10 m/s. Find its velocity after 5 s.",
+      ),
+    ).not.toBe(0);
+    expect(
+      value("A car moving at 20 m/s decelerates at -2 m/s^2. Find its velocity after 3 s."),
+    ).not.toBe(26);
+    for (const middle of [
+      "has a uniform 2 m/s^2 deceleration",
+      "has an acceleration of 2 m/s^2 opposite to its motion",
+      "reduces its speed at a rate of 2 m/s^2",
+      "is slowing at 2 m/s^2",
+      "experiences a braking acceleration of 2 m/s^2",
+      "experiences a negative acceleration of 2 m/s^2",
+    ]) {
+      const v = value(`A car moving at 20 m/s ${middle}. Find its velocity after 5 s.`);
+      expect(v === 10 || typeof v === "string", middle).toBe(true);
+    }
+  });
+
   it("applies a formula's domain only to that formula", () => {
     // Launch speed u ≥ 0 in the projectile formulas must not forbid a negative initial velocity.
     expect(

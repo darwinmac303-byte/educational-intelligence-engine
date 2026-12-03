@@ -23,7 +23,7 @@ ADR-029 stays **Proposed**; nerdamer-prime is **not** installed.
 | Development set: 40 original items, written and keyed by the solver's author | `eval/engine/solver-dev-v1.yaml` (SHA-256 `53d12ed2…`) |
 | Held-out set v1: 40 original items written and keyed (by script) by a separate agent that never saw the solver or the dev set | `eval/engine/solver-heldout-v1.yaml` (SHA-256 `3ff3e3d0…`, `blind: true`) |
 | Held-out set v2: 60 original items, realistic wording and traps, by another independent agent | `eval/engine/solver-heldout-v2.yaml` (SHA-256 `b09db3d9…`, `blind: true`) |
-| Tests: 28 CAS, 12 solver and scoring, 1 new contract test | `src/server/engine/cas/cas.test.ts`, `solver/solver.test.ts`, `qr/invariants.test.ts` |
+| Tests: CAS, solver (incl. regression tests for every review finding) and scoring, 1 new contract test; 168 engine tests in all | `src/server/engine/cas/cas.test.ts`, `solver/solver.test.ts`, `qr/invariants.test.ts` |
 
 ## ADR-029 comparison (215 problems)
 
@@ -95,7 +95,7 @@ output must never reach a student without EIE-04's independent verdict
 (P1-M4) and, for release, human-reviewed evidence. Both held-out sets are
 now spent; the next solver change needs a new one.
 
-**4. Two further re-reviews.** The first confirmed every finding of step 2
+**4. Three further re-reviews.** The first confirmed every finding of step 2
 fixed and found a new wrong-answer class that the "moving at" fix had
 exposed: deceleration verbs ("decelerates at", "slows down at", "is
 retarded at") kept a positive acceleration (525 m for a car that stops
@@ -110,8 +110,15 @@ only when the nearest motion word before the number is a deceleration
 word; a bare "velocity" without an initial/final cue is tried as both u and
 v (disagreement → abstain); domains apply per formula; wide root clusters
 are reported incomplete; leading terms are dropped only as cancellation
-noise. Each review round found a new class of wording the binding
-heuristics mishandle, so further classes almost certainly remain.
+noise. The third re-review found deceleration stated without a nearby
+verb ("a uniform 2 m/s² deceleration", "opposite to its motion", "reduces
+its speed at") still solved with a positive acceleration, and that two
+regression tests this report claimed were missing. `eie-03/4` now abstains
+(`acceleration_sign_unclear`) when the stem signals slowing down but the
+sign cannot be tied to the value, and the tests (bare velocity, "brakes
+fail", six deceleration phrasings) are in `solver.test.ts`. Each review
+round found a new class of wording the binding heuristics mishandle, so
+further classes almost certainly remain.
 
 **`eie-03/4` has not been measured on a held-out set**: v1 and v2 are both
 spent. Whether the 3 held-out v2 disagreements involved deceleration wording
