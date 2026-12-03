@@ -93,7 +93,10 @@ export function detectFormat(
     /\b(?:list|column)\s*[-–]?\s*(?:II|2)\b/i.test(text)
   )
     return f("match_columns", "certain", "two lists or columns");
-  if (/(?:^|[.?:]\s+)match the (?:following|entries|items|pairs)\b/i.test(text))
+  if (
+    /\bmatch the (?:following|entries|items|pairs)\b/i.test(text) &&
+    !/\b(?:would|does|do|will|can|could|best|not)\s+match the\b/i.test(text)
+  )
     return f("match_columns", "likely", "asks to match");
   if (hasOptions) {
     if (
@@ -105,9 +108,15 @@ export function detectFormat(
     return f("mcq_single", "likely", "options; one answer");
   }
   // An integer answer, not a variable declared an integer ("n is any positive integer").
+  // A declaration of the symbol that is asked for ("k is an integer. Find k.") still counts.
   const answerText = text.replace(
-    /\b[a-z]\s+(?:can be|is|be|are)\s+(?:any\s+)?(?:an?\s+)?(?:positive|non-negative|natural)?\s*(?:integers?|number)\b/g,
-    "",
+    /\b([a-z])\s+(?:can be|is|be|are)\s+(?:any\s+)?(?:an?\s+)?(?:positive|non-negative|natural|whole)?\s*(?:integers?|number)\b/g,
+    (whole, sym: string) =>
+      new RegExp(`\\b(?:find|determine|calculate)\\s+(?:the value of\\s+)?${sym}\\b`, "i").test(
+        text,
+      )
+        ? whole
+        : "",
   );
   if (/\b(?:nearest|non-negative|positive)?\s*integer\b|\bwhole number\b/i.test(answerText))
     return f("integer", "likely", "asks for an integer");
@@ -502,14 +511,14 @@ export function extractQuantities(stem: string): Quantity[] {
     // A species, not a unit: "2A(g)", or a single capital letter glued to
     // the number in a reaction ("2A → B", "2A + B") or inside a function
     // argument ("det(2A)"). "(at 298K)", "(2A)" and "A → B: 300K" keep their units.
-    if (unit && /\((?:g|l|s|aq)\)$/.test(unit.unit)) continue;
+    if (unit && /^[A-Z][a-z]?\d*\((?:g|l|s|aq)\)$/.test(unit.unit)) continue;
     if (
       unit &&
       /^[A-Z]$/.test(unit.unit) &&
       /^[A-Z]/.test(stem.slice(end)) &&
       ((/[A-Za-z]\(\s*$/.test(stem.slice(Math.max(0, start - 8), start)) &&
         /^[A-Z][)^]/.test(stem.slice(end))) ||
-        (/^[A-Z](?:\s*(?:→|⇌|⇄|->|\+))/.test(stem.slice(end)) &&
+        (/^[A-Z](?:\s*(?:→|⇌|⇄|->|\+(?!\s*\d)))/.test(stem.slice(end)) &&
           !/(?:\b(?:at|of|from)|=)\s*$/i.test(stem.slice(Math.max(0, start - 8), start))))
     )
       continue;

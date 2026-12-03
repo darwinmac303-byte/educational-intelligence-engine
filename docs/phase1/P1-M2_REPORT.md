@@ -86,6 +86,7 @@ Blind v2 is now spent for tuning; its numbers belong to `eie-01/3`.
 - matrix orders are data again, as the convention says;
 - a variable declared an integer ("n can be any positive integer") no longer makes the format `integer`;
 - "per S" is no longer read as per siemens;
+- a second re-review approved; its last should-fix items (sentence-position of "match the following", declared-integer symbols, "2A + 3A", phase labels only on species) were applied with tests ("det (2A)" with a space stays read as 2 A, because the same pattern is "a current (2A)");
 - one dev label was corrected (ud-ja-029: `numerical`, plus the stated sum as data).
 
 This makes the parser in this PR **`eie-01/4`**. It is not blind-measured: v1 and v2 are spent. On the dev set it scores format 100 % and quantity F1 99.7 %, with one known miss (a value stated in a condition, question 8).
@@ -110,6 +111,7 @@ Blind v2's agent added:
 11. Ranges of temperature differences.
 12. Products of constants.
 13. "Derive an expression for … in terms of …": is it a proof or an expression?
+14. A symbol declared an integer ("k is a non-negative integer. Find k."): is that an integer-answer statement? The parser treats it as one only when the declared symbol is the one asked for.
 
 ## Independent code review and engine `eie-01/2`
 

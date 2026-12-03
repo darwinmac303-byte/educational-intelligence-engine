@@ -38,6 +38,7 @@ describe("detectFormat", () => {
     expect(detectFormat("Here n can be any positive integer. Find the coefficient.").type).toBe(
       "numerical",
     );
+    expect(detectFormat("The value of k is a non-negative integer. Find k.").type).toBe("integer");
     expect(detectFormat("Find the speed after 2 s.").type).toBe("numerical");
     expect(detectFormat("Differentiate x^2 sin x with respect to x.").type).toBe("expression");
     expect(detectFormat("Explain why ice floats on water.").type).toBe("subjective");
@@ -130,6 +131,10 @@ describe("review fixes (eie-01/2)", () => {
     ]);
     expect(q("a current (2A) flows")).toEqual([[2, "A"]]);
     expect(q("A → B: 300K")).toEqual([[300, "K"]]);
+    expect(q("currents 2A + 3A flow")).toEqual([
+      [2, "A"],
+      [3, "A"],
+    ]);
     expect(q("a current of 5 A, and 2 A.")).toEqual([
       [5, "A"],
       [2, "A"],
@@ -139,6 +144,12 @@ describe("review fixes (eie-01/2)", () => {
     expect(
       detectFormat("Which element would match the following data?", { A: "x", B: "y" }).type,
     ).toBe("mcq_single");
+    expect(detectFormat("  Match the following.", { A: "P-1", B: "P-2" }).type).toBe(
+      "match_columns",
+    );
+    expect(detectFormat("1) Match the following", { A: "P-1", B: "P-2" }).type).toBe(
+      "match_columns",
+    );
   });
 
   it("does not take 'find x' as a descriptive question", () => {
