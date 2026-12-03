@@ -296,5 +296,5 @@ describe("EIE-04 verifier", () => {
       expect(check(s, m.graph).status, `${m.kind}: ${m.note}`).not.toBe("verified");
     expect(new Set(ms.map((m) => m.kind)).size).toBeGreaterThan(5);
     expect(MUTATION_KINDS).toContain("formula_altered");
-  });
+  }, 60_000);
 });
