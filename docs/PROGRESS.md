@@ -4,7 +4,7 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-12-03 (P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; nothing merged)
+Last updated: 2026-12-03 (P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; nothing merged)
 
 ## 2026-12-02 — build-first directive and new Phase 1
 
@@ -275,6 +275,14 @@ the lexicon expansion; they remain suggestions only.
   `docs/phase1/P1-M1_REPORT.md`. Every entry is a draft; nothing is
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
+- P1-M3 (EIE-03 solver core) **Implemented, tested** (2026-12-03): in-house
+  symbolic engine `eie-cas/1`; 215-problem ADR-029 comparison (in-house 188
+  correct, 0 wrong; nerdamer-prime 195 correct, 7 wrong; nerdamer-prime
+  behind EIE checks 0 wrong); plan-search solver `eie-03/1` over the 16-formula
+  pilot library. Held-out set (agent-written, run once at `4415d18`): 23 of 32
+  answerable correct, 0 wrong, 1 answered where an abstention was expected,
+  0 answers shown as correct. Gate not met (needs human-reviewed sets).
+  ADR-029 awaits the owner. Report: `docs/phase1/P1-M3_REPORT.md`.
 - P1-M2 (EIE-01 deterministic understanding) **Implemented, tested**:
   format, quantity and target parser; annotation convention; 80-item dev
   set; 160-item blind set written by an independent agent and run once

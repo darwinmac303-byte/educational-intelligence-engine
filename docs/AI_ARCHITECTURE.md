@@ -375,6 +375,27 @@ mathematical objects (a hypothesis: the blind items are not inspected). The curr
 `eie-01/4` (review fixes after blind v2), which no blind set has measured yet. Results:
 `docs/phase1/P1-M2_REPORT.md`.
 
+### 5.3 Symbolic interface and EIE-03 solver core (P1-M3, implemented)
+
+`src/server/engine/cas/` defines the `SymbolicEngine` interface (ADR-029)
+and the in-house engine `eie-cas/1`: rule-based derivatives, table
+antiderivatives, quadrature, polynomial and interval roots, numeric limits
+and numeric equivalence. Each result is self-checked numerically or
+returned as an abstention. On 215 problems it gave 188 correct answers and
+none wrong (`docs/research/cas-comparison-p1m3/`); nerdamer-prime is not
+adopted unless the owner decides ADR-029.
+
+`src/server/engine/solver/solver.ts` (`eie-03/1`) plans over the Knowledge
+Layer formula library: it binds the quantities EIE-01 read to formula
+variables, forward-chains (direct evaluation, or a formula solved for
+another variable when exactly one root lies in its domain), answers only
+when every reading of ambiguous quantities agrees, and returns a
+SolutionGraph. A formula node solved for one of its inputs carries an
+`equation` instead of an `expr`. Nothing is shown as correct before
+EIE-04 gives a verdict. Held-out set: 23 of 32 answerable correct, 0 wrong,
+1 answer where the key expects an abstention (agent-written key, not
+human-reviewed; gate not met). Report: `docs/phase1/P1-M3_REPORT.md`.
+
 ## 6. Question generation (Phase 6+)
 
 Pipeline: spec (track, concept, type, difficulty) → generate → **validate**

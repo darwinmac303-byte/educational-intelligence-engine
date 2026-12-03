@@ -96,6 +96,16 @@ once per frozen engine commit and never used for tuning; the parser's author
 does not read it. A unit test guards the dev set against regressions; it is
 not a release-gate measurement.
 
+### Engine solver evaluation (EIE-03, P1-M3)
+
+`npm run eval:solver [set.yaml]` runs EIE-01 then EIE-03 on each item and
+reports, per track, answers agreeing with the key, wrong answers,
+abstentions, answers where the key expects an abstention, and the number of
+QRs showable as correct (must be 0 before EIE-04; the script exits 2
+otherwise). Sets whose path contains "blind" or "heldout", or that declare
+`blind: true`, print aggregates only. The held-out set is run once per
+frozen solver commit and never read by the solver's author.
+
 ## 4. Coverage
 
 Target ≥ 80 % line coverage on `src/server/`; coverage is a guide, the
