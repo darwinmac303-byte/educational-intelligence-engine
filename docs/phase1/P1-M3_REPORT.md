@@ -17,7 +17,7 @@ ADR-029 stays **Proposed**; nerdamer-prime is **not** installed.
 |---|---|
 | Symbolic interface `SymbolicEngine` and in-house engine `eie-cas/3`: rule-based derivatives (self-checked against finite differences), table antiderivatives (checked by differentiating back), adaptive Simpson quadrature, polynomial roots to degree 6 plus interval scans, numeric limits by extrapolation, numeric equivalence with a domain-mismatch check. Every operation returns a result or an abstention with a reason | `src/server/engine/cas/` |
 | ADR-029 comparison: 215 original problems, harness, raw results | `docs/research/cas-comparison-p1m3/` |
-| EIE-03 solver `eie-03/3`: binds EIE-01 quantities and the target to formula variables (symbol, dimension, nearby words, "from rest"/"comes to rest", Δ-symbols), forward-chains over the formula library (direct evaluation first, then a formula solved for another variable when exactly one root lies in the variable's domain), tries every reading of ambiguous quantities and answers only if all feasible readings agree; builds a SolutionGraph with Knowledge Layer refs and validity assumptions | `src/server/engine/solver/solver.ts` |
+| EIE-03 solver `eie-03/4`: binds EIE-01 quantities and the target to formula variables (symbol, dimension, nearby words, "from rest"/"comes to rest", Δ-symbols), forward-chains over the formula library (direct evaluation first, then a formula solved for another variable when exactly one root lies in the variable's domain), tries every reading of ambiguous quantities and answers only if all feasible readings agree; builds a SolutionGraph with Knowledge Layer refs and validity assumptions | `src/server/engine/solver/solver.ts` |
 | QR contract extension: a formula node may carry `equation` (root = node value) instead of `expr`, for a formula solved for one of its inputs; EIE-04 checks it by back-substitution. Validated by `validateGraph` | `src/server/engine/qr/types.ts`, `invariants.ts` |
 | Scoring and evaluation script (blind mode prints aggregates only, decided before parsing) | `src/server/engine/solver/score.ts`, `scripts/evaluate-solver.ts` (`npm run eval:solver`) |
 | Development set: 40 original items, written and keyed by the solver's author | `eval/engine/solver-dev-v1.yaml` (SHA-256 `53d12ed2…`) |
@@ -95,19 +95,25 @@ output must never reach a student without EIE-04's independent verdict
 (P1-M4) and, for release, human-reviewed evidence. Both held-out sets are
 now spent; the next solver change needs a new one.
 
-**4. Re-review of `eie-03/2`** (after the v2 run). Every finding of step 2
-was confirmed fixed, and one new wrong-answer class was found that the
-"moving at" fix had exposed: deceleration verbs ("decelerates at", "slows
-down at", "is retarded at") kept a positive acceleration, e.g. 525 m for a
-car that stops after 100 m. Also: close distinct roots merged into one
-(CAS), a small but real leading coefficient dropped, and the projectile
-formulas' u ≥ 0 domain wrongly applied to kinematics. Fixed in
-`eie-03/3` / `eie-cas/3` with regression tests (deceleration taken as a
-negative acceleration and recorded in the node note; domains applied per
-formula; clusters wider than a true multiple root are reported incomplete;
-leading terms dropped only as cancellation noise).
+**4. Two further re-reviews.** The first confirmed every finding of step 2
+fixed and found a new wrong-answer class that the "moving at" fix had
+exposed: deceleration verbs ("decelerates at", "slows down at", "is
+retarded at") kept a positive acceleration (525 m for a car that stops
+after 100 m); also close distinct roots merged (CAS), a small real leading
+coefficient dropped, and the projectile u ≥ 0 domain applied to all
+kinematics. The second found that fixing the sign exposed a binding error
+("moving with a velocity of 30 m/s" read as the final velocity, 187.5 m
+instead of 112.5 m) and a false deceleration cue ("the brakes fail and it
+accelerates at 2 m/s²" gave a = −2). Each case found was fixed in
+`eie-03/4` / `eie-cas/3` with a regression test: deceleration is negated
+only when the nearest motion word before the number is a deceleration
+word; a bare "velocity" without an initial/final cue is tried as both u and
+v (disagreement → abstain); domains apply per formula; wide root clusters
+are reported incomplete; leading terms are dropped only as cancellation
+noise. Each review round found a new class of wording the binding
+heuristics mishandle, so further classes almost certainly remain.
 
-**`eie-03/3` has not been measured on a held-out set**: v1 and v2 are both
+**`eie-03/4` has not been measured on a held-out set**: v1 and v2 are both
 spent. Whether the 3 held-out v2 disagreements involved deceleration wording
 is not known (the set is not inspected); the next held-out set, with
 human-reviewed keys where possible, comes with P1-M4.

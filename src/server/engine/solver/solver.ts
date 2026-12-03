@@ -27,7 +27,7 @@ import type { Quantity, SolutionGraph, SolutionNode, Target } from "../qr/types.
 import { toSI } from "../understand/understand.ts";
 import { parseUnit, sameDimension, type Dimension } from "../units.ts";
 
-export const SOLVER_VERSION = "eie-03/3";
+export const SOLVER_VERSION = "eie-03/4";
 
 export type SolverFormula = {
   readonly id: string;
@@ -290,7 +290,17 @@ type Slot = { readonly options: readonly Var[]; readonly si: number; readonly te
 
 const isAngleUnit = (u: string) => u === "deg" || u === "rad";
 const ACCELERATION: Dimension = [1, 0, -2, 0, 0, 0, 0];
-const DECELERATION = /\b(?:decelerat\w*|retard\w*|slow\w*\s+down|brak\w*)\b/i;
+const MOTION_WORD = /\b(?:(decelerat\w*|retard\w*|slow\w*\s+down|brak\w*)|accelerat\w*)\b/gi;
+/**
+ * True when the motion word nearest before the number is a deceleration word
+ * ("decelerates at 2", "a retardation of 2"), not when a deceleration word is
+ * merely nearby ("the brakes fail and it accelerates at 2").
+ */
+function lastMotionWordDecelerates(before: string): boolean {
+  let last: RegExpExecArray | undefined;
+  for (const m of before.matchAll(MOTION_WORD)) last = m;
+  return last?.[1] !== undefined;
+}
 
 /** "ΔH = " just before a number, or "ΔG" leading a description → the library's dH, dG. */
 const DELTA_BEFORE = /(?:Δ|\\Delta\s*|delta\s+)([A-Za-z])\s*(?:=|is|of)?\s*$/i;
@@ -340,16 +350,22 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
     const from = Math.max(i > 0 ? qs[i - 1]!.span[1] : 0, q.span[0] - 60);
     const before = stem.slice(from, q.span[0]);
     const ws = words(`${before} ${q.role ?? ""}`);
-    const top = best(cands, ws);
+    let top = best(cands, ws);
+    // A bare "velocity"/"speed" with no initial/final cue could be either end of
+    // the motion: keep both readings so that disagreement leads to abstention.
+    if (
+      !ws.has("initial") &&
+      !ws.has("final") &&
+      top.some((v) => v.key === "sci:u" || v.key === "sci:v")
+    ) {
+      const both = cands.filter((v) => v.key === "sci:u" || v.key === "sci:v");
+      top = [...new Set([...top, ...both])];
+    }
     // "decelerates at 2 m/s^2", "retardation of 2 m/s^2", "brakes … 4 m/s^2": the
     // magnitude is given, the acceleration is negative (along the initial velocity).
     let value = si.si;
     let note = `given: ${text}`;
-    if (
-      sameDimension(si.dim, ACCELERATION) &&
-      DECELERATION.test(`${before} ${q.role ?? ""}`) &&
-      value > 0
-    ) {
+    if (sameDimension(si.dim, ACCELERATION) && lastMotionWordDecelerates(before) && value > 0) {
       value = -value;
       note = `given: ${text}, a deceleration, so a = −${text}`;
     }

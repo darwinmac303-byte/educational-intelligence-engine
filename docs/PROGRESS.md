@@ -280,7 +280,7 @@ the lexicon expansion; they remain suggestions only.
   correct, 0 wrong; nerdamer-prime 195 correct, 7 wrong; nerdamer-prime
   behind EIE checks 0 wrong); plan-search solver over the 16-formula
   pilot library, revised twice after independent reviews found wrong answers
-  on wording outside the first held-out set (now `eie-03/3` / `eie-cas/3`,
+  on wording outside the first held-out set (now `eie-03/4` / `eie-cas/3`,
   not held-out measured). Held-out v2 on `eie-03/2` (60 agent-written items,
   run once at `d240437`): 25 of 44
   answerable agree with the key, 3 answers do not, 17 abstained, 0 answers
