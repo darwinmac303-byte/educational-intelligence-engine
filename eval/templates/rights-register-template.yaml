@@ -1,0 +1,28 @@
+# EIE-Bench rights register template. The register itself lives only in the
+# private store at register/rights-register.yaml; it is never added to the EIE
+# repository. Policy: docs/eval/RIGHTS_REGISTER.md.
+#
+# The register only grows. To change an entry, add a new entry with the same
+# id and the next version; never edit or delete an earlier version. The
+# highest version is the one in force.
+register_version: 1
+synthetic: false
+entries:
+- id: RR-0001                       # cited by every item this entry covers
+  version: 1
+  covers_authors: [<author id>]     # the author ids used on items
+  covers_sources: []                # sources of adapted items (none in the pilot, B3)
+  rights_holder: <who owns the items>
+  basis: authored_by_owner          # authored_by_owner | contributor_agreement | licence | public_domain
+  status: owned                     # owned | licensed | public_domain | permission_pending | refused
+  evidence: null                    # path inside the store, e.g. register/evidence/<file>; required
+                                    # for a contributor agreement or a licence
+  evidence_sha256: null             # SHA-256 of the evidence file
+  allowed_uses:
+  - internal evaluation of models   # not student-facing use, not publication of item text
+  conditions: [confidential]
+  third_party_material: []          # none in the pilot
+  decided_by: <name or id>
+  decided_on: <YYYY-MM-DD>
+  next_check: null
+  notes: null

@@ -1,0 +1,256 @@
+# Generated synthetic map for tests. Not exam content. See eval/README.md.
+map_id: syn-jee_main
+track: jee_main
+exam_cycle: synthetic
+synthetic: true
+description: SYNTHETIC map for testing the bench tools. Not this exam's syllabus, pattern or marking scheme;
+  every name is a placeholder.
+status: draft
+sources:
+- id: syn-src
+  title: Synthetic source for tests
+  publisher: none (synthetic)
+  exam_cycle: synthetic
+  received_via: synthetic
+subjects:
+- id: mathematics
+  name: Synthetic subject mathematics
+  units:
+  - id: syn-mathematics-u1
+    name: Synthetic unit M1
+    source: &id001
+      source: syn-src
+      page: 1
+    chapters:
+    - id: syn-mathematics-c1
+      name: Synthetic chapter M1
+      source: *id001
+      topics:
+      - id: syn-mathematics-c1-t1
+        text: Synthetic topic 1
+      - id: syn-mathematics-c1-t2
+        text: Synthetic topic 2
+    - id: syn-mathematics-c2
+      name: Synthetic chapter M2
+      source: *id001
+      topics:
+      - id: syn-mathematics-c2-t1
+        text: Synthetic topic 1
+      - id: syn-mathematics-c2-t2
+        text: Synthetic topic 2
+    - id: syn-mathematics-c3
+      name: Synthetic chapter M3
+      source: *id001
+      topics:
+      - id: syn-mathematics-c3-t1
+        text: Synthetic topic 1
+      - id: syn-mathematics-c3-t2
+        text: Synthetic topic 2
+  - id: syn-mathematics-u2
+    name: Synthetic unit M2
+    source: *id001
+    chapters:
+    - id: syn-mathematics-c4
+      name: Synthetic chapter M4
+      source: *id001
+      topics:
+      - id: syn-mathematics-c4-t1
+        text: Synthetic topic 1
+      - id: syn-mathematics-c4-t2
+        text: Synthetic topic 2
+    - id: syn-mathematics-c5
+      name: Synthetic chapter M5
+      source: *id001
+      topics:
+      - id: syn-mathematics-c5-t1
+        text: Synthetic topic 1
+      - id: syn-mathematics-c5-t2
+        text: Synthetic topic 2
+    - id: syn-mathematics-c6
+      name: Synthetic chapter M6
+      source: *id001
+      topics:
+      - id: syn-mathematics-c6-t1
+        text: Synthetic topic 1
+      - id: syn-mathematics-c6-t2
+        text: Synthetic topic 2
+- id: physics
+  name: Synthetic subject physics
+  units:
+  - id: syn-physics-u1
+    name: Synthetic unit P1
+    source: *id001
+    chapters:
+    - id: syn-physics-c1
+      name: Synthetic chapter P1
+      source: *id001
+      topics:
+      - id: syn-physics-c1-t1
+        text: Synthetic topic 1
+      - id: syn-physics-c1-t2
+        text: Synthetic topic 2
+    - id: syn-physics-c2
+      name: Synthetic chapter P2
+      source: *id001
+      topics:
+      - id: syn-physics-c2-t1
+        text: Synthetic topic 1
+      - id: syn-physics-c2-t2
+        text: Synthetic topic 2
+    - id: syn-physics-c3
+      name: Synthetic chapter P3
+      source: *id001
+      topics:
+      - id: syn-physics-c3-t1
+        text: Synthetic topic 1
+      - id: syn-physics-c3-t2
+        text: Synthetic topic 2
+  - id: syn-physics-u2
+    name: Synthetic unit P2
+    source: *id001
+    chapters:
+    - id: syn-physics-c4
+      name: Synthetic chapter P4
+      source: *id001
+      topics:
+      - id: syn-physics-c4-t1
+        text: Synthetic topic 1
+      - id: syn-physics-c4-t2
+        text: Synthetic topic 2
+    - id: syn-physics-c5
+      name: Synthetic chapter P5
+      source: *id001
+      topics:
+      - id: syn-physics-c5-t1
+        text: Synthetic topic 1
+      - id: syn-physics-c5-t2
+        text: Synthetic topic 2
+    - id: syn-physics-c6
+      name: Synthetic chapter P6
+      source: *id001
+      topics:
+      - id: syn-physics-c6-t1
+        text: Synthetic topic 1
+      - id: syn-physics-c6-t2
+        text: Synthetic topic 2
+- id: chemistry
+  name: Synthetic subject chemistry
+  units:
+  - id: syn-chemistry-u1
+    name: Synthetic unit C1
+    source: *id001
+    chapters:
+    - id: syn-chemistry-c1
+      name: Synthetic chapter C1
+      source: *id001
+      topics:
+      - id: syn-chemistry-c1-t1
+        text: Synthetic topic 1
+      - id: syn-chemistry-c1-t2
+        text: Synthetic topic 2
+    - id: syn-chemistry-c2
+      name: Synthetic chapter C2
+      source: *id001
+      topics:
+      - id: syn-chemistry-c2-t1
+        text: Synthetic topic 1
+      - id: syn-chemistry-c2-t2
+        text: Synthetic topic 2
+    - id: syn-chemistry-c3
+      name: Synthetic chapter C3
+      source: *id001
+      topics:
+      - id: syn-chemistry-c3-t1
+        text: Synthetic topic 1
+      - id: syn-chemistry-c3-t2
+        text: Synthetic topic 2
+  - id: syn-chemistry-u2
+    name: Synthetic unit C2
+    source: *id001
+    chapters:
+    - id: syn-chemistry-c4
+      name: Synthetic chapter C4
+      source: *id001
+      topics:
+      - id: syn-chemistry-c4-t1
+        text: Synthetic topic 1
+      - id: syn-chemistry-c4-t2
+        text: Synthetic topic 2
+    - id: syn-chemistry-c5
+      name: Synthetic chapter C5
+      source: *id001
+      topics:
+      - id: syn-chemistry-c5-t1
+        text: Synthetic topic 1
+      - id: syn-chemistry-c5-t2
+        text: Synthetic topic 2
+    - id: syn-chemistry-c6
+      name: Synthetic chapter C6
+      source: *id001
+      topics:
+      - id: syn-chemistry-c6-t1
+        text: Synthetic topic 1
+      - id: syn-chemistry-c6-t2
+        text: Synthetic topic 2
+patterns:
+- id: syn-pat-mcq_single
+  question_type: mcq_single
+  description: Synthetic pattern entry for tests
+  source: *id001
+  count_in_paper: 6
+- id: syn-pat-mcq_multi
+  question_type: mcq_multi
+  description: Synthetic pattern entry for tests
+  source: *id001
+  count_in_paper: 2
+- id: syn-pat-numeric
+  question_type: numeric
+  description: Synthetic pattern entry for tests
+  source: *id001
+  count_in_paper: 2
+- id: syn-pat-integer
+  question_type: integer
+  description: Synthetic pattern entry for tests
+  source: *id001
+  count_in_paper: 2
+- id: syn-pat-matching
+  question_type: matching
+  description: Synthetic pattern entry for tests
+  source: *id001
+  count_in_paper: 1
+- id: syn-pat-assertion_reason
+  question_type: assertion_reason
+  description: Synthetic pattern entry for tests
+  source: *id001
+  count_in_paper: 1
+- id: syn-pat-descriptive
+  question_type: descriptive
+  description: Synthetic pattern entry for tests
+  source: *id001
+  count_in_paper: 1
+marking:
+- id: syn-mark-all
+  applies_to:
+  - mcq_single
+  - mcq_multi
+  - numeric
+  - integer
+  - matching
+  - assertion_reason
+  - descriptive
+  description: Synthetic marking entry for tests
+  source: *id001
+  correct: 4
+  incorrect: -1
+  unanswered: 0
+answer_formats:
+- id: syn-fmt-decimal
+  applies_to:
+  - numeric
+  description: Synthetic answer format for tests
+  source: *id001
+- id: syn-fmt-integer
+  applies_to:
+  - integer
+  description: Synthetic answer format for tests
+  source: *id001

@@ -1,11 +1,20 @@
-"""Generate eval/fixtures/synthetic-items.yaml (synthetic test items only).
+"""Generate eval/fixtures/synthetic-items.yaml (synthetic test items only, schema v2).
 
 Usage (from eval/): python fixtures/generate_synthetic_items.py > fixtures/synthetic-items.yaml
+
+The items cite the synthetic maps in fixtures/synthetic-syllabus/ (see
+generate_synthetic_maps.py). Nothing here is exam content.
 """
 
 import sys
+from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from eie_eval.bench.textnorm import content_hash
+from eie_eval.schema.item import Item
 
 TRACKS = ["cbse", "jee_main", "jee_advanced", "neet"]
 SUBJECTS = {
@@ -29,6 +38,7 @@ TYPES = [
     "descriptive",
 ]
 DIFF = ["easy", "medium", "hard"]
+SKILLS = ["recall", "conceptual", "single_step", "multi_step", "multi_concept"]
 P = "[SYNTHETIC TEST ITEM, not exam content]"
 AR_OPTIONS = [
     {"label": "A", "text": "Both statements are true and the reason explains the assertion."},
@@ -52,10 +62,12 @@ def base(track, n, qt):
     }
 
 
-def tail():
+def tail(track, n, qt, subject):
+    unit = 1 if n <= 6 else 2
+    chapter = (n - 1) % 6 + 1
     return {
-        "cbse_class": None,
-        "language": None,
+        "cbse_class": 10 + unit if track == "cbse" else None,
+        "language": "en",
         "provenance": {
             "origin": "synthetic",
             "author_id": "synthetic-fixture",
@@ -63,6 +75,8 @@ def tail():
             "source": None,
             "source_url": None,
             "notes": "Generated test fixture for the harness; not exam content.",
+            "originality_declaration": True,
+            "ai_assistance": "none",
         },
         "rights": {"status": "not_applicable", "holder": None, "evidence": None},
         "reviews": [],
@@ -70,6 +84,19 @@ def tail():
         "contamination": {"label": "unchecked", "checked_on": None, "method": None},
         "status": "draft",
         "version": 1,
+        "benchmark_set": "A",
+        "family_id": f"fam-{track}-{n:03d}",
+        "skill": SKILLS[n % len(SKILLS)],
+        "expected_solve_minutes": 2,
+        "reference_solution": "Synthetic reference solution for a test item.",
+        "syllabus_ref": {
+            "map_id": f"syn-{track}",
+            "unit": f"syn-{subject}-u{unit}",
+            "chapter": f"syn-{subject}-c{chapter}",
+            "topics": [f"syn-{subject}-c{chapter}-t1"],
+        },
+        "pattern_ref": f"syn-pat-{qt}",
+        "marking_ref": "syn-mark-all",
     }
 
 
@@ -102,7 +129,8 @@ for t_index, track in enumerate(TRACKS):
                     "unit": "m/s",
                     "abs_tol": None,
                     "rel_tol": 0.01,
-                    "exact": None,
+                    "exact": f"{d}/{s}",
+                    "format": "syn-fmt-decimal",
                 }
             }
         elif qt == "numeric":
@@ -114,16 +142,26 @@ for t_index, track in enumerate(TRACKS):
                     "abs_tol": 0.001,
                     "rel_tol": None,
                     "exact": f"{a}*sqrt(2)",
+                    "format": "syn-fmt-decimal",
                 }
             }
         elif qt == "integer":
             item["stem"] = f"{P} What is {a} × {b}?"
-            item["answer"] = {"integer": a * b}
+            item["answer"] = {"integer": a * b, "integer_exact": f"{a}*{b}"}
         elif qt == "matching":
-            item["stem"] = (
-                f"{P} Match each number on the left with its double on the right. "
-                f"Left: P) {a}, Q) {b}, R) {a + b}. Right: 1) {2 * (a + b)}, 2) {2 * a}, 3) {2 * b}."
-            )
+            item["stem"] = f"{P} Match each number in List I with its double in List II."
+            item["match_lists"] = {
+                "left": [
+                    {"label": "P", "text": str(a)},
+                    {"label": "Q", "text": str(b)},
+                    {"label": "R", "text": str(a + b)},
+                ],
+                "right": [
+                    {"label": "1", "text": str(2 * (a + b))},
+                    {"label": "2", "text": str(2 * a)},
+                    {"label": "3", "text": str(2 * b)},
+                ],
+            }
             item["answer"] = {"matching": {"P": "2", "Q": "3", "R": "1"}}
         elif qt == "assertion_reason":
             item["stem"] = (
@@ -134,19 +172,30 @@ for t_index, track in enumerate(TRACKS):
             item["answer"] = {"options": ["A"]}
         else:
             item["stem"] = f"{P} In one sentence, explain why {2 * a} is an even number."
-            item["answer"] = {"reference_text": f"{2 * a} is 2 × {a}, so it is divisible by 2."}
-        item.update(tail())
+            item["answer"] = {
+                "reference_text": f"{2 * a} is 2 × {a}, so it is divisible by 2.",
+                "marking_points": [
+                    {"point": "States that the number is 2 times a whole number", "marks": 1}
+                ],
+            }
+        item.update(tail(track, n, qt, item["subject"]))
+        # Hash the question, then mark the item submitted (every author-side field is filled).
+        item["contamination"]["content_hash"] = content_hash(Item.model_validate(item))
+        item["status"] = "submitted"
         items.append(item)
 
 doc = {
     "meta": {
         "synthetic": True,
         "description": (
-            "SYNTHETIC test items for the 0.5-A harness. Not exam content, not a syllabus "
-            "mapping and not part of EIE-Bench. Subjects and question types are placeholders "
-            "chosen to exercise every scorer; they say nothing about any exam's pattern. "
-            "cbse_class and language are null because Q2 and Q3 are OPEN."
+            "SYNTHETIC test items for the harness and the bench tools. Not exam content, "
+            "not a syllabus mapping and not part of EIE-Bench. Subjects, chapters and "
+            "question types are placeholders chosen to exercise every scorer and check; "
+            "they say nothing about any exam's pattern. Language and CBSE classes follow "
+            "the EIE-Bench v1 policy (owner decisions B1 and B2); the product-wide "
+            "questions Q2 and Q3 stay open."
         ),
+        "schema_version": 2,
     },
     "items": items,
 }

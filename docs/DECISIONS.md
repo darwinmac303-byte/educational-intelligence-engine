@@ -33,6 +33,7 @@ explicit go-ahead.
 | ADR-008 | **Accepted for `eval/` only**; Proposed for `workers/` and everything else | 2026-12-01 | Owner, explicit approval by number, limited to `eval/` (Phase 0.5 decision A1) |
 | ADR-017 | Proposed, **NOT APPROVED** | 2026-11-29 | Owner asked for its full explanation first |
 | ADR-018 | Proposed | 2026-12-01 | Owner asked for it to be added as Proposed, not Accepted |
+| ADR-019 | Proposed | 2026-12-02 | Added with Phase 0.5-B (B-1 to B-4); not accepted |
 | ADR-020 | Proposed | 2026-12-02 | Phase 1 toolchain record; not accepted |
 | ADR-021 | Proposed | 2026-12-02 | Curriculum model (M2); not accepted |
 | ADR-022 | Proposed | 2026-12-02 | Engine core: computation first (M3); not accepted |
@@ -413,6 +414,59 @@ Adding a real provider (Phase 0.5-C onwards, each with its own approval)
 means one adapter file, with no change to the runner, scorers or reports.
 Two toolchains exist in the repository (ADR-008).
 
+## ADR-019 — EIE-Bench v1 structure, splits and contamination policy
+**Status:** Proposed (2026-12-02). Added with the Phase 0.5-B work (steps B-1
+to B-4). The owner's decisions B1 to B12 of 2026-12-01, which this ADR
+records, were approved as decisions on the 0.5-B plan; accepting the ADR
+itself is a separate decision by number.
+**Context:** ADR-014 makes EIE-Bench decide which models EIE uses, and
+ADR-018 built the harness that runs it. Before any real item is written, the
+benchmark needs a fixed structure, a link to the official syllabi, a
+reviewed coverage plan, and controls that keep its items out of model
+training data and out of this repository.
+**Decision:** As documented in `docs/eval/BENCHMARK_SPEC.md` and the
+documents it links:
+1. **Item schema v2** (`ITEM_SCHEMA.md`): adds sets, families, a syllabus
+   reference into an official map, pattern and marking references, skill,
+   expected solving time, a required reference solution, exact forms for
+   numeric and integer keys, marking points, matching lists, author
+   declarations (`originality_declaration: true`, `ai_assistance: none`),
+   a rights register id, blind-review records and contamination evidence.
+   Nothing from v1 is removed; a v1 file is refused with a clear message.
+2. **Official syllabus maps** (`SYLLABUS_MAPS.md`) built only from official
+   documents, each source cited with URL and SHA-256, never copied in; used
+   for real items only once the owner confirms them.
+3. **Blueprints** (`BLUEPRINT.md`) generated from a reviewed spec and the
+   maps: controlled rounding of difficulty, question types from the official
+   patterns, and a seeded chapter draw with caps; chapter swaps need a
+   written reason.
+4. **A private item store** under the owner's control (B4). Real items,
+   keys, solutions, review forms and the rights register never enter this
+   repository or Claude's workspace; the tools refuse a store inside the
+   repository, a test fails if a real item file or store canary is
+   committed, and reports carry ids, codes and counts only.
+5. **Splits** (`SPLITS_AND_CONTAMINATION.md`): `train` holds calibration
+   items only and is never scored; the pilot is `dev`; `test` is written
+   fresh in 0.5-E. Splits follow the store folder and whole families.
+6. **Contamination controls**: original writing, exact and near-duplicate
+   search with the standard library (threshold proposed, tuned on the
+   calibration items), a recorded manual web check, a canary per store, an
+   exposure log, and app separation.
+7. **Review for EIE-Bench only** (B12, `REVIEW_WORKFLOW.md`): two independent
+   blind reviewers and an independent adjudicator; freezing writes a
+   manifest the owner signs. The app's content pipeline is unchanged.
+**Alternatives considered:** keeping items in this repository behind access
+rules (one mistaken push would leak them for good); embedding-based
+near-duplicate search (needs a model and a dependency, and sends item text to
+it); assigning splits by hand (open to bias); a single reviewer (cannot catch
+a wrong key reliably).
+**Dependencies:** none new. Everything uses the ADR-018 dependencies and the
+Python standard library. `pdftotext` was used once on a drafting machine to
+read the official PDFs; it is not a project dependency.
+**Consequences:** No real item can be run until it passes review and is
+frozen. CBSE and JEE (Advanced) blueprints wait for their official
+documents. Authoring, review and the pilot run each still need the owner's
+approval.
 ## ADR-020 — Phase 1 application toolchain and dependencies
 **Status:** Proposed (2026-12-02). Recorded under CLAUDE.md §3 ("adding any
 dependency requires a line in DECISIONS.md"). Implements accepted ADR-001,

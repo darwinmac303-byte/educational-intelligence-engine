@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from eie_eval.schema.item import Item, QuestionType
 
-PROMPT_VERSION = "1"
+PROMPT_VERSION = "2"  # 2: matching items show their two lists (schema v2)
 
 SYSTEM_PROMPT = (
     "You are answering an exam practice question. Work it out briefly, then end "
@@ -38,11 +38,23 @@ _VALUE_HINT = (
 )
 
 
+def answer_instructions(item: Item) -> str:
+    """How the answer must be written (also printed in blind review packets)."""
+    return _FORMAT[item.question_type]
+
+
 def user_prompt(item: Item) -> str:
     parts = [item.stem.strip()]
     if item.options:
         parts.append("\n".join(f"{o.label}) {o.text}" for o in item.options))
-    parts.append(_FORMAT[item.question_type])
+    if item.match_lists is not None:
+        parts.append(
+            "List I:\n"
+            + "\n".join(f"{e.label}) {e.text}" for e in item.match_lists.left)
+            + "\n\nList II:\n"
+            + "\n".join(f"{e.label}) {e.text}" for e in item.match_lists.right)
+        )
+    parts.append(answer_instructions(item))
     if item.question_type in (QuestionType.MCQ_SINGLE, QuestionType.ASSERTION_REASON):
         parts.append(_VALUE_HINT)
     return "\n\n".join(parts)

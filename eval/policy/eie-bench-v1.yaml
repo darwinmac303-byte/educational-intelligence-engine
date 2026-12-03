@@ -1,0 +1,22 @@
+# EIE-Bench v1 pilot policy. Each rule records an owner decision of 2026-12-01
+# on the Phase 0.5-B plan (decisions B1 to B12). `bench check` applies these
+# rules to real items; synthetic test items are exempt.
+policy_id: eie-bench-v1-pilot
+benchmark_version: EIE-Bench v1.0-pilot
+language: en                # B1: English only for EIE-Bench v1
+cbse_classes: [11, 12]      # B2: CBSE Classes 11 and 12
+allowed_origins: [original] # B3: original questions only in the pilot
+allowed_sets: [A]           # B6: set A only in the pilot
+media_allowed: false        # B8: text-only questions in the pilot
+folder_splits:              # B7: calibration items are train and never scored;
+  calibration: train        #     pilot items are dev
+  items: dev
+max_descriptive:            # B11: CBSE descriptive items capped at 10 of 40
+  cbse: 10
+# PROPOSED, not an owner decision: the similarity above which two items are
+# flagged as possible duplicates. To be tuned on the calibration items.
+near_duplicate_threshold: 0.8
+require_confirmed_maps: true
+notes:
+  - B4 private store, B5 staged authoring, B9 exam cycle, B10 synthetic dry run and
+    B12 review rules are process decisions; see docs/eval/BENCHMARK_SPEC.md.
