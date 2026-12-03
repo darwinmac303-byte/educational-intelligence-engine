@@ -63,7 +63,11 @@ export const quantitySchema = z
     /** Symbol bound to the quantity, if the text or EIE-01 gives one ("u", "theta"). */
     symbol: nodeId.optional(),
     value: z.number(),
-    /** Unit text as the engine's unit parser reads it; "1" for a pure number. */
+    /**
+     * Unit text as the engine's unit parser reads it; "1" for a pure number.
+     * EIE-01 also writes "degC" (absolute Celsius) and "%", which the unit
+     * parser does not take: read them with toSI() from understand.ts.
+     */
     unit: z.string().min(1),
     /** Value in SI base units (after the unit's scale). */
     si: z.number(),

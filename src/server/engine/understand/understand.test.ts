@@ -5,7 +5,10 @@ import {
   detectFormat,
   detectTarget,
   extractQuantities,
+  MAX_STEM_LENGTH,
+  toSI,
   understand,
+  UnderstandingInputError,
   UNDERSTANDING_RELEASE_GATE,
 } from "./understand";
 import {
@@ -76,6 +79,43 @@ describe("extractQuantities", () => {
   it("reads dioptres only for lenses", () => {
     expect(q("A lens of power +2.5 D")).toEqual([[2.5, "m^-1"]]);
     expect(q("Grade 2.5 D")).toEqual([[2.5, "1"]]);
+  });
+});
+
+describe("review fixes (eie-01/2)", () => {
+  it("reads ranges, Indian digit grouping and per-unit styles", () => {
+    expect(q("a range of 20-30 °C")).toEqual([
+      [20, "1"],
+      [30, "degC"],
+    ]);
+    expect(q("a prize of Rs 1,50,000 and 1,500,000 people")).toEqual([
+      [150000, "1"],
+      [1500000, "1"],
+    ]);
+    expect(q("moves at 2 m s-1")).toEqual([[2, "m*s^-1"]]);
+    const [c] = extractQuantities("specific heat 4.18 J g⁻¹ °C⁻¹");
+    expect(c?.unit).toBe("J*g^-1*K^-1");
+  });
+
+  it("handles Celsius readings, Celsius changes and Fahrenheit", () => {
+    expect(q("at 27 ℃")).toEqual([[27, "degC"]]);
+    expect(q("the temperature rises by 20 °C")).toEqual([[20, "K"]]);
+    expect(q("a fever of 98.6 °F")).toEqual([]);
+    expect(toSI(27, "degC")?.si).toBeCloseTo(300.15);
+    expect(toSI(5, "%")?.si).toBeCloseTo(0.05);
+    expect(toSI(1, "not-a-unit")).toBeUndefined();
+  });
+
+  it("does not take 'find x' as a descriptive question", () => {
+    expect(detectFormat("State the value of x if 2x = 6. Find x.").type).toBe("numerical");
+  });
+
+  it("refuses over-long stems quickly", () => {
+    const long = "find " + "in ".repeat(MAX_STEM_LENGTH);
+    expect(() => understand(long)).toThrow(UnderstandingInputError);
+    const t0 = performance.now();
+    detectTarget("find " + "in ".repeat(2600) + "!", "numerical");
+    expect(performance.now() - t0).toBeLessThan(1000);
   });
 });
 
@@ -156,6 +196,33 @@ describe("scoring", () => {
       quantityRecall: 0.5,
     });
     expect(a.quantityF1).toBeCloseTo(2 / 3);
+    expect(aggregate([]).quantityF1).toBeNull();
+  });
+
+  it("refuses gold units that cannot be scored", () => {
+    const item = {
+      id: "x",
+      track: "CBSE",
+      stem: "s",
+      format: "numerical",
+      target: { kind: "numeric" },
+    };
+    expect(
+      parseSetSchema.safeParse({
+        set: "t",
+        written_by: "t",
+        written_on: "t",
+        items: [{ ...item, quantities: [{ value: 1, unit: "m/sec" }] }],
+      }).success,
+    ).toBe(false);
+    expect(
+      parseSetSchema.safeParse({
+        set: "t",
+        written_by: "t",
+        written_on: "t",
+        items: [{ ...item, quantities: [{ value: 1, unit: "degC" }] }],
+      }).success,
+    ).toBe(true);
   });
 
   it("validates the development set and scores it", () => {
@@ -166,7 +233,7 @@ describe("scoring", () => {
     expect(tracks.size).toBe(4);
     const scores = set.items.map((i) => scoreItem(i, understand(i.stem, i.options)));
     // A regression guard on the tuning set, not a release-gate measurement.
-    expect(aggregate(scores).formatAccuracy).toBeGreaterThanOrEqual(0.95);
-    expect(aggregate(scores).quantityF1).toBeGreaterThanOrEqual(0.95);
+    expect(aggregate(scores).formatAccuracy).toBe(1);
+    expect(aggregate(scores).quantityF1).toBe(1);
   });
 });

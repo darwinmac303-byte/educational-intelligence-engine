@@ -3,8 +3,11 @@
  * accuracy, per track and overall.
  *
  *   node scripts/evaluate-understanding.ts [set.yaml]      (default: the dev set)
- *   EIE_BLIND_EVAL=1 node scripts/evaluate-understanding.ts eval/engine/understanding-blind-v1.yaml
+ *   node scripts/evaluate-understanding.ts eval/engine/understanding-blind-v1.yaml
+ *   node scripts/evaluate-understanding.ts --validate-only <set.yaml>
  *
+ * A set is blind when EIE_BLIND_EVAL=1, its path contains "blind", or it
+ * declares `blind: true`.
  * Blind mode prints aggregates only: no item ids, stems, labels or
  * per-item predictions, so a blind run cannot leak items into the tuning
  * loop. Sets labelled by an agent give engineering indicators only; the
@@ -25,10 +28,33 @@ import {
   type ItemScore,
 } from "../src/server/engine/understand/score.ts";
 
-const path = process.argv[2] ?? "eval/engine/understanding-dev.yaml";
-const blind = process.env.EIE_BLIND_EVAL === "1";
+const args = process.argv.slice(2);
+const validateOnly = args.includes("--validate-only");
+const path = args.find((a) => !a.startsWith("--")) ?? "eval/engine/understanding-dev.yaml";
 const raw = readFileSync(path, "utf8");
-const set = parseSetSchema.parse(parse(raw));
+const doc: unknown = parse(raw);
+// Fail closed: a set is blind if the caller says so, its path says so, or
+// the file says so. Nothing item-level is printed for a blind set, and no
+// flag turns that off.
+const declaredBlind =
+  typeof doc === "object" && doc !== null && (doc as { blind?: unknown }).blind === true;
+const blind = process.env.EIE_BLIND_EVAL === "1" || /blind/i.test(path) || declaredBlind;
+
+const parsed = parseSetSchema.safeParse(doc);
+if (!parsed.success) {
+  // Zod issue paths name item indexes and fields; for a blind set print only a count.
+  console.error(
+    blind
+      ? `set does not validate: ${parsed.error.issues.length} issue(s)`
+      : JSON.stringify(parsed.error.issues, null, 2),
+  );
+  process.exit(1);
+}
+const set = parsed.data;
+if (validateOnly) {
+  console.log(JSON.stringify({ set: set.set, items: set.items.length, valid: true }));
+  process.exit(0);
+}
 
 const scores: ItemScore[] = set.items.map((item) =>
   scoreItem(item, understand(item.stem, item.options)),
@@ -36,7 +62,9 @@ const scores: ItemScore[] = set.items.map((item) =>
 const tracks = ["CBSE", "JEE_MAIN", "JEE_ADV", "NEET_UG"] as const;
 const round = (x: number) => Math.round(x * 10000) / 10000;
 const fmt = (a: ReturnType<typeof aggregate>) =>
-  Object.fromEntries(Object.entries(a).map(([k, v]) => [k, k === "n" ? v : round(v)]));
+  Object.fromEntries(
+    Object.entries(a).map(([k, v]) => [k, k === "n" || v === null ? v : round(v)]),
+  );
 
 const report: Record<string, unknown> = {
   set: set.set,

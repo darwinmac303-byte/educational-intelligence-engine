@@ -44,6 +44,12 @@ with its unit.
   `kg`, `J`, `mol/L`, `g/mol`, `ohm`, `deg` for degrees of angle, `degC` for
   degrees Celsius, `%` for percent, `1` for a pure number. Words become
   symbols (`metres` → `m`, `seconds` → `s`, `moles` → `mol`).
+- A temperature written in °C is `degC` when it is a reading (`at 27 °C`)
+  and `K` when it is a change (`rises by 20 °C` → 20 K). Inside a
+  compound unit `°C` is an interval: `J g⁻¹ °C⁻¹` → `J/(g*K)`.
+- Fahrenheit is not supported in v1: such numbers are not labelled.
+- A dash between two numbers is a range, not a sign (`20-30 °C` → 20 and
+  30 °C). Indian digit grouping is read as written (`1,50,000` → 150000).
 - A symbol given with the number may be recorded (`symbol: u`); it is not
   scored.
 

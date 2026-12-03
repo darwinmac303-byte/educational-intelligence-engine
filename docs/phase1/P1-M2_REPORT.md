@@ -21,6 +21,8 @@ Date: 2026-12-03. This is the P1-M2 milestone of `docs/PHASE1_APPROVAL.md` §5 (
 | Units added: `day`, `yr` (Julian year). Dioptre is read as m⁻¹ only in lens contexts | `src/server/engine/units.ts`, `understand.ts` |
 | Engine exports | `src/server/engine/index.ts` |
 
+After the independent review the parser became `eie-01/2`; see below.
+
 ## Results (engine `eie-01/1`, frozen at commit `9aa94e0`)
 
 All numbers below are engineering indicators. None of them is release-gate evidence.
@@ -63,13 +65,35 @@ These came from the blind-set agent and from building the dev set. Each needs a 
 5. Fractions as written ("4/3"), and coefficient targets ("x × 10⁻² mol, find x").
 6. Units the engine does not parse yet: kΩ, mmol, siemens, Å, mmHg, Bq, kWh.
 
+## Independent code review and engine `eie-01/2`
+
+An independent reviewer (code-reviewer agent; it did not read the blind or classifier sets) found nothing at high severity and confirmed that the parser did not change between the freeze (`9aa94e0`) and the blind run, and that every number here matches the result files. Its should-fix findings were fixed after the blind run, which makes the merged parser **`eie-01/2`**:
+
+| Finding | Fix |
+|---|---|
+| Blind mode was opt-in; a mistyped command would print item-level misses | Fails closed: a set is blind if `EIE_BLIND_EVAL=1`, its path contains "blind", or it declares `blind: true`; schema errors on a blind set print only a count |
+| Gold units that do not parse silently lowered recall | Gold and target units must parse (schema refine). Blind v1 checked with `--validate-only` (counts only): all 160 items valid, so the v1 figures are unaffected |
+| Range dash read as minus (`20-30 °C` → −30) | A dash right after a digit is a range |
+| Indian grouping (`1,50,000`) split in two | Read as 150000 |
+| `degC`/`%` not readable by the unit parser; Celsius changes given an absolute SI value | `toSI()` is the one conversion, documented on `Quantity.unit`; a change (`rises by 20 °C`) is 20 K |
+| `°F` read as an angle, `℃` missed | `℃` is degC; Fahrenheit numbers are not labelled (unsupported in v1) |
+| `m s-1`, `J g⁻¹ °C⁻¹` cut short | Read as `m*s^-1` and `J*g^-1*K^-1` |
+| Quadratic time on long input | Stems over 8,000 characters are refused with `UnderstandingInputError`; the slow regex is bounded |
+| Nits: empty-track aggregate showed 100 %; loose dev regression threshold; "Find x" read as descriptive | Null metrics for n = 0; the dev test asserts 100 %; fixed |
+
+The blind v1 numbers above belong to `eie-01/1`. `eie-01/2` has **not** been measured on a blind set: blind v1 is spent, and its next measurement is blind v2. Convention additions made with these fixes (Celsius changes, ranges, Indian grouping, Fahrenheit) apply from blind v2.
+
+**Independence record.** The blind-set agent's hand-back states that it read only the annotation convention, the top of the question fixtures file and `units.ts`, ran no EIE-01 code, and did not open the parser, the dev set or the classifier blind sets. It reported SHA-256 `22ca598b…5e5b46`; the evaluation script hashed the same value for the committed file. Nothing but convention keeps a later session from reading the committed blind set; a read-blocking guardrail hook for blind files is a follow-up.
+
 ## Tests
 
 | Check | Result |
 |---|---|
-| Engine unit tests, including 13 new EIE-01 tests | 105 / 105 pass |
-| Lint on the changed files | pass |
-| `check:quick`, integration, pgTAP, guardrails | see the PR |
+| Engine unit tests (18 for EIE-01) | 110 / 110 pass |
+| `check:quick` (typecheck, lint, format, unit, seeds) | PASS |
+| Integration mode against local Supabase | 307 / 307 pass, after the review fixes |
+| pgTAP | 197 / 197 pass (no migration in this milestone) |
+| Guardrail tests; `check-pr` | 19 / 19 pass; no errors |
 
 ## What is next
 

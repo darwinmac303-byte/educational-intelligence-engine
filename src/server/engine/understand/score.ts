@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { parseUnit, sameDimension } from "../units.ts";
 import { QUESTION_FORMATS } from "../qr/types.ts";
-import type { Understanding } from "./understand.ts";
+import { toSI, type Understanding } from "./understand.ts";
 
 export const parseItemSchema = z
   .object({
@@ -16,13 +16,20 @@ export const parseItemSchema = z
     format: z.enum(QUESTION_FORMATS),
     quantities: z.array(
       z
-        .object({ value: z.number(), unit: z.string().min(1), symbol: z.string().optional() })
+        .object({
+          value: z.number(),
+          unit: z.string().refine((u) => toSI(1, u) !== undefined, "unit does not parse"),
+          symbol: z.string().optional(),
+        })
         .strict(),
     ),
     target: z
       .object({
         kind: z.enum(["numeric", "expression", "choice", "proof", "fact"]),
-        unit: z.string().optional(),
+        unit: z
+          .string()
+          .refine((u) => toSI(1, u) !== undefined, "unit does not parse")
+          .optional(),
       })
       .strict(),
   })
@@ -33,6 +40,8 @@ export const parseSetSchema = z
     set: z.string(),
     written_by: z.string(),
     written_on: z.string(),
+    /** A blind set: the evaluation never prints item-level output for it. */
+    blind: z.boolean().optional(),
     items: z.array(parseItemSchema).min(1),
   })
   .passthrough();
@@ -43,15 +52,7 @@ type GoldQuantity = ParseItem["quantities"][number];
 type PredQuantity = { readonly value: number; readonly unit: string };
 
 function si(q: PredQuantity): { si: number; dim: readonly number[] } | undefined {
-  // Celsius and percent are not in the engine's unit table: affine and scale.
-  if (q.unit === "degC") return { si: q.value + 273.15, dim: [0, 0, 0, 0, 1, 0, 0] };
-  if (q.unit === "%") return { si: q.value / 100, dim: [0, 0, 0, 0, 0, 0, 0] };
-  try {
-    const u = parseUnit(q.unit);
-    return { si: q.value * u.scale, dim: u.dim };
-  } catch {
-    return undefined;
-  }
+  return toSI(q.value, q.unit);
 }
 
 /** Gold and predicted quantities match on SI value (relative 1e-6) and dimension. */
@@ -120,18 +121,29 @@ export function scoreItem(item: ParseItem, u: Understanding): ItemScore {
   };
 }
 
+/** Metrics are null when there are no items (n = 0), never a vacuous 100 %. */
 export type Aggregate = {
   readonly n: number;
-  readonly formatAccuracy: number;
-  readonly quantityPrecision: number;
-  readonly quantityRecall: number;
-  readonly quantityF1: number;
-  readonly targetKindAccuracy: number;
-  readonly targetUnitAccuracy: number;
+  readonly formatAccuracy: number | null;
+  readonly quantityPrecision: number | null;
+  readonly quantityRecall: number | null;
+  readonly quantityF1: number | null;
+  readonly targetKindAccuracy: number | null;
+  readonly targetUnitAccuracy: number | null;
 };
 
 export function aggregate(scores: readonly ItemScore[]): Aggregate {
   const n = scores.length;
+  if (n === 0)
+    return {
+      n,
+      formatAccuracy: null,
+      quantityPrecision: null,
+      quantityRecall: null,
+      quantityF1: null,
+      targetKindAccuracy: null,
+      targetUnitAccuracy: null,
+    };
   const sum = (f: (s: ItemScore) => number) => scores.reduce((a, s) => a + f(s), 0);
   const tp = sum((s) => s.tp);
   const gold = sum((s) => s.gold);
@@ -141,11 +153,11 @@ export function aggregate(scores: readonly ItemScore[]): Aggregate {
   const r = gold === 0 ? (pred === 0 ? 1 : 0) : tp / gold;
   return {
     n,
-    formatAccuracy: n ? sum((s) => (s.formatOk ? 1 : 0)) / n : 0,
+    formatAccuracy: sum((s) => (s.formatOk ? 1 : 0)) / n,
     quantityPrecision: p,
     quantityRecall: r,
     quantityF1: p + r === 0 ? 0 : (2 * p * r) / (p + r),
-    targetKindAccuracy: n ? sum((s) => (s.targetKindOk ? 1 : 0)) / n : 0,
-    targetUnitAccuracy: n ? sum((s) => (s.targetUnitOk ? 1 : 0)) / n : 0,
+    targetKindAccuracy: sum((s) => (s.targetKindOk ? 1 : 0)) / n,
+    targetUnitAccuracy: sum((s) => (s.targetUnitOk ? 1 : 0)) / n,
   };
 }

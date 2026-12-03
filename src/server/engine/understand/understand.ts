@@ -30,7 +30,40 @@ export const UNDERSTANDING_RELEASE_GATE = {
   met: false,
 } as const;
 
-export const UNDERSTANDING_VERSION = "eie-01/1";
+export const UNDERSTANDING_VERSION = "eie-01/2";
+
+/** Longest stem EIE-01 reads; longer input is refused, not truncated. */
+export const MAX_STEM_LENGTH = 8000;
+
+export class UnderstandingInputError extends Error {
+  override readonly name = "UnderstandingInputError";
+}
+
+function guardLength(text: string): void {
+  if (text.length > MAX_STEM_LENGTH)
+    throw new UnderstandingInputError(`stem longer than ${MAX_STEM_LENGTH} characters`);
+}
+
+/**
+ * SI value and dimension of a quantity as EIE-01 writes it. Besides the
+ * engine's unit syntax, EIE-01 uses two labels the unit parser does not
+ * take: "degC" (an absolute Celsius reading, SI value in K = value +
+ * 273.15; temperature differences are written in K) and "%" (scale 0.01).
+ * Consumers of Quantity.unit must go through this function.
+ */
+export function toSI(
+  value: number,
+  unit: string,
+): { readonly si: number; readonly dim: Dimension } | undefined {
+  if (unit === "degC") return { si: value + 273.15, dim: [0, 0, 0, 0, 1, 0, 0] };
+  if (unit === "%") return { si: value / 100, dim: [0, 0, 0, 0, 0, 0, 0] };
+  try {
+    const u = parseUnit(unit);
+    return { si: value * u.scale, dim: u.dim };
+  } catch {
+    return undefined;
+  }
+}
 
 // ------------------------------------------------------------------ format
 
@@ -44,6 +77,7 @@ export function detectFormat(
   stem: string,
   options?: Readonly<Record<string, string>>,
 ): Understanding["format"] {
+  guardLength(stem);
   const text = stem.replace(/\s+/g, " ");
   const hasOptions = (options && Object.keys(options).length >= 2) || hasInlineOptions(stem);
   const f = (type: Format, confidence: FormatConfidence, reason: string) => ({
@@ -74,7 +108,7 @@ export function detectFormat(
     /\b(?:prove|show that|derive|explain|describe|justify|define|distinguish|differentiate between|compare|state|draw|sketch|list|give (?:a |two |three )?reasons?|why|what is meant by|discuss|name)\b/i.test(
       text,
     ) &&
-    !/\b(?:calculate|compute|find the value|how (?:much|many|far|long)|determine the (?:value|magnitude))\b/i.test(
+    !/\b(?:calculate|compute|find the value|find\s+[a-zθ]\b(?!\s*[a-z])|how (?:much|many|far|long)|determine the (?:value|magnitude))\b/i.test(
       text,
     )
   )
@@ -200,7 +234,7 @@ const NOT_UNITS = new Set([
   "the",
 ]);
 
-const NUMBER = String.raw`[-−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[-−+]?\.\d+`;
+const NUMBER = String.raw`[-−+]?(?:\d{1,2}(?:,\d{2})+,\d{3}|\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[-−+]?\.\d+`;
 const EXP = String.raw`(?:\s*(?:×|x|\*|·)\s*10\s*(?:\^\s*\(?\s*([-−+]?\d+)\s*\)?|([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))|[eE]([-+]?\d+))?`;
 const NUMBER_RE = new RegExp(`(${NUMBER})${EXP}`, "g");
 
@@ -212,6 +246,7 @@ function normaliseUnitText(u: string): string {
       .replace(/µ/g, "μ")
       .replace(/−/g, "-")
       .replace(/·/g, " ")
+      .replace(/([A-Za-zΩμ])-(\d)/g, "$1^-$2")
       .replace(/([A-Za-zΩμ])⁻/g, "$1^-")
       .replace(/([A-Za-zΩμ])([⁰¹²³⁴⁵⁶⁷⁸⁹])/g, "$1^$2"),
   )
@@ -230,13 +265,24 @@ function leadingUnit(
     const len = /^°\s*C/.exec(rest)![0].length;
     return { unit: "degC", length: lead + len, dim: [0, 0, 0, 0, 1, 0, 0], scale: 1 };
   }
+  if (rest.startsWith("℃"))
+    return { unit: "degC", length: lead + 1, dim: [0, 0, 0, 0, 1, 0, 0], scale: 1 };
+  // Fahrenheit is not supported: the number is not reported as a quantity.
+  const fahrenheit = /^(?:°\s*F\b|℉)/.exec(rest);
+  if (fahrenheit)
+    return {
+      unit: "degF",
+      length: lead + fahrenheit[0].length,
+      dim: [0, 0, 0, 0, 1, 0, 0],
+      scale: 1,
+    };
   if (rest.startsWith("°"))
     return { unit: "deg", length: lead + 1, dim: [0, 0, 0, 0, 0, 0, 0], scale: Math.PI / 180 };
   if (rest.startsWith("%"))
     return { unit: "%", length: lead + 1, dim: [0, 0, 0, 0, 0, 0, 0], scale: 0.01 };
   // Contiguous words from the start, separated only by spaces (not newlines).
   const words: { text: string; end: number }[] = [];
-  const wordRe = /([A-Za-zΩμµÅ][A-Za-z0-9ΩμµÅ/·^⁻⁰¹²³⁴⁵⁶⁷⁸⁹()*\-−]*)([ \t]*)/y;
+  const wordRe = /([A-Za-zΩμµÅ°][A-Za-z0-9ΩμµÅ/·^⁻⁰¹²³⁴⁵⁶⁷⁸⁹()*\-−]*)([ \t]*)/y;
   let pos = 0;
   while (words.length < 4) {
     wordRe.lastIndex = pos;
@@ -259,7 +305,8 @@ function leadingUnit(
     if (n > 1 && parts.some((p) => NOT_UNITS.has(p.toLowerCase()))) continue;
     if (parts.some((p) => UNIT_WORDS[p.toLowerCase()] === undefined && /^[a-z]{4,}$/.test(p)))
       continue;
-    const mapped = parts.map((p) => UNIT_WORDS[p.toLowerCase()] ?? p);
+    // "°C" inside a compound unit (J g⁻¹ °C⁻¹) is a temperature interval: K.
+    const mapped = parts.map((p) => UNIT_WORDS[p.toLowerCase()] ?? p.replace(/^°\s*C/, "K"));
     const candidate = normaliseUnitText(mapped.join(" "));
     if (!candidate || NOT_UNITS.has(candidate)) continue;
     try {
@@ -400,11 +447,12 @@ function dioptre(
 }
 
 export function extractQuantities(stem: string): Quantity[] {
+  guardLength(stem);
   const spans = expressionSpans(stem);
   const unitPhrases = targetUnitPhrases(stem);
   const out: Quantity[] = [];
   for (const m of stem.matchAll(NUMBER_RE)) {
-    const start = m.index!;
+    let start = m.index!;
     let end = start + m[0].length;
     let value: number;
     try {
@@ -413,13 +461,25 @@ export function extractQuantities(stem: string): Quantity[] {
       continue;
     }
     if (!Number.isFinite(value)) continue;
+    // "20-30 °C": a dash straight after a digit is a range, not a sign.
+    if (/^[-−]/.test(m[0]) && /\d/.test(stem[start - 1] ?? "")) {
+      value = -value;
+      start += 1;
+    }
     if (unitPhrases.some(([a, b]) => start >= a && start < b)) continue;
     const unit = leadingUnit(stem.slice(end)) ?? dioptre(stem, stem.slice(end));
     const c = { value, start, end };
     if (isExcludedContext(stem, c, unit?.unit ?? null, spans)) continue;
+    if (unit?.unit === "degF") continue;
     if (unit) end += unit.length;
-    const unitText = unit?.unit ?? "1";
-    const si = unit ? (unit.unit === "degC" ? value + 273.15 : value * unit.scale) : value;
+    // A Celsius change ("rises by 20 °C") is a temperature interval: K.
+    const interval =
+      unit?.unit === "degC" &&
+      /\b(?:by|(?:rise|increase|decrease|fall|drop|change|difference)\s+(?:in\s+temperature\s+)?of)\s*$/i.test(
+        stem.slice(Math.max(0, start - 40), start),
+      );
+    const unitText = interval ? "K" : (unit?.unit ?? "1");
+    const si = toSI(value, unitText)?.si ?? value;
     const symbol = assignedSymbol(stem, c.start);
     const role = roleOf(stem, c.start);
     out.push({
@@ -440,6 +500,7 @@ const ASK =
   /\b(?:find|calculate|compute|determine|estimate|evaluate|obtain|what (?:is|are|will be|would be|was)|how (?:much|many|far|long|fast|high)|by how much)\b\s*(.*?)(?:\?|\.(?=\s|$)|$)/i;
 
 export function detectTarget(stem: string, format: Format): Target {
+  guardLength(stem);
   const kindByFormat: Record<Format, Target["kind"]> = {
     mcq_single: "choice",
     mcq_multi: "choice",
@@ -458,7 +519,7 @@ export function detectTarget(stem: string, format: Format): Target {
     [...sentences].reverse().find((s) => !/^\(/.test(s.trim())) ??
     stem;
   const desc = (ASK.exec(asking)?.[1] ?? asking)
-    .replace(/\(\s*in\s+[^)]*\)|\bin\s+(?:units?\s+of\s+)?[A-Za-zΩμ°%][\w°%/^·⁻¹²³\- ]*$/i, "")
+    .replace(/\(\s*in\s+[^)]*\)|\bin\s+(?:units?\s+of\s+)?[A-Za-zΩμ°%][\w°%/^·⁻¹²³\- ]{0,40}$/i, "")
     .replace(/^(?:the|its|their|his|her)\s+/i, "")
     .trim()
     .slice(0, 200);
@@ -485,6 +546,7 @@ export function understand(
   stem: string,
   options?: Readonly<Record<string, string>>,
 ): Understanding {
+  guardLength(stem);
   const format = detectFormat(stem, options);
   const body = stemBeforeInlineOptions(stem);
   return { format, quantities: extractQuantities(body), target: detectTarget(body, format.type) };

@@ -4,7 +4,9 @@ import { ExprError, parse, type Node } from "./expr/parser.ts";
  * Units and dimensional analysis. A unit is a scale factor to SI plus a
  * dimension vector over the seven SI base quantities. Offset units
  * (°C, °F) are deliberately not supported: a temperature *difference*
- * in K is unambiguous, an absolute °C value is not.
+ * in K is unambiguous, an absolute °C value is not. EIE-01 labels
+ * absolute Celsius readings "degC" in Quantity.unit; understand.ts toSI()
+ * converts them, and this parser still refuses them.
  */
 export type Dimension = readonly [number, number, number, number, number, number, number];
 // order: length, mass, time, current, temperature, amount, luminous intensity
