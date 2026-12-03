@@ -79,28 +79,37 @@ Result files: `eval/engine/results/understanding-dev-e775cbd.json` and `understa
 
 **Gate.** Not met. Quantity F1 is below 95 %. In any case, neither blind set has been checked by humans.
 
-Blind v2 is now spent for tuning. `eie-01/3` is the merged parser, and its blind numbers are the ones above.
+Blind v2 is now spent for tuning; its numbers belong to `eie-01/3`.
+
+**Review of this round and engine `eie-01/4`.** An independent review (no blind data read) found nothing at high severity. It confirmed that the parser did not change after the blind v2 run and that every number above matches the result files. It found one medium regression, fixed before merge: a rule meant for "2A → B" and "det(2A)" also dropped real units such as "(at 298K)" and "(2A)". The fixed rule applies only after a function bracket or before a reaction sign, and "2A(g)" species are no longer read as amperes. Other fixes:
+- "match the following" counts as a format cue only at the start of a sentence;
+- matrix orders are data again, as the convention says;
+- a variable declared an integer ("n can be any positive integer") no longer makes the format `integer`;
+- "per S" is no longer read as per siemens;
+- one dev label was corrected (ud-ja-029: `numerical`, plus the stated sum as data).
+
+This makes the parser in this PR **`eie-01/4`**. It is not blind-measured: v1 and v2 are spent. On the dev set it scores format 100 % and quantity F1 99.7 %, with one known miss (a value stated in a condition, question 8).
 
 ## Convention questions for the human reviewers
 
-Added by blind v2's agent:
-- Numbers in mathematical objects that are not the object of the question: coordinates, set elements, vector components, intervals, and limits of integrals and sums. This is the largest effect on the scores.
-- Equations given as constraints.
-- Numbers inside claims being judged, in Assertion and Statement items.
-- Percentage rates per annum.
-- Ranges of temperature differences.
-- Products of constants.
-- "Derive an expression for … in terms of …": is it a proof or an expression?
-
-
-These came from the blind-set agent and from building the dev set. Each needs a ruling before the human-reviewed blind set.
+Each of these needs a ruling before the human-reviewed blind set. The first six came from blind v1's agent and from building the dev set:
 
 1. Statement or coded-option questions phrased "which … is/are", with single-answer coded options such as "A and B only". Is this `mcq_single` or `mcq_multi`?
-2. Numbers inside Assertion, Statement or List entries. Are they data?
+2. Numbers inside Assertion, Statement or List entries (for example List-II values written in the stem). Are they data? The dev set currently leaves list contents out.
 3. Counts ("the number of isomers") without the word "integer". The convention says `numerical`; examiners would often treat these as integer-type.
 4. Ordinal numerals ("10th term"), counts without units (turns, base pairs) and per-event rates.
 5. Fractions as written ("4/3"), and coefficient targets ("x × 10⁻² mol, find x").
 6. Units the engine does not parse yet: kΩ, mmol, siemens, Å, mmHg, Bq, kWh.
+
+Blind v2's agent added:
+
+7. Numbers in mathematical objects that are not the object of the question: coordinates, set elements, vector components, intervals, limits of integrals and sums, and matrix orders ("3 × 3"). This is the likely cause of the JEE Advanced precision drop (a hypothesis; the author cannot inspect blind items). The dev set now labels matrix orders as data, as the convention reads today.
+8. Equations given as constraints, and values stated in a condition ("the sum of the coefficients is 1").
+9. Numbers inside claims being judged, in Assertion and Statement items.
+10. Percentage rates per annum.
+11. Ranges of temperature differences.
+12. Products of constants.
+13. "Derive an expression for … in terms of …": is it a proof or an expression?
 
 ## Independent code review and engine `eie-01/2`
 
@@ -136,6 +145,6 @@ The blind v1 numbers above belong to `eie-01/1`. `eie-01/2` has **not** been mea
 
 ## What is next
 
-- **P1-M2 follow-up, inside the loop.** Widen the dev set with JEE Advanced formats and NEET quantity styles, written by the author from the convention only, and iterate. Commission blind v2 from a new independent agent, then measure once.
+- **EIE-01 quantity rules** wait for the reviewers' rulings above; the next blind set (v3) should be labelled under the ruled convention.
 - **Then P1-M3** (solver core and the ≥200-problem symbolic comparison).
 - **Release gate.** Two human reviewers and an adjudicator must check a blind set's labels (§4). Until then the gate cannot be met, whatever the numbers.

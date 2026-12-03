@@ -283,8 +283,9 @@ the lexicon expansion; they remain suggestions only.
   human-reviewed blind set in any case. Report: `docs/phase1/P1-M2_REPORT.md`.
   Follow-up (parser `eie-01/3`, 120-item dev set, new independent blind v2):
   format 99.4 % (JEE Advanced 100 %), quantity F1 90.9 % (JEE Advanced
-  precision 68 %: a convention disagreement on numbers inside mathematical
-  objects, left for the human reviewers). Gate not met.
+  precision 68 %, likely a convention disagreement on numbers inside
+  mathematical objects, left for the human reviewers); after review the
+  parser is `eie-01/4`, not blind-measured. Gate not met.
 
 ## Next actions
 

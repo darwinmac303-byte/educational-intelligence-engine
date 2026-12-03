@@ -30,7 +30,7 @@ export const UNDERSTANDING_RELEASE_GATE = {
   met: false,
 } as const;
 
-export const UNDERSTANDING_VERSION = "eie-01/3";
+export const UNDERSTANDING_VERSION = "eie-01/4";
 
 /** Longest stem EIE-01 reads; longer input is refused, not truncated. */
 export const MAX_STEM_LENGTH = 8000;
@@ -93,7 +93,7 @@ export function detectFormat(
     /\b(?:list|column)\s*[-–]?\s*(?:II|2)\b/i.test(text)
   )
     return f("match_columns", "certain", "two lists or columns");
-  if (/\bmatch the (?:following|entries|items|pairs)\b/i.test(text))
+  if (/(?:^|[.?:]\s+)match the (?:following|entries|items|pairs)\b/i.test(text))
     return f("match_columns", "likely", "asks to match");
   if (hasOptions) {
     if (
@@ -104,7 +104,12 @@ export function detectFormat(
       return f("mcq_multi", "certain", "options; one or more correct");
     return f("mcq_single", "likely", "options; one answer");
   }
-  if (/\b(?:nearest|non-negative|positive)?\s*integer\b|\bwhole number\b/i.test(text))
+  // An integer answer, not a variable declared an integer ("n is any positive integer").
+  const answerText = text.replace(
+    /\b[a-z]\s+(?:can be|is|be|are)\s+(?:any\s+)?(?:an?\s+)?(?:positive|non-negative|natural)?\s*(?:integers?|number)\b/g,
+    "",
+  );
+  if (/\b(?:nearest|non-negative|positive)?\s*integer\b|\bwhole number\b/i.test(answerText))
     return f("integer", "likely", "asks for an integer");
   if (
     /\b(?:prove|show that|derive|explain|describe|justify|define|distinguish|differentiate between|compare|state|draw|sketch|list|give (?:a |two |three )?reasons?|why|what is meant by|discuss|name)\b/i.test(
@@ -445,9 +450,10 @@ function unitFromWords(words: string): string | undefined {
 function perUnit(
   after: string,
 ): { unit: string; length: number; dim: Dimension; scale: number } | null {
-  const m = /^\s*(?:[a-z]+\s+)?per\s+(second|minute|hour|day|year|s|min|h)\b/i.exec(after);
+  const m = /^\s*(?:[a-z]+\s+)?per\s+(second|minute|hour|day|year|annum)\b/.exec(after);
   if (!m) return null;
-  const sym = UNIT_WORDS[m[1]!.toLowerCase()] ?? m[1]!;
+  if (m[1] === "annum") return null; // "per annum" with a % rate: the % carries it
+  const sym = UNIT_WORDS[m[1]!] ?? m[1]!;
   const scale = { s: 1, min: 60, h: 3600, day: 86400, yr: 3.15576e7 }[sym] ?? 1;
   return { unit: `1/${sym}`, length: m[0].length, dim: [0, 0, -1, 0, 0, 0, 0], scale: 1 / scale };
 }
@@ -493,21 +499,18 @@ export function extractQuantities(stem: string): Quantity[] {
         if (shared) unit = { ...shared, length: 0 };
       }
     }
-    // A single capital letter glued to a number is a species or matrix, not a
-    // unit, in a reaction ("2A → B") or an expression ("det(2A)").
+    // A species, not a unit: "2A(g)", or a single capital letter glued to
+    // the number in a reaction ("2A → B", "2A + B") or inside a function
+    // argument ("det(2A)"). "(at 298K)", "(2A)" and "A → B: 300K" keep their units.
+    if (unit && /\((?:g|l|s|aq)\)$/.test(unit.unit)) continue;
     if (
       unit &&
       /^[A-Z]$/.test(unit.unit) &&
       /^[A-Z]/.test(stem.slice(end)) &&
-      (/[→⇌⇄]|->/.test(stem.slice(Math.max(0, start - 15), end + 15)) ||
-        /^[A-Z][)^]/.test(stem.slice(end)))
-    )
-      continue;
-    // Matrix orders "3 × 3".
-    if (
-      /^\s*[×x]\s*\d+\s*matri/i.test(stem.slice(end)) ||
-      (/\d\s*[×x]\s*$/.test(stem.slice(Math.max(0, start - 6), start)) &&
-        /^\s*matri/i.test(stem.slice(end)))
+      ((/[A-Za-z]\(\s*$/.test(stem.slice(Math.max(0, start - 8), start)) &&
+        /^[A-Z][)^]/.test(stem.slice(end))) ||
+        (/^[A-Z](?:\s*(?:→|⇌|⇄|->|\+))/.test(stem.slice(end)) &&
+          !/(?:\b(?:at|of|from)|=)\s*$/i.test(stem.slice(Math.max(0, start - 8), start))))
     )
       continue;
     const c = { value, start, end };

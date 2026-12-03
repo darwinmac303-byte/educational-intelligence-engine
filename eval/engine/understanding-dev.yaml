@@ -589,8 +589,8 @@ items:
   - id: ud-ja-029
     track: JEE_ADV
     stem: "If the sum of the coefficients in the expansion of (2x - 1)^n is 1, then the value of n can be any positive integer. Find the coefficient of x^2 when n = 4."
-    format: integer
-    quantities: [{ value: 4, unit: "1", symbol: n }]
+    format: numerical
+    quantities: [{ value: 1, unit: "1" }, { value: 4, unit: "1", symbol: n }]
     target: { kind: numeric }
   - id: ud-ja-030
     track: JEE_ADV
@@ -614,7 +614,7 @@ items:
     track: JEE_ADV
     stem: "Let A be a 3 × 3 matrix with det A = 4. The value of det(2A) is"
     format: numerical
-    quantities: [{ value: 4, unit: "1" }]
+    quantities: [{ value: 3, unit: "1" }, { value: 3, unit: "1" }, { value: 4, unit: "1" }]
     target: { kind: numeric }
   - id: ud-ja-034
     track: JEE_ADV
