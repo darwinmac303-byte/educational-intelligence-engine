@@ -109,10 +109,10 @@ function launchSpeedDoubt(matches: readonly Quantity[], stem: string): string | 
     const strip = (t: string) =>
       t
         .replace(
-          /(?:°|\bdeg\w*|\brad\w*)\s*(?:above|below|to|with|from)\s+the\s+horizontal\b/gi,
+          /(?:°|\bdeg\w*|\brad\w*)\s*(?:above|below|to|with|from)\s+the\s+horizontal\b(?!\s+(?:speed|velocity|component))/gi,
           " ",
         )
-        .replace(/\bhorizontal\s+(?:range|ground|level|surface|plane|distance|floor)\b/gi, " ");
+        .replace(/\bhorizontal\s+(?:range|ground|level|surface|plane|floor)\b/gi, " ");
     const t = strip(`${pre} ${post}`);
     if (/\bhorizontal\w*|\bcomponent\b/i.test(t)) return true;
     const launched =
