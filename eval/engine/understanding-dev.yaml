@@ -1,0 +1,532 @@
+# EIE-01 DEVELOPMENT SET — SYNTHETIC, written and labelled by the EIE-01
+# author (Claude) on 2026-12-03. Used to build and tune the parser, so its
+# numbers are engineering indicators only, never release-gate evidence.
+# Original items in EIE's own words; not official exam questions.
+# Convention: docs/phase1/EIE-01_ANNOTATION.md.
+set: understanding-dev
+written_by: "Claude (EIE-01 author)"
+written_on: "2026-12-03"
+items:
+  # ------------------------------------------------------------------ CBSE
+  - id: ud-cbse-001
+    track: CBSE
+    stem: "A car moving at 15 m/s is brought to rest in 5 s by a uniform retardation. Calculate the distance it covers while stopping."
+    format: numerical
+    quantities: [{ value: 15, unit: "m/s" }, { value: 5, unit: "s" }]
+    target: { kind: numeric }
+  - id: ud-cbse-002
+    track: CBSE
+    stem: "State Newton's second law of motion and show that it gives the first law as a special case."
+    format: subjective
+    quantities: []
+    target: { kind: proof }
+  - id: ud-cbse-003
+    track: CBSE
+    stem: "Derive the expression for the maximum height reached by a projectile launched with speed u at angle θ to the horizontal."
+    format: subjective
+    quantities: []
+    target: { kind: proof }
+  - id: ud-cbse-004
+    track: CBSE
+    stem: "A wire of resistance 12 Ω is bent into a circle. What is the resistance between two diametrically opposite points?"
+    options: { A: "3 Ω", B: "6 Ω", C: "12 Ω", D: "24 Ω" }
+    format: mcq_single
+    quantities: [{ value: 12, unit: "ohm" }]
+    target: { kind: choice }
+  - id: ud-cbse-005
+    track: CBSE
+    stem: "Calculate the mass of sodium hydroxide needed to prepare 500 mL of a 0.2 M solution. (Molar mass of NaOH = 40 g/mol)"
+    format: numerical
+    quantities: [{ value: 500, unit: "mL" }, { value: 0.2, unit: "M" }, { value: 40, unit: "g/mol" }]
+    target: { kind: numeric }
+  - id: ud-cbse-006
+    track: CBSE
+    stem: "Explain why the boiling point of a solution is higher than that of the pure solvent."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+  - id: ud-cbse-007
+    track: CBSE
+    stem: "Assertion (A): The kinetic energy of a body is always non-negative. Reason (R): Kinetic energy depends on the square of the speed."
+    options: { A: "Both A and R are true and R explains A", B: "Both A and R are true but R does not explain A", C: "A is true but R is false", D: "A is false but R is true" }
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+  - id: ud-cbse-008
+    track: CBSE
+    stem: "Find the roots of the equation 2x^2 - 7x + 3 = 0."
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+  - id: ud-cbse-009
+    track: CBSE
+    stem: "Differentiate y = x^3 sin x with respect to x."
+    format: expression
+    quantities: []
+    target: { kind: expression }
+  - id: ud-cbse-010
+    track: CBSE
+    stem: "Distinguish between mitosis and meiosis on the basis of the number of daughter cells and their chromosome number."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+  - id: ud-cbse-011
+    track: CBSE
+    stem: "An ideal gas occupies 2.0 L at 300 K and 1 atm. What volume will it occupy at 450 K if the pressure is unchanged?"
+    format: numerical
+    quantities: [{ value: 2.0, unit: "L" }, { value: 300, unit: "K" }, { value: 1, unit: "atm" }, { value: 450, unit: "K" }]
+    target: { kind: numeric }
+  - id: ud-cbse-012
+    track: CBSE
+    stem: "Evaluate the integral of 2x from x = 0 to x = 3."
+    format: numerical
+    quantities: [{ value: 0, unit: "1" }, { value: 3, unit: "1" }]
+    target: { kind: numeric }
+  - id: ud-cbse-013
+    track: CBSE
+    stem: "A body of mass 2 kg is lifted through a height of 5 m. Taking g = 9.8 m/s², calculate the work done against gravity (in J)."
+    format: numerical
+    quantities: [{ value: 2, unit: "kg" }, { value: 5, unit: "m" }, { value: 9.8, unit: "m/s^2", symbol: g }]
+    target: { kind: numeric, unit: "J" }
+  - id: ud-cbse-014
+    track: CBSE
+    stem: "Which of the following is not a greenhouse gas? (a) carbon dioxide (b) methane (c) nitrogen (d) water vapour"
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-cbse-015
+    track: CBSE
+    stem: "Prove that the sum of the angles of a triangle is 180°."
+    format: subjective
+    quantities: [{ value: 180, unit: "deg" }]
+    target: { kind: proof }
+  - id: ud-cbse-016
+    track: CBSE
+    stem: "The half-life of a first-order reaction is 30 minutes. Calculate the rate constant in min⁻¹."
+    format: numerical
+    quantities: [{ value: 30, unit: "min" }]
+    target: { kind: numeric, unit: "min^-1" }
+  - id: ud-cbse-017
+    track: CBSE
+    stem: "Define electric potential and give its SI unit."
+    format: subjective
+    quantities: []
+    target: { kind: fact }
+  - id: ud-cbse-018
+    track: CBSE
+    stem: "A convex lens has a focal length of 20 cm. An object is placed 30 cm in front of it. Find the image distance."
+    format: numerical
+    quantities: [{ value: 20, unit: "cm" }, { value: 30, unit: "cm" }]
+    target: { kind: numeric }
+  - id: ud-cbse-019
+    track: CBSE
+    stem: "Assertion (A): Photosynthesis releases oxygen. Reason (R): Water is split during the light reactions."
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+  - id: ud-cbse-020
+    track: CBSE
+    stem: "If the probability of an event is 0.35, what is the probability that it does not occur?"
+    format: numerical
+    quantities: [{ value: 0.35, unit: "1" }]
+    target: { kind: numeric }
+
+  # ------------------------------------------------------------------ JEE Main
+  - id: ud-jm-001
+    track: JEE_MAIN
+    stem: "A particle moves along a straight line with acceleration 4 m s⁻². Its initial velocity is 3 m s⁻¹. The displacement in the first 2 s is"
+    options: { "1": "10 m", "2": "12 m", "3": "14 m", "4": "16 m" }
+    format: mcq_single
+    quantities: [{ value: 4, unit: "m/s^2" }, { value: 3, unit: "m/s" }, { value: 2, unit: "s" }]
+    target: { kind: choice }
+  - id: ud-jm-002
+    track: JEE_MAIN
+    stem: "The number of real solutions of the equation x^2 - 4|x| + 3 = 0 is"
+    options: { "1": "1", "2": "2", "3": "3", "4": "4" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-jm-003
+    track: JEE_MAIN
+    stem: "A 2 μF capacitor is charged to 100 V. The energy stored in it is x × 10⁻³ J. Find x."
+    format: numerical
+    quantities: [{ value: 2, unit: "uF" }, { value: 100, unit: "V" }]
+    target: { kind: numeric }
+  - id: ud-jm-004
+    track: JEE_MAIN
+    stem: "The pH of a 0.001 M solution of HCl at 25 °C is"
+    options: { "1": "1", "2": "2", "3": "3", "4": "11" }
+    format: mcq_single
+    quantities: [{ value: 0.001, unit: "M" }, { value: 25, unit: "degC" }]
+    target: { kind: choice }
+  - id: ud-jm-005
+    track: JEE_MAIN
+    stem: "If the sum of the first n terms of an arithmetic progression is 3n^2 + 5n, the 10th term is ______ (nearest integer)."
+    format: integer
+    quantities: []
+    target: { kind: numeric }
+  - id: ud-jm-006
+    track: JEE_MAIN
+    stem: "Statement I: The bond angle in water is less than the tetrahedral angle. Statement II: Lone pairs repel bonding pairs more strongly than bonding pairs repel each other."
+    options: { "1": "Both statements are true", "2": "Both statements are false", "3": "Statement I is true but Statement II is false", "4": "Statement I is false but Statement II is true" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-jm-007
+    track: JEE_MAIN
+    stem: "Light of wavelength 400 nm falls on a metal of work function 2.0 eV. The maximum kinetic energy of the emitted electrons (in eV) is ______."
+    format: numerical
+    quantities: [{ value: 400, unit: "nm" }, { value: 2.0, unit: "eV" }]
+    target: { kind: numeric, unit: "eV" }
+  - id: ud-jm-008
+    track: JEE_MAIN
+    stem: "A gas expands isothermally at 300 K from 1 L to 10 L. Taking R = 8.314 J mol⁻¹ K⁻¹, the work done by 1 mol of the gas is closest to"
+    options: { "1": "2.9 kJ", "2": "5.7 kJ", "3": "8.6 kJ", "4": "1.4 kJ" }
+    format: mcq_single
+    quantities: [{ value: 300, unit: "K" }, { value: 1, unit: "L" }, { value: 10, unit: "L" }, { value: 8.314, unit: "J/(mol*K)", symbol: R }, { value: 1, unit: "mol" }]
+    target: { kind: choice }
+  - id: ud-jm-009
+    track: JEE_MAIN
+    stem: "The value of the limit of (sin 3x)/x as x tends to 0 is ______."
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+  - id: ud-jm-010
+    track: JEE_MAIN
+    stem: "A wire of length 2 m carries a current of 5 A in a magnetic field of 0.4 T perpendicular to it. The force on the wire, in newton, is ______."
+    format: numerical
+    quantities: [{ value: 2, unit: "m" }, { value: 5, unit: "A" }, { value: 0.4, unit: "T" }]
+    target: { kind: numeric, unit: "N" }
+  - id: ud-jm-011
+    track: JEE_MAIN
+    stem: "How many moles of oxygen atoms are present in 9.8 g of H2SO4? (Molar mass of H2SO4 = 98 g mol⁻¹)"
+    format: numerical
+    quantities: [{ value: 9.8, unit: "g" }, { value: 98, unit: "g/mol" }]
+    target: { kind: numeric }
+  - id: ud-jm-012
+    track: JEE_MAIN
+    stem: "Match List-I (quantity) with List-II (dimension) and choose the correct answer from the options below."
+    options: { "1": "A-III, B-I, C-II", "2": "A-I, B-II, C-III", "3": "A-II, B-III, C-I", "4": "A-III, B-II, C-I" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+  - id: ud-jm-013
+    track: JEE_MAIN
+    stem: "The coefficient of x^5 in the expansion of (1 + x)^8 is"
+    options: { "1": "28", "2": "56", "3": "70", "4": "8" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-jm-014
+    track: JEE_MAIN
+    stem: "A satellite orbits the Earth at a height equal to the Earth's radius. If g at the surface is 10 m/s², the acceleration due to gravity at the satellite is"
+    options: { "1": "10 m/s²", "2": "5 m/s²", "3": "2.5 m/s²", "4": "1.25 m/s²" }
+    format: mcq_single
+    quantities: [{ value: 10, unit: "m/s^2" }]
+    target: { kind: choice }
+  - id: ud-jm-015
+    track: JEE_MAIN
+    stem: "The enthalpy change of a reaction is -92 kJ/mol and the entropy change is -199 J/(mol K). Above what temperature (in K) does the reaction stop being spontaneous? Give the nearest integer."
+    format: integer
+    quantities: [{ value: -92, unit: "kJ/mol" }, { value: -199, unit: "J/(mol*K)" }]
+    target: { kind: numeric, unit: "K" }
+  - id: ud-jm-016
+    track: JEE_MAIN
+    stem: "Two resistors of 4 Ω and 6 Ω are joined in parallel across a 12 V battery of negligible internal resistance. The current drawn from the battery is ______ A."
+    format: numerical
+    quantities: [{ value: 4, unit: "ohm" }, { value: 6, unit: "ohm" }, { value: 12, unit: "V" }]
+    target: { kind: numeric }
+  - id: ud-jm-017
+    track: JEE_MAIN
+    stem: "If f(x) = x^3 - 3x + 2, the number of points where f has a local extremum is"
+    options: { "1": "0", "2": "1", "3": "2", "4": "3" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-jm-018
+    track: JEE_MAIN
+    stem: "The speed of sound in air is 340 m/s. A pipe closed at one end has length 85 cm. Its fundamental frequency (in Hz) is ______."
+    format: numerical
+    quantities: [{ value: 340, unit: "m/s" }, { value: 85, unit: "cm" }]
+    target: { kind: numeric, unit: "Hz" }
+  - id: ud-jm-019
+    track: JEE_MAIN
+    stem: "The density of a 3 M aqueous solution of NaCl is 1.25 g mL⁻¹. Its molality is closest to (molar mass of NaCl = 58.5 g mol⁻¹)"
+    options: { "1": "2.79 m", "2": "3.00 m", "3": "3.24 m", "4": "2.40 m" }
+    format: mcq_single
+    quantities: [{ value: 3, unit: "M" }, { value: 1.25, unit: "g/mL" }, { value: 58.5, unit: "g/mol" }]
+    target: { kind: choice }
+  - id: ud-jm-020
+    track: JEE_MAIN
+    stem: "A body cools from 80 °C to 60 °C in 10 minutes in a room at 20 °C. Using Newton's law of cooling, the time to cool from 60 °C to 40 °C is ______ minutes."
+    format: numerical
+    quantities: [{ value: 80, unit: "degC" }, { value: 60, unit: "degC" }, { value: 10, unit: "min" }, { value: 20, unit: "degC" }, { value: 60, unit: "degC" }, { value: 40, unit: "degC" }]
+    target: { kind: numeric }
+
+  # ------------------------------------------------------------------ JEE Advanced
+  - id: ud-ja-001
+    track: JEE_ADV
+    stem: "A block of mass 1 kg slides down a rough incline of angle 37° with coefficient of friction 0.5. Which of the following statements is/are correct? (Take g = 10 m/s²)"
+    options: { A: "The acceleration is 2 m/s²", B: "The friction force is 4 N", C: "The normal force is 8 N", D: "The block moves at constant speed" }
+    format: mcq_multi
+    quantities: [{ value: 1, unit: "kg" }, { value: 37, unit: "deg" }, { value: 0.5, unit: "1" }, { value: 10, unit: "m/s^2", symbol: g }]
+    target: { kind: choice }
+  - id: ud-ja-002
+    track: JEE_ADV
+    stem: "Let S be the set of all real x satisfying |x - 1| + |x - 3| = 4. The number of elements of S is a non-negative integer. Find it."
+    format: integer
+    quantities: []
+    target: { kind: numeric }
+  - id: ud-ja-003
+    track: JEE_ADV
+    stem: "In which of the following molecules is the central atom sp3 hybridised? One or more options may be correct."
+    options: { A: "CH4", B: "NH3", C: "BF3", D: "H2O" }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+  - id: ud-ja-004
+    track: JEE_ADV
+    stem: "Match each process in List-I with the work done in List-II for 1 mol of an ideal gas, and choose the correct option."
+    options: { A: "P-2, Q-1, R-4, S-3", B: "P-1, Q-2, R-3, S-4", C: "P-3, Q-4, R-1, S-2", D: "P-4, Q-3, R-2, S-1" }
+    format: match_columns
+    quantities: [{ value: 1, unit: "mol" }]
+    target: { kind: choice }
+  - id: ud-ja-005
+    track: JEE_ADV
+    stem: "A uniform rod of length 1.2 m and mass 3 kg is pivoted at one end and released from the horizontal position. The angular speed when it becomes vertical is ω rad/s. Find the value of ω² (take g = 10 m/s²)."
+    format: numerical
+    quantities: [{ value: 1.2, unit: "m" }, { value: 3, unit: "kg" }, { value: 10, unit: "m/s^2", symbol: g }]
+    target: { kind: numeric }
+  - id: ud-ja-006
+    track: JEE_ADV
+    stem: "The number of geometrical isomers of [Pt(NH3)2Cl2] is"
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+  - id: ud-ja-007
+    track: JEE_ADV
+    stem: "For the function f(x) = x e^(-x), which of the following is/are true?"
+    options: { A: "f has a local maximum at x = 1", B: "f is increasing on (0, 1)", C: "f has no point of inflection", D: "the limit of f as x tends to infinity is 0" }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+  - id: ud-ja-008
+    track: JEE_ADV
+    stem: "A radioactive sample has a half-life of 10 days. The fraction of the sample remaining after 30 days, expressed as a percentage, is"
+    options: { A: "25 %", B: "12.5 %", C: "6.25 %", D: "33 %" }
+    format: mcq_single
+    quantities: [{ value: 10, unit: "day" }, { value: 30, unit: "day" }]
+    target: { kind: choice }
+  - id: ud-ja-009
+    track: JEE_ADV
+    stem: "The value of the definite integral of x^2 from 0 to 3 is ______."
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+  - id: ud-ja-010
+    track: JEE_ADV
+    stem: "An electron is accelerated through a potential difference of 150 V. Its de Broglie wavelength in angstrom is closest to ______. (h = 6.6 × 10⁻³⁴ J s, mass of electron = 9.1 × 10⁻³¹ kg, e = 1.6 × 10⁻¹⁹ C)"
+    format: numerical
+    quantities: [{ value: 150, unit: "V" }, { value: 6.6e-34, unit: "J*s", symbol: h }, { value: 9.1e-31, unit: "kg" }, { value: 1.6e-19, unit: "C", symbol: e }]
+    target: { kind: numeric }
+  - id: ud-ja-011
+    track: JEE_ADV
+    stem: "Two identical charges of 2 μC each are placed 0.3 m apart in vacuum. The magnitude of the force between them, in newton, is ______. (1/(4πε₀) = 9 × 10^9 N m² C⁻²)"
+    format: numerical
+    quantities: [{ value: 2, unit: "uC" }, { value: 0.3, unit: "m" }, { value: 9e9, unit: "N*m^2/C^2" }]
+    target: { kind: numeric, unit: "N" }
+  - id: ud-ja-012
+    track: JEE_ADV
+    stem: "Which of the following statement(s) about the reaction of an alkene with HBr in the presence of peroxide is(are) correct?"
+    options: { A: "It follows a free-radical mechanism", B: "It gives the anti-Markovnikov product", C: "It is faster in the dark", D: "It is stereospecific" }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+  - id: ud-ja-013
+    track: JEE_ADV
+    stem: "The number of ways of arranging the letters of the word LEVEL so that the two L's are not together is"
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+  - id: ud-ja-014
+    track: JEE_ADV
+    stem: "A ball is thrown vertically upward with 20 m/s from the top of a 25 m tall tower. The time (in s) after which it hits the ground is ______. (g = 10 m s⁻²)"
+    format: numerical
+    quantities: [{ value: 20, unit: "m/s" }, { value: 25, unit: "m" }, { value: 10, unit: "m/s^2", symbol: g }]
+    target: { kind: numeric, unit: "s" }
+  - id: ud-ja-015
+    track: JEE_ADV
+    stem: "Match the compounds in Column I with their properties in Column II."
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+  - id: ud-ja-016
+    track: JEE_ADV
+    stem: "Find the area enclosed between the curves y = x^2 and y = 2x."
+    format: numerical
+    quantities: []
+    target: { kind: numeric }
+  - id: ud-ja-017
+    track: JEE_ADV
+    stem: "At 400 K the equilibrium constant Kc for A ⇌ 2B is 0.04 mol/L. If 1 mol of A is placed in a 1 L flask, the degree of dissociation, as a percentage rounded to the nearest integer, is"
+    format: integer
+    quantities: [{ value: 400, unit: "K" }, { value: 0.04, unit: "mol/L" }, { value: 1, unit: "mol" }, { value: 1, unit: "L" }]
+    target: { kind: numeric }
+  - id: ud-ja-018
+    track: JEE_ADV
+    stem: "A thin prism of angle 5° and refractive index 1.5 produces a deviation of δ degrees. Find δ."
+    format: numerical
+    quantities: [{ value: 5, unit: "deg" }, { value: 1.5, unit: "1" }]
+    target: { kind: numeric }
+  - id: ud-ja-019
+    track: JEE_ADV
+    stem: "Let z = 1 + i. Which of the following is/are true? (A) |z| = √2 (B) z^2 = 2i (C) z^4 = -4 (D) arg z = π/2"
+    format: mcq_multi
+    quantities: [{ value: 1, unit: "1", symbol: z }]
+    target: { kind: choice }
+  - id: ud-ja-020
+    track: JEE_ADV
+    stem: "Obtain an expression for the speed of a body at height h when it is dropped from height H, in terms of g, H and h."
+    format: expression
+    quantities: []
+    target: { kind: expression }
+
+  # ------------------------------------------------------------------ NEET-UG
+  - id: ud-neet-001
+    track: NEET_UG
+    stem: "Which of the following is the site of the light reactions of photosynthesis?"
+    options: { "1": "Stroma", "2": "Thylakoid membrane", "3": "Outer membrane of the chloroplast", "4": "Cytoplasm" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-002
+    track: NEET_UG
+    stem: "A body of mass 5 kg moving at 4 m/s is stopped in 2 s. The average retarding force is"
+    options: { "1": "5 N", "2": "10 N", "3": "20 N", "4": "40 N" }
+    format: mcq_single
+    quantities: [{ value: 5, unit: "kg" }, { value: 4, unit: "m/s" }, { value: 2, unit: "s" }]
+    target: { kind: choice }
+  - id: ud-neet-003
+    track: NEET_UG
+    stem: "Assertion (A): Meiosis produces four haploid cells. Reason (R): DNA replicates twice during meiosis."
+    options: { "1": "Both A and R are true and R is the correct explanation of A", "2": "Both A and R are true but R is not the correct explanation of A", "3": "A is true but R is false", "4": "Both A and R are false" }
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-004
+    track: NEET_UG
+    stem: "The number of moles of water in 36 g of water is"
+    options: { "1": "1", "2": "2", "3": "3", "4": "18" }
+    format: mcq_single
+    quantities: [{ value: 36, unit: "g" }]
+    target: { kind: choice }
+  - id: ud-neet-005
+    track: NEET_UG
+    stem: "Match List-I (hormone) with List-II (gland) and select the correct option."
+    options: { "1": "a-iii, b-i, c-iv, d-ii", "2": "a-i, b-ii, c-iii, d-iv", "3": "a-iv, b-iii, c-ii, d-i", "4": "a-ii, b-iv, c-i, d-iii" }
+    format: match_columns
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-006
+    track: NEET_UG
+    stem: "A lens of power +2.5 D is used as a magnifier. Its focal length is"
+    options: { "1": "25 cm", "2": "40 cm", "3": "2.5 cm", "4": "4 cm" }
+    format: mcq_single
+    quantities: [{ value: 2.5, unit: "1/m" }]
+    target: { kind: choice }
+  - id: ud-neet-007
+    track: NEET_UG
+    stem: "Given below are two statements. Statement I: Enzymes lower the activation energy of a reaction. Statement II: Enzymes change the equilibrium constant of a reaction. Choose the correct answer."
+    options: { "1": "Both statements are true", "2": "Both statements are false", "3": "Statement I is true but Statement II is false", "4": "Statement I is false but Statement II is true" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-008
+    track: NEET_UG
+    stem: "The resistance of a wire is 10 Ω. If it is stretched to double its length, its new resistance is"
+    options: { "1": "5 Ω", "2": "10 Ω", "3": "20 Ω", "4": "40 Ω" }
+    format: mcq_single
+    quantities: [{ value: 10, unit: "ohm" }]
+    target: { kind: choice }
+  - id: ud-neet-009
+    track: NEET_UG
+    stem: "Which of the following pairs is correctly matched? (1) Mitochondria – protein synthesis (2) Ribosome – photosynthesis (3) Lysosome – digestion (4) Golgi body – respiration"
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-010
+    track: NEET_UG
+    stem: "The pH of a solution with hydrogen ion concentration 1 × 10⁻⁴ mol/L is"
+    options: { "1": "4", "2": "10", "3": "-4", "4": "1" }
+    format: mcq_single
+    quantities: [{ value: 1e-4, unit: "mol/L" }]
+    target: { kind: choice }
+  - id: ud-neet-011
+    track: NEET_UG
+    stem: "A sound wave of frequency 500 Hz travels at 340 m/s. Its wavelength is"
+    options: { "1": "0.68 m", "2": "1.47 m", "3": "170 m", "4": "0.34 m" }
+    format: mcq_single
+    quantities: [{ value: 500, unit: "Hz" }, { value: 340, unit: "m/s" }]
+    target: { kind: choice }
+  - id: ud-neet-012
+    track: NEET_UG
+    stem: "In a dihybrid cross between two heterozygous pea plants, the proportion of offspring showing both recessive traits is"
+    options: { "1": "1/16", "2": "3/16", "3": "9/16", "4": "1/4" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-013
+    track: NEET_UG
+    stem: "Assertion (A): Mercury is used in thermometers. Reason (R): Mercury has a high coefficient of thermal expansion and does not wet glass."
+    format: assertion_reason
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-014
+    track: NEET_UG
+    stem: "A gas at 27 °C is heated at constant pressure until its volume doubles. Its final temperature is"
+    options: { "1": "54 °C", "2": "327 °C", "3": "600 °C", "4": "300 °C" }
+    format: mcq_single
+    quantities: [{ value: 27, unit: "degC" }]
+    target: { kind: choice }
+  - id: ud-neet-015
+    track: NEET_UG
+    stem: "How many ATP molecules are used in the Calvin cycle to fix one molecule of carbon dioxide?"
+    options: { "1": "2", "2": "3", "3": "5", "4": "18" }
+    format: mcq_single
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-016
+    track: NEET_UG
+    stem: "The work function of a metal is 4.2 eV. The threshold wavelength (h c = 1240 eV nm) is closest to"
+    options: { "1": "295 nm", "2": "420 nm", "3": "520 nm", "4": "190 nm" }
+    format: mcq_single
+    quantities: [{ value: 4.2, unit: "eV" }, { value: 1240, unit: "eV*nm" }]
+    target: { kind: choice }
+  - id: ud-neet-017
+    track: NEET_UG
+    stem: "Which of the following statements about the human heart is/are correct? Choose the option with all correct statements."
+    options: { "1": "a and b only", "2": "b and c only", "3": "a and c only", "4": "a, b and c" }
+    format: mcq_multi
+    quantities: []
+    target: { kind: choice }
+  - id: ud-neet-018
+    track: NEET_UG
+    stem: "A solution contains 5.85 g of NaCl in 500 mL. Its molarity is (molar mass 58.5 g/mol)"
+    options: { "1": "0.1 M", "2": "0.2 M", "3": "0.5 M", "4": "1 M" }
+    format: mcq_single
+    quantities: [{ value: 5.85, unit: "g" }, { value: 500, unit: "mL" }, { value: 58.5, unit: "g/mol" }]
+    target: { kind: choice }
+  - id: ud-neet-019
+    track: NEET_UG
+    stem: "In a population of 1000 individuals, 160 show the recessive phenotype. Assuming Hardy–Weinberg equilibrium, the frequency of the recessive allele is"
+    options: { "1": "0.16", "2": "0.4", "3": "0.6", "4": "0.84" }
+    format: mcq_single
+    quantities: [{ value: 1000, unit: "1" }, { value: 160, unit: "1" }]
+    target: { kind: choice }
+  - id: ud-neet-020
+    track: NEET_UG
+    stem: "A transformer steps 220 V down to 11 V. If the primary has 400 turns, the number of turns in the secondary is"
+    options: { "1": "20", "2": "40", "3": "200", "4": "8000" }
+    format: mcq_single
+    quantities: [{ value: 220, unit: "V" }, { value: 11, unit: "V" }, { value: 400, unit: "1" }]
+    target: { kind: choice }

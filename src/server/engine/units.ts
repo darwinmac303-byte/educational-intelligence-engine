@@ -42,6 +42,8 @@ const BASE: Record<string, UnitValue> = {
   cal: { scale: 4.184, dim: D(2, 1, -2) },
   min: { scale: 60, dim: D(0, 0, 1) },
   h: { scale: 3600, dim: D(0, 0, 1) },
+  day: { scale: 86400, dim: D(0, 0, 1) },
+  yr: { scale: 3.15576e7, dim: D(0, 0, 1) }, // Julian year, 365.25 d
   rad: { scale: 1, dim: DIMENSIONLESS },
   deg: { scale: Math.PI / 180, dim: DIMENSIONLESS },
   M: { scale: 1000, dim: D(-3, 0, 0, 0, 0, 1) }, // molarity, mol/L
@@ -52,6 +54,8 @@ const BASE: Record<string, UnitValue> = {
 const NO_PREFIX = new Set([
   "min",
   "h",
+  "day",
+  "yr",
   "atm",
   "bar",
   "deg",

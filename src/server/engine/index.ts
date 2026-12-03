@@ -56,3 +56,14 @@ export {
   type WeaknessReport,
 } from "./weakness.ts";
 export { checkOptionConsistency, type ConsistencyOutcome } from "./consistency.ts";
+export {
+  detectFormat,
+  detectTarget,
+  extractQuantities,
+  understand,
+  UNDERSTANDING_RELEASE_GATE,
+  UNDERSTANDING_VERSION,
+  type Format as QuestionFormat,
+  type FormatConfidence,
+  type Understanding,
+} from "./understand/understand.ts";
