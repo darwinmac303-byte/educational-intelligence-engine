@@ -134,6 +134,15 @@ export function classifyQuestion(
   }
 
   const topSubject = subject.candidates[0]?.subjectCode;
+  if (opts.subjectCode && !trackSubjects.has(opts.subjectCode)) {
+    return {
+      status: "abstained",
+      candidates: [],
+      subject,
+      reason: "subject_not_in_track",
+      concepts: top5,
+    };
+  }
   if (!opts.subjectCode && subject.status === "abstained") {
     return { status: "abstained", candidates: [], subject, reason: "no_evidence", concepts: top5 };
   }

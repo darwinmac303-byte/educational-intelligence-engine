@@ -1,16 +1,11 @@
 import "server-only";
 import { err, ok, type Result } from "@/lib/result";
-import {
-  CLASSIFIER_RELEASE_GATE,
-  classifyQuestion,
-  CONCEPT_CARDS,
-  type TrackCode,
-} from "@/server/engine";
 import { log } from "@/server/log";
 import type { UserClient } from "@/server/supabase/types";
 import { prepareQuestion } from "./prepare";
 import { questionInputSchema } from "./schemas";
 import { loadTrackIndex } from "./syllabus-index";
+import { decideAutoPlacement } from "./placement";
 
 export type IngestOrigin = "owner_authored" | "licensed" | "official_exam";
 
@@ -67,44 +62,15 @@ export async function ingestQuestion(
     let score: number | null = null;
     let classifiedBy: "author" | "engine" = "author";
     if (topic === "auto") {
-      const trackCode = (track in CONCEPT_CARDS ? track : "JEE_ADV") as TrackCode;
-      const c = classifyQuestion(
+      const decision = decideAutoPlacement(
         index.value.index,
-        trackCode,
+        track,
         `${q.input.stem} ${Object.values(q.input.options ?? {}).join(" ")}`,
       );
-      const best = c.candidates[0];
-      // A chapter with a single topic row fixes the topic even without a lexical match.
-      const chapterTopics = best
-        ? index.value.index.docs.filter((d) => d.entry.chapterCode === best.chapterCode)
-        : [];
-      const bestTopic =
-        best?.topicCode ??
-        (chapterTopics.length === 1 ? (chapterTopics[0]?.entry.topicCode ?? null) : null);
-      if (c.status !== "classified" || !best || !bestTopic) {
-        return err(
-          "invalid_input",
-          `Could not place the question in the ${track} syllabus with confidence; name the topic.`,
-          {
-            [`tracks.${track}`]:
-              c.candidates
-                .map((x) => x.topicCode)
-                .filter(Boolean)
-                .join(", ") || "no candidates",
-          },
-        );
-      }
-      // Suggestion only until the classifier meets its release gate
-      // (owner decision 2026-12-03): a person confirms by naming the topic.
-      if (!CLASSIFIER_RELEASE_GATE.met) {
-        return err(
-          "invalid_input",
-          `Suggested ${track} topic: ${bestTopic}. Automatic placement is off until the classifier meets its release gate; confirm by naming the topic.`,
-          { [`tracks.${track}`]: `suggested: ${bestTopic}` },
-        );
-      }
-      topicCode = bestTopic;
-      score = best.score;
+      if (decision.kind === "refuse")
+        return err("invalid_input", decision.message, decision.fields);
+      topicCode = decision.topicCode;
+      score = decision.score;
       classifiedBy = "engine";
     }
     const topicId = index.value.topicIds.get(topicCode);
