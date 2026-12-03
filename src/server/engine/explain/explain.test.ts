@@ -151,4 +151,88 @@ describe("EIE-05 faithfulness checker", () => {
     ];
     for (const e of bad) expect(checkFaithfulness(e, graph, kb).faithful).toBe(false);
   });
+
+  // Escapes found by the independent review of eie-05-faith/1, kept as regressions.
+  it("rejects the review's escapes: free text, wrong working, other notations", () => {
+    const { graph, explanation } = explained(STEMS[0]!);
+    const n = explanation.steps.length;
+    const law = explanation.steps.findIndex((s) => s.text.startsWith("Use "));
+    const lawText = explanation.steps[law]!.text;
+    const tweak = (i: number, text: string, nodes?: string[]): Explanation => ({
+      ...explanation,
+      steps: explanation.steps.map((s, j) => (j === i ? { text, nodes: nodes ?? s.nodes } : s)),
+    });
+    const sub = (expr: string) =>
+      tweak(
+        law,
+        lawText.replace(/Substituting, s = .+ = 25 m/, `Substituting, s = ${expr} = 25 m`),
+      );
+    const bad: [string, Explanation][] = [
+      [
+        "misconception with a wrong answer",
+        {
+          ...explanation,
+          misconceptions: ["A common mistake: thinking s = u t + a t^2. In fact s = 50 m here."],
+        },
+      ],
+      ["values in the wrong places", sub("2 × 5 + 0 × (5)^2 / 2")],
+      ["values swapped", sub("5 × 0 + 5 × (2)^2 / 2")],
+      ["wrong exponent", sub("0 × 5 + 2 × (5)^9 / 2")],
+      ["law outside 'Use'", tweak(law, lawText.replace(/^Use [^:]+:/, "Apply the law"))],
+      ["negated name", tweak(law, `Do not ${lawText[0]!.toLowerCase()}${lawText.slice(1)}`)],
+      ["e-notation", tweak(n - 1, "So the displacement is 25 m, i.e. 2.5e2 m.")],
+      ["number attached to a letter", tweak(n - 1, "So the displacement is 25 m after 7s.")],
+      ["free text", tweak(0, "Then the car stops and reverses.")],
+      ["negation", tweak(n - 1, "So the displacement is 25 m. It is not 25 m.")],
+      ["deceleration", tweak(n - 1, "So the displacement is 25 m (a deceleration).")],
+      ["empty step", { ...explanation, steps: [{ text: "", nodes: [] }, ...explanation.steps] }],
+      ["repeated step", { ...explanation, steps: [explanation.steps[0]!, ...explanation.steps] }],
+      ["introduced without stating it", tweak(0, "The car is already moving.")],
+      ["unicode minus", tweak(n - 1, "So the displacement is −25 m.")],
+      ["extra digits", tweak(n - 1, "So the displacement is 25.01 m.")],
+      ["hours", tweak(0, `${explanation.steps[0]!.text} i.e. 5 hours.`)],
+    ];
+    // The formula step moved before its inputs, citing only its own node.
+    const moved = explanation.steps[law]!;
+    bad.push([
+      "formula before its inputs",
+      {
+        ...explanation,
+        steps: [
+          { text: moved.text, nodes: [moved.nodes[0]!] },
+          ...explanation.steps.filter((_, j) => j !== law),
+        ],
+      },
+    ]);
+    for (const [what, e] of bad) expect(checkFaithfulness(e, graph, kb).faithful, what).toBe(false);
+
+    const range = explained(STEMS[2]!);
+    const rl = range.explanation.steps.findIndex((s) => s.text.startsWith("Use "));
+    const swapped = range.explanation.steps[rl]!.text.replace("sin(", "cos(");
+    expect(
+      checkFaithfulness(
+        {
+          ...range.explanation,
+          steps: range.explanation.steps.map((s, j) => (j === rl ? { ...s, text: swapped } : s)),
+        },
+        range.graph,
+        kb,
+      ).faithful,
+    ).toBe(false);
+
+    const esc = explained(STEMS[3]!);
+    const last = esc.explanation.steps.length - 1;
+    expect(
+      checkFaithfulness(
+        {
+          ...esc.explanation,
+          steps: esc.explanation.steps.map((s, j) =>
+            j === last ? { ...s, text: "So the escape speed is 1 × 10^4 m/s." } : s,
+          ),
+        },
+        esc.graph,
+        kb,
+      ).faithful,
+    ).toBe(false);
+  });
 });

@@ -1,7 +1,7 @@
 {
   "engine": {
     "composer": "eie-05/1",
-    "faithfulness": "eie-05-faith/1",
+    "faithfulness": "eie-05-faith/2",
     "verifier": "eie-04/9",
     "solver": "eie-03/6",
     "knowledge": "a81c7ff9601f3a46"

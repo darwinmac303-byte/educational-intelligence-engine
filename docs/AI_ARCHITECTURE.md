@@ -441,9 +441,14 @@ EIE-04 verified. Composer `eie-05/1` (`src/server/engine/explain/compose.ts`)
 uses deterministic templates over the graph and the Knowledge Layer, with no
 model while G-2 is pending. Each step cites the nodes it explains.
 
-A separate faithfulness checker (`faithfulness.ts`) shares no code with the
-composer. It reads every number, unit, symbol, law, name and meaning back
-from the text and matches them to the cited nodes. On the development sets
+A separate faithfulness checker (`faithfulness.ts`, `eie-05-faith/2`) shares
+no code with the composer. It is a strict grammar. Each step must be,
+as a whole, one of five sentence forms. Its value, unit, symbol, law, name
+and meaning must be the cited node's. A substitution must have the node's
+expression structure, with each input's value in its place. Misconceptions
+must be Knowledge Layer text. Text it cannot parse fails, rather than being
+skipped. An independent review broke the first, pattern-matching version
+about 40 times; those escapes are now regression tests. On the development sets
 every composed explanation was faithful, and every planted unfaithfulness of
 12 kinds was caught. Those errors were planted by the checker's own author,
 so this is not evidence.

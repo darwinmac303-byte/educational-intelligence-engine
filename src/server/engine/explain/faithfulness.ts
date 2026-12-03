@@ -1,39 +1,39 @@
 /**
  * EIE-05 faithfulness checker (P1-M5). Checks that an explanation says only
  * what its solution graph says. It shares no code with the composer
- * (compose.ts): numbers, units, symbols and names are read back from the
- * text with this file's own parsing and matched against the nodes each step
- * cites.
+ * (compose.ts): every step is parsed back with this file's own grammar and
+ * each part is matched against the graph and the Knowledge Layer.
+ *
+ * The checker is strict by design (eie-05-faith/2). A step is faithful only
+ * if the WHOLE text is one of the sentence forms below and every part of it
+ * checks out. Text it cannot fully parse is rejected, never skipped, so free
+ * prose, e-notation, numbers in words, other unit spellings and look-alike
+ * characters all fail. A future model composer is held to the same forms.
+ *
+ *   Given [<meaning>]: <sym> = <num>[ <unit>].
+ *   Take the <constant name>: <sym> = <num>[ <unit>].
+ *   Use <formula name>: <law>. Substituting, <sym> = <expr> = <num>[ <unit>][, the <meaning>].
+ *   Use <formula name>: <law>. With <sym> = <num>[ <unit>], ..., solve it for <sym>: <sym> = <num>[ <unit>][, the <meaning>].
+ *   So the <meaning> is <num>[ <unit>].
+ *
+ * Per step: the cited nodes are exactly the nodes the form needs (the node
+ * it introduces, then that node's graph inputs); the symbol, value, unit,
+ * name, law and meaning are the introduced node's; a substitution has the
+ * structure of the node's own expression, with each input's value in its
+ * place. Across steps: no empty or repeated step; every given, constant,
+ * formula and the answer is introduced exactly once, after its graph
+ * inputs; the last step reports the answer. Misconceptions must be the
+ * Knowledge Layer's own text for a formula the graph uses.
  *
  * Faithful means traceable, not good: a faithful explanation can still be
  * unclear or pitched at the wrong level. That is for human reviewers
- * (reviewer acceptance ≥ 90 %, docs/PHASE1_APPROVAL.md §2).
- *
- * Checks, per explanation:
- *   citations   every cited node exists
- *   coverage    every given, constant, formula and the answer is cited
- *   order       no step uses a value before a step has introduced it
- *   numbers     every number in a step equals a cited node's value (to the
- *               precision written) or a literal of the cited formula
- *   units       a number followed by a unit carries that node's unit
- *   symbols     "x =" names a cited node or a variable of a cited formula
- *   names       a formula or constant named in a step is the one cited
- *   meanings    "the <quantity>" matches a meaning of the cited node
- *   answer      the last step states the answer's value and unit
+ * (reviewer acceptance ≥ 90 %, docs/PHASE1_APPROVAL.md §2). Faithful to the
+ * graph is also not correct: a graph that misreads the question is
+ * explained faithfully.
  */
 import type { Explanation, SolutionGraph, SolutionNode } from "../qr/types.ts";
-import { parseUnit } from "../units.ts";
 
-const isUnit = (u: string) => {
-  try {
-    parseUnit(u);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-export const FAITHFULNESS_VERSION = "eie-05-faith/1";
+export const FAITHFULNESS_VERSION = "eie-05-faith/2";
 
 export type FaithFormula = {
   readonly id: string;
@@ -46,6 +46,11 @@ export type FaithFormula = {
 export type FaithKnowledge = {
   readonly formulas: readonly FaithFormula[];
   readonly constants: readonly { readonly id: string; readonly name: string }[];
+  readonly misconceptions: readonly {
+    readonly formula?: string;
+    readonly belief: string;
+    readonly correction: string;
+  }[];
 };
 
 export type FaithProblem = {
@@ -58,23 +63,165 @@ export type FaithReport = {
   readonly problems: readonly FaithProblem[];
 };
 
-/** A number as written: "12.5", "-3", "6.674 × 10^-11". */
-const NUMBER = /(?<![A-Za-z0-9_.^])(-?\d+(?:\.\d+)?)(?:\s*×\s*10\^(-?\d+))?(?![A-Za-z0-9_])/g;
+/** A number as this checker accepts it: "12.5", "-3", "6.674 × 10^-11". Nothing else. */
+const NUM = String.raw`-?\d+(?:\.\d+)?(?: × 10\^-?\d+)?`;
+const SYM = String.raw`[A-Za-z_][A-Za-z0-9_]*`;
+/** A unit token: no spaces, commas or semicolons; it must equal the node's unit exactly. */
+const UNIT = String.raw`[^\s,;]+?`;
 
-/** Agreement to the precision the text uses (the last written digit, at least 4 s.f.). */
-function agrees(mantissa: string, exp: string | undefined, v: number): boolean {
-  const x = Number(mantissa) * 10 ** Number(exp ?? 0);
+function parseNum(t: string): { mantissa: string; exp: number } | undefined {
+  const m = /^(-?\d+(?:\.\d+)?)(?: × 10\^(-?\d+))?$/.exec(t);
+  return m ? { mantissa: m[1]!, exp: Number(m[2] ?? 0) } : undefined;
+}
+
+/**
+ * A written number agrees with a value when both hold: it is within half a
+ * unit of its last written digit, and within 4 significant figures. So extra
+ * digits the graph does not hold fail ("2.001" for 2), and so does a coarser
+ * rounding than the composer's ("1 × 10^4" for 11187).
+ */
+function agrees(t: string, v: number | undefined): boolean {
+  const n = parseNum(t);
+  if (!n || v === undefined || !Number.isFinite(v)) return false;
+  const x = Number(n.mantissa) * 10 ** n.exp;
   if (!Number.isFinite(x)) return false;
-  if (x === 0 || v === 0) return Math.abs(x - v) < 1e-12;
+  if (v === 0 || x === 0) return Math.abs(x - v) < 1e-12;
   if (Math.sign(x) !== Math.sign(v)) return false;
-  // Half a unit in the last written place, or 4-significant-figure rounding, whichever is larger.
-  const decimals = mantissa.split(".")[1]?.length ?? 0;
-  const half = 0.5 * 10 ** (Number(exp ?? 0) - decimals);
-  return Math.abs(x - v) <= Math.max(half, 5e-4 * Math.abs(v)) * 1.0001;
+  // The last written significant place: decimals, or for a whole number its trailing zeros
+  // ("11190" is written to the tens). The 4-s.f. bound below still applies.
+  const [whole, frac] = n.mantissa.replace("-", "").split(".");
+  const place = frac ? -frac.length : (/0+$/.exec(whole!)?.[0].length ?? 0);
+  const half = 0.5 * 10 ** (n.exp + place);
+  const slack = 1 + 1e-9;
+  return Math.abs(x - v) <= half * slack && Math.abs(x - v) <= 5e-4 * Math.abs(v) * slack;
 }
 
 const symbolOf = (id: string) => id.replace(/^(?:sci|mat)_/, "");
 const prefixOf = (subject: string) => (subject === "mathematics" ? "mat" : "sci");
+const normLaw = (t: string) => t.replace(/×/g, "*").replace(/\s+/g, "");
+const unitOk = (node: SolutionNode, written: string | undefined) =>
+  !node.unit || node.unit === "1" ? written === undefined : written === node.unit;
+
+/* ------------------------------------------------------------ expressions */
+
+type Tok =
+  | { readonly t: "val"; readonly text: string }
+  | { readonly t: "bval"; readonly text: string }
+  | { readonly t: "id"; readonly id: string }
+  | { readonly t: "op"; readonly op: string }
+  | { readonly t: "name"; readonly name: string };
+
+/** Tokens of an engine expression: ids, numeric literals, operators, function names. */
+function exprTokens(expr: string): Tok[] | undefined {
+  const out: Tok[] = [];
+  const re =
+    /\s*(?:((?:sci|mat)_[A-Za-z0-9_]+)|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|([-+*/^(),]))/y;
+  let i = 0;
+  while (i < expr.length && !/^\s+$/.test(expr.slice(i))) {
+    re.lastIndex = i;
+    const m = re.exec(expr);
+    if (!m) return undefined;
+    if (m[1]) out.push({ t: "id", id: m[1] });
+    else if (m[2]) out.push({ t: "val", text: m[2] });
+    else if (m[3]) out.push({ t: "name", name: m[3] });
+    else out.push({ t: "op", op: m[4]! });
+    i = re.lastIndex;
+  }
+  return out;
+}
+
+/**
+ * Tokens of a written substitution. A bracketed single number, "(3)",
+ * "(-2)" or "(6.674 × 10^-11)", is one bracketed value; any other number is
+ * a bare unsigned value (a leading "-" is an operator); "×" is
+ * multiplication.
+ */
+const TEXT_TOKEN = new RegExp(
+  String.raw`\s*(?:\((-?\d+(?:\.\d+)?(?: × 10\^-?\d+)?)\)|(\d+(?:\.\d+)?)(?![\d.])|([A-Za-z_][A-Za-z0-9_]*)|(×|[-+/^(),]))`,
+  "y",
+);
+function textTokens(text: string): Tok[] | undefined {
+  const out: Tok[] = [];
+  let i = 0;
+  while (i < text.length && !/^\s+$/.test(text.slice(i))) {
+    TEXT_TOKEN.lastIndex = i;
+    const m = TEXT_TOKEN.exec(text);
+    if (!m) return undefined;
+    if (m[1] !== undefined) out.push({ t: "bval", text: m[1] });
+    else if (m[2] !== undefined) out.push({ t: "val", text: m[2] });
+    else if (m[3]) out.push({ t: "name", name: m[3] });
+    else out.push({ t: "op", op: m[4] === "×" ? "*" : m[4]! });
+    i = TEXT_TOKEN.lastIndex;
+  }
+  return out;
+}
+
+/**
+ * The written substitution has exactly the structure of the node's own
+ * expression: the same operators, functions and literals in the same
+ * places, and in each id's place that input's value. Values in the wrong
+ * places, a changed operator or exponent, or sin for cos all fail.
+ */
+function substitutionProblem(
+  written: string,
+  expr: string,
+  byId: ReadonlyMap<string, SolutionNode>,
+): string | undefined {
+  const a = textTokens(written);
+  const b = exprTokens(expr);
+  if (!a) return "the substitution has text the checker cannot read";
+  if (!b) return "the formula expression cannot be read";
+  // A bracketed value stands for one value where the expression has an id, or for
+  // "(", value, ")" where the expression itself has brackets, as in sin(theta).
+  let p = 0;
+  let q = 0;
+  const valueFits = (x: Tok, y: Tok) =>
+    (x.t === "val" || x.t === "bval") &&
+    (y.t === "id" ? agrees(x.text, byId.get(y.id)?.value) : y.t === "val" && x.text === y.text);
+  while (q < b.length) {
+    const y = b[q]!;
+    const x = a[p];
+    if (!x) return "the substitution does not have the formula's structure";
+    if (y.t === "id" || y.t === "val") {
+      if (!valueFits(x, y))
+        return y.t === "id"
+          ? `the value of ${symbolOf(y.id)} is not in its place`
+          : `the literal ${y.text} is not in its place`;
+      p++;
+      q++;
+    } else if (y.t === "op" && y.op === "(" && x.t === "bval") {
+      const inner = b[q + 1];
+      const close = b[q + 2];
+      if (!inner || !close || close.t !== "op" || close.op !== ")" || !valueFits(x, inner))
+        return "the substitution does not have the formula's structure";
+      p++;
+      q += 3;
+    } else if (y.t === "op") {
+      if (x.t !== "op" || x.op !== y.op) return `"${y.op}" is not in its place`;
+      p++;
+      q++;
+    } else if (y.t === "name") {
+      if (x.t !== "name" || x.name !== y.name) return `${y.name} is not in its place`;
+      p++;
+      q++;
+    } else return "the substitution does not have the formula's structure";
+  }
+  if (p !== a.length) return "the substitution does not have the formula's structure";
+  return undefined;
+}
+
+/* ------------------------------------------------------------ sentence forms */
+
+const GIVEN = new RegExp(`^Given(?: (.+?))?: (${SYM}) = (${NUM})(?: (${UNIT}))?\\.$`);
+const CONSTANT = new RegExp(`^Take the (.+?): (${SYM}) = (${NUM})(?: (${UNIT}))?\\.$`);
+const SUBST = new RegExp(
+  `^Use (.+?): (.+?)\\. Substituting, (${SYM}) = (.+) = (${NUM})(?: (${UNIT}))?(?:, the ([^.,;:]+))?\\.$`,
+);
+const SOLVE = new RegExp(
+  `^Use (.+?): (.+?)\\. With (.+), solve it for (${SYM}): (${SYM}) = (${NUM})(?: (${UNIT}))?(?:, the ([^.,;:]+))?\\.$`,
+);
+const KNOWN = new RegExp(`^(${SYM}) = (${NUM})(?: (${UNIT}))?$`);
+const ANSWER = new RegExp(`^So the (.+?) is (${NUM})(?: (${UNIT}))?\\.$`);
 
 export function checkFaithfulness(
   explanation: Explanation,
@@ -82,180 +229,202 @@ export function checkFaithfulness(
   kb: FaithKnowledge,
 ): FaithReport {
   const problems: FaithProblem[] = [];
-  const add = (step: number, check: string, detail: string) =>
+  const add = (step: number, check: string, detail: string) => {
     problems.push({ step, check, detail: detail.slice(0, 300) });
+  };
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
   const formulas = new Map(kb.formulas.map((f) => [f.id, f]));
   const constants = new Map(kb.constants.map((c) => [c.id, c]));
   const steps = explanation.steps;
+  const chars = kbChars(kb);
+  const graphRefs = new Set(
+    graph.nodes.flatMap((n) => (n.kind === "formula" && n.ref ? [n.ref] : [])),
+  );
   // Meanings come only from the formulas this graph uses: "u" is not "final velocity" here
   // because another library formula happens to use that letter.
-  const graphFormulas = graph.nodes
-    .flatMap((n) => (n.kind === "formula" && n.ref ? [formulas.get(n.ref)] : []))
+  const graphFormulas = [...graphRefs]
+    .map((r) => formulas.get(r))
     .filter((f): f is FaithFormula => !!f);
-
-  // citations
-  steps.forEach((s, i) => {
-    for (const id of s.nodes) if (!byId.has(id)) add(i, "citations", `cites unknown node ${id}`);
-  });
-
-  // coverage: every node is introduced by a step of its own (its first citation)
-  const introducedAt = new Map<string, number>();
-  steps.forEach((s, i) => {
-    const first = s.nodes[0];
-    if (first !== undefined && !introducedAt.has(first)) introducedAt.set(first, i);
-  });
-  for (const n of graph.nodes)
-    if (n.kind !== "lookup" && n.kind !== "compute" && !introducedAt.has(n.id))
-      add(-1, "coverage", `no step introduces ${n.id}`);
-
-  // order: a step uses only values introduced before it
-  steps.forEach((s, i) => {
-    for (const id of s.nodes.slice(1)) {
-      const at = introducedAt.get(id);
-      if (at === undefined || at >= i) add(i, "order", `${id} is used before a step introduces it`);
-    }
-  });
-
-  steps.forEach((s, i) => {
-    const cited = s.nodes.map((id) => byId.get(id)).filter((n): n is SolutionNode => !!n);
-    const citedFormulas = cited
-      .filter((n) => n.kind === "formula" && n.ref)
-      .map((n) => formulas.get(n.ref!))
-      .filter((f): f is FaithFormula => !!f);
-    const values = cited.flatMap((n) => (n.value === undefined ? [] : [n]));
-
-    // Literals a cited formula may legitimately show ("2" in 2·a·s, "0.5").
-    const literals = new Set<number>();
-    for (const t of [
-      ...citedFormulas.map((f) => f.expr),
-      ...cited.flatMap((n) => [n.expr ?? "", n.equation ?? ""]),
-    ])
-      for (const m of t.matchAll(/(?<![A-Za-z0-9_.])\d+(?:\.\d+)?/g)) literals.add(Number(m[0]));
-
-    // Remove the cited units first, so "m/s^2" is never read as a number.
-    let text = s.text;
-    const units = [
-      ...new Set(cited.map((n) => n.unit).filter((u): u is string => !!u && u !== "1")),
-    ].sort((a, b) => b.length - a.length);
-
-    // units: "<number> <unit>" must be a cited node of that value with that unit
-    for (const m of s.text.matchAll(NUMBER)) {
-      const after = s.text.slice((m.index ?? 0) + m[0].length);
-      const u = /^ ([^\s,;]+?)(?=[.,;]?(?:\s|$))/.exec(after)?.[1];
-      if (!u || /^[=×+\-/(),]/.test(u) || !/[A-Za-zΩμ°%]/.test(u)) continue;
-      if (!units.includes(u) && !isUnit(u)) continue; // an ordinary word, not a unit
-      const ok = values.some((n) => n.unit === u && agrees(m[1]!, m[2], n.value!));
-      if (!ok) add(i, "units", `"${m[0]} ${u}" is not a cited value with that unit`);
-    }
-    for (const u of units) text = text.split(u).join(" ");
-    text = text.replace(/\^\s*\(?-?\d+\)?(?!\s*[0-9])/g, (x, off: number, all: string) =>
-      /×\s*10\s*$/.test(all.slice(0, off)) ? x : " ",
-    );
-
-    // numbers
-    for (const m of text.matchAll(NUMBER)) {
-      const x = Number(m[1]) * 10 ** Number(m[2] ?? 0);
-      const fromNode = values.some((n) => agrees(m[1]!, m[2], n.value!));
-      const fromFormula = m[2] === undefined && literals.has(x);
-      if (!fromNode && !fromFormula) add(i, "numbers", `${m[0]} is not a value of the cited nodes`);
-    }
-
-    // symbols: "x = …"
-    const allowed = new Set<string>([
-      ...cited.map((n) => symbolOf(n.id)),
-      ...citedFormulas.flatMap((f) => [f.defines, ...f.variables.map((v) => v.symbol)]),
-    ]);
-    for (const m of s.text.matchAll(/(?<![A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)\s*=/g))
-      if (!allowed.has(m[1]!)) add(i, "symbols", `${m[1]} is not a cited quantity`);
-
-    // names, and the law exactly as the Knowledge Layer states it
-    for (const m of s.text.matchAll(/\bUse (.+?): (.+?)\. (?:Substituting|With)\b/g)) {
-      const f = citedFormulas.find((x) => x.name === m[1]);
-      if (!f) add(i, "names", `"${m[1]}" is not the cited formula`);
-      else {
-        const norm = (t: string) => t.replace(/×/g, "*").replace(/\s+/g, "");
-        if (norm(m[2]!) !== norm(`${f.defines} = ${f.expr}`))
-          add(i, "names", `"${m[2]}" is not ${f.name} as the Knowledge Layer states it`);
-      }
-    }
-    if (/\bUse /.test(s.text) && !/\bUse (.+?): (.+?)\. (?:Substituting|With)\b/.test(s.text))
-      add(i, "names", "a formula step does not state its law");
-
-    // assignments: "x = 5 m/s" states the value and unit of the cited node x
-    const primary = cited[0];
-    for (const m of s.text.matchAll(
-      /(?<![A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*) = (-?\d+(?:\.\d+)?)(?:\s*×\s*10\^(-?\d+))?(?: ([^\s,;]+?))?(?=[.,;](?:\s|$)|$)/g,
-    )) {
-      const node = cited.find((n) => symbolOf(n.id) === m[1]);
-      if (!node || node.value === undefined) continue;
-      const unit = m[4] && (units.includes(m[4]) || isUnit(m[4])) ? m[4] : undefined;
-      if (!agrees(m[2]!, m[3], node.value))
-        add(i, "numbers", `${m[1]} is ${node.value}, not ${m[2]}`);
-      if ((node.unit ?? "1") !== (unit ?? "1") && !(node.unit === "1" && !unit))
-        add(i, "units", `${m[1]} is in ${node.unit ?? "no unit"}, not ${unit ?? "no unit"}`);
-    }
-    // the result of a substitution: the last "= value unit" is the step's own node
-    if (primary?.kind === "formula" && primary.value !== undefined) {
-      const results = [
-        ...s.text.matchAll(
-          /= (-?\d+(?:\.\d+)?)(?:\s*×\s*10\^(-?\d+))?(?: ([^\s,;]+?))?(?=[.,;](?:\s|$)|$)/g,
-        ),
-      ];
-      const r = results[results.length - 1];
-      if (!r || !agrees(r[1]!, r[2], primary.value))
-        add(i, "numbers", "the step does not end with its own result");
-      else if ((primary.unit ?? "1") !== (r[3] ?? "1"))
-        add(i, "units", `the result is in ${primary.unit}, not ${r[3] ?? "no unit"}`);
-    }
-    for (const m of s.text.matchAll(/\bTake the (.+?):/g)) {
-      const names = cited.flatMap((n) =>
-        n.kind === "constant" && n.ref ? [constants.get(n.ref)?.name] : [],
-      );
-      if (!names.includes(m[1])) add(i, "names", `"${m[1]}" is not the cited constant`);
-    }
-
-    // meanings: "the <quantity>" after a value, and "So the <quantity> is"
-    const meaningsOf = (id: string) =>
+  const meaningsOf = (id: string) =>
+    new Set(
       graphFormulas.flatMap((f) =>
         f.variables
           .filter((v) => `${prefixOf(f.subject)}_${v.symbol}` === id)
           .map((v) => v.meaning),
-      );
-    // ", the X." and "Given X:" describe the step's own node; "So the X is" the reported node.
-    const own = new Set(primary ? meaningsOf(primary.id) : []);
-    const reported = primary?.kind === "answer" ? cited[1] : undefined;
-    const ofReported = new Set(reported ? meaningsOf(reported.id) : []);
-    for (const m of s.text.matchAll(/, the (.+?)\.$/g))
-      if (!own.has(m[1]!)) add(i, "meanings", `"${m[1]}" is not what ${primary?.id} stands for`);
-    for (const m of s.text.matchAll(/^Given (.+?):/g))
-      if (!own.has(m[1]!)) add(i, "meanings", `"${m[1]}" is not what ${primary?.id} stands for`);
-    for (const m of s.text.matchAll(/\bSo the (.+?) is /g))
-      if (m[1] !== "answer" && !ofReported.has(m[1]!))
+      ),
+    );
+  const sameSet = (a: readonly string[], b: readonly string[]) =>
+    a.length === b.length && new Set(a).size === a.length && b.every((x) => a.includes(x));
+
+  const introducedAt = new Map<string, number>();
+  const seenText = new Set<string>();
+
+  steps.forEach((s, i) => {
+    if (!s.text.trim()) add(i, "form", "the step is empty");
+    if (seenText.has(s.text)) add(i, "form", "the step repeats an earlier step");
+    seenText.add(s.text);
+    // Plain ASCII, "×" and characters the Knowledge Layer's names use: no look-alike minus
+    // signs, superscripts or other characters that read as something else.
+    for (const ch of s.text)
+      if (!/[\x20-\x7e×]/.test(ch) && !chars.has(ch))
+        add(i, "form", `character U+${ch.codePointAt(0)!.toString(16)} is not allowed`);
+
+    for (const c of s.nodes) if (!byId.has(c)) add(i, "citations", `cites unknown node ${c}`);
+    const id = s.nodes[0];
+    const node = id === undefined ? undefined : byId.get(id);
+    if (!node || id === undefined) {
+      add(i, "citations", "the step introduces no node");
+      return;
+    }
+    if (introducedAt.has(id)) add(i, "coverage", `${id} is introduced twice`);
+    else introducedAt.set(id, i);
+    // order: every graph input of the introduced node was introduced by an earlier step
+    for (const inp of node.inputs) {
+      const at = introducedAt.get(inp);
+      if (at === undefined || at >= i)
+        add(i, "order", `${inp} is used before a step introduces it`);
+    }
+
+    const sym = symbolOf(id);
+    const checkValue = (written: string, unit: string | undefined, of: SolutionNode) => {
+      if (!agrees(written, of.value))
+        add(i, "numbers", `${symbolOf(of.id)} is ${of.value}, not ${written}`);
+      if (!unitOk(of, unit))
         add(
           i,
-          "meanings",
-          `"${m[1]}" is not what ${reported?.id ?? "the reported node"} stands for`,
+          "units",
+          `${symbolOf(of.id)} is in ${of.unit ?? "no unit"}, not ${unit ?? "no unit"}`,
         );
+    };
+    const checkSym = (written: string) => {
+      if (written !== sym) add(i, "symbols", `${written} is not ${sym}`);
+    };
+    const checkMeaning = (m: string | undefined, of: string) => {
+      if (m !== undefined && !meaningsOf(of).has(m))
+        add(i, "meanings", `"${m}" is not what ${of} stands for`);
+    };
+
+    switch (node.kind) {
+      case "given": {
+        const m = GIVEN.exec(s.text);
+        if (!m) return add(i, "form", "not a recognised 'Given' sentence");
+        if (!sameSet(s.nodes, [id])) add(i, "citations", "a given step cites only its node");
+        checkMeaning(m[1], id);
+        checkSym(m[2]!);
+        checkValue(m[3]!, m[4], node);
+        return;
+      }
+      case "constant": {
+        const m = CONSTANT.exec(s.text);
+        if (!m) return add(i, "form", "not a recognised 'Take the' sentence");
+        if (!sameSet(s.nodes, [id])) add(i, "citations", "a constant step cites only its node");
+        const c = node.ref ? constants.get(node.ref) : undefined;
+        if (!c || c.name !== m[1]) add(i, "names", `"${m[1]}" is not the cited constant`);
+        checkSym(m[2]!);
+        checkValue(m[3]!, m[4], node);
+        return;
+      }
+      case "formula": {
+        const f = node.ref ? formulas.get(node.ref) : undefined;
+        if (!f) return add(i, "names", `formula ${node.ref ?? id} is not in the Knowledge Layer`);
+        if (!sameSet(s.nodes, [id, ...node.inputs]))
+          add(i, "citations", "a formula step cites its node and exactly its inputs");
+        const sub = SUBST.exec(s.text);
+        const sol = sub ? null : SOLVE.exec(s.text);
+        const m = sub ?? sol;
+        if (!m) return add(i, "form", "not a recognised formula sentence");
+        if (m[1] !== f.name) add(i, "names", `"${m[1]}" is not the cited formula`);
+        if (normLaw(m[2]!) !== normLaw(`${f.defines} = ${f.expr}`))
+          add(i, "names", `"${m[2]}" is not ${f.name} as the Knowledge Layer states it`);
+        if (sub) {
+          if (node.expr === undefined)
+            return add(i, "form", "this formula node is solved, not substituted");
+          checkSym(sub[3]!);
+          const bad = substitutionProblem(sub[4]!, node.expr, byId);
+          if (bad) add(i, "numbers", bad);
+          checkValue(sub[5]!, sub[6], node);
+          checkMeaning(sub[7], id);
+        } else if (sol) {
+          if (node.expr !== undefined)
+            return add(i, "form", "this formula node is substituted, not solved");
+          const items = sol[3]!.split(", ");
+          const named = new Set<string>();
+          for (const it of items) {
+            const k = KNOWN.exec(it);
+            const inp = k
+              ? node.inputs
+                  .map((x) => byId.get(x))
+                  .find((n): n is SolutionNode => !!n && symbolOf(n.id) === k[1])
+              : undefined;
+            if (!k || !inp) {
+              add(i, "form", `"${it}" is not a value of an input`);
+              continue;
+            }
+            named.add(inp.id);
+            checkValue(k[2]!, k[3], inp);
+          }
+          if (named.size !== node.inputs.length || items.length !== node.inputs.length)
+            add(i, "coverage", "the known values are not exactly the formula's inputs");
+          checkSym(sol[4]!);
+          checkSym(sol[5]!);
+          checkValue(sol[6]!, sol[7], node);
+          checkMeaning(sol[8], id);
+        }
+        return;
+      }
+      case "answer": {
+        const m = ANSWER.exec(s.text);
+        if (!m) return add(i, "form", "not a recognised answer sentence");
+        const src = node.inputs[0];
+        if (!src || !sameSet(s.nodes, [id, src]))
+          add(i, "citations", "the answer step cites the answer and the node it reports");
+        if (m[1] !== "answer" && src) checkMeaning(m[1], src);
+        checkValue(m[2]!, m[3], node);
+        return;
+      }
+      default:
+        add(i, "form", `${node.kind} steps are not explained`);
+    }
   });
 
-  // answer: the last step states the answer's value and unit
-  const ans = byId.get(graph.answer);
+  // coverage: every given, constant, formula and the answer is introduced
+  for (const n of graph.nodes)
+    if (n.kind !== "lookup" && n.kind !== "compute" && !introducedAt.has(n.id))
+      add(-1, "coverage", `no step introduces ${n.id}`);
   const last = steps[steps.length - 1];
-  if (!ans || ans.value === undefined) add(-1, "answer", "the graph has no answer value");
-  else if (!last || !last.nodes.includes(ans.id))
-    add(steps.length - 1, "answer", "the last step does not cite the answer");
-  else {
-    const stated = [...last.text.matchAll(NUMBER)].some((m) => {
-      const unit = /^ ([^\s,;]+?)(?=[.,;]?(?:\s|$))/.exec(
-        last.text.slice((m.index ?? 0) + m[0].length),
-      )?.[1];
-      const unitOk = !ans.unit || ans.unit === "1" || unit === ans.unit;
-      return unitOk && agrees(m[1]!, m[2], ans.value!);
-    });
-    if (!stated)
-      add(steps.length - 1, "answer", "the last step does not state the answer's value and unit");
-  }
+  if (!last || last.nodes[0] !== graph.answer)
+    add(steps.length - 1, "answer", "the last step does not report the answer");
+
+  // misconceptions: only the Knowledge Layer's own text, for a formula this graph uses
+  const allowed = new Set(
+    kb.misconceptions
+      .filter((m) => m.formula && graphRefs.has(m.formula))
+      .map((m) => `A common mistake: ${m.belief} ${m.correction}`.replace(/\s+/g, " ").trim()),
+  );
+  explanation.misconceptions.forEach((t, k) => {
+    if (!allowed.has(t))
+      add(
+        -1,
+        "misconceptions",
+        `misconception ${k} is not a Knowledge Layer misconception of this graph`,
+      );
+  });
 
   return { faithful: problems.length === 0, problems };
+}
+
+const charCache = new WeakMap<FaithKnowledge, Set<string>>();
+/** Non-ASCII characters the Knowledge Layer's names and meanings use, minus look-alike dashes. */
+function kbChars(kb: FaithKnowledge): Set<string> {
+  let s = charCache.get(kb);
+  if (!s) {
+    s = new Set();
+    for (const t of [
+      ...kb.formulas.flatMap((f) => [f.name, ...f.variables.map((v) => v.meaning)]),
+      ...kb.constants.map((c) => c.name),
+    ])
+      for (const ch of t) if (!/[\x20-\x7e]|[‐-―−]/.test(ch)) s.add(ch);
+    charCache.set(kb, s);
+  }
+  return s;
 }

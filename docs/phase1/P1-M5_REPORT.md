@@ -15,10 +15,10 @@ Every explanation is marked `authoritative: false`. No product route shows one.
 | Part | Where |
 |---|---|
 | Composer `eie-05/1`: a step-by-step explanation from a verified solution graph, built from deterministic templates over the graph and the Knowledge Layer. No language model is used (G-2 is pending). | `src/server/engine/explain/compose.ts` |
-| Faithfulness checker `eie-05-faith/1`, written separately from the composer and sharing no code with it | `explain/faithfulness.ts` |
+| Faithfulness checker `eie-05-faith/2`, written separately from the composer and sharing no code with it | `explain/faithfulness.ts` |
 | Mutation harness: 12 kinds of planted unfaithfulness | `explain/mutate.ts` |
 | Evaluation script (development sets only; blind and held-out sets are refused) | `scripts/evaluate-explanations.ts` (`npm run eval:explanations`) |
-| 7 tests | `explain/explain.test.ts` |
+| 8 tests, including the independent review's escapes as regressions | `explain/explain.test.ts` |
 
 ### The explanation
 
@@ -43,23 +43,72 @@ The QR invariants also reject an explanation on an unverified solution.
 
 ### Faithfulness
 
-The checker reads the text back and requires all of the following:
-- **Citations:** every cited node exists.
-- **Coverage:** every given, constant, formula and the answer is introduced by a step of its own.
-- **Order:** no step uses a value before a step introduces it.
-- **Numbers:** every number equals a cited node's value, to the precision written, or a literal of the cited formula. Signs count.
-- **Assignments and units:** "x = 5 m/s" must be the cited node x, with its value and its unit. A formula step must end with its own result.
-- **Laws and names:** the formula law must match the Knowledge Layer text, and the formula and constant names must be the cited ones.
-- **Meanings:** "the displacement" must be a meaning of the step's own node, taken from the formulas this graph uses.
-- **Answer:** the last step states the answer's value and unit.
+The checker (`eie-05-faith/2`) is a strict grammar. A step passes only if
+its **whole text** is one of five sentence forms (given, constant,
+substituted formula, solved formula, answer) and every part checks out:
 
-Faithful means **traceable, not good**. A faithful explanation can still be unclear, too terse, or pitched at the wrong level. Only human reviewers can judge that.
+- **Citations:** a step cites exactly the node it introduces and that
+  node's graph inputs.
+- **Coverage and order:** every given, constant, formula and the answer is
+  introduced exactly once, after its graph inputs (taken from the graph,
+  not from what the step chooses to cite). No step may be empty or
+  repeated, and the last step reports the answer.
+- **Values and units:** every stated value equals the node's value to the
+  precision written, and within 4 significant figures, so extra digits
+  and coarser roundings fail. Signs count. The unit must be the node's
+  unit, spelled the same way.
+- **Laws and names:** the formula law must match the Knowledge Layer text,
+  and the formula and constant names must be the cited ones.
+- **Substitutions:** the written working must have the structure of the
+  node's own expression: the same operators, functions and literals in
+  the same places, and in each input's place, that input's value.
+  Values in the wrong places, a changed exponent, or sin for cos all fail.
+- **Meanings:** must be meanings of the step's own node, taken from the
+  formulas this graph uses.
+- **Misconceptions:** must be the Knowledge Layer's own text, for a
+  formula the graph uses.
+- **Characters:** only ASCII, "×" and characters the Knowledge Layer's
+  names use. A look-alike minus or a superscript fails.
+
+Anything else fails, rather than being skipped. That includes free prose,
+negations, e-notation, numbers in words, numbers attached to letters, and
+other unit spellings. A future model composer would be held to the same
+forms.
+
+Faithful means **traceable, not good**. A faithful explanation can still be
+unclear, too terse, or pitched at the wrong level. Only human reviewers can
+judge that.
+
+### Independent review
+
+An independent reviewer (a different agent, not the author) tried about
+100 hand-written unfaithful edits against the first checker version,
+`eie-05-faith/1`. About 40 were accepted. The first version only
+pattern-matched the composer's own wording and skipped everything else, so
+these got through:
+
+- misconceptions were never checked;
+- the substituted working was not checked against the law, so values could
+  be in the wrong places and the arithmetic could still "equal" the right
+  answer;
+- laws were checked only after "Use …";
+- e-notation and free-text claims were not read at all;
+- coverage and order could be gamed with empty or misleading steps;
+- a Unicode minus sign was ignored;
+- extra digits were tolerated.
+
+Version 2 rewrote the checker as the strict grammar above. The review's
+escapes are now regression tests (`explain.test.ts`), and every one of
+them fails. The planted mutation kinds only plant errors in the composer's
+own format, which is why version 1 caught all of them. That is a lesson
+for reading the catch rate below.
 
 ## Results (development sets, `eval/engine/results/explanations-dev-eie-05-1.json`)
 
 Run on `solver-dev-v1` and `verifier-dev-v1`, which were used for tuning, so these results are not evidence:
 - 69 verified graphs were found, and 69 explanations were composed.
 - **69 of 69 were faithful.**
+- These are the results with `eie-05-faith/2`.
 - Planted unfaithfulness: **2588 of 2588 caught**.
 
 | Kind | Planted | Caught |
@@ -91,7 +140,10 @@ Run on `solver-dev-v1` and `verifier-dev-v1`, which were used for tuning, so the
 
 - **Templates only.** The steps are terse, and the wording is the same for every track and class. No level adaptation, no alternative method, and no answers to "why is my answer wrong" until G-2 allows a model, with this checker in front of it.
 - **Coverage.** Lookup and compute steps are not explained yet.
-- **Unit conversions.** These are not shown: values are stated in the units the graph holds them in.
+- **Unit conversions.** These are not shown: values are stated in the units the graph holds them in. For example:
+  - an angle given as 30° appears as 0.5236 rad;
+  - 36 g appears as 0.036 kg.
+- **Whole-number precision.** A whole number like 11190 does not show its precision.
 - **Misconceptions.** Only 2 Knowledge Layer misconceptions are linked to a formula, so most explanations carry none.
 - **Human ratings.** None yet. The gate's reviewer-acceptance half needs volunteer reviewers.
 
