@@ -1,0 +1,84 @@
+{
+  "engine": {
+    "composer": "eie-05/1",
+    "faithfulness": "eie-05-faith/2",
+    "verifier": "eie-04/9",
+    "solver": "eie-03/6",
+    "knowledge": "a81c7ff9601f3a46"
+  },
+  "evidence": "development measurement on agent-written sets and planted unfaithfulness; faithfulness is not quality, and nothing here is human-rated",
+  "verifiedGraphs": 69,
+  "composed": 69,
+  "refusals": {},
+  "faithful": 69,
+  "faithfulnessRate": 1,
+  "mutants": {
+    "n": 2588,
+    "caught": 2588,
+    "caughtRate": 1,
+    "byKind": {
+      "number_changed": {
+        "n": 379,
+        "caught": 379,
+        "caughtRate": 1
+      },
+      "number_sign_flipped": {
+        "n": 448,
+        "caught": 448,
+        "caughtRate": 1
+      },
+      "answer_value_changed": {
+        "n": 69,
+        "caught": 69,
+        "caughtRate": 1
+      },
+      "unit_swapped": {
+        "n": 327,
+        "caught": 327,
+        "caughtRate": 1
+      },
+      "step_dropped": {
+        "n": 255,
+        "caught": 255,
+        "caughtRate": 1
+      },
+      "steps_reordered": {
+        "n": 69,
+        "caught": 69,
+        "caughtRate": 1
+      },
+      "citation_wrong": {
+        "n": 324,
+        "caught": 324,
+        "caughtRate": 1
+      },
+      "formula_name_swapped": {
+        "n": 69,
+        "caught": 69,
+        "caughtRate": 1
+      },
+      "constant_name_swapped": {
+        "n": 1,
+        "caught": 1,
+        "caughtRate": 1
+      },
+      "symbol_renamed": {
+        "n": 255,
+        "caught": 255,
+        "caughtRate": 1
+      },
+      "meaning_swapped": {
+        "n": 323,
+        "caught": 323,
+        "caughtRate": 1
+      },
+      "claim_inserted": {
+        "n": 69,
+        "caught": 69,
+        "caughtRate": 1
+      }
+    }
+  },
+  "unfaithful": [],
+  "escapes": []
+}

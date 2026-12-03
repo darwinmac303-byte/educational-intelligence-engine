@@ -106,6 +106,17 @@ otherwise). Sets whose path contains "blind" or "heldout", or that declare
 `blind: true`, print aggregates only. The held-out set is run once per
 frozen solver commit and never read by the solver's author.
 
+### Explanation evaluation (EIE-05, P1-M5)
+
+`npm run eval:explanations [set.yaml ...]` runs EIE-01, EIE-03 and EIE-04 on
+each development item. For each correct, verified graph it composes an
+explanation and runs the faithfulness checker. It then plants 12 kinds of
+unfaithfulness (`src/server/engine/explain/mutate.ts`) and reports how many
+the checker catches.
+
+Blind and held-out sets are refused. Faithfulness is not quality: the
+reviewer-acceptance half of the gate needs human ratings.
+
 ### Engine verifier evaluation (EIE-04, P1-M4)
 
 `npm run eval:verifier [set.yaml ...]` runs EIE-01, EIE-03 and EIE-04 on
