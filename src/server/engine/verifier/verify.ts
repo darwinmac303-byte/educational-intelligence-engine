@@ -1,0 +1,570 @@
+/**
+ * EIE-04 verifier: judges an EIE-03 SolutionGraph without trusting it.
+ *
+ * Checks (each reported with its outcome):
+ *   recompute_independent  every node re-evaluated with EIE-04's own evaluator
+ *                          (./evaluate.ts, no code shared with the solver);
+ *                          constants re-read from the Knowledge Layer; formula
+ *                          nodes solved for an input re-solved by an
+ *                          independent root scan (unique root in the domain)
+ *   back_substitution      every formula node's values put into the Knowledge
+ *                          Layer formula itself (not the graph's copy of it)
+ *   dimensional_analysis   every value's unit matches the formula variable's
+ *                          unit (dimension and scale); the answer keeps its unit
+ *   validity_conditions    formula domains hold; no speed reaches c
+ *   given_provenance       every given value is a quantity read from the
+ *                          question, or a zero stated in words EIE-04 itself
+ *                          recognises ("from rest", "comes to rest")
+ *
+ * Verdict: "verified" only when recompute, back-substitution, dimensions and
+ * given provenance all pass and nothing fails; "refuted" when any check
+ * fails; otherwise "unverified". A sign the solver inferred from wording (a
+ * deceleration) cannot be confirmed here, so such graphs stay unverified.
+ *
+ * What this cannot see: whether the solver read the question right when the
+ * reading is internally consistent (a value bound to the wrong variable, the
+ * wrong quantity asked for). The mutation harness measures that limit.
+ */
+import { solutionHash, validateGraph } from "../qr/invariants.ts";
+import type { Check, Quantity, SolutionGraph, SolutionNode, Target, Verdict } from "../qr/types.ts";
+import { parseUnit, sameDimension } from "../units.ts";
+import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
+import { scanRoots } from "./roots.ts";
+
+export const VERIFIER_VERSION = "eie-04/1";
+
+export type VerifierFormula = {
+  readonly id: string;
+  readonly subject: string;
+  readonly defines: string;
+  readonly expr: string;
+  readonly variables: readonly {
+    readonly symbol: string;
+    readonly unit: string;
+    readonly meaning?: string;
+  }[];
+  readonly domains?: Readonly<Record<string, readonly [number | null, number | null]>>;
+};
+
+export type VerifierConstant = {
+  readonly id: string;
+  readonly name?: string;
+  readonly value: number;
+  readonly unit: string;
+};
+
+export type VerifierKnowledge = {
+  readonly formulas: readonly VerifierFormula[];
+  readonly constants: readonly VerifierConstant[];
+};
+
+export type VerifyInput = {
+  readonly graph: SolutionGraph;
+  readonly stem: string;
+  readonly quantities: readonly Quantity[];
+  readonly target?: Target;
+};
+
+const REL = 1e-9;
+const SPEED_OF_LIGHT = 299792458;
+const close = (a: number, b: number, rel = REL) =>
+  Math.abs(a - b) <= rel * Math.max(Math.abs(a), Math.abs(b), 1e-300) ||
+  (a === 0 && Math.abs(b) < 1e-300) ||
+  (b === 0 && Math.abs(a) < 1e-300);
+
+const prefix = (subject: string) => (subject === "mathematics" ? "mat" : "sci");
+
+/**
+ * Whether the question's own wording contradicts binding a stated value to
+ * this node: EIE-01 gave the quantity a different symbol ("b = -7" bound to
+ * a), or "from X to Y" puts X as the final or Y as the initial velocity.
+ * Only contradictions are reported; agreement is not inferred.
+ */
+function bindingProblem(nodeId: string, matches: readonly Quantity[], stem: string): string | null {
+  const sym = nodeId.replace(/^(?:sci|mat)_/, "");
+  const symbolOk = (q: Quantity) =>
+    q.symbol === undefined || q.symbol === sym || sym.startsWith(`${q.symbol}_`);
+  if (!matches.some(symbolOk))
+    return `the question names this value ${matches.map((q) => q.symbol).join("/")}, not ${sym}`;
+  const before = (q: Quantity) => stem.slice(Math.max(0, q.span[0] - 12), q.span[0]);
+  if (nodeId === "sci_u" && matches.every((q) => /\bto\s*$/i.test(before(q))))
+    return "the question gives this value after 'to': a final, not an initial, velocity";
+  if (nodeId === "sci_v" && matches.every((q) => /\bfrom\s*$/i.test(before(q))))
+    return "the question gives this value after 'from': an initial, not a final, velocity";
+  return null;
+}
+
+/** Zeros that may be stated in words, recognised by EIE-04's own patterns. */
+const WORD_ZEROS: Readonly<Record<string, RegExp>> = {
+  sci_u: /\b(?:from|at)\s+rest\b|\binitially\s+(?:at\s+)?rest\b/i,
+  sci_v:
+    /\b(?:comes?|came|coming|brought|bring\w*)\s+to\s+(?:a\s+)?(?:rest|stop|halt)\b|\bstops?\b|\bstopping\b/i,
+};
+
+type Outcome = Check["outcome"];
+
+/**
+ * EIE-04's own reading of what is asked, by quantity kind. Written for the
+ * verifier and deliberately coarse; it shares nothing with the solver's
+ * target binding. [pattern in the question's target, pattern in a variable's meaning]
+ */
+const KINDS: Readonly<Record<string, readonly [RegExp, RegExp]>> = {
+  time: [/\btime\b|how long|\btakes?\b/, /\btime\b/],
+  displacement: [
+    /distance|how far|\bfar\b|\bfalls?\b|\bruns?\b|\bcover|displacement|travel/,
+    /displacement/,
+  ],
+  height: [/height/, /height/],
+  range: [/\brange\b/, /\brange\b/],
+  velocity: [/velocity|speed/, /velocity|speed/],
+  acceleration: [/accelerat|retard|decelerat/, /acceleration/],
+  force: [/\bforce\b/, /\bforce\b/],
+  kinetic: [/kinetic/, /kinetic/],
+  gibbs: [/δg|gibbs|free energy|\bdg\b/, /gibbs/],
+  pd: [/potential difference|voltage/, /potential difference/],
+  current: [/\bcurrent\b/, /\bcurrent\b/],
+  resistance: [/resistance/, /resistance/],
+  pressure: [/pressure/, /pressure/],
+  volume: [/volume/, /volume/],
+  temperature: [/temperature/, /temperature/],
+  amount: [/\bmoles?\b|amount/, /\bamount\b/],
+  molarity: [/molarity|concentration/, /molarity/],
+  molarMass: [/molar mass/, /molar mass/],
+  mass: [/(?<!molar )\bmass\b/, /(?<!molar )\bmass\b/],
+  root: [/\broot\b/, /\broot\b/],
+  angle: [/\bangle\b/, /\bangle\b/],
+  escape: [/escape/, /escape/],
+};
+
+/** Kinds named in the head of the target ("kinetic energy of a 2 kg ball …" → kinetic). */
+function askedTags(desc: string): Set<string> {
+  const strip = desc.replace(/^(?:at |what |which |the |find |how much )+/, "");
+  const head =
+    strip.split(
+      /\s(?:of|on|across|after|at|from|in|to|for|with|needed|required|through|by|given)\s|\(|\d/,
+    )[0] ?? "";
+  const tags = (s: string) =>
+    new Set(
+      Object.entries(KINDS)
+        .filter(([, [q]]) => q.test(s))
+        .map(([k]) => k),
+    );
+  const h = tags(head);
+  return h.size ? h : tags(strip);
+}
+
+function meaningTags(meaning: string): Set<string> {
+  const m = meaning.toLowerCase();
+  return new Set(
+    Object.entries(KINDS)
+      .filter(([, [, v]]) => v.test(m))
+      .map(([k]) => k),
+  );
+}
+const worst = (os: readonly Outcome[]): Outcome =>
+  os.includes("fail")
+    ? "fail"
+    : os.includes("inconclusive") || !os.length
+      ? "inconclusive"
+      : "pass";
+
+function unitOf(u: string | undefined) {
+  if (u === undefined) return undefined;
+  try {
+    return parseUnit(u);
+  } catch {
+    return undefined;
+  }
+}
+
+export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdict {
+  const { graph } = input;
+  const checks: Check[] = [];
+  const verdict = (status: Verdict["status"]): Verdict => ({
+    status,
+    checks,
+    by: "EIE-04",
+    version: VERIFIER_VERSION,
+    solutionHash: solutionHash(graph),
+  });
+
+  const problems = validateGraph(graph);
+  if (problems.length) {
+    checks.push({
+      method: "recompute_independent",
+      outcome: "fail",
+      detail: `malformed graph: ${problems.map((p) => p.message).join("; ")}`.slice(0, 500),
+    });
+    return verdict("refuted");
+  }
+
+  const formulas = new Map(kb.formulas.map((f) => [f.id, f]));
+  const constants = new Map(kb.constants.map((c) => [c.id, c]));
+  const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+
+  /** The formula variable each node of a formula step stands for: node id = <prefix>_<symbol>. */
+  function bindings(n: SolutionNode, f: VerifierFormula) {
+    const allowed = new Set([n.id, ...n.inputs]);
+    const map = new Map<string, SolutionNode>();
+    for (const v of f.variables) {
+      const id = `${prefix(f.subject)}_${v.symbol}`;
+      const node = byId.get(id);
+      if (!node || !allowed.has(id)) return undefined;
+      map.set(v.symbol, node);
+    }
+    return map;
+  }
+
+  // ------------------------------------------------------ recompute_independent
+  {
+    const values = new Map<string, number>();
+    const notes: string[] = [];
+    const outs: Outcome[] = [];
+    for (const n of graph.nodes) {
+      const fail = (why: string) => {
+        outs.push("fail");
+        notes.push(`${n.id}: ${why}`);
+      };
+      if (n.inputs.some((i) => !values.has(i))) {
+        fail("uses a node that is not computed before it");
+        continue;
+      }
+      if (n.kind === "given") {
+        if (n.value === undefined) fail("given without a value");
+        else values.set(n.id, n.value);
+        continue;
+      }
+      if (n.kind === "constant") {
+        const c = n.ref ? constants.get(n.ref) : undefined;
+        if (!c) fail(`constant ${n.ref ?? "(no ref)"} is not in the Knowledge Layer`);
+        else if (n.value === undefined || !close(n.value, c.value, 1e-12))
+          fail(`value ${n.value} differs from ${c.id} = ${c.value}`);
+        else values.set(n.id, c.value);
+        continue;
+      }
+      if (n.kind === "lookup") {
+        outs.push("inconclusive");
+        notes.push(`${n.id}: lookups are not re-checked in eie-04/1`);
+        if (n.value !== undefined) values.set(n.id, n.value);
+        continue;
+      }
+      const scope = new Map(n.inputs.map((i) => [i, values.get(i)!]));
+      try {
+        if (n.expr !== undefined) {
+          const extra = [...namesIn(n.expr)].filter((x) => !scope.has(x));
+          if (extra.length) {
+            fail(`expression reads ${extra.join(", ")}, not among its inputs`);
+            continue;
+          }
+          const v = evalVerifierExpr(n.expr, scope);
+          if (n.value === undefined || !close(v, n.value))
+            fail(`recomputed ${v}, graph says ${n.value}`);
+          values.set(n.id, v);
+        } else if (n.equation !== undefined) {
+          const extra = [...namesIn(n.equation)].filter((x) => !scope.has(x) && x !== n.id);
+          if (extra.length) {
+            fail(`equation reads ${extra.join(", ")}, not among its inputs`);
+            continue;
+          }
+          const f = n.ref ? formulas.get(n.ref) : undefined;
+          const sym = f?.variables.find((v) => `${prefix(f.subject)}_${v.symbol}` === n.id)?.symbol;
+          const [lo, hi] = (sym && f?.domains?.[sym]) || [null, null];
+          const g = (x: number) => evalVerifierExpr(n.equation!, new Map([...scope, [n.id, x]]));
+          const scan = scanRoots(g, lo ?? -Infinity, hi ?? Infinity);
+          if (
+            scan.roots.length === 1 &&
+            n.value !== undefined &&
+            close(scan.roots[0]!, n.value, 1e-7)
+          ) {
+            values.set(n.id, n.value);
+            if (scan.uncertain) {
+              outs.push("inconclusive");
+              notes.push(`${n.id}: the root scan met points it could not evaluate`);
+            }
+          } else if (scan.roots.length === 0) {
+            outs.push("inconclusive");
+            notes.push(`${n.id}: no sign change found in the domain`);
+            if (n.value !== undefined) values.set(n.id, n.value);
+          } else {
+            fail(
+              `roots in the domain: ${scan.roots.slice(0, 4).join(", ")}; graph says ${n.value}`,
+            );
+            if (n.value !== undefined) values.set(n.id, n.value);
+          }
+        } else fail("no expression or equation");
+      } catch (e) {
+        fail(e instanceof VerifierExprError ? e.message : "could not evaluate");
+      }
+    }
+    const outcome = worst(outs.length ? outs : ["pass"]);
+    checks.push({
+      method: "recompute_independent",
+      outcome,
+      detail: (outcome === "pass"
+        ? `all ${graph.nodes.length} nodes recomputed with EIE-04's evaluator`
+        : notes.join("; ")
+      ).slice(0, 500),
+    });
+  }
+
+  // ---------------------------------------------------------- back_substitution
+  {
+    const outs: Outcome[] = [];
+    const notes: string[] = [];
+    for (const n of graph.nodes) {
+      if (n.kind === "answer") {
+        const src = n.inputs.length === 1 ? byId.get(n.inputs[0]!) : undefined;
+        if (
+          !src ||
+          src.value === undefined ||
+          n.value === undefined ||
+          !close(src.value, n.value)
+        ) {
+          outs.push("fail");
+          notes.push(`${n.id}: answer value differs from the node it reports`);
+        }
+        continue;
+      }
+      if (n.kind !== "formula") continue;
+      const f = n.ref ? formulas.get(n.ref) : undefined;
+      if (!f) {
+        outs.push("fail");
+        notes.push(`${n.id}: formula ${n.ref ?? "(no ref)"} is not in the Knowledge Layer`);
+        continue;
+      }
+      const map = bindings(n, f);
+      if (!map) {
+        outs.push("fail");
+        notes.push(`${n.id}: ${f.id}'s variables are not this node and its inputs`);
+        continue;
+      }
+      const lhsNode = map.get(f.defines);
+      const scope = new Map([...map].map(([s, node]) => [s, node.value ?? NaN]));
+      try {
+        const rhs = evalVerifierExpr(f.expr, scope);
+        const lhs = lhsNode?.value;
+        if (lhs === undefined || !close(lhs, rhs, 1e-8)) {
+          outs.push("fail");
+          notes.push(`${n.id}: ${f.defines} = ${lhs} but ${f.expr} = ${rhs}`);
+        } else outs.push("pass");
+      } catch (e) {
+        outs.push("fail");
+        notes.push(`${n.id}: ${e instanceof Error ? e.message : "could not evaluate"}`);
+      }
+    }
+    const formulaCount = graph.nodes.filter((n) => n.kind === "formula").length;
+    const outcome = formulaCount ? worst(outs) : outs.includes("fail") ? "fail" : "inconclusive";
+    checks.push({
+      method: "back_substitution",
+      outcome,
+      detail: (outcome === "pass"
+        ? `${formulaCount} formula step(s) satisfy the Knowledge Layer formulas`
+        : notes.join("; ") || "no formula step to substitute into"
+      ).slice(0, 500),
+    });
+  }
+
+  // ------------------------------------------------------- dimensional_analysis
+  {
+    const outs: Outcome[] = [];
+    const notes: string[] = [];
+    for (const n of graph.nodes) {
+      if (n.kind === "answer") {
+        const src = byId.get(n.inputs[0] ?? "");
+        const a = unitOf(n.unit);
+        const b = unitOf(src?.unit);
+        if (!a || !b || !sameDimension(a.dim, b.dim) || !close(a.scale, b.scale, 1e-12)) {
+          outs.push("fail");
+          notes.push(`${n.id}: unit ${n.unit} is not that of ${src?.id} (${src?.unit})`);
+        }
+        const t = unitOf(input.target?.unit);
+        if (t && a && !sameDimension(t.dim, a.dim)) {
+          outs.push("fail");
+          notes.push(`answer unit ${n.unit} does not match the asked unit ${input.target?.unit}`);
+        }
+        continue;
+      }
+      if (n.kind === "constant") {
+        const c = n.ref ? constants.get(n.ref) : undefined;
+        const a = unitOf(n.unit);
+        const b = unitOf(c?.unit);
+        if (!a || !b || !sameDimension(a.dim, b.dim) || !close(a.scale, b.scale, 1e-12)) {
+          outs.push("fail");
+          notes.push(`${n.id}: unit ${n.unit} is not the constant's ${c?.unit}`);
+        }
+        continue;
+      }
+      if (n.kind !== "formula") continue;
+      const f = n.ref ? formulas.get(n.ref) : undefined;
+      const map = f && bindings(n, f);
+      if (!f || !map) continue; // reported by back_substitution
+      for (const v of f.variables) {
+        const node = map.get(v.symbol)!;
+        const a = unitOf(node.unit);
+        const b = unitOf(v.unit);
+        if (!a || !b) {
+          outs.push("inconclusive");
+          notes.push(`${node.id}: unit ${node.unit ?? "(none)"} not readable`);
+        } else if (!sameDimension(a.dim, b.dim) || !close(a.scale, b.scale, 1e-12)) {
+          outs.push("fail");
+          notes.push(`${node.id}: unit ${node.unit}, but ${f.id} needs ${v.symbol} in ${v.unit}`);
+        } else outs.push("pass");
+      }
+    }
+    const outcome = worst(outs);
+    checks.push({
+      method: "dimensional_analysis",
+      outcome,
+      detail: (outcome === "pass"
+        ? "every formula variable and the answer carry the expected unit"
+        : notes.join("; ") || "no formula step to check"
+      ).slice(0, 500),
+    });
+  }
+
+  // -------------------------------------------------------- validity_conditions
+  {
+    const outs: Outcome[] = [];
+    const notes: string[] = [];
+    for (const n of graph.nodes) {
+      const u = unitOf(n.unit);
+      if (
+        u &&
+        n.value !== undefined &&
+        sameDimension(u.dim, [1, 0, -1, 0, 0, 0, 0]) &&
+        Math.abs(n.value) >= SPEED_OF_LIGHT
+      ) {
+        outs.push("fail");
+        notes.push(`${n.id}: speed ${n.value} m/s is not below c`);
+      }
+      if (n.kind !== "formula") continue;
+      const f = n.ref ? formulas.get(n.ref) : undefined;
+      const map = f && bindings(n, f);
+      if (!f || !map) continue;
+      for (const [sym, [lo, hi]] of Object.entries(f.domains ?? {})) {
+        const v = map.get(sym)?.value;
+        if (v === undefined) continue;
+        if ((lo !== null && v < lo) || (hi !== null && v > hi)) {
+          outs.push("fail");
+          notes.push(`${n.id}: ${sym} = ${v} is outside ${f.id}'s domain [${lo}, ${hi}]`);
+        } else outs.push("pass");
+      }
+    }
+    const outcome = outs.includes("fail") ? "fail" : outs.length ? "pass" : "inconclusive";
+    checks.push({
+      method: "validity_conditions",
+      outcome,
+      detail: (outcome === "pass"
+        ? "every value lies in its formula's domain"
+        : notes.join("; ") || "no domain to check"
+      ).slice(0, 500),
+    });
+  }
+
+  // ----------------------------------------------------------- given_provenance
+  {
+    const outs: Outcome[] = [];
+    const notes: string[] = [];
+    const usable = input.quantities.filter((q) => Number.isFinite(q.si));
+    for (const n of graph.nodes) {
+      if (n.kind !== "given" || n.value === undefined) continue;
+      // Graph values are in the node's unit (a volume of solution in L); compare in SI.
+      const scale = unitOf(n.unit)?.scale ?? 1;
+      const v = n.value * scale;
+      const matches = usable.filter((q) => close(q.si, v));
+      if (matches.length) {
+        const why = bindingProblem(n.id, matches, input.stem);
+        if (why) {
+          outs.push("fail");
+          notes.push(`${n.id}: ${why}`);
+        } else outs.push("pass");
+        continue;
+      }
+      if (v === 0 && WORD_ZEROS[n.id]?.test(input.stem)) {
+        outs.push("pass");
+        continue;
+      }
+      if (usable.some((q) => close(q.si, -v))) {
+        outs.push("inconclusive");
+        notes.push(`${n.id}: sign inferred from wording (${v}); EIE-04 cannot confirm it`);
+        continue;
+      }
+      outs.push("fail");
+      notes.push(`${n.id}: ${v} is not a value stated in the question`);
+    }
+    const outcome = worst(outs);
+    checks.push({
+      method: "given_provenance",
+      outcome,
+      detail: (outcome === "pass"
+        ? "every given value is stated in the question"
+        : notes.join("; ") || "no given values"
+      ).slice(0, 500),
+    });
+  }
+
+  // --------------------------------------------------------------- target_match
+  {
+    const meanings = new Map<string, string[]>();
+    for (const f of kb.formulas)
+      for (const v of f.variables) {
+        const id = `${prefix(f.subject)}_${v.symbol}`;
+        meanings.set(id, [...(meanings.get(id) ?? []), v.meaning ?? ""]);
+      }
+    for (const n of graph.nodes)
+      if (n.kind === "constant" && n.ref) {
+        const c = constants.get(n.ref);
+        meanings.set(n.id, [...(meanings.get(n.id) ?? []), c?.name ?? ""]);
+      }
+    const desc = (input.target?.description ?? "").toLowerCase();
+    const asked = askedTags(desc);
+    const answerNode = byId.get(graph.nodes.find((n) => n.id === graph.answer)?.inputs[0] ?? "");
+    const overlap = (id: string) => {
+      const tags = new Set((meanings.get(id) ?? []).flatMap((m) => [...meaningTags(m)]));
+      return [...asked].filter((t) => tags.has(t)).length;
+    };
+    let outcome: Outcome;
+    let detail: string;
+    if (!answerNode || !asked.size) {
+      outcome = "inconclusive";
+      detail = `EIE-04 cannot tell what "${desc.slice(0, 80)}" asks for`;
+    } else {
+      const mine = overlap(answerNode.id);
+      const rival = graph.nodes.find(
+        (n) => n.id !== answerNode.id && n.kind !== "answer" && overlap(n.id) > mine,
+      );
+      const meaningText = (meanings.get(answerNode.id) ?? []).join(" / ");
+      const endWrong =
+        (/\binitial\b/.test(desc) &&
+          /\bfinal\b/.test(meaningText) &&
+          !/\binitial\b/.test(meaningText)) ||
+        (/\b(?:final|after)\b/.test(desc) &&
+          /\binitial\b/.test(meaningText) &&
+          !/\bfinal\b/.test(meaningText));
+      if (rival || endWrong) {
+        outcome = "fail";
+        detail = rival
+          ? `asked "${desc.slice(0, 60)}"; ${rival.id} fits better than the answer ${answerNode.id}`
+          : `asked "${desc.slice(0, 60)}"; the answer ${answerNode.id} is the other end of the motion`;
+      } else if (mine > 0) {
+        outcome = "pass";
+        detail = `the answer ${answerNode.id} (${meaningText.slice(0, 80)}) is what is asked`;
+      } else {
+        outcome = "inconclusive";
+        detail = `asked "${desc.slice(0, 60)}"; ${answerNode.id} (${meaningText.slice(0, 60)}) not recognised as it`;
+      }
+    }
+    checks.push({ method: "target_match", outcome, detail: detail.slice(0, 500) });
+  }
+
+  const get = (m: Check["method"]) => checks.find((c) => c.method === m)?.outcome;
+  if (checks.some((c) => c.outcome === "fail")) return verdict("refuted");
+  const required = [
+    "recompute_independent",
+    "back_substitution",
+    "dimensional_analysis",
+    "given_provenance",
+    "target_match",
+  ] as const;
+  return verdict(required.every((m) => get(m) === "pass") ? "verified" : "unverified");
+}

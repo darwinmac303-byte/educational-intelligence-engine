@@ -169,6 +169,8 @@ export const CHECK_METHODS = [
   "key_comparison", // agreement with a human-authored key
   "option_consistency",
   "validity_conditions",
+  "given_provenance", // each given value is stated in the question (EIE-04, P1-M4)
+  "target_match", // the answer node is the quantity the question asks for (EIE-04, P1-M4)
 ] as const;
 
 /**
