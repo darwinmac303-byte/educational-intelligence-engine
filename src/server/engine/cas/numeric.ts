@@ -55,30 +55,38 @@ export function polyDegree(f: Node, x: string): number | undefined {
  * coefficients such as 1.6e-19 survive.
  */
 export function polyExpand(f: Node, x: string): number[] | undefined {
-  const add = (a: number[], b: number[], sign = 1) =>
-    Array.from(
-      { length: Math.max(a.length, b.length) },
-      (_, i) => (a[i] ?? 0) + sign * (b[i] ?? 0),
-    );
-  const mul = (a: number[], b: number[]) => {
+  // Each coefficient travels with the size of the terms that produced it, so a
+  // leading coefficient is dropped only when it is cancellation noise
+  // ((x+1)^2 - x^2), never because it is small next to the others (1e-9 x^2).
+  type P = { c: number[]; m: number[] };
+  const add = (a: P, b: P, sign = 1): P => {
+    const n = Math.max(a.c.length, b.c.length);
+    return {
+      c: Array.from({ length: n }, (_, i) => (a.c[i] ?? 0) + sign * (b.c[i] ?? 0)),
+      m: Array.from({ length: n }, (_, i) => (a.m[i] ?? 0) + (b.m[i] ?? 0)),
+    };
+  };
+  const conv = (a: number[], b: number[], abs: boolean) => {
     const out = new Array<number>(a.length + b.length - 1).fill(0);
-    a.forEach((p, i) => b.forEach((q, j) => (out[i + j]! += p * q)));
+    a.forEach((p, i) => b.forEach((q, j) => (out[i + j]! += abs ? Math.abs(p * q) : p * q)));
     return out;
   };
-  const rec = (n: Node): number[] | undefined => {
+  const mul = (a: P, b: P): P => ({ c: conv(a.c, b.c, false), m: conv(a.m, b.m, true) });
+  const constant = (v: number): P => ({ c: [v], m: [Math.abs(v)] });
+  const rec = (n: Node): P | undefined => {
     switch (n.kind) {
       case "num":
-        return [n.value];
+        return constant(n.value);
       case "var":
-        return n.name === x ? [0, 1] : undefined;
+        return n.name === x ? { c: [0, 1], m: [0, 1] } : undefined;
       case "neg": {
         const a = rec(n.arg);
-        return a?.map((c) => -c);
+        return a && { c: a.c.map((c) => -c), m: a.m };
       }
       case "call": {
         if (freeVariables(n).size) return undefined;
         const v = at(n, x)(0);
-        return Number.isFinite(v) ? [v] : undefined;
+        return Number.isFinite(v) ? constant(v) : undefined;
       }
       case "bin": {
         const a = rec(n.left);
@@ -91,17 +99,20 @@ export function polyExpand(f: Node, x: string): number[] | undefined {
             return add(a, b, -1);
           case "*":
             return mul(a, b);
-          case "/":
-            return b.length === 1 && b[0] !== 0 ? a.map((c) => c / b[0]!) : undefined;
+          case "/": {
+            if (b.c.length !== 1 || b.c[0] === 0) return undefined;
+            const d = b.c[0]!;
+            return { c: a.c.map((c) => c / d), m: a.m.map((m) => m / Math.abs(d)) };
+          }
           case "^": {
-            if (b.length !== 1) return undefined;
-            const e = b[0]!;
-            if (a.length === 1) {
-              const v = a[0]! ** e;
-              return Number.isFinite(v) ? [v] : undefined;
+            if (b.c.length !== 1) return undefined;
+            const e = b.c[0]!;
+            if (a.c.length === 1) {
+              const v = a.c[0]! ** e;
+              return Number.isFinite(v) ? constant(v) : undefined;
             }
             if (!Number.isInteger(e) || e < 0 || e > 12) return undefined;
-            let out = [1];
+            let out: P = constant(1);
             for (let i = 0; i < e; i++) out = mul(out, a);
             return out;
           }
@@ -109,11 +120,13 @@ export function polyExpand(f: Node, x: string): number[] | undefined {
       }
     }
   };
-  const c = rec(f);
-  if (!c) return undefined;
-  // Drop leading terms that are cancellation noise relative to the whole polynomial.
-  const big = Math.max(...c.map(Math.abs));
-  while (c.length > 1 && Math.abs(c[c.length - 1]!) <= 1e-14 * big) c.pop();
+  const p = rec(f);
+  if (!p) return undefined;
+  const { c, m } = p;
+  while (c.length > 1 && Math.abs(c[c.length - 1]!) <= 1e-13 * m[c.length - 1]!) {
+    c.pop();
+    m.pop();
+  }
   return c;
 }
 
@@ -223,6 +236,14 @@ export function polyRealRootsChecked(c: number[]): { roots: number[]; complete: 
   }
   const roots: number[] = [];
   for (const cl of clusters) {
+    // A true m-fold root scatters the iteration by about eps^(1/m) (≈ 6e-6 for
+    // m = 3). A wider cluster may be distinct close roots, (x−1)²(x−1.0001):
+    // merging them would report one root where there are two.
+    const spread = (cl[cl.length - 1]! - cl[0]!) / Math.max(Math.abs(cl[0]!), 1e-300);
+    if (cl.length > 1 && spread > 3e-5) {
+      complete = false;
+      continue;
+    }
     let d: readonly number[] = co;
     for (let k = 1; k < cl.length; k++) d = derivative(d);
     const dd = derivative(d);

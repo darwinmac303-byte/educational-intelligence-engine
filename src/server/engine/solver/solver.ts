@@ -27,7 +27,7 @@ import type { Quantity, SolutionGraph, SolutionNode, Target } from "../qr/types.
 import { toSI } from "../understand/understand.ts";
 import { parseUnit, sameDimension, type Dimension } from "../units.ts";
 
-export const SOLVER_VERSION = "eie-03/2";
+export const SOLVER_VERSION = "eie-03/3";
 
 export type SolverFormula = {
   readonly id: string;
@@ -101,8 +101,6 @@ type Var = {
   readonly scale: number;
   readonly dim: Dimension;
   readonly meanings: readonly string[];
-  readonly lo: number;
-  readonly hi: number;
 };
 
 type Relation = {
@@ -110,6 +108,12 @@ type Relation = {
   readonly defines: string; // key
   readonly vars: readonly string[]; // keys
   readonly node: Node; // expr with variables renamed to node ids
+  /**
+   * The formula's own domain limits, by variable key. Per formula, not per
+   * variable: a launch speed u ≥ 0 must not forbid a negative initial
+   * velocity in v = u + at.
+   */
+  readonly domains: ReadonlyMap<string, readonly [number, number]>;
 };
 
 /** Physics and chemistry share one namespace (mass m is mass in both); mathematics has its own. */
@@ -134,7 +138,6 @@ function buildCatalogue(formulas: readonly SolverFormula[]) {
         ok = false;
         break;
       }
-      const dom = f.domains?.[v.symbol];
       const prev = staged.get(key) ?? vars.get(key);
       if (prev && !sameDimension(prev.dim, u.dim)) {
         ok = false; // same symbol, different dimension: the library is inconsistent; skip
@@ -147,8 +150,6 @@ function buildCatalogue(formulas: readonly SolverFormula[]) {
         scale: prev?.scale ?? u.scale,
         dim: u.dim,
         meanings: [...(prev?.meanings ?? []), v.meaning],
-        lo: Math.max(prev?.lo ?? -Infinity, dom?.[0] ?? -Infinity),
-        hi: Math.min(prev?.hi ?? Infinity, dom?.[1] ?? Infinity),
       });
       rename[v.symbol] = nodeIdOf(key);
     }
@@ -160,8 +161,12 @@ function buildCatalogue(formulas: readonly SolverFormula[]) {
       continue;
     }
     for (const [k, v] of staged) vars.set(k, v);
+    const domains = new Map<string, readonly [number, number]>();
+    for (const [sym, [lo, hi]] of Object.entries(f.domains ?? {}))
+      domains.set(`${g}:${sym}`, [lo ?? -Infinity, hi ?? Infinity]);
     relations.push({
       formula: f,
+      domains,
       defines: `${g}:${f.defines}`,
       vars: f.variables.map((v) => `${g}:${v.symbol}`),
       node,
@@ -284,6 +289,8 @@ type Given = { readonly key: string; readonly si: number; readonly note: string 
 type Slot = { readonly options: readonly Var[]; readonly si: number; readonly text: string };
 
 const isAngleUnit = (u: string) => u === "deg" || u === "rad";
+const ACCELERATION: Dimension = [1, 0, -2, 0, 0, 0, 0];
+const DECELERATION = /\b(?:decelerat\w*|retard\w*|slow\w*\s+down|brak\w*)\b/i;
 
 /** "ΔH = " just before a number, or "ΔG" leading a description → the library's dH, dG. */
 const DELTA_BEFORE = /(?:Δ|\\Delta\s*|delta\s+)([A-Za-z])\s*(?:=|is|of)?\s*$/i;
@@ -303,7 +310,7 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
   };
   cue(/\bfrom rest\b|\bis dropped\b/i, "sci:u", "stated in words: starts from rest, so u = 0");
   cue(
-    /\b(?:comes?|brought|coming) to (?:rest|a stop)\b|\bstops\b/i,
+    /\b(?:comes?|brought|coming) to (?:rest|a stop)\b|\bstops\b|\b(?:time|distance)\b[^.?]{0,20}\bto (?:stop|rest)\b/i,
     "sci:v",
     "stated in words: comes to rest, so v = 0",
   );
@@ -331,10 +338,23 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
     if (!cands.length) return;
     // Words between the previous quantity and this one (at most 60 characters), plus EIE-01's role.
     const from = Math.max(i > 0 ? qs[i - 1]!.span[1] : 0, q.span[0] - 60);
-    const ws = words(`${stem.slice(from, q.span[0])} ${q.role ?? ""}`);
+    const before = stem.slice(from, q.span[0]);
+    const ws = words(`${before} ${q.role ?? ""}`);
     const top = best(cands, ws);
-    if (top.length === 1) fixed.push({ key: top[0]!.key, si: si.si, note: `given: ${text}` });
-    else slots.push({ options: top, si: si.si, text });
+    // "decelerates at 2 m/s^2", "retardation of 2 m/s^2", "brakes … 4 m/s^2": the
+    // magnitude is given, the acceleration is negative (along the initial velocity).
+    let value = si.si;
+    let note = `given: ${text}`;
+    if (
+      sameDimension(si.dim, ACCELERATION) &&
+      DECELERATION.test(`${before} ${q.role ?? ""}`) &&
+      value > 0
+    ) {
+      value = -value;
+      note = `given: ${text}, a deceleration, so a = −${text}`;
+    }
+    if (top.length === 1) fixed.push({ key: top[0]!.key, si: value, note });
+    else slots.push({ options: top, si: value, text });
   });
   return { fixed, slots };
 }
@@ -400,11 +420,20 @@ function evalAt(n: Node, values: ReadonlyMap<string, number>): number | undefine
 }
 
 type Chained =
-  | { readonly kind: "ok"; readonly known: Map<string, Derived> }
-  | { readonly kind: "conflict" }
-  | { readonly kind: "out_of_domain"; readonly key: string };
+  | {
+      readonly kind: "ok";
+      readonly known: Map<string, Derived>;
+      /** A variable whose value lay outside the domain of a formula that needed it. */
+      readonly outOfDomain?: string;
+    }
+  | { readonly kind: "conflict" };
 
-const inDomain = (v: Var, si: number) => si >= v.lo - 1e-12 && si <= v.hi + 1e-12;
+const ALL: readonly [number, number] = [-Infinity, Infinity];
+const domainOf = (r: Relation, key: string) => r.domains.get(key) ?? ALL;
+const inDomain = (r: Relation, key: string, si: number) => {
+  const [lo, hi] = domainOf(r, key);
+  return si >= lo - 1e-12 && si <= hi + 1e-12;
+};
 
 /** Forward chaining from the givens; returns every value derivable. */
 function chain(
@@ -420,9 +449,6 @@ function chain(
     const prev = known.get(g.key);
     if (prev && Math.abs(prev.si - g.si) > 1e-9 * Math.max(Math.abs(prev.si), Math.abs(g.si)))
       return { kind: "conflict" };
-    // A given outside the formula's domain (a 120° launch angle, negative g) is
-    // not something the library formulas describe.
-    if (!inDomain(vars.get(g.key)!, g.si)) return { kind: "out_of_domain", key: g.key };
     known.set(g.key, { key: g.key, si: g.si, inputs: [], note: g.note });
   }
   // Library constants for variables the question did not give.
@@ -448,6 +474,7 @@ function chain(
     });
   }
   const vals = () => new Map([...known.values()].map((d) => [nodeIdOf(d.key), d.si]));
+  let outOfDomain: string | undefined;
   for (let round = 0; round < 32 && !known.has(target); round++) {
     let progress = false;
     // Direct evaluations first, then inversions, so the simplest route wins.
@@ -461,20 +488,28 @@ function chain(
         if (r.vars.some((x) => x !== k && known.get(x)?.signAmbiguous)) continue;
         const forward = k === r.defines;
         if ((pass === "forward") !== forward) continue;
+        // An input outside this formula's domain (a 120° launch angle, negative g):
+        // the formula does not describe the situation, so it is not used.
+        const bad = r.vars.find((x) => x !== k && !inDomain(r, x, known.get(x)!.si));
+        if (bad) {
+          outOfDomain ??= bad;
+          continue;
+        }
         const values = vals();
         const v = vars.get(k)!;
         let si: number | undefined;
         if (forward) si = evalAt(r.node, values);
-        else si = invert(r, k, values, v);
+        else si = invert(r, k, values);
         if (si === undefined || !Number.isFinite(si)) continue;
-        if (!inDomain(v, si)) continue;
+        if (!inDomain(r, k, si)) continue;
         known.set(k, {
           key: k,
           si,
           relation: r,
           inverted: !forward,
           // v = sqrt(u² + 2as) gives |v|; the sign is free unless the domain fixes it.
-          signAmbiguous: forward && r.node.kind === "call" && r.node.fn === "sqrt" && v.lo < 0,
+          signAmbiguous:
+            forward && r.node.kind === "call" && r.node.fn === "sqrt" && domainOf(r, k)[0] < 0,
           inputs: r.vars.filter((x) => x !== k),
           note: forward
             ? `${r.formula.id}: ${r.formula.defines} = ${r.formula.expr}`
@@ -486,16 +521,12 @@ function chain(
     }
     if (!progress) break;
   }
-  return { kind: "ok", known };
+  return { kind: "ok", known, ...(outOfDomain ? { outOfDomain } : {}) };
 }
 
 /** Unique root of defines − expr = 0 for the unknown, within its domain. */
-function invert(
-  r: Relation,
-  key: string,
-  values: ReadonlyMap<string, number>,
-  v: Var,
-): number | undefined {
+function invert(r: Relation, key: string, values: ReadonlyMap<string, number>): number | undefined {
+  const [dlo, dhi] = domainOf(r, key);
   const id = nodeIdOf(key);
   const lhs = values.get(nodeIdOf(r.defines));
   if (lhs === undefined) return undefined;
@@ -504,15 +535,15 @@ function invert(
     values,
   );
   if ([...freeVariables(eq)].some((x) => x !== id)) return undefined;
-  const lo = Number.isFinite(v.lo) ? v.lo : -1e6;
-  const hi = Number.isFinite(v.hi) ? v.hi : 1e6;
+  const lo = Number.isFinite(dlo) ? dlo : -1e6;
+  const hi = Number.isFinite(dhi) ? dhi : 1e6;
   const res = cas.solve(printExpression(eq), id, [lo, hi]);
   if (!res.ok) return undefined;
-  const inDomain = res.value.roots.filter((t) => t >= v.lo - 1e-12 && t <= v.hi + 1e-12);
+  const inDomain = res.value.roots.filter((t) => t >= dlo - 1e-12 && t <= dhi + 1e-12);
   // An incomplete polynomial root list could hide a second root and make a pair look unique.
   if (!res.value.complete && res.method.startsWith("polynomial")) return undefined;
   // A scan (non-polynomial) over an unbounded domain may miss roots: only trust bounded scans.
-  if (!res.value.complete && !(Number.isFinite(v.lo) && Number.isFinite(v.hi))) return undefined;
+  if (!res.value.complete && !(Number.isFinite(dlo) && Number.isFinite(dhi))) return undefined;
   if (inDomain.length !== 1) return undefined;
   // Back-substitute: the formula must hold at the root, relative to its terms.
   const root = inDomain[0]!;
@@ -651,11 +682,8 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
         conflicts++;
         continue;
       }
-      if (res.kind === "out_of_domain") {
-        outOfDomain ??= vars.get(res.key)!.symbol;
-        continue;
-      }
       const known = res.known;
+      if (res.outOfDomain && !known.has(t.key)) outOfDomain ??= vars.get(res.outOfDomain)!.symbol;
       if (!known.has(t.key)) continue;
       const steps = [...known.values()].filter((d) => d.relation).length;
       found.push({ known, target: t.key, steps });

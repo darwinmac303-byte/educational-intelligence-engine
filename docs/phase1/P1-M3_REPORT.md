@@ -15,9 +15,9 @@ ADR-029 stays **Proposed**; nerdamer-prime is **not** installed.
 
 | Part | Where |
 |---|---|
-| Symbolic interface `SymbolicEngine` and in-house engine `eie-cas/2`: rule-based derivatives (self-checked against finite differences), table antiderivatives (checked by differentiating back), adaptive Simpson quadrature, polynomial roots to degree 6 plus interval scans, numeric limits by extrapolation, numeric equivalence with a domain-mismatch check. Every operation returns a result or an abstention with a reason | `src/server/engine/cas/` |
+| Symbolic interface `SymbolicEngine` and in-house engine `eie-cas/3`: rule-based derivatives (self-checked against finite differences), table antiderivatives (checked by differentiating back), adaptive Simpson quadrature, polynomial roots to degree 6 plus interval scans, numeric limits by extrapolation, numeric equivalence with a domain-mismatch check. Every operation returns a result or an abstention with a reason | `src/server/engine/cas/` |
 | ADR-029 comparison: 215 original problems, harness, raw results | `docs/research/cas-comparison-p1m3/` |
-| EIE-03 solver `eie-03/2`: binds EIE-01 quantities and the target to formula variables (symbol, dimension, nearby words, "from rest"/"comes to rest", Δ-symbols), forward-chains over the formula library (direct evaluation first, then a formula solved for another variable when exactly one root lies in the variable's domain), tries every reading of ambiguous quantities and answers only if all feasible readings agree; builds a SolutionGraph with Knowledge Layer refs and validity assumptions | `src/server/engine/solver/solver.ts` |
+| EIE-03 solver `eie-03/3`: binds EIE-01 quantities and the target to formula variables (symbol, dimension, nearby words, "from rest"/"comes to rest", Δ-symbols), forward-chains over the formula library (direct evaluation first, then a formula solved for another variable when exactly one root lies in the variable's domain), tries every reading of ambiguous quantities and answers only if all feasible readings agree; builds a SolutionGraph with Knowledge Layer refs and validity assumptions | `src/server/engine/solver/solver.ts` |
 | QR contract extension: a formula node may carry `equation` (root = node value) instead of `expr`, for a formula solved for one of its inputs; EIE-04 checks it by back-substitution. Validated by `validateGraph` | `src/server/engine/qr/types.ts`, `invariants.ts` |
 | Scoring and evaluation script (blind mode prints aggregates only, decided before parsing) | `src/server/engine/solver/score.ts`, `scripts/evaluate-solver.ts` (`npm run eval:solver`) |
 | Development set: 40 original items, written and keyed by the solver's author | `eval/engine/solver-dev-v1.yaml` (SHA-256 `53d12ed2…`) |
@@ -32,7 +32,7 @@ Details, failures and limits: `docs/research/cas-comparison-p1m3/README.md`.
 
 | | Correct | Wrong | Wrongly equal | Abstained | Time |
 |---|---|---|---|---|---|
-| In-house `eie-cas/2` | 188 | **0** | **0** | 27 | 90 ms |
+| In-house `eie-cas/3` | 188 | **0** | **0** | 27 | see README |
 | nerdamer-prime 1.5.0 alone | 195 | 6 | 1 | 14 | 2034 ms |
 | nerdamer-prime behind EIE's checks | 190 | **0** | **0** | 25 | 1770 ms |
 | In-house first, then gated nerdamer-prime | 210 | 0 | 0 | 5 | — |
@@ -40,7 +40,8 @@ Details, failures and limits: `docs/research/cas-comparison-p1m3/README.md`.
 The in-house gap is indefinite integration (15 of 40). nerdamer-prime is
 not safe alone (wrong derivative of √x·eˣ, two wrong arctan-type
 integrals, ∫₀² √(4−x²) = 4π, a wrong limit, ln(x²) = 2 ln x accepted), but
-EIE's checks turned each of those into an abstention. Recommendation for
+EIE's checks turned each of those into an abstention. It also returned
+different output for some repeated identical calls in one process. Recommendation for
 the owner (ADR-029): keep in-house as the default; adopt nerdamer-prime
 only as a checked fallback if more coverage is wanted. The problems were
 written by Claude and not human-reviewed; the in-house engine was built
@@ -66,8 +67,8 @@ the final velocity" answered 10 m/s; SI-scale values (1.6e-19 J) rounded to
 Moon; one of two valid times picked through the square-root formula;
 displacement reported as distance for a body that turns back. In the CAS:
 aliased definite integrals and limits returned as results, and repeated
-polynomial roots lost. All fixed in `eie-03/2` / `eie-cas/2`, each with a
-regression test.
+polynomial roots lost. These were fixed in `eie-03/2` / `eie-cas/2`, each
+with a regression test.
 
 **3. Held-out set v2 (60 items, written afterwards as a robustness test of
 realistic wording and traps by an agent that saw neither the code nor the
@@ -93,6 +94,23 @@ needs a human reviewer. This is far from the ≤ 1 % gate and is why EIE-03
 output must never reach a student without EIE-04's independent verdict
 (P1-M4) and, for release, human-reviewed evidence. Both held-out sets are
 now spent; the next solver change needs a new one.
+
+**4. Re-review of `eie-03/2`** (after the v2 run). Every finding of step 2
+was confirmed fixed, and one new wrong-answer class was found that the
+"moving at" fix had exposed: deceleration verbs ("decelerates at", "slows
+down at", "is retarded at") kept a positive acceleration, e.g. 525 m for a
+car that stops after 100 m. Also: close distinct roots merged into one
+(CAS), a small but real leading coefficient dropped, and the projectile
+formulas' u ≥ 0 domain wrongly applied to kinematics. Fixed in
+`eie-03/3` / `eie-cas/3` with regression tests (deceleration taken as a
+negative acceleration and recorded in the node note; domains applied per
+formula; clusters wider than a true multiple root are reported incomplete;
+leading terms dropped only as cancellation noise).
+
+**`eie-03/3` has not been measured on a held-out set**: v1 and v2 are both
+spent. Whether the 3 held-out v2 disagreements involved deceleration wording
+is not known (the set is not inspected); the next held-out set, with
+human-reviewed keys where possible, comes with P1-M4.
 
 **Development set** (tuned against, not evidence; `eie-03/2` at `d240437`):
 28 of 30 answerable correct, 0 wrong, 2 abstained, 10 of 10 correct

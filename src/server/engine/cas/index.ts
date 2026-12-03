@@ -123,7 +123,7 @@ function derivativeAgrees(f: Node, df: Node, x: string): boolean {
 }
 
 export const inHouseEngine: SymbolicEngine = {
-  name: "eie-cas/2",
+  name: "eie-cas/3",
 
   differentiate(expr, x) {
     const f = parsed(expr);

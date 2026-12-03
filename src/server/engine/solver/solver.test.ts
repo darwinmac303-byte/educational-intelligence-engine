@@ -227,6 +227,48 @@ describe("EIE-03 regressions from the independent review", () => {
   });
 });
 
+describe("EIE-03 regressions from the re-review", () => {
+  const value = (stem: string) => {
+    const r = solve(stem);
+    return r.status === "solved" ? r.value : r.reason;
+  };
+
+  it("takes deceleration wording as a negative acceleration", () => {
+    expect(
+      value("A car moving at 20 m/s decelerates at 2 m/s^2. Find its velocity after 5 s."),
+    ).toBe(10);
+    expect(
+      value("A car moving at 25 m/s slows down at 5 m/s^2. Find the velocity after 2 s."),
+    ).toBe(15);
+    expect(
+      value(
+        "A body moving at 15 m/s is uniformly retarded at 3 m/s^2. Find its velocity after 2 s.",
+      ),
+    ).toBe(9);
+    expect(
+      value("A car moving at 20 m/s decelerates at 2 m/s^2. Find its speed after covering 75 m."),
+    ).toBe(10);
+    expect(
+      value(
+        "A car moving at 20 m/s brakes with a deceleration of 4 m/s^2. Find the time taken to stop.",
+      ),
+    ).toBe(5);
+    // Never 525 m (the body stops at 10 s).
+    expect(
+      value("A car moving at 20 m/s decelerates at 2 m/s^2. Find the distance covered in 15 s."),
+    ).not.toBe(525);
+  });
+
+  it("applies a formula's domain only to that formula", () => {
+    // Launch speed u ≥ 0 in the projectile formulas must not forbid a negative initial velocity.
+    expect(
+      value(
+        "A body has initial velocity -5 m/s and acceleration 2 m/s^2. Find its velocity after 4 s.",
+      ),
+    ).toBe(3);
+  });
+});
+
 describe("solver scoring", () => {
   const item = (expect: "abstain" | { value: number; unit: string; rel_tol: number }) =>
     ({ id: "x", track: "CBSE", stem: "s", expect }) as const;

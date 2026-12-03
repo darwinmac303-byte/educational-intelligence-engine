@@ -7,7 +7,7 @@ commands at its top). Problems: `problems.mjs`.
 
 ## What was compared
 
-1. **eie-in-house** — `src/server/engine/cas/` (`eie-cas/2`): rule-based
+1. **eie-in-house** — `src/server/engine/cas/` (`eie-cas/3`): rule-based
    derivatives, a small antiderivative table, adaptive Simpson quadrature
    cross-checked by Gauss–Legendre and a pole scan, exact polynomial
    expansion with roots to degree 6 (repeated roots resolved) and interval
@@ -45,16 +45,18 @@ commands at its top). Problems: `problems.mjs`.
 
 ## Results
 
-Final run after the independent code review (`eie-cas/2`; the review found
-aliasing in quadrature and limits, lost repeated roots and SI-scale
-coefficients rounded to zero on inputs outside this set; all fixed with
-regression tests). The counts on this set are the same as for `eie-cas/1`.
+Final run after two independent code reviews (`eie-cas/3`). The reviews
+found wrong in-house results on inputs outside this set: aliasing in
+quadrature and limits, lost repeated roots, SI-scale coefficients rounded to
+zero, close distinct roots merged, a small leading coefficient dropped.
+Those cases were fixed with regression tests; other inputs outside this set
+may still go wrong. The counts on this set are the same as for `eie-cas/1`.
 
 | | Correct | Wrong | Wrongly equal | Abstained | Time (all 215) |
 |---|---|---|---|---|---|
-| eie-in-house | **188 / 215** | **0** | **0** | 27 | 176 ms |
-| nerdamer-prime 1.5.0 | 195 / 215 | 6 | 1 | 14 | 1881 ms |
-| nerdamer-prime + EIE checks | 190 / 215 | **0** | **0** | 25 | 1842 ms |
+| eie-in-house | **188 / 215** | **0** | **0** | 27 | 162 ms |
+| nerdamer-prime 1.5.0 | 195 / 215 | 6 | 1 | 14 | 1856 ms |
+| nerdamer-prime + EIE checks | 190 / 215 | **0** | **0** | 25 | +132 ms (checks only) |
 | In-house first, then gated nerdamer-prime | 210 / 215 | 0 | 0 | 5 | — |
 
 Per category (correct / total):
@@ -78,6 +80,13 @@ arctan); ∫₀² √(4−x²) = 4π (true value π); limit of √(x²+x) − x 
 discarded): d/dx tan x and tanh 2x and ∫ tan x, because the EIE parser
 has no `sec`/`sech`; two limits the in-house numeric limit cannot find.
 These cost coverage, never correctness.
+
+**Repeatability.** In one process, nerdamer-prime 1.5.0 returned different
+output for some identical calls made a second time (for example an
+unevaluated `integrate(...)` for ∫ x² eˣ on the second call). The harness
+therefore makes each nerdamer-prime call once and the gated row judges
+exactly those answers. A production adapter would need the same care
+(fresh instance per call, or caching), and this is a point against adoption.
 
 ## Reading
 

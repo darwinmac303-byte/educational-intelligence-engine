@@ -841,8 +841,10 @@ set EIE's checks turned every wrong nerdamer-prime answer into an
 abstention. **Recommendation, for the owner to decide:** keep the in-house
 engine as the default; if more coverage is wanted, adopt nerdamer-prime
 1.5.0 (exact pin) **only** as a fallback whose every answer must pass
-EIE's checks, starting with indefinite integration. Status stays
-**Proposed**; nothing is installed.
+EIE's checks, starting with indefinite integration. Against adoption:
+nerdamer-prime returned different output for repeated identical calls in
+one process, so an adapter would need a fresh instance or caching. Status
+stays **Proposed**; nothing is installed.
 
 ---
 

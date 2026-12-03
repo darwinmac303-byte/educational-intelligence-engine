@@ -114,7 +114,22 @@ const adapters = {
 
 // Option the ADR asks about: nerdamer-prime as a candidate generator whose every
 // answer must pass EIE's own checks (src/server/engine/cas) or it is discarded.
-const ND = adapters["nerdamer-prime@1.5.0"];
+// The gate judges exactly the answers nerdamer-prime gave in its own run:
+// calling it again can return different output (it keeps internal state).
+const NDraw = adapters["nerdamer-prime@1.5.0"];
+const original = { ...NDraw };
+const memo = new Map();
+const cached = (name) => (...args) => {
+  const key = name + JSON.stringify(args);
+  if (!memo.has(key)) {
+    try { memo.set(key, { v: original[name](...args) }); } catch (e) { memo.set(key, { e }); }
+  }
+  const m = memo.get(key);
+  if (m.e) throw m.e;
+  return m.v;
+};
+for (const name of Object.keys(NDraw)) NDraw[name] = cached(name);
+const ND = NDraw;
 const toEie = (s) => String(s).replace(/\blog\(/g, "ln(").replace(/\blog10\(/g, "log(");
 const gate = (ok, out) => { if (!ok) throw new Error("rejected by EIE check"); return out; };
 const near = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));

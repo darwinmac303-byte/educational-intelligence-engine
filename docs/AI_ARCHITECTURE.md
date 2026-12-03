@@ -378,7 +378,7 @@ mathematical objects (a hypothesis: the blind items are not inspected). The curr
 ### 5.3 Symbolic interface and EIE-03 solver core (P1-M3, implemented)
 
 `src/server/engine/cas/` defines the `SymbolicEngine` interface (ADR-029)
-and the in-house engine `eie-cas/2`: rule-based derivatives, table
+and the in-house engine `eie-cas/3`: rule-based derivatives, table
 antiderivatives, quadrature, polynomial and interval roots, numeric limits
 and numeric equivalence. Derivatives and antiderivatives are self-checked;
 integrals, limits and polynomial roots are cross-checked numerically (two
@@ -388,7 +388,7 @@ the 215-problem comparison set it gave 188 correct answers and none wrong
 (`docs/research/cas-comparison-p1m3/`); nerdamer-prime is not adopted
 unless the owner decides ADR-029.
 
-`src/server/engine/solver/solver.ts` (`eie-03/2`) plans over the Knowledge
+`src/server/engine/solver/solver.ts` (`eie-03/3`) plans over the Knowledge
 Layer formula library: it binds the quantities EIE-01 read to formula
 variables, forward-chains (direct evaluation, or a formula solved for
 another variable when exactly one root lies in its domain), answers only
@@ -397,9 +397,10 @@ SolutionGraph. It abstains when a given value lies outside a formula's
 domain, when g would have to be assumed off Earth, when a square-root
 value's sign matters, and when "distance" could differ from displacement. A formula node solved for one of its inputs carries an
 `equation` instead of an `expr`. Nothing is shown as correct before
-EIE-04 gives a verdict. Held-out set v2 (60 items, realistic wording):
-25 of 44 answerable agree with the key, 3 answers do not (2 wrong, 1 where
-an abstention was expected), 0 shown as correct. Held-out v1 on the first
+EIE-04 gives a verdict. Held-out set v2 (60 items, realistic wording) on
+`eie-03/2`: 25 of 44 answerable agree with the key, 3 answers do not (2
+wrong, 1 where an abstention was expected), 0 shown as correct; `eie-03/3`
+(re-review fixes, deceleration sign) is not held-out measured. Held-out v1 on the first
 version: 23 of 32 answerable correct, 0 wrong,
 1 answer where the key expects an abstention (agent-written key, not
 human-reviewed; gate not met). Report: `docs/phase1/P1-M3_REPORT.md`.

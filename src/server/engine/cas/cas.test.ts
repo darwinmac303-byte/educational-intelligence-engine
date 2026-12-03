@@ -134,6 +134,19 @@ describe("CAS regressions from the independent review", () => {
   });
 });
 
+describe("CAS regressions from the re-review", () => {
+  it("does not merge close distinct roots into one", () => {
+    const r = E.solve("(x-1)^2*(x-1.0001)", "x");
+    expect(r.ok && r.value.roots.length === 1).toBe(false);
+  });
+
+  it("keeps a small leading coefficient that is not cancellation noise", () => {
+    const r = E.solve("1e-9*x^2 - x + 1000000", "x");
+    expect(r.ok && r.value.roots.length).toBe(2);
+    expect(E.solve("(x+1)^2-x^2", "x")).toMatchObject({ value: { roots: [-0.5] } });
+  });
+});
+
 describe("CAS numeric helpers", () => {
   it("recovers polynomial coefficients and refuses non-polynomials", () => {
     expect(polyCoefficients(parse("(x-1)*(x+2)"), "x", 2)).toEqual([-2, 1, 1]);
