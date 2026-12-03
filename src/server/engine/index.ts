@@ -1,0 +1,37 @@
+// Public entry point of the EIE Intelligence Engine. The platform imports
+// only from here. The engine imports nothing from the platform modules.
+export { createEngine, type Engine, type EngineQuestion } from "./engine.ts";
+export {
+  buildIndex,
+  classify,
+  classifyHierarchical,
+  classifySubject,
+  type SubjectClassification,
+  type Classification,
+  type SyllabusEntry,
+  type SyllabusIndex,
+} from "./classify.ts";
+export {
+  calibrate,
+  estimateDifficulty,
+  expectedCorrectForLevel,
+  levelFromLogit,
+} from "./difficulty.ts";
+export { NullProvider, ScriptedProvider, type SolverProvider } from "./provider.ts";
+export { runReferenceSolution, solveWithReference } from "./solve.ts";
+export { verifyAnswer, type VerifyOptions } from "./verify.ts";
+export { equivalent } from "./symbolic.ts";
+export { hasUnitText, parseQuantity, parseUnit, sameDimension } from "./units.ts";
+export { evaluate as evaluateExpression } from "./expr/evaluate.ts";
+export { parse as parseExpression } from "./expr/parser.ts";
+export type * from "./types.ts";
+export {
+  analyseTrack,
+  WEAKNESS_CONFIG,
+  type AttemptWindow,
+  type Confidence,
+  type ResponseEvent,
+  type UnitStats,
+  type WeaknessReport,
+} from "./weakness.ts";
+export { checkOptionConsistency, type ConsistencyOutcome } from "./consistency.ts";

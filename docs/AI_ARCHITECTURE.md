@@ -528,6 +528,13 @@ the same check runs on real data by testing whether labelled-weak units
 predict lower accuracy on the student's next attempts. Thresholds in §8.4
 and §8.5 are configuration values and are tuned only with these checks.
 
+### 8.6.1 Implementation status (2026-12-02, M6)
+
+Implemented in `src/server/engine/weakness.ts` with the choices recorded
+in ADR-024 (Proposed). The §8.6 synthetic-student check runs in the unit
+tests. Measured results and the recall gap are in
+`docs/EVALUATION_REPORT.md`.
+
 ### 8.7 What we never do
 
 Never compare a student against named peers; never show a percentile

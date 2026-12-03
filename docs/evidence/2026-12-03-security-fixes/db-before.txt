@@ -1,0 +1,47 @@
+=== 08_rights_bypass (BEFORE fixes) ===
+# Failed test 1: "a stored document cannot be moved to a source with wider rights"
+# Failed test 2: "a segment cannot be moved to a document of another source"
+# Failed test 4: "an active licence cannot be sent back to draft to change its terms"
+# Failed test 5: "a published question cannot be re-pointed at a source that forbids display"
+# Failed test 6: "text copied from a stored segment is refused unless the question names that segment"
+# Failed test 7: "naming the restricted segment is refused too"
+# Looks like you failed 6 tests of 8
+Failed 6/8 subtests 
+supabase/tests/database/08_rights_bypass.test.sql (Wstat: 0 Tests: 8 Failed: 6)
+  Failed tests:  1-2, 4-7
+Result: FAIL
+=== 09_exam_integrity (BEFORE fixes) ===
+psql:supabase/tests/database/09_exam_integrity.test.sql:60: ERROR:  function private.visible_explanation(uuid) does not exist
+# Failed test 1: "practice started during an exam contains none of the exam's questions"
+# Failed test 2: "practice refuses to grade (and reveal) a question that is in a running exam"
+# Failed test 6: "submitting an expired exam again does not fail"
+# Failed test 8: "a sixth open attempt is refused"
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 5/9 subtests 
+supabase/tests/database/09_exam_integrity.test.sql (Wstat: 768 (exited 3) Tests: 8 Failed: 4)
+  Failed tests:  1-2, 6, 8
+  Parse errors: Bad plan.  You planned 9 tests but ran 8.
+Result: FAIL
+=== 10_publication_review (BEFORE fixes) ===
+psql:supabase/tests/database/10_publication_review.test.sql:73: ERROR:  relation "public.question_reviews" does not exist
+# Failed test 1: "a content admin cannot clear rights"
+# Failed test 2: "naming an unrelated permitted segment does not license copied restricted text"
+# Failed test 3: "an explanation cannot copy restricted text"
+# Failed test 4: "an option cannot copy restricted text"
+# Failed test 6: "the author cannot publish without a review"
+# Failed test 7: "the author can record a review"
+# Failed test 8: "the author's own approval does not count"
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 9/10 subtests 
+supabase/tests/database/10_publication_review.test.sql (Wstat: 768 (exited 3) Tests: 8 Failed: 7)
+  Failed tests:  1-4, 6-8
+  Parse errors: Bad plan.  You planned 10 tests but ran 8.
+Result: FAIL
+=== 11_source_visibility (BEFORE fixes) ===
+# Failed test 1: "anon cannot see a restricted source"
+# Failed test 3: "a student cannot see a restricted source"
+# Looks like you failed 2 tests of 4
+Failed 2/4 subtests 
+supabase/tests/database/11_source_visibility.test.sql (Wstat: 0 Tests: 4 Failed: 2)
+  Failed tests:  1, 3
+Result: FAIL

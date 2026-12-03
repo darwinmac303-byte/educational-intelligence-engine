@@ -4,7 +4,31 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-12-02 (Phase 0.5-B steps B-1 to B-4 implemented and tested; PR open, not merged)
+Last updated: 2026-12-03 (Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; nothing merged)
+
+## 2026-12-02 — build-first directive and new Phase 1
+
+On 2026-12-02 the owner switched EIE to iterative development (BUILD → TEST
+→ EVALUATE → IMPROVE → SCALE) with new Phases 1–6 (mapping in
+`DEVELOPMENT_ROADMAP.md`). EIE-Bench continues alongside and does not block
+platform work.
+
+| New Phase 1 milestone | Status |
+|---|---|
+| M1 Foundation: Next.js app, local Supabase, Google + email sign-in, profiles, roles, track enrolments, audit log, feature flags, RLS, app CI | **Tested** locally (2026-12-02): 31 pgTAP checks, 48 unit tests, 7 integration tests, 8 E2E tests (mobile + desktop), typecheck, lint, build. PR open, not merged. Google sign-in tested up to Supabase Auth; the round trip to Google needs the owner's OAuth client |
+| M2 Curriculum: sources, shared subjects/chapters/topics, per-track syllabus versions, units and track maps, RLS, seed from the official-source syllabus maps, services, `/api/v1/curriculum/*`, `/curriculum` pages | **Tested** locally (2026-12-02): 54 pgTAP checks, 57 unit tests, 40 integration tests, 16 E2E tests (incl. M1 regression). Stacked PR on M1, not merged. CBSE 2026-27, JEE (Main) 2027 and NEET (UG) 2026 loaded as **draft** (not yet confirmed by the owner); JEE (Advanced) has no syllabus version (documents not collected). Concepts and the admin interface are not built yet |
+| M3 Intelligence Engine core + question bank: expression evaluator, units, answer verification, reference solutions, syllabus classifier, difficulty, provider interface; question tables with RLS, ingestion service, `POST /api/v1/questions`, `POST /api/v1/engine/classify`, 36 synthetic fixtures | **Tested** locally (2026-12-02): 20 new pgTAP checks, 45 engine unit tests, 5 ingestion integration tests. Stacked PR on M2, not merged. 34 of 36 fixture keys verified by computation; 2 conceptual items unverified. Classifier chapter agreement on the fixtures is 83 of 93 mappings, measured on the same items used to build the concept lexicon, so it is not a held-out accuracy |
+| M4 Storage buckets and policies; guardian consent (after the age-policy decision) | Planned |
+| M5 Practice and timed exams: cited marking schemes, attempts, server-side grading, deadlines, review, `/practice` and `/attempts/[id]`, `/api/v1/attempts*` | **Tested** locally (2026-12-02): 24 new pgTAP checks, 3 unit and 4 integration tests (every fixture graded correct in all three tracks, agreeing with the engine), 6 new E2E tests (mobile + desktop), plus regression of M1–M3. Stacked PR on M3, not merged. JEE Main and NEET exams use +4/−1/0 from their bulletins; CBSE has practice only (no Sample Question Papers yet); JEE Advanced has no questions |
+| M6 Analytics and weakness detection: sessions, first-attempt evidence, difficulty-adjusted ability, approved chapter minimums, confirmed vs preliminary lists, evidence-based empty state, dashboard panel, `/api/v1/analytics/tracks/:track` | **Tested** locally (2026-12-02): 9 engine unit tests including the §8.6 synthetic-student validation, 2 integration tests, dashboard E2E. Stacked PR on M5, not merged. Several thresholds are provisional (ADR-024); recall at High confidence misses the §8.6 target at 2× minimum evidence |
+| M7 Evaluation of the first complete implementation: verifier on held-out cases, key mutation test, classifier held-out set, hallucination guard, parser fuzz, §8.6 rerun, timings; fix: model answers must carry their unit (`requireUnit`); MCQ consistency check | **Tested** locally (2026-12-02): full suite green (118 unit, 112 integration, 98 pgTAP, 22 E2E). Report: `docs/EVALUATION_REPORT.md`. Classifier held-out top-1 is 52–68 %, well below its tuned 87–92 %; not accuracy claims on real exam questions. Stacked PR on M6, not merged |
+
+| Claude Code engineering environment (owner request 2026-12-02, part B): 15 skills, 12 subagents, guardrail hooks, `check:quick`/`check:full`, data validation, local DB lifecycle, eval environment and regression comparison, guardrails CI (ADR-025, `docs/CLAUDE_CODE.md`) | **Tested** locally (2026-12-02): 8 guardrail/hook tests, config validation, `check:quick` and `check:full` (see the PR for the run). Own PR, stacked on M7, not merged |
+| Knowledge infrastructure (owner request 2026-12-02, part A): source registry, tiers, per-use licences, rights gates in the database, PDF/OCR/formula/structure extraction, chapter and question-type classification, policy-filtered exports, publisher licensing research | **Tested** locally (2026-12-02) on **synthetic material only**: 36 new pgTAP checks, 87 unit tests (incl. real Poppler text extraction and Tesseract OCR of a scanned synthetic page), 3 integration tests. Stacked PR on M7, not merged. No third-party content ingested; every registered third-party source permits nothing until the owner records rights decisions (`CONTENT_ACQUISITION.md` §3). Extraction accuracy on real books not measured. Follow-up (owner, 2026-12-02): AI uses split into internal processing, retrieval, third-party model inference (`third_party_ai_processing`), evaluation and training, with hosted-model use needing the inference grant and AI grants needing a cited decision (DB constraint + registry check); OpenStax recorded title by title (8 titles); `AI_DATA_GOVERNANCE.md` added (PROPOSED). Re-tested: 141 pgTAP (43 in file 07), 101 content unit+integration tests, full suite 216 unit |
+| Stabilisation of PRs #6–#13 (owner request 2026-12-02): independent review, licensing-bypass fixes, exam integrity, security fixes, guardrail hardening, blind classifier v2, extraction/OCR measurement, student-journey E2E | **Tested** locally (2026-12-02): 172 pgTAP checks (11 files), 230 unit tests, 219 integration-mode tests, 26 E2E (mobile + desktop), 11 guardrail tests. Report: `docs/EVALUATION_REPORT.md` §6 and the stabilisation report. Not merged |
+
+Not connected (needs the owner's approval): the hosted Supabase project,
+Vercel, the Google OAuth client.
 
 ## Phase status
 
@@ -202,16 +226,17 @@ the existing Supabase project.
 
 ## Next actions
 
-1. Phase 0.5-B: the owner reviews the B-1 to B-4 PR, confirms or corrects
-   the syllabus maps, supplies the CBSE 2026-27 sample question papers and
-   marking schemes and the JEE (Advanced) documents, and approves the pilot
-   blueprint. Then the 8 calibration items and a measured workload report,
-   then the owner's approval before the 160 items. 0.5-C and later
-   milestones are not started; each needs its own approval.
-2. Later, only after the owner's explicit go-ahead for Phase 1: Phase 1
-   scaffold (Next.js + TS strict + Tailwind, folder structure, env schema,
-   Vitest/Playwright/Supabase CLI, CI).
-3. Later, only with the owner's approval (Phase 2): connect the existing
-   Supabase project as the development environment (needs the project URL
-   and anon key added to local env / Vercel by the owner; the service-role
-   key never goes in the repo).
+1. Owner decides on merging (merge-readiness report, 2026-12-03): the
+   foundation stack through PR #14, and PR #5 (Phase 0.5-B) after it.
+   Nothing is merged without that.
+2. Phase 0.5-B: the owner confirms or corrects the syllabus maps,
+   supplies the CBSE 2026-27 sample question papers and marking schemes
+   and the JEE (Advanced) documents, and approves the pilot blueprint.
+   Then the 8 calibration items and a measured workload report, then the
+   owner's approval before the 160 items. 0.5-C and later milestones are
+   not started; each needs its own approval.
+3. Owner decisions still open: G-2 (hosted-model processing of EIE-owned
+   content stays off until approved), ADR acceptance (019–026), draft
+   syllabi confirmation, Google OAuth client, hosted Supabase and Vercel.
+4. EIE Phase 1 (EIE-01 to EIE-06) is not implemented before the owner
+   approves its architecture specification.

@@ -1,0 +1,18 @@
+== BEFORE ==
+                                set_config                                
+--------------------------------------------------------------------------
+ {"sub": "caaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "role": "authenticated"}
+(1 row)
+
+Exam questions that also appear in the practice set:
+ overlapping 
+-------------
+           5
+(1 row)
+
+Practising the first overlapping question (a deliberate wrong guess) returns:
+                                                                                          practice_response                                                                                          
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"key": {"type": "mcq_single", "correct": "B"}, "saved": true, "score": -1.00, "is_correct": false, "explanation": "a = 10/5 = 2 m/s²; the contact force accelerates the 3 kg block: 3 × 2 = 6 N."}
+(1 row)
+

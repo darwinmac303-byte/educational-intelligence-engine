@@ -3,6 +3,22 @@
 Status of each phase is tracked in `PROGRESS.md`. The owner reviews at the
 end of every phase. A phase starts only when its dependencies are done.
 
+## 0. Current phases (owner directive, 2026-12-02)
+
+The owner replaced the phase order with six build-first phases. The P0–P13
+detail below still describes the work; this table says where it now sits.
+
+| New phase | Covers (old phases) |
+|---|---|
+| 1 Foundation and infrastructure | P1, P2, the schema and APIs of P3 and P4, storage, RLS |
+| 2 Educational platform | P8, P9, P10 (dashboard, track selection, navigation, practice, timed exams, mocks, analytics, recommendations) |
+| 3 EIE Intelligence Engine | P6, P7 and the AI parts of P9 (model integration, verification, difficulty, weakness detection) |
+| 4 Model evaluation, training and optimisation | P5 and Phase 0.5-C to 0.5-E; fine-tuning only where justified; no foundation model from scratch |
+| 5 Testing and improvement | P12, plus continuous testing in every phase |
+| 6 Deployment and scaling | P13 and later scaling |
+
+EIE-Bench grows alongside these phases and does not block platform work.
+
 ## 1. Dependency graph
 
 ```

@@ -1,0 +1,859 @@
+version: 2
+written_by: blind author (no access to the classifier)
+items:
+  - id: v2-001
+    stem: "Assertion: A body can have zero velocity and a non-zero acceleration at the same instant. Reason: At the highest point of a vertical throw the velocity vanishes while gravity continues to act."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c02
+      JEE_MAIN: jm-phy-u02-c1
+      NEET_UG: neet-phy-u02-c1
+  - id: v2-002
+    stem: "Calculate the pH of a 0.001 M NaOH solution at 25 degC."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u06-c1
+      JEE_MAIN: jm-che-u06-c1
+      NEET_UG: neet-che-u06-c1
+  - id: v2-003
+    stem: "Find the perpendicular distance of the point (2, 3) from the line 3x + 4y - 8 = 0."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u03-c01
+      JEE_MAIN: jm-mat-u10-c1
+      NEET_UG: none
+  - id: v2-004
+    stem: "Deficiency of which hormone during infancy leads to stunted growth and mental retardation? (A) Insulin (B) Thyroxine (C) Adrenaline (D) Glucagon"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c19
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u05-c1
+  - id: v2-005
+    stem: "If set A has 3 elements and set B has 4 elements, how many different relations can be defined from A to B?"
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u01-c02
+      JEE_MAIN: jm-mat-u01-c1
+      NEET_UG: none
+  - id: v2-006
+    stem: "A short-sighted student cannot see objects clearly beyond 50 cm. What is the focal length and power of the spectacle lens that will let her see distant objects clearly?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c09
+      JEE_MAIN: jm-phy-u16-c1
+      NEET_UG: neet-phy-u16-c1
+    tricky: true
+  - id: v2-007
+    stem: "A saline drip given to hospital patients must be isotonic with blood. If blood has an osmotic pressure of about 7.7 atm at 37 degC, what total molar concentration of dissolved particles is required? (R = 0.0821 L atm/mol K)"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u01-c1
+      JEE_MAIN: jm-che-u05-c1
+      NEET_UG: neet-che-u05-c1
+    tricky: true
+  - id: v2-008
+    stem: "Calculate the molality of a solution made by dissolving 6 g of urea (molar mass 60 g/mol) in 250 g of water."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u01-c1
+      JEE_MAIN: jm-che-u05-c1
+      NEET_UG: neet-che-u05-c1
+  - id: v2-009
+    stem: "Describe how actin and myosin filaments interact to shorten a sarcomere."
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c17
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u05-c1
+  - id: v2-010
+    stem: "Which animal phylum shows radial symmetry and has stinging cells used for capturing prey? (A) Porifera (B) Cnidaria (C) Annelida (D) Mollusca"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c04
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u01-c1
+  - id: v2-011
+    stem: "A wooden artefact recovered from an archaeological dig shows a carbon-14 activity one-eighth of that found in living wood. If the half-life of carbon-14 is 5730 years, estimate the age of the artefact."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c13
+      JEE_MAIN: jm-phy-u18-c1
+      NEET_UG: neet-phy-u18-c1
+    tricky: true
+  - id: v2-012
+    stem: "In how many ways can the letters of the word GARDEN be arranged so that the vowels always stay together?"
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u02-c03
+      JEE_MAIN: jm-mat-u04-c1
+      NEET_UG: none
+  - id: v2-013
+    stem: "Find the oxidation number of chromium in K2Cr2O7 and identify the oxidising agent when it reacts with Fe2+ ions in acidic solution."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u07-c1
+      JEE_MAIN: jm-che-u07-c1
+      NEET_UG: neet-che-u07-c1
+  - id: v2-014
+    stem: "Give the IUPAC name of [Co(NH3)5Cl]Cl2 and the oxidation state of cobalt in it."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u05-c1
+      JEE_MAIN: jm-che-u12-c1
+      NEET_UG: neet-che-u12-c1
+  - id: v2-015
+    stem: "A 10 uF capacitor is charged to 100 V and then disconnected from the battery. A slab of dielectric constant 4 is slid in to fill the gap completely. By what factor does the stored energy change?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c02
+      JEE_MAIN: jm-phy-u11-c1
+      NEET_UG: neet-phy-u11-c1
+  - id: v2-016
+    stem: "In a double-slit experiment the slits are 0.5 mm apart, the screen is 1 m away and the light has a wavelength of 600 nm. Find the spacing between adjacent bright bands."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c10
+      JEE_MAIN: jm-phy-u16-c1
+      NEET_UG: neet-phy-u16-c1
+  - id: v2-017
+    stem: "What happens when benzaldehyde, which has no alpha-hydrogen, is heated with concentrated sodium hydroxide? Name the reaction."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u08-c1
+      JEE_MAIN: jm-che-u17-c1
+      NEET_UG: neet-che-u17-c1
+  - id: v2-018
+    stem: "A series circuit contains a 0.1 H inductor, a 10 uF capacitor and a resistor connected to a variable-frequency source. At what frequency does the current amplitude reach its maximum?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c07
+      JEE_MAIN: jm-phy-u14-c1
+      NEET_UG: neet-phy-u14-c1
+  - id: v2-019
+    stem: "A 0.5 kg ball is dropped from a height of 20 m and rebounds to 5 m. How much mechanical energy is lost in the bounce? (g = 10 m/s^2)"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c05
+      JEE_MAIN: jm-phy-u04-c1
+      NEET_UG: neet-phy-u04-c1
+  - id: v2-020
+    stem: "A first-order reaction is 50% complete in 30 minutes. How long will it take to reach 87.5% completion?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u03-c1
+      JEE_MAIN: jm-che-u08-c1
+      NEET_UG: neet-che-u08-c1
+  - id: v2-021
+    stem: "Two blocks of 2 kg and 3 kg rest side by side on a frictionless floor. A horizontal push of 10 N is applied to the 2 kg block. Find the force that one block exerts on the other."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c04
+      JEE_MAIN: jm-phy-u03-c1
+      NEET_UG: neet-phy-u03-c1
+  - id: v2-022
+    stem: "Find the principal value of tan^-1(sqrt 3) - sec^-1(-2)."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u01-c02
+      JEE_MAIN: jm-mat-u14-c1
+      NEET_UG: none
+  - id: v2-023
+    stem: "Write the values of n and l for an electron in a 3d orbital and state how many radial nodes such an orbital has."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u02-c1
+      JEE_MAIN: jm-che-u02-c1
+      NEET_UG: neet-che-u02-c1
+  - id: v2-024
+    stem: "When an ideal gas expands isothermally its internal energy does not change, yet it does work on the surroundings. Where does this energy come from?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c11
+      JEE_MAIN: jm-phy-u08-c1
+      NEET_UG: neet-phy-u08-c1
+  - id: v2-025
+    stem: "Starting from Maxwell's equations in differential form, take the curl of Faraday's law and derive the vector wave equation for E in a source-free region, identifying the wave speed."
+    subject: physics
+    labels:
+      CBSE: none
+      JEE_MAIN: none
+      NEET_UG: none
+    off_syllabus: true
+  - id: v2-026
+    stem: "A blood test detects a disease in 99% of people who have it but also gives a positive result for 2% of healthy people. If 1% of a population has the disease, what is the probability that a person who tests positive actually has it?"
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u06-c01
+      JEE_MAIN: jm-mat-u13-c1
+      NEET_UG: none
+    tricky: true
+  - id: v2-027
+    stem: "A car moving at 72 km/h brakes uniformly and comes to rest in 4 s. How far does it travel after the brakes are applied?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c02
+      JEE_MAIN: jm-phy-u02-c1
+      NEET_UG: neet-phy-u02-c1
+  - id: v2-028
+    stem: "A bacterial culture grows at a rate proportional to the number of bacteria present. If the count doubles in 3 hours, after how many hours will it be eight times the initial count?"
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u03-c05
+      JEE_MAIN: jm-mat-u09-c1
+      NEET_UG: none
+    tricky: true
+  - id: v2-029
+    stem: "Arrange the methyl, ethyl, isopropyl and tert-butyl carbocations in order of increasing stability and justify the order using hyperconjugation."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u08-c1
+      JEE_MAIN: jm-che-u14-c1
+      NEET_UG: neet-che-u14-c1
+  - id: v2-030
+    stem: "Explain how the Cas9 nuclease uses the protospacer adjacent motif and the seed region of the guide RNA to discriminate on-target from off-target DNA sequences."
+    subject: biology
+    labels:
+      CBSE: none
+      JEE_MAIN: none
+      NEET_UG: none
+    off_syllabus: true
+  - id: v2-031
+    stem: "Use the Laplace transform to solve y'' + 4y = sin t with y(0) = 0 and y'(0) = 0."
+    subject: mathematics
+    labels:
+      CBSE: none
+      JEE_MAIN: none
+      NEET_UG: none
+    off_syllabus: true
+  - id: v2-032
+    stem: "A 0.2 kg mass attached to a spring of stiffness 80 N/m is pulled aside by 5 cm and released. Find the time period and the maximum speed of the mass."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c13
+      JEE_MAIN: jm-phy-u10-c1
+      NEET_UG: neet-phy-u10-c1
+  - id: v2-033
+    stem: "Human blood is held close to pH 7.4 by the carbonic acid-bicarbonate pair. Explain how this pair neutralises a small amount of added acid."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u06-c1
+      JEE_MAIN: jm-che-u06-c1
+      NEET_UG: neet-che-u06-c1
+    tricky: true
+  - id: v2-034
+    stem: "Explain on the basis of crystal field theory why [Fe(CN)6]4- is diamagnetic."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u05-c1
+      JEE_MAIN: jm-che-u12-c1
+      NEET_UG: neet-che-u12-c1
+  - id: v2-035
+    stem: "For what value of k is the function f(x) = kx + 1 for x <= 5 and f(x) = 3x - 5 for x > 5 continuous at x = 5?"
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u03-c01
+      JEE_MAIN: jm-mat-u07-c1
+      NEET_UG: none
+  - id: v2-036
+    stem: "During the analysis of an inorganic salt, a dirty-white precipitate forms when H2S gas is passed through its ammoniacal solution. Which cation is most likely present?"
+    subject: chemistry
+    labels:
+      CBSE: none
+      JEE_MAIN: jm-che-u20-c1
+      NEET_UG: neet-che-u20-c1
+  - id: v2-037
+    stem: "A proton enters a uniform 0.5 T field at right angles to it with a speed of 2 x 10^6 m/s. Find the radius of the circle it describes."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c04
+      JEE_MAIN: jm-phy-u13-c1
+      NEET_UG: neet-phy-u13-c1
+  - id: v2-038
+    stem: "Which has the higher bond order, O2+ or O2-? Which of the two is paramagnetic?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u04-c1
+      JEE_MAIN: jm-che-u03-c1
+      NEET_UG: neet-che-u03-c1
+  - id: v2-039
+    stem: "Which plant hormone causes bolting in rosette plants and is sprayed to lengthen grape stalks?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c13
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u04-c1
+  - id: v2-040
+    stem: "Using VSEPR theory, predict the shape of ClF3 and the number of lone pairs on the central chlorine atom."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u04-c1
+      JEE_MAIN: jm-che-u03-c1
+      NEET_UG: neet-che-u03-c1
+  - id: v2-041
+    stem: "A ballet dancer spinning on one toe pulls her outstretched arms close to her body and starts spinning faster. Explain why."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c06
+      JEE_MAIN: jm-phy-u05-c1
+      NEET_UG: neet-phy-u05-c1
+  - id: v2-042
+    stem: "Write the Lagrangian for a planar double pendulum and obtain the Euler-Lagrange equations of motion for both angles."
+    subject: physics
+    labels:
+      CBSE: none
+      JEE_MAIN: none
+      NEET_UG: none
+    off_syllabus: true
+  - id: v2-043
+    stem: "Why does chlorobenzene undergo nucleophilic substitution far less readily than chloromethane?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u06-c1
+      JEE_MAIN: jm-che-u16-c1
+      NEET_UG: neet-che-u16-c1
+  - id: v2-044
+    stem: "How much heat is needed to turn 10 g of ice at 0 degC into water at 20 degC? (Latent heat of fusion 336 J/g, specific heat of water 4.2 J/g K)"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c10
+      JEE_MAIN: jm-phy-u07-c1
+      NEET_UG: neet-phy-u07-c1
+  - id: v2-045
+    stem: "Which cell organelle is called the 'suicide bag' of the cell, and why?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c08
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u03-c1
+  - id: v2-046
+    stem: "Why must a cloning vector carry a selectable marker such as an antibiotic-resistance gene?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-12-c09
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u09-c1
+  - id: v2-047
+    stem: "Which parasite causes malaria, and in which human cells does it first multiply after a mosquito bite?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-12-c07
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u08-c1
+  - id: v2-048
+    stem: "Find the variance of the observations 2, 4, 6, 8, 10."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u05-c01
+      JEE_MAIN: jm-mat-u13-c1
+      NEET_UG: none
+  - id: v2-049
+    stem: "A screw gauge has a pitch of 0.5 mm and 50 divisions on its circular scale. Find its least count, and explain how a negative zero error of 3 divisions should be corrected in the final reading."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c01
+      JEE_MAIN: [jm-phy-u20-c1, jm-phy-u01-c1]
+      NEET_UG: [neet-phy-u20-c1, neet-phy-u01-c1]
+  - id: v2-050
+    stem: "Maximise Z = 3x + 2y subject to x + y <= 4, x <= 3, x >= 0, y >= 0, using the corner-point method."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u05-c01
+      JEE_MAIN: none
+      NEET_UG: none
+  - id: v2-051
+    stem: "Why do aqueous solutions of Cu2+ salts appear coloured while those of Zn2+ salts are colourless?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u04-c1
+      JEE_MAIN: jm-che-u11-c1
+      NEET_UG: neet-che-u11-c1
+  - id: v2-052
+    stem: "Name the type of epithelium lining the inner surface of the trachea and state how it helps keep the airway clean."
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c07
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u02-c1
+  - id: v2-053
+    stem: "In which group of plants is the dominant, free-living phase of the life cycle the haploid gametophyte, with the sporophyte dependent on it?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c03
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u01-c1
+  - id: v2-054
+    stem: "Which enzyme joins the Okazaki fragments on the lagging strand during DNA replication?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-12-c05
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u07-c1
+  - id: v2-055
+    stem: "Two fair dice are thrown together. What is the chance that the sum of the numbers shown is a prime number?"
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u05-c02
+      JEE_MAIN: jm-mat-u13-c1
+      NEET_UG: none
+  - id: v2-056
+    stem: "Arrange methylamine, dimethylamine and aniline in increasing order of basic strength in water, giving reasons."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u09-c1
+      JEE_MAIN: jm-che-u18-c1
+      NEET_UG: neet-che-u18-c1
+  - id: v2-057
+    stem: "Why does a p-n junction conduct readily when forward biased but carry almost no current when reverse biased?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c14
+      JEE_MAIN: jm-phy-u19-c1
+      NEET_UG: neet-phy-u19-c1
+  - id: v2-058
+    stem: "A mixture of acetone and chloroform boils at a higher temperature than predicted from Raoult's law. Explain the type of deviation and its cause."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u01-c1
+      JEE_MAIN: jm-che-u05-c1
+      NEET_UG: neet-che-u05-c1
+  - id: v2-059
+    stem: "How does antidiuretic hormone regulate the volume and concentration of urine?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c16
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u05-c1
+  - id: v2-060
+    stem: "Arrange in order of increasing wavelength: (A) X-rays (B) microwaves (C) visible light (D) gamma rays."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c08
+      JEE_MAIN: jm-phy-u15-c1
+      NEET_UG: neet-phy-u15-c1
+  - id: v2-061
+    stem: "Find the term independent of x in the expansion of (x + 1/x^2)^9."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u02-c04
+      JEE_MAIN: jm-mat-u05-c1
+      NEET_UG: none
+  - id: v2-062
+    stem: "Photons of energy 4 eV fall on a metal surface whose work function is 2.5 eV. What is the stopping potential for the emitted electrons?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c11
+      JEE_MAIN: jm-phy-u17-c1
+      NEET_UG: neet-phy-u17-c1
+  - id: v2-063
+    stem: "Across the membrane of a resting nerve fibre a potential difference of about -70 mV is maintained. Which pump maintains this difference, and how many ions of each kind does it move per cycle?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c18
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u05-c1
+    tricky: true
+  - id: v2-064
+    stem: "The value of the limit of sin(5x)/(3x) as x tends to 0 is: (A) 0 (B) 3/5 (C) 5/3 (D) 1"
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u04-c01
+      JEE_MAIN: jm-mat-u07-c1
+      NEET_UG: none
+  - id: v2-065
+    stem: "A Carnot engine operates between reservoirs at 500 K and 300 K. What fraction of the heat it absorbs is converted into work?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c11
+      JEE_MAIN: jm-phy-u08-c1
+      NEET_UG: neet-phy-u08-c1
+  - id: v2-066
+    stem: "Why are very small raindrops almost perfectly spherical, whereas large drops falling through air look flattened?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c09
+      JEE_MAIN: jm-phy-u07-c1
+      NEET_UG: neet-phy-u07-c1
+  - id: v2-067
+    stem: "Find the angle between two lines whose direction ratios are (1, 1, 2) and (2, -1, 1)."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u04-c02
+      JEE_MAIN: jm-mat-u11-c1
+      NEET_UG: none
+  - id: v2-068
+    stem: "Arrange the following ranks in ascending order starting from species: order, genus, kingdom, family, class, phylum."
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c01
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u01-c1
+  - id: v2-069
+    stem: "During which sub-stage of prophase I does crossing over between homologous chromosomes take place?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c10
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u03-c1
+  - id: v2-070
+    stem: "Find the modulus and argument of (1 + i)/(1 - i)."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u02-c01
+      JEE_MAIN: jm-mat-u02-c1
+      NEET_UG: none
+  - id: v2-071
+    stem: "Distinguish between racemose and cymose inflorescences, giving one example of each."
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c05
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u02-c1
+  - id: v2-072
+    stem: "The 3rd and 7th terms of an AP are 11 and 27. Find the sum of its first 20 terms."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u02-c05
+      JEE_MAIN: jm-mat-u06-c1
+      NEET_UG: none
+  - id: v2-073
+    stem: "How many moles of oxygen atoms are present in 49 g of H2SO4? (H = 1, S = 32, O = 16)"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u01-c1
+      JEE_MAIN: jm-che-u01-c1
+      NEET_UG: neet-che-u01-c1
+  - id: v2-074
+    stem: "An object is placed 30 cm in front of a concave mirror of focal length 10 cm. Find the position and nature of the image."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c09
+      JEE_MAIN: jm-phy-u16-c1
+      NEET_UG: neet-phy-u16-c1
+  - id: v2-075
+    stem: "Explain why raising the pressure increases the yield of ammonia in the Haber process."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u06-c1
+      JEE_MAIN: jm-che-u06-c1
+      NEET_UG: neet-che-u06-c1
+  - id: v2-076
+    stem: "The flux through each turn of a 100-turn coil falls from 0.02 Wb to zero in 0.1 s. Find the average emf induced in the coil."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c06
+      JEE_MAIN: jm-phy-u14-c1
+      NEET_UG: neet-phy-u14-c1
+  - id: v2-077
+    stem: "Why is the muscular wall of the left ventricle much thicker than that of the right ventricle?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c15
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u05-c1
+  - id: v2-078
+    stem: "In testing an organic compound for nitrogen, why must it first be fused with sodium metal before the ferrous sulphate test is carried out?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u08-c1
+      JEE_MAIN: jm-che-u13-c1
+      NEET_UG: neet-che-u13-c1
+  - id: v2-079
+    stem: "Two point charges of +2 uC and -2 uC are placed 6 cm apart in air. Find the magnitude and direction of the field at the midpoint between them."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c01
+      JEE_MAIN: jm-phy-u11-c1
+      NEET_UG: neet-phy-u11-c1
+  - id: v2-080
+    stem: "If tan A = 1/2 and tan B = 1/3, show that A + B = pi/4."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u01-c03
+      JEE_MAIN: jm-mat-u14-c1
+      NEET_UG: none
+  - id: v2-081
+    stem: "What is meant by double fertilisation in angiosperms, and what is formed by each of the two fusions?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-12-c01
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u06-c1
+  - id: v2-082
+    stem: "What product is formed when propene reacts with HBr in the presence of a peroxide, and why does it differ from the product formed without peroxide?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u09-c1
+      JEE_MAIN: jm-che-u15-c1
+      NEET_UG: neet-che-u15-c1
+  - id: v2-083
+    stem: "At what temperature will the root-mean-square speed of oxygen molecules be double its value at 27 degC?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c12
+      JEE_MAIN: jm-phy-u09-c1
+      NEET_UG: neet-phy-u09-c1
+  - id: v2-084
+    stem: "Explain how a catalyst increases the rate of a reaction without altering the position of equilibrium."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u03-c1
+      JEE_MAIN: jm-che-u08-c1
+      NEET_UG: neet-che-u08-c1
+  - id: v2-085
+    stem: "Why does chromium adopt the configuration 3d5 4s1 rather than 3d4 4s2?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u02-c1
+      JEE_MAIN: jm-che-u02-c1
+      NEET_UG: neet-che-u02-c1
+  - id: v2-086
+    stem: "Prolonged heating of glucose with HI gives n-hexane. What does this reveal about the arrangement of the carbon atoms in glucose?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u10-c1
+      JEE_MAIN: jm-che-u19-c1
+      NEET_UG: neet-che-u19-c1
+    tricky: true
+  - id: v2-087
+    stem: "A 5 m ladder leans against a vertical wall and its foot slides away from the wall at 2 cm/s. How fast is the top sliding down the wall when the foot is 4 m from the wall?"
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u03-c02
+      JEE_MAIN: jm-mat-u07-c1
+      NEET_UG: none
+    tricky: true
+  - id: v2-088
+    stem: "Assertion: Zirconium and hafnium have almost identical atomic radii. Reason: The 4f electrons shield the nuclear charge poorly."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u04-c1
+      JEE_MAIN: jm-che-u11-c1
+      NEET_UG: neet-che-u11-c1
+  - id: v2-089
+    stem: "Calculate the wavelength of the photon emitted when the electron in a hydrogen atom jumps from the n = 3 level to the n = 2 level."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c12
+      JEE_MAIN: jm-phy-u18-c1
+      NEET_UG: neet-phy-u18-c1
+  - id: v2-090
+    stem: "The standard reduction potentials of Zn2+/Zn and Cu2+/Cu are -0.76 V and +0.34 V. Calculate the standard emf of the cell built from these two electrodes."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u02-c1
+      JEE_MAIN: jm-che-u07-c1
+      NEET_UG: neet-che-u07-c1
+  - id: v2-091
+    stem: "State the structural difference between a nucleoside and a nucleotide."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u10-c1
+      JEE_MAIN: jm-che-u19-c1
+      NEET_UG: neet-che-u19-c1
+  - id: v2-092
+    stem: "A mixture of two miscible liquids boiling at 80 degC and 140 degC has to be separated. Which technique would you use and why?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u08-c1
+      JEE_MAIN: jm-che-u13-c1
+      NEET_UG: neet-che-u13-c1
+  - id: v2-093
+    stem: "Find the area of the region enclosed between the curves y = x^2 and y = x."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u03-c04
+      JEE_MAIN: jm-mat-u08-c1
+      NEET_UG: none
+  - id: v2-094
+    stem: "Evaluate the indefinite integral of x e^x with respect to x."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u03-c03
+      JEE_MAIN: jm-mat-u08-c1
+      NEET_UG: none
+  - id: v2-095
+    stem: "Define carrying capacity and sketch the shape of the growth curve of a population whose growth is limited by it."
+    subject: biology
+    labels:
+      CBSE: cbse-bio-12-c11
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u10-c1
+  - id: v2-096
+    stem: "Why do plants such as maize and sugarcane fix carbon more efficiently than wheat in hot, dry conditions?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c11
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u04-c1
+  - id: v2-097
+    stem: "Find a unit vector perpendicular to both a = i + j and b = j + k."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u04-c01
+      JEE_MAIN: jm-mat-u12-c1
+      NEET_UG: none
+  - id: v2-098
+    stem: "At what height above the Earth's surface does the acceleration due to gravity fall to one-quarter of its value at the surface? Take the Earth's radius as 6400 km."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c07
+      JEE_MAIN: jm-phy-u06-c1
+      NEET_UG: neet-phy-u06-c1
+  - id: v2-099
+    stem: "In what form is most carbon dioxide carried in the blood from the tissues to the lungs, and which enzyme speeds up its formation?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c14
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u05-c1
+  - id: v2-100
+    stem: "A steel wire 2 m long with a cross-section of 1 mm^2 stretches by 1 mm when a 100 N load hangs from it. Calculate Young's modulus of steel."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c08
+      JEE_MAIN: jm-phy-u07-c1
+      NEET_UG: neet-phy-u07-c1
+  - id: v2-101
+    stem: "Why does an enzyme lose its activity when heated to 80 degC, and how is this different from the effect of a competitive inhibitor?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-11-c09
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u03-c1
+  - id: v2-102
+    stem: "Three 6 ohm resistors are connected in parallel across a 12 V cell of negligible internal resistance. Find the current drawn from the cell."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c03
+      JEE_MAIN: jm-phy-u12-c1
+      NEET_UG: neet-phy-u12-c1
+  - id: v2-103
+    stem: "If A = [[1, 2], [3, 4]], compute A^2 - 5A."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-12-u02-c01
+      JEE_MAIN: jm-mat-u03-c1
+      NEET_UG: none
+  - id: v2-104
+    stem: "For a reaction, deltaH = +40 kJ/mol and deltaS = +100 J/(mol K). Above what temperature will the reaction become spontaneous?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u05-c1
+      JEE_MAIN: jm-che-u04-c1
+      NEET_UG: neet-che-u04-c1
+  - id: v2-105
+    stem: "A ball is kicked from level ground at 20 m/s at 30 degrees above the horizontal. Taking g = 10 m/s^2, find how far away it lands."
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c03
+      JEE_MAIN: jm-phy-u02-c1
+      NEET_UG: neet-phy-u02-c1
+  - id: v2-106
+    stem: "In a class of 60 students, 35 like tea, 30 like coffee and 10 like neither. How many students like both drinks?"
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u01-c01
+      JEE_MAIN: jm-mat-u01-c1
+      NEET_UG: none
+  - id: v2-107
+    stem: "Why is phenol a stronger acid than ethanol?"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-12-u07-c1
+      JEE_MAIN: jm-che-u17-c1
+      NEET_UG: neet-che-u17-c1
+  - id: v2-108
+    stem: "Explain why the first ionisation enthalpy of nitrogen is higher than that of oxygen even though oxygen lies to its right in the same period."
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u03-c1
+      JEE_MAIN: jm-che-u09-c1
+      NEET_UG: neet-che-u09-c1
+  - id: v2-109
+    stem: "How does Bt cotton protect itself against bollworm larvae?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-12-c10
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u09-c1
+  - id: v2-110
+    stem: "How do copper-releasing intrauterine devices prevent pregnancy?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-12-c03
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u06-c1
+  - id: v2-111
+    stem: "Describe each step of the rhodium-catalysed Monsanto cycle for converting methanol to acetic acid, labelling the oxidative addition, migratory insertion and reductive elimination steps."
+    subject: chemistry
+    labels:
+      CBSE: none
+      JEE_MAIN: none
+      NEET_UG: none
+    off_syllabus: true
+  - id: v2-112
+    stem: "A cardiologist notes that a plaque has reduced the radius of an artery to half its normal value at one point. Treating blood as an incompressible fluid in steady flow, how does the blood speed in the narrowed region compare with the speed in the normal region?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c09
+      JEE_MAIN: jm-phy-u07-c1
+      NEET_UG: neet-phy-u07-c1
+    tricky: true
+  - id: v2-113
+    stem: "Why does nitrogen not form a pentachloride while phosphorus readily forms PCl5?"
+    subject: chemistry
+    labels:
+      CBSE: none
+      JEE_MAIN: jm-che-u10-c1
+      NEET_UG: neet-che-u10-c1
+  - id: v2-114
+    stem: "A string 1.2 m long, fixed at both ends, vibrates in its third harmonic at 300 Hz. What is the speed of transverse disturbances along the string?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c14
+      JEE_MAIN: jm-phy-u10-c1
+      NEET_UG: neet-phy-u10-c1
+  - id: v2-115
+    stem: "A pea plant heterozygous for tallness is crossed with a dwarf plant. What ratio of tall to dwarf offspring is expected?"
+    subject: biology
+    labels:
+      CBSE: cbse-bio-12-c04
+      JEE_MAIN: none
+      NEET_UG: neet-bio-u07-c1
+  - id: v2-116
+    stem: "Find the Fourier series of f(x) = x on the interval (-pi, pi) and use it to evaluate 1 - 1/3 + 1/5 - 1/7 + ..."
+    subject: mathematics
+    labels:
+      CBSE: none
+      JEE_MAIN: none
+      NEET_UG: none
+    off_syllabus: true
+  - id: v2-117
+    stem: "The percentage errors in measuring the mass and the speed of a body are 2% and 3% respectively. What is the maximum percentage error in the calculated kinetic energy?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-11-c01
+      JEE_MAIN: jm-phy-u01-c1
+      NEET_UG: neet-phy-u01-c1
+  - id: v2-118
+    stem: "Which of the following ions is the largest? (A) Na+ (B) Mg2+ (C) F- (D) O2-"
+    subject: chemistry
+    labels:
+      CBSE: cbse-che-11-u03-c1
+      JEE_MAIN: jm-che-u09-c1
+      NEET_UG: neet-che-u09-c1
+  - id: v2-119
+    stem: "Find the coordinates of the focus and the length of the latus rectum of the parabola y^2 = 12x."
+    subject: mathematics
+    labels:
+      CBSE: cbse-mat-11-u03-c02
+      JEE_MAIN: jm-mat-u10-c1
+      NEET_UG: none
+  - id: v2-120
+    stem: "Why does a bar of soft iron placed in a field crowd the field lines into itself, while a bismuth bar pushes them aside?"
+    subject: physics
+    labels:
+      CBSE: cbse-phy-12-c05
+      JEE_MAIN: jm-phy-u13-c1
+      NEET_UG: neet-phy-u13-c1

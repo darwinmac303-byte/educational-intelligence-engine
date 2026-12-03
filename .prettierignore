@@ -1,0 +1,7 @@
+eval/
+docs/
+supabase/
+.next/
+node_modules/
+package-lock.json
+*.md

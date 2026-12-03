@@ -1,0 +1,111 @@
+# HELD-OUT classifier set (synthetic question stems, no answers).
+# Written on 2026-12-02 AFTER the classifier and its concept lexicon were
+# frozen at commit 07d5b86, and never used to change them. Labels are the
+# chapter each stem belongs to in each track's current syllabus; a track
+# that does not teach the topic is labelled `none` (the classifier should
+# abstain or say ambiguous, never place it confidently). A list means any
+# of those chapters is correct (CBSE repeats some topics in Classes 11 and 12).
+frozen_at: 07d5b86
+items:
+  - stem: "A wire of length 2 m is stretched by 1 mm under a load of 10 kg. Find the Young's modulus of the material if its cross-section is 1 mm²."
+    labels: { CBSE: cbse-phy-11-c08, JEE_MAIN: jm-phy-u07-c1, NEET_UG: neet-phy-u07-c1 }
+  - stem: "Water flows through a horizontal pipe whose cross-section narrows from 10 cm² to 5 cm². Using Bernoulli's principle, find the pressure difference between the two sections."
+    labels: { CBSE: cbse-phy-11-c09, JEE_MAIN: jm-phy-u07-c1, NEET_UG: neet-phy-u07-c1 }
+  - stem: "A metal rod of length 1 m is heated from 20 °C to 120 °C. If its coefficient of linear expansion is 1.2 × 10^-5 per °C, find the increase in length."
+    labels: { CBSE: cbse-phy-11-c10, JEE_MAIN: jm-phy-u07-c1, NEET_UG: neet-phy-u07-c1 }
+  - stem: "A solid sphere rolls without slipping down an incline. What fraction of its kinetic energy is rotational?"
+    labels: { CBSE: cbse-phy-11-c06, JEE_MAIN: jm-phy-u05-c1, NEET_UG: neet-phy-u05-c1 }
+  - stem: "Find the moment of inertia of a thin uniform rod of mass M and length L about an axis through one end perpendicular to it."
+    labels: { CBSE: cbse-phy-11-c06, JEE_MAIN: jm-phy-u05-c1, NEET_UG: neet-phy-u05-c1 }
+  - stem: "Calculate the root mean square speed of oxygen molecules at 300 K."
+    labels: { CBSE: cbse-phy-11-c12, JEE_MAIN: jm-phy-u09-c1, NEET_UG: neet-phy-u09-c1 }
+  - stem: "A string fixed at both ends vibrates in its third harmonic at 300 Hz. Find the fundamental frequency of the standing wave."
+    labels: { CBSE: cbse-phy-11-c14, JEE_MAIN: jm-phy-u10-c1, NEET_UG: neet-phy-u10-c1 }
+  - stem: "Find the magnetic field at the centre of a circular coil of 50 turns and radius 10 cm carrying a current of 2 A."
+    labels: { CBSE: cbse-phy-12-c04, JEE_MAIN: jm-phy-u13-c1, NEET_UG: neet-phy-u13-c1 }
+  - stem: "A coil's magnetic flux changes from 0.5 Wb to 0.1 Wb in 0.2 s. Find the average induced emf."
+    labels: { CBSE: cbse-phy-12-c06, JEE_MAIN: jm-phy-u14-c1, NEET_UG: neet-phy-u14-c1 }
+  - stem: "In a series LCR circuit at resonance, what is the phase difference between the voltage and the current?"
+    labels: { CBSE: cbse-phy-12-c07, JEE_MAIN: jm-phy-u14-c1, NEET_UG: neet-phy-u14-c1 }
+  - stem: "Light of wavelength 400 nm falls on a metal with work function 2 eV. Find the maximum kinetic energy of the emitted photoelectrons."
+    labels: { CBSE: cbse-phy-12-c11, JEE_MAIN: jm-phy-u17-c1, NEET_UG: neet-phy-u17-c1 }
+  - stem: "The half-life of a radioactive sample is 5 days. What fraction remains undecayed after 15 days?"
+    labels: { CBSE: cbse-phy-12-c13, JEE_MAIN: jm-phy-u18-c1, NEET_UG: neet-phy-u18-c1 }
+  - stem: "In a Young's double slit experiment the slits are 1 mm apart and the screen is 1 m away. Find the fringe width for light of wavelength 600 nm."
+    labels: { CBSE: cbse-phy-12-c10, JEE_MAIN: jm-phy-u16-c1, NEET_UG: neet-phy-u16-c1 }
+  - stem: "Why does a p-n junction diode conduct in forward bias but not in reverse bias?"
+    labels: { CBSE: cbse-phy-12-c14, JEE_MAIN: jm-phy-u19-c1, NEET_UG: neet-phy-u19-c1 }
+  - stem: "Find the energy of the electron in the second orbit of a hydrogen atom according to Bohr's model."
+    labels: { CBSE: cbse-phy-12-c12, JEE_MAIN: jm-phy-u18-c1, NEET_UG: neet-phy-u18-c1 }
+  # Chemistry
+  - stem: "Write the electronic configuration of chromium and state the quantum numbers of its last electron."
+    labels: { CBSE: cbse-che-11-u02-c1, JEE_MAIN: jm-che-u02-c1, NEET_UG: neet-che-u02-c1 }
+  - stem: "Arrange F, Cl, Br and I in order of increasing electron gain enthalpy and explain the trend across the periodic table."
+    labels: { CBSE: cbse-che-11-u03-c1, JEE_MAIN: jm-che-u09-c1, NEET_UG: neet-che-u09-c1 }
+  - stem: "Balance the redox reaction between permanganate and ferrous ions in acidic medium and identify the oxidising agent."
+    labels: { CBSE: cbse-che-11-u07-c1, JEE_MAIN: jm-che-u07-c1, NEET_UG: neet-che-u07-c1 }
+  - stem: "Give the IUPAC name of CH3-CH(CH3)-CH2-CH3 and draw its chain isomers."
+    labels: { CBSE: cbse-che-11-u08-c1, JEE_MAIN: jm-che-u14-c1, NEET_UG: neet-che-u14-c1 }
+  - stem: "What is the major product when propene reacts with HBr in the presence of peroxide? Explain the anti-Markovnikov addition."
+    labels: { CBSE: cbse-che-11-u09-c1, JEE_MAIN: jm-che-u15-c1, NEET_UG: neet-che-u15-c1 }
+  - stem: "Explain why haloarenes are less reactive than haloalkanes towards nucleophilic substitution (SN1 and SN2)."
+    labels: { CBSE: cbse-che-12-u06-c1, JEE_MAIN: jm-che-u16-c1, NEET_UG: neet-che-u16-c1 }
+  - stem: "Why is phenol more acidic than ethanol? Explain with resonance."
+    labels: { CBSE: cbse-che-12-u07-c1, JEE_MAIN: jm-che-u17-c1, NEET_UG: neet-che-u17-c1 }
+  - stem: "Distinguish between aldehydes and ketones using Tollens' reagent and Fehling's solution."
+    labels: { CBSE: cbse-che-12-u08-c1, JEE_MAIN: jm-che-u17-c1, NEET_UG: neet-che-u17-c1 }
+  - stem: "Arrange methylamine, dimethylamine and aniline in order of basic strength in aqueous solution."
+    labels: { CBSE: cbse-che-12-u09-c1, JEE_MAIN: jm-che-u18-c1, NEET_UG: neet-che-u18-c1 }
+  - stem: "Write the IUPAC name of [Co(NH3)5Cl]Cl2 and give the oxidation state and coordination number of cobalt."
+    labels: { CBSE: cbse-che-12-u05-c1, JEE_MAIN: jm-che-u12-c1, NEET_UG: neet-che-u12-c1 }
+  - stem: "Why do transition metals show variable oxidation states and form coloured ions? Explain the lanthanoid contraction."
+    labels: { CBSE: cbse-che-12-u04-c1, JEE_MAIN: jm-che-u11-c1, NEET_UG: neet-che-u11-c1 }
+  - stem: "Calculate the depression in freezing point when 10 g of urea is dissolved in 500 g of water (Kf = 1.86 K kg/mol)."
+    labels: { CBSE: cbse-che-12-u01-c1, JEE_MAIN: jm-che-u05-c1, NEET_UG: neet-che-u05-c1 }
+  - stem: "What is the shape of the SF6 molecule according to VSEPR theory, and what is the hybridisation of sulphur?"
+    labels: { CBSE: cbse-che-11-u04-c1, JEE_MAIN: jm-che-u03-c1, NEET_UG: neet-che-u03-c1 }
+  # Mathematics
+  - stem: "Find the equation of the circle passing through (0, 0), (2, 0) and (0, 4)."
+    labels: { CBSE: cbse-mat-11-u03-c02, JEE_MAIN: jm-mat-u10-c1, NEET_UG: none }
+  - stem: "Evaluate the limit of (sin 3x)/x as x tends to 0."
+    labels: { CBSE: cbse-mat-11-u04-c01, JEE_MAIN: jm-mat-u07-c1, NEET_UG: none }
+  - stem: "Find the intervals in which f(x) = x³ − 3x² + 4 is increasing, and find its local maximum."
+    labels: { CBSE: cbse-mat-12-u03-c02, JEE_MAIN: jm-mat-u07-c1, NEET_UG: none }
+  - stem: "Solve the differential equation dy/dx = y/x with y(1) = 2."
+    labels: { CBSE: cbse-mat-12-u03-c05, JEE_MAIN: jm-mat-u09-c1, NEET_UG: none }
+  - stem: "Find the angle between the vectors 2i + j − k and i − j + 2k."
+    labels: { CBSE: cbse-mat-12-u04-c01, JEE_MAIN: jm-mat-u12-c1, NEET_UG: none }
+  - stem: "Find the shortest distance between two skew lines in space given in vector form."
+    labels: { CBSE: cbse-mat-12-u04-c02, JEE_MAIN: jm-mat-u11-c1, NEET_UG: none }
+  - stem: "Maximise Z = 3x + 2y subject to x + y ≤ 4, x ≤ 3, x ≥ 0, y ≥ 0 by the graphical method."
+    labels: { CBSE: cbse-mat-12-u05-c01, JEE_MAIN: none, NEET_UG: none }
+  - stem: "Find the mean deviation about the median and the variance of the data 3, 5, 7, 9, 11."
+    labels: { CBSE: cbse-mat-11-u05-c01, JEE_MAIN: jm-mat-u13-c1, NEET_UG: none }
+  - stem: "Find the principal value of the inverse sine of (−1/2)."
+    labels: { CBSE: cbse-mat-12-u01-c02, JEE_MAIN: jm-mat-u14-c1, NEET_UG: none }
+  - stem: "Let A = {1, 2, 3}. How many relations on A are reflexive? Is the function f(x) = 2x + 1 one-one and onto?"
+    labels: { CBSE: [cbse-mat-12-u01-c01, cbse-mat-11-u01-c02], JEE_MAIN: jm-mat-u01-c1, NEET_UG: none }
+  # Biology
+  - stem: "Describe the double circulation of blood in humans and the role of the sino-atrial node."
+    labels: { CBSE: cbse-bio-11-c15, NEET_UG: neet-bio-u05-c1, JEE_MAIN: none }
+  - stem: "How does the nephron regulate the concentration of urine? Explain the counter-current mechanism."
+    labels: { CBSE: cbse-bio-11-c16, NEET_UG: neet-bio-u05-c1, JEE_MAIN: none }
+  - stem: "Explain how a nerve impulse is transmitted across a chemical synapse."
+    labels: { CBSE: cbse-bio-11-c18, NEET_UG: neet-bio-u05-c1, JEE_MAIN: none }
+  - stem: "Describe double fertilisation in angiosperms and the formation of the endosperm."
+    labels: { CBSE: cbse-bio-12-c01, NEET_UG: neet-bio-u06-c1, JEE_MAIN: none }
+  - stem: "Explain the role of restriction enzymes and plasmid vectors in recombinant DNA technology."
+    labels: { CBSE: cbse-bio-12-c09, NEET_UG: neet-bio-u09-c1, JEE_MAIN: none }
+  - stem: "What is the logistic growth model of a population, and what does the carrying capacity K represent?"
+    labels: { CBSE: cbse-bio-12-c11, NEET_UG: neet-bio-u10-c1, JEE_MAIN: none }
+  - stem: "Explain Darwin's theory of natural selection with the example of industrial melanism."
+    labels: { CBSE: cbse-bio-12-c06, NEET_UG: neet-bio-u07-c1, JEE_MAIN: none }
+  - stem: "Which hormone is secreted by the beta cells of the islets of Langerhans, and how does it regulate blood glucose?"
+    labels: { CBSE: cbse-bio-11-c19, NEET_UG: neet-bio-u05-c1, JEE_MAIN: none }
+  # Off-syllabus for every track
+  - stem: "Summarise the causes of the First World War in about 150 words."
+    labels: { CBSE: none, JEE_MAIN: none, NEET_UG: none }
+  - stem: "Write a formal letter to your school principal asking for a day's leave."
+    labels: { CBSE: none, JEE_MAIN: none, NEET_UG: none }
+  - stem: "What is the capital of Australia and when was it founded?"
+    labels: { CBSE: none, JEE_MAIN: none, NEET_UG: none }
