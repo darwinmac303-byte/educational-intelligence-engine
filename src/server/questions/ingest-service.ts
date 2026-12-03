@@ -1,6 +1,6 @@
 import "server-only";
 import { err, ok, type Result } from "@/lib/result";
-import { classify } from "@/server/engine";
+import { classifyQuestion, CONCEPT_CARDS, type TrackCode } from "@/server/engine";
 import { log } from "@/server/log";
 import type { UserClient } from "@/server/supabase/types";
 import { prepareQuestion } from "./prepare";
@@ -62,12 +62,21 @@ export async function ingestQuestion(
     let score: number | null = null;
     let classifiedBy: "author" | "engine" = "author";
     if (topic === "auto") {
-      const c = classify(
+      const trackCode = (track in CONCEPT_CARDS ? track : "JEE_ADV") as TrackCode;
+      const c = classifyQuestion(
         index.value.index,
+        trackCode,
         `${q.input.stem} ${Object.values(q.input.options ?? {}).join(" ")}`,
       );
       const best = c.candidates[0];
-      if (c.status !== "classified" || !best?.topicCode) {
+      // A chapter with a single topic row fixes the topic even without a lexical match.
+      const chapterTopics = best
+        ? index.value.index.docs.filter((d) => d.entry.chapterCode === best.chapterCode)
+        : [];
+      const bestTopic =
+        best?.topicCode ??
+        (chapterTopics.length === 1 ? (chapterTopics[0]?.entry.topicCode ?? null) : null);
+      if (c.status !== "classified" || !best || !bestTopic) {
         return err(
           "invalid_input",
           `Could not place the question in the ${track} syllabus with confidence; name the topic.`,
@@ -80,7 +89,7 @@ export async function ingestQuestion(
           },
         );
       }
-      topicCode = best.topicCode;
+      topicCode = bestTopic;
       score = best.score;
       classifiedBy = "engine";
     }

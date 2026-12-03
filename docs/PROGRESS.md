@@ -198,6 +198,18 @@ engineering decision; reviewers are needed before content is published
 the owner's approval to connect Vercel; Phase 2 needs approval to connect
 the existing Supabase project.
 
+## 2026-12-03 — Classifier improvement steps 1–5 (owner-approved)
+
+Classifier v3 is **Tested** locally (`964540d` on
+`claude/project-thread-4yro22-m9`, stacked on the stabilisation PR, not
+merged): lexicon removed, concept library and 209 chapter cards, quantity /
+unit / formula features, subject stage, not-taught abstention; 9 new unit
+tests. A fresh blind set v3 (146 items) was written independently. One blind
+run: chapter top-1 66–71 % (was 45–58 %), precision when confident
+78–88 % (was 66–73 %); targets not met (EVALUATION_REPORT §8). ADR-027 and
+ADR-028 (local embedding model, prepared only, nothing installed) are
+Proposed.
+
 ## Next actions
 
 1. Owner reviews the stabilisation report and decides on merging, in the

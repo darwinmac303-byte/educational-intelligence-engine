@@ -234,3 +234,83 @@ subject-specific second stages, track-coverage abstention, and a reranker
 over the top three. Every change is developed on development data and
 judged on a new independently written blind set (v3); v2 stays a
 once-per-release regression check.
+
+## 8. Classifier v3: concept cards, quantity features, subject stage, not-taught detection (2026-12-03)
+
+Owner-approved improvement steps 1–5 (2026-12-03), implemented at commit
+`964540d` and frozen there before any blind read.
+
+| Step | What changed | Where |
+|---|---|---|
+| 1 | Concept lexicon (query expansion) removed | `classify.ts`; `lexicon.ts` deleted |
+| 2 | EIE-authored concept library (about 140 concepts) and one concept card per chapter: CBSE 105, JEE Main 54, NEET 50, each track written out separately | `concepts/library.ts`, `concepts/cards.ts` |
+| 3 | Quantity, unit and formula features: number + unit parsed by the engine's unit parser, mapped from physical dimension to concepts (Ω → circuits, μF → capacitors, kJ mol⁻¹ → chemical thermodynamics, s⁻¹ → kinetics); notation patterns (ΔG, Ksp, dy/dx, ∫, sin²x) | `concepts/features.ts` |
+| 4 | Subject decided first over all four subjects from concept evidence (lexical vote only as fallback), then chapters only within that subject | `question-classifier.ts` |
+| 5 | Not-taught detection: a concept with no card in the track, or a subject the track does not have, gives a reasoned abstention (`not_in_track`, `subject_not_in_track`) | `question-classifier.ts` |
+
+Every result carries the concept evidence that produced it (terms, notation,
+quantities), so a reviewer can see why.
+
+**Data discipline.** Thresholds and cards were developed on development data
+only: the 36 seed fixtures and the M7 held-out set
+(`scripts/dev/classifier-dev-eval.ts`). The blind sets are read only by
+`EIE_BLIND_EVAL=1 node scripts/evaluate-engine.ts`, which checks each file
+against its committed SHA-256. A new blind set **v3** (146 items, SHA-256
+`ece864d9…`) was written for this step by the independent
+`question-classifier` agent from the syllabus alone; the classifier author did
+not read it, and the author did not open per-item blind errors. One caveat:
+the agent's hand-back note named a few of its own label judgement calls in
+words (for example that CBSE has no chapter for the parallel-axis theorem or
+for animal tissues). No card was changed after that note; v3 was frozen first.
+
+**Development data (seen, tuned on — not an accuracy claim).**
+`eval/engine/results/classifier-v3-dev.json`
+
+| Track (n) | Subject top-1 | Chapter top-1 | Precision when confident | Coverage | Not-taught placed confidently |
+|---|---|---|---|---|---|
+| CBSE (82) | 93.9 % | 90.2 % | 97.2 % | 87.8 % | 0 of 3 |
+| JEE Main (67) | 95.5 % | 91.0 % | 95.0 % | 89.6 % | 0 of 12 |
+| NEET (63) | 92.1 % | 90.5 % | 96.3 % | 85.7 % | 0 of 13 |
+
+**Blind evaluation, one run at `964540d`.**
+`eval/engine/results/blind-v3-964540d.json`. "Before" is the old
+hierarchical classifier with the lexicon already removed (step 1), on the
+same items.
+
+Blind v3 (fresh, never seen):
+
+| Track (n; not-taught n) | Subject top-1 | Chapter top-1 | Top-3 | Precision when confident | Coverage | Not-taught placed confidently |
+|---|---|---|---|---|---|---|
+| CBSE (122; 24) | 72.1 → **82.0 %** | 45.1 → **66.4 %** | 58.2 → 81.1 % | 66.1 → **77.6 %** | 50.8 → **69.7 %** | 41.7 → **16.7 %** |
+| JEE Main (98; 48) | 87.8 → **86.7 %** | 58.2 → **70.4 %** | 72.4 → 85.7 % | 70.5 → **82.4 %** | 62.2 → **69.4 %** | 12.5 → **6.2 %** |
+| NEET (103; 43) | 83.5 → **81.6 %** | 55.3 → **70.9 %** | 68.0 → 80.6 % | 73.3 → **87.5 %** | 58.3 → **54.4 %** | 14.0 → **0.0 %** |
+
+Blind v2 (evaluated once before, at M7; a regression check now):
+
+| Track (n; not-taught n) | Subject top-1 | Chapter top-1 | Precision when confident | Coverage | Not-taught placed confidently |
+|---|---|---|---|---|---|
+| CBSE (112; 8) | 71.4 → 84.8 % | 45.5 → 72.3 % | 72.5 → 85.9 % | 45.5 → 69.6 % | 37.5 → 25.0 % |
+| JEE Main (89; 31) | 85.4 → 87.6 % | 51.7 → 75.3 % | 70.2 → 87.7 % | 52.8 → 73.0 % | 6.5 → 16.1 % |
+| NEET (91; 29) | 91.2 → 89.0 % | 58.2 → 76.9 % | 70.8 → 90.2 % | 52.7 → 67.0 % | 17.2 → 17.2 % |
+
+**Against the targets** (subject ≥ 95 %, chapter ≥ 85 %, precision when
+confident ≥ 95 %, coverage ≥ 60 %, not-taught confident ≤ 5 %), on blind v3:
+
+- Chapter top-1 rose 12–21 points and precision when confident 12–14 points,
+  but **no track meets the chapter, precision or subject targets**.
+- Coverage meets 60 % for CBSE and JEE Main, not NEET (54.4 %).
+- Not-taught: NEET meets it (0 of 43); JEE Main is close (3 of 48); CBSE
+  does not (4 of 24). On v2, JEE Main got worse (2 → 5 of 31).
+- Subject accuracy did not improve for JEE Main or NEET.
+- The gap between development (90 %) and blind (66–71 %) chapter accuracy
+  shows the cards still carry vocabulary fitted to what was seen. The
+  classifier is **Tested**, better than before, and **not accurate enough**
+  for unreviewed placement; engine classifications stay suggestions that a
+  human confirms (unchanged rule).
+
+**Next.** As authorised, an ADR for a free locally running embedding model is
+prepared (ADR-028, Proposed) and the dependency is **not** added. The
+measured weak points it would address are paraphrase and everyday wording
+(top-3 is 81–86 % but top-1 66–71 %). Any further card change needs a new
+blind set (v4) for its evaluation, because v3 is now spent for tuning
+decisions.

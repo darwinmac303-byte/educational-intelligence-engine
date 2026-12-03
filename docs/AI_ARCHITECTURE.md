@@ -277,6 +277,17 @@ worked example, keeping LaTeX blocks and tables intact; target 200–500
 tokens; each chunk carries track/subject/chapter/topic/concept metadata and
 source reference. Re-embedding happens only when `content_hash` changes.
 
+### 4.1a Syllabus classification (implemented, classifier v3)
+
+`src/server/engine/question-classifier.ts` places a question in one track's
+syllabus without any model: subject first across all four subjects, then
+chapter from EIE-authored concept cards (`concepts/`) plus BM25 over the
+official topic text, then a not-taught-in-this-track check, then confidence
+(absolute evidence and margin). Evidence comes from terms, notation and
+quantities (number + unit parsed by the engine's unit parser). Results and
+limits: `EVALUATION_REPORT.md` §8. A local embedding signal is proposed in
+ADR-028 and not adopted.
+
 ### 4.2 Embeddings
 
 Candidates: hosted (OpenAI text-embedding-3 small/large, Google Gemini
