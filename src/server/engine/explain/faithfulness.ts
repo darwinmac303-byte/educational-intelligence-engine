@@ -70,8 +70,10 @@ const SYM = String.raw`[A-Za-z_][A-Za-z0-9_]*`;
 const UNIT = String.raw`[^\s,;]+?`;
 
 function parseNum(t: string): { mantissa: string; exp: number } | undefined {
-  const m = /^(-?\d+(?:\.\d+)?)(?: × 10\^(-?\d+))?$/.exec(t);
-  return m ? { mantissa: m[1]!, exp: Number(m[2] ?? 0) } : undefined;
+  // No leading zeros ("02") and no "-0": a number is written one way only.
+  const m = /^(-?(?:0|[1-9]\d*)(?:\.\d+)?)(?: × 10\^(-?[1-9]\d*))?$/.exec(t);
+  if (!m || /^-0(?:\.0+)?$/.test(m[1]!)) return undefined;
+  return { mantissa: m[1]!, exp: Number(m[2] ?? 0) };
 }
 
 /**
@@ -85,7 +87,8 @@ function agrees(t: string, v: number | undefined): boolean {
   if (!n || v === undefined || !Number.isFinite(v)) return false;
   const x = Number(n.mantissa) * 10 ** n.exp;
   if (!Number.isFinite(x)) return false;
-  if (v === 0 || x === 0) return Math.abs(x - v) < 1e-12;
+  // Zero only for zero: "0" never stands for 9.1 × 10^-31.
+  if (v === 0 || x === 0) return x === 0 && v === 0;
   if (Math.sign(x) !== Math.sign(v)) return false;
   // The last written significant place: decimals, or for a whole number its trailing zeros
   // ("11190" is written to the tens). The 4-s.f. bound below still applies.
@@ -245,17 +248,25 @@ export function checkFaithfulness(
   const graphFormulas = [...graphRefs]
     .map((r) => formulas.get(r))
     .filter((f): f is FaithFormula => !!f);
+  // A node's meanings come from the formulas it is used in or defined by in this graph,
+  // so "launch speed" cannot stand for a kinematics u in a graph with both formulas.
   const meaningsOf = (id: string) =>
     new Set(
-      graphFormulas.flatMap((f) =>
-        f.variables
-          .filter((v) => `${prefixOf(f.subject)}_${v.symbol}` === id)
-          .map((v) => v.meaning),
-      ),
+      graph.nodes.flatMap((n) => {
+        if (n.kind !== "formula" || !n.ref || (n.id !== id && !n.inputs.includes(id))) return [];
+        const f = formulas.get(n.ref);
+        return f
+          ? f.variables
+              .filter((v) => `${prefixOf(f.subject)}_${v.symbol}` === id)
+              .map((v) => v.meaning)
+          : [];
+      }),
     );
   const sameSet = (a: readonly string[], b: readonly string[]) =>
     a.length === b.length && new Set(a).size === a.length && b.every((x) => a.includes(x));
 
+  if (explanation.authoritative)
+    add(-1, "authoritative", "explanations are not authoritative until EIE-05 meets its gate");
   const introducedAt = new Map<string, number>();
   const seenText = new Set<string>();
 

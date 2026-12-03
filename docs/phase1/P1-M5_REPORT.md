@@ -103,6 +103,15 @@ them fails. The planted mutation kinds only plant errors in the composer's
 own format, which is why version 1 caught all of them. That is a lesson
 for reading the catch rate below.
 
+A second round on version 2 found one more escape: a value below 10^-12
+(an electron's mass, Planck's constant) could be written as 0. It found
+no false rejections across 892 composed explanations from all 16
+formulas, using random values. Zero now agrees only with zero, and that
+case is a regression test. The other findings are also fixed:
+- a "-0" or a leading zero is no longer accepted;
+- an `authoritative: true` explanation is rejected;
+- a node's meanings come only from the formulas it takes part in.
+
 ## Results (development sets, `eval/engine/results/explanations-dev-eie-05-1.json`)
 
 Run on `solver-dev-v1` and `verifier-dev-v1`, which were used for tuning, so these results are not evidence:

@@ -220,6 +220,28 @@ describe("EIE-05 faithfulness checker", () => {
       ).faithful,
     ).toBe(false);
 
+    // A value below 10^-12 written as 0 (the second review's escape).
+    const e = explained(
+      "An electron of mass 9.1e-31 kg has an acceleration of 2 m/s^2. Find the net force on it.",
+    );
+    const zeroed: Explanation = {
+      ...e.explanation,
+      steps: e.explanation.steps.map((s) => ({
+        ...s,
+        text: s.text.replace(/\(?\d+(?:\.\d+)? × 10\^-?\d+\)?/g, "0"),
+      })),
+    };
+    expect(zeroed.steps.map((s) => s.text).join(" ")).not.toContain("10^");
+    expect(checkFaithfulness(zeroed, e.graph, kb).faithful).toBe(false);
+    expect(checkFaithfulness(e.explanation, e.graph, kb).faithful).toBe(true);
+    // Never authoritative; numbers are written one way only.
+    expect(checkFaithfulness({ ...explanation, authoritative: true }, graph, kb).faithful).toBe(
+      false,
+    );
+    expect(
+      checkFaithfulness(tweak(n - 1, "So the displacement is 025 m."), graph, kb).faithful,
+    ).toBe(false);
+
     const esc = explained(STEMS[3]!);
     const last = esc.explanation.steps.length - 1;
     expect(
