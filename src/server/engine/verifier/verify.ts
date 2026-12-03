@@ -36,7 +36,7 @@ import { parseUnit, sameDimension } from "../units.ts";
 import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
 import { scanRoots } from "./roots.ts";
 
-export const VERIFIER_VERSION = "eie-04/4";
+export const VERIFIER_VERSION = "eie-04/5";
 
 export type VerifierFormula = {
   readonly id: string;
@@ -153,6 +153,39 @@ const SCOPE_CUES: readonly (readonly [RegExp, string])[] = [
 /** Vertical motion: with a force in the graph, gravity may act and be left out. */
 const GRAVITY_CUE =
   /\blift\w*|\bhoist\w*|\braise[sd]?\b|\bpull\w*\s+up|\bvertical\w*|\bupwards?\b|\bhang\w*|\bsuspend\w*|\brope\b|\bstring\b|\bcable\b|\belevator\b/i;
+/**
+ * The closed vocabulary of a question EIE-04 may verify: once the stated
+ * quantities are removed, every word left must be one of these. Anything
+ * else ("average", "half", "peak", "atoms", "diameter", "opposite",
+ * "earlier", a unit like "cm" or "dyne") may change what is asked, and
+ * EIE-04 cannot tell whether the solver allowed for it. An allowlist, not
+ * a denylist: a new paraphrase costs coverage, never a wrong "verified".
+ * Taken from the development sets' wording, with every word that can
+ * change the physics left out.
+ */
+const PLAIN_WORDS = new Set(
+  `a an the of is are was be it its his her she he this that there which what how find calculate
+  determine compute give gives given in on at to from by with for and when if will does do has have
+  through across along
+  accelerate accelerates accelerated acceleration uniform uniformly moving moves travelling
+  starts starting rest comes brought reaches reached attains speeds speed velocity final initial
+  initially retardation decelerates deceleration brakes braking slows down up
+  distance displacement cover covers covered covering travelled travels far long time take takes
+  taking taken
+  force net acts applies applied exerts experiences mass body object block ball box car bus truck
+  train bike scooter cyclist runner sprinter trolley stone particle projectile bullet
+  kinetic energy work done
+  projected launched launch fired thrown angle horizontal above range height maximum flight
+  escape planet earth moon radius satellite orbits orbital period
+  gas ideal occupies pressure volume temperature moles number molecules amount kept held
+  solution dissolved containing present substance molarity molar water
+  current flows carries resistance resistor potential difference wire battery connected
+  δg δh δs process reaction
+  de broglie wavelength electron
+  needed required many make makes drives run runs after radians
+  carbon dioxide co methane glucose urea nacl naoh hcl`.split(/\s+/),
+);
+
 /** Kinds whose sign is part of the answer (a deceleration, ΔG); others are magnitudes. */
 const SIGNED_KINDS = new Set([
   "acceleration",
@@ -354,7 +387,13 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
             fail(`expression reads ${extra.join(", ")}, not among its inputs`);
             continue;
           }
-          const v = evalVerifierExpr(n.expr, scope);
+          let v = evalVerifierExpr(n.expr, scope);
+          // An answer may be reported in another unit of the same dimension (km/h for m/s).
+          if (n.kind === "answer") {
+            const from = unitOf(byId.get(n.inputs[0] ?? "")?.unit);
+            const to = unitOf(n.unit);
+            if (from && to && sameDimension(from.dim, to.dim)) v = (v * from.scale) / to.scale;
+          }
           if (n.value === undefined || !close(v, n.value))
             fail(`recomputed ${v}, graph says ${n.value}`);
           values.set(n.id, v);
@@ -420,11 +459,16 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     for (const n of graph.nodes) {
       if (n.kind === "answer") {
         const src = n.inputs.length === 1 ? byId.get(n.inputs[0]!) : undefined;
+        // In SI: an answer asked in km/h reports a node computed in m/s.
+        const ua = unitOf(n.unit);
+        const us = unitOf(src?.unit);
         if (
           !src ||
           src.value === undefined ||
           n.value === undefined ||
-          !close(src.value, n.value)
+          !ua ||
+          !us ||
+          !close(src.value * us.scale, n.value * ua.scale)
         ) {
           outs.push("fail");
           notes.push(`${n.id}: answer value differs from the node it reports`);
@@ -479,7 +523,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         const src = byId.get(n.inputs[0] ?? "");
         const a = unitOf(n.unit);
         const b = unitOf(src?.unit);
-        if (!a || !b || !sameDimension(a.dim, b.dim) || !close(a.scale, b.scale, 1e-12)) {
+        if (!a || !b || !sameDimension(a.dim, b.dim)) {
           outs.push("fail");
           notes.push(`${n.id}: unit ${n.unit} is not that of ${src?.id} (${src?.unit})`);
         }
@@ -487,6 +531,10 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         if (t && a && !sameDimension(t.dim, a.dim)) {
           outs.push("fail");
           notes.push(`answer unit ${n.unit} does not match the asked unit ${input.target?.unit}`);
+        } else if (input.target?.unit && (!t || !a || !close(t.scale, a.scale, 1e-12))) {
+          // "Find it in °C" answered in K, or "in dyne" in N: right number, wrong unit shown.
+          outs.push("inconclusive");
+          notes.push(`answer unit ${n.unit} is not the asked unit ${input.target.unit}`);
         }
         continue;
       }
@@ -691,18 +739,51 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     );
     const asks = stem.match(ASK_WORD)?.length ?? 0;
     const answerValue = graph.nodes.find((n) => n.id === graph.answer)?.value;
-    const scopeNote = cue
-      ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
-      : hasForce && GRAVITY_CUE.test(stem)
-        ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
-        : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
-          ? "the question asks for more than one thing"
-          : answerValue !== undefined &&
-              answerValue < 0 &&
-              ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
-              !input.quantities.some((q) => Number.isFinite(q.si) && q.si < 0)
-            ? "a negative answer to a question that states no signed value: a magnitude may be asked"
-            : null;
+    const quad = graph.nodes.some((n) => n.kind === "formula" && n.ref?.startsWith("mat.quad."));
+    const rootWords = quad
+      ? /^(?:root|quadratic|formula|coefficients?|sign|positive|taking|given|by|a|b|c|x)$/
+      : null;
+    // A letter is plain only as the symbol of a stated value ("g = 10", "r = 2 m").
+    const symbols = new Set(
+      input.quantities.flatMap((q) => (q.symbol ? [q.symbol.toLowerCase()] : [])),
+    );
+    // The words of the unit EIE-01 read as asked ("in km/h"), once the answer carries it.
+    const askedUnit = new Set(
+      input.target?.unit &&
+        graph.nodes.find((n) => n.id === graph.answer)?.unit === input.target.unit
+        ? [...(input.target.unit.toLowerCase().match(/[a-z]+/g) ?? []), "measured", "expressed"]
+        : [],
+    );
+    let rest = stem;
+    for (const q of [...input.quantities].sort((x, y) => y.span[0] - x.span[0]))
+      rest = rest.slice(0, q.span[0]) + " " + rest.slice(q.span[1]);
+    const unknown = [
+      ...new Set(
+        (rest.toLowerCase().match(/[a-zδ]+/g) ?? []).filter(
+          (w) => !PLAIN_WORDS.has(w) && !rootWords?.test(w) && !symbols.has(w) && !askedUnit.has(w),
+        ),
+      ),
+    ];
+    // A quadratic has two roots: only "the + sign" names the one mat.quad.root_plus gives.
+    const plusSign = /(?:\+|\bplus)\s*sign\b/i.test(stem);
+    const minusSign = /(?:-|−|\bminus)\s*sign\b/i.test(stem);
+    const scopeNote =
+      quad && (minusSign || !plusSign)
+        ? "a quadratic has two roots and the question does not ask for the + sign"
+        : unknown.length
+          ? `the question uses words outside EIE-04's plain vocabulary (${unknown.slice(0, 6).join(", ")}); it cannot tell whether they change what is asked`
+          : cue
+            ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
+            : hasForce && GRAVITY_CUE.test(stem)
+              ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
+              : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
+                ? "the question asks for more than one thing"
+                : answerValue !== undefined &&
+                    answerValue < 0 &&
+                    ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
+                    !input.quantities.some((q) => Number.isFinite(q.si) && q.si < 0)
+                  ? "a negative answer to a question that states no signed value: a magnitude may be asked"
+                  : null;
     let outcome: Outcome;
     let detail: string;
     if (!answerNode || !asked.size) {

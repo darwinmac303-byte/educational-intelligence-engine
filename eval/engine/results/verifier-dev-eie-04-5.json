@@ -4,7 +4,7 @@
     "eval/engine/verifier-dev-v1.yaml": "416332037d755ea45028ebb229496ffea9a032c4e2d5db4a2cc4e0ea34bc71e7"
   },
   "engine": {
-    "verifier": "eie-04/4",
+    "verifier": "eie-04/5",
     "solver": "eie-03/6",
     "understanding": "eie-01/4",
     "knowledge": "a81c7ff9601f3a46"
@@ -12,11 +12,11 @@
   "evidence": "development measurement on agent-written sets and planted errors; not human-reviewed, not a release-gate result",
   "correctGraphs": {
     "n": 72,
-    "verified": 72,
-    "unverified": 0,
+    "verified": 71,
+    "unverified": 1,
     "refuted": 0,
     "falseAlarmRate": 0,
-    "verifyRate": 1
+    "verifyRate": 0.9861
   },
   "wrongGraphs": {
     "n": 0,
@@ -26,34 +26,34 @@
     "caughtRate": null
   },
   "mutants": {
-    "n": 1217,
+    "n": 1202,
     "verified": 0,
     "unverified": 70,
-    "refuted": 1147,
+    "refuted": 1132,
     "caughtRate": 1,
-    "refutedRate": 0.9425,
+    "refutedRate": 0.9418,
     "byKind": {
       "given_value_scaled": {
-        "n": 176,
+        "n": 174,
         "verified": 0,
         "unverified": 0,
-        "refuted": 176,
+        "refuted": 174,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "given_sign_flipped": {
-        "n": 131,
+        "n": 130,
         "verified": 0,
         "unverified": 53,
-        "refuted": 78,
+        "refuted": 77,
         "caughtRate": 1,
-        "refutedRate": 0.5954
+        "refutedRate": 0.5923
       },
       "unit_not_converted": {
-        "n": 35,
+        "n": 34,
         "verified": 0,
         "unverified": 0,
-        "refuted": 35,
+        "refuted": 34,
         "caughtRate": 1,
         "refutedRate": 1
       },
@@ -66,20 +66,20 @@
         "refutedRate": 1
       },
       "givens_swapped_across_kinds": {
-        "n": 115,
+        "n": 114,
         "verified": 0,
         "unverified": 0,
-        "refuted": 115,
+        "refuted": 114,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "constant_misbound": {
-        "n": 97,
+        "n": 95,
         "verified": 0,
         "unverified": 17,
-        "refuted": 80,
+        "refuted": 78,
         "caughtRate": 1,
-        "refutedRate": 0.8247
+        "refutedRate": 0.8211
       },
       "constant_wrong": {
         "n": 1,
@@ -90,34 +90,34 @@
         "refutedRate": 1
       },
       "formula_altered": {
-        "n": 62,
+        "n": 61,
         "verified": 0,
         "unverified": 0,
-        "refuted": 62,
+        "refuted": 61,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "formula_ref_swapped": {
-        "n": 72,
+        "n": 71,
         "verified": 0,
         "unverified": 0,
-        "refuted": 72,
+        "refuted": 71,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "step_value_perturbed": {
-        "n": 72,
+        "n": 71,
         "verified": 0,
         "unverified": 0,
-        "refuted": 72,
+        "refuted": 71,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "answer_perturbed": {
-        "n": 72,
+        "n": 71,
         "verified": 0,
         "unverified": 0,
-        "refuted": 72,
+        "refuted": 71,
         "caughtRate": 1,
         "refutedRate": 1
       },
@@ -130,26 +130,26 @@
         "refutedRate": 1
       },
       "answer_wrong_node": {
-        "n": 189,
+        "n": 187,
         "verified": 0,
         "unverified": 0,
-        "refuted": 189,
+        "refuted": 187,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "answer_unit_relabelled": {
-        "n": 72,
+        "n": 71,
         "verified": 0,
         "unverified": 0,
-        "refuted": 72,
+        "refuted": 71,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "compute_inserted": {
-        "n": 64,
+        "n": 63,
         "verified": 0,
         "unverified": 0,
-        "refuted": 64,
+        "refuted": 63,
         "caughtRate": 1,
         "refutedRate": 1
       },
@@ -173,5 +173,13 @@
   },
   "mode": "development",
   "escapes": [],
-  "notVerifiedOrWrong": []
+  "notVerifiedOrWrong": [
+    {
+      "id": "verifier-dev-v1/v29",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (s); it cannot tell whether they change what is asked)"
+      ]
+    }
+  ]
 }
