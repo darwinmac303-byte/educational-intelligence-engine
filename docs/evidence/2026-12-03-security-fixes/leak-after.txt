@@ -1,0 +1,16 @@
+== AFTER ==
+--------------------------------------------------------------------------
+ {"sub": "caaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "role": "authenticated"}
+(1 row)
+
+Exam questions that also appear in the practice set:
+ overlapping 
+-------------
+           0
+(1 row)
+
+Practising the first overlapping question (a deliberate wrong guess) returns:
+ practice_response 
+-------------------
+(0 rows)
+
