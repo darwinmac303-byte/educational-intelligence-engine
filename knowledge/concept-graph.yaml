@@ -1,0 +1,82 @@
+store: concept-graph
+store_version: 1
+# from → to. prerequisite: "from" is needed before "to". explains: "from" is the reason for "to".
+edges:
+  - {
+      from: phy.kinematics_1d,
+      to: phy.projectile,
+      kind: prerequisite,
+      status: draft,
+      author: "agent:claude",
+    }
+  - {
+      from: phy.vectors_phy,
+      to: phy.projectile,
+      kind: prerequisite,
+      status: draft,
+      author: "agent:claude",
+    }
+  - {
+      from: phy.kinematics_1d,
+      to: phy.newton_laws,
+      kind: prerequisite,
+      status: draft,
+      author: "agent:claude",
+    }
+  - {
+      from: phy.newton_laws,
+      to: phy.work_energy,
+      kind: prerequisite,
+      status: draft,
+      author: "agent:claude",
+    }
+  - {
+      from: phy.newton_laws,
+      to: phy.circular_dynamics,
+      kind: explains,
+      status: draft,
+      author: "agent:claude",
+    }
+  - {
+      from: phy.newton_laws,
+      to: phy.gravitation,
+      kind: prerequisite,
+      status: draft,
+      author: "agent:claude",
+    }
+  - {
+      from: phy.kinematics_1d.equations_of_motion,
+      to: phy.projectile.range,
+      kind: prerequisite,
+      status: draft,
+      author: "agent:claude",
+    }
+  - { from: che.mole, to: che.solutions, kind: prerequisite, status: draft, author: "agent:claude" }
+  - {
+      from: che.mole,
+      to: che.equilibrium,
+      kind: prerequisite,
+      status: draft,
+      author: "agent:claude",
+    }
+  - {
+      from: che.mole.molar_mass,
+      to: che.solutions.molarity,
+      kind: prerequisite,
+      status: draft,
+      author: "agent:claude",
+    }
+  - {
+      from: mat.limits_derivatives,
+      to: mat.applications_derivatives,
+      kind: prerequisite,
+      status: draft,
+      author: "agent:claude",
+    }
+  - {
+      from: mat.limits_derivatives,
+      to: mat.integrals,
+      kind: prerequisite,
+      status: draft,
+      author: "agent:claude",
+    }

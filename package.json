@@ -35,6 +35,7 @@
     "db:status": "bash scripts/dev/db-local.sh status",
     "eval:engine": "mkdir -p reports && node scripts/evaluate-engine.ts > reports/engine-eval.json && node scripts/dev/eval-compare.mjs eval/engine/results/latest.json reports/engine-eval.json",
     "eval:harness": "bash scripts/dev/eval-env.sh",
+    "knowledge:seed": "node scripts/build-knowledge-seed.ts",
     "content:check": "node scripts/content-check.ts",
     "content:ingest": "node scripts/content-ingest.ts",
     "content:export": "node scripts/content-export.ts"

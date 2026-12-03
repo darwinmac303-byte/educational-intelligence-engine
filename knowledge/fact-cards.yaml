@@ -1,0 +1,119 @@
+store: fact-cards
+store_version: 1
+entries:
+  - id: fact.bio.photosynthesis.oxygen_source
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.photosynthesis
+    statement:
+      The oxygen released in photosynthesis comes from water split in the light reactions, not
+      from carbon dioxide; isotope-labelling experiments with heavy oxygen showed this.
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c11
+      NEET_UG:
+        - neet-bio-u04-c1
+  - id: fact.bio.photosynthesis.light_reactions_products
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.photosynthesis
+    statement:
+      The light reactions make ATP and NADPH and release oxygen; the Calvin cycle then uses that
+      ATP and NADPH to fix carbon dioxide into sugar.
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c11
+      NEET_UG:
+        - neet-bio-u04-c1
+  - id: fact.bio.cell_division.mitosis_chromosome_number
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.cell_division
+    statement:
+      Mitosis produces two daughter cells with the same chromosome number as the parent cell;
+      it is an equational division.
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c10
+      NEET_UG:
+        - neet-bio-u03-c1
+  - id: fact.bio.cell_division.meiosis_halves
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.cell_division
+    statement:
+      "Meiosis halves the chromosome number: a diploid cell gives four haploid cells, and the
+      reduction happens in meiosis I."
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c10
+      NEET_UG:
+        - neet-bio-u03-c1
+  - id: fact.bio.biomolecules.enzymes_activation_energy
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.biomolecules_bio
+    statement:
+      Almost all enzymes are proteins (some RNA molecules also act as catalysts). An enzyme speeds
+      a reaction by lowering its activation energy; it does not change the reaction's overall energy change
+      or its equilibrium.
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c09
+      NEET_UG:
+        - neet-bio-u03-c1

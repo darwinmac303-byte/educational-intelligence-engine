@@ -44,6 +44,10 @@ const steps = [
     name: "Question seed matches fixtures",
     cmd: "npm run --silent questions:seed && git diff --exit-code -- supabase/seed/questions.sql",
   },
+  {
+    name: "Knowledge seed matches files",
+    cmd: "node scripts/build-knowledge-seed.ts --check",
+  },
   { name: "Typecheck", cmd: "npm run --silent typecheck" },
   { name: "Lint", cmd: "npm run --silent lint" },
   { name: "Format", cmd: "npm run --silent format:check" },

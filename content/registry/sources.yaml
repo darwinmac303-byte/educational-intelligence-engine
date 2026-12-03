@@ -824,3 +824,63 @@ sources:
     metadata_verified: true
     licences: []
     notes: Test fixtures only. Never published, never training data (tier ceiling).
+
+  # ---------------------------------------------------------------------------
+  # Knowledge Layer (Phase 1, P1-M1). Planning records: nothing is granted
+  # until the owner activates a licence (docs/PHASE1_APPROVAL.md §8).
+  # ---------------------------------------------------------------------------
+  - code: eie-engineering-knowledge
+    kind: owner
+    material: other
+    tier: internal
+    title: EIE Knowledge Layer entries drafted by EIE engineering (formulas, sub-concepts, fact cards, misconceptions)
+    publisher: EIE
+    subjects: [physics, chemistry, mathematics, biology]
+    tracks: [CBSE, JEE_MAIN, JEE_ADV, NEET_UG]
+    metadata_verified: true
+    licences:
+      - code: eie-engineering-knowledge-v1
+        basis: owner_authored
+        status: draft
+        licence_name: EIE engineering-drafted knowledge (proposed)
+        licensor: EIE owner
+        permitted_uses: [store, display, derive_questions, ai_retrieval, model_evaluation]
+        conditions:
+          - entries are drafted by EIE engineering (including Claude) in EIE's own words, never copied from a textbook or commercial book
+          - an entry is shown to students only after two independent human reviews (status approved)
+          - no AI training or third-party AI processing
+        notes: >-
+          PROPOSED, not active. Drafted 2026-12-03 for the owner's decision on
+          who owns engineering-drafted entries and which uses are allowed.
+          While it is a draft, the entries are used only inside the engine
+          in development and tests; nothing is shown to students.
+
+  - code: codata-2018
+    kind: publisher
+    material: other
+    tier: official_public
+    title: CODATA Recommended Values of the Fundamental Physical Constants 2018 (SI defining constants and measured values)
+    publisher: NIST / CODATA Task Group on Fundamental Constants
+    url: https://physics.nist.gov/cuu/Constants/
+    subjects: [physics, chemistry]
+    metadata_verified: false
+    licences: []
+    notes: >-
+      Numerical values of physical constants are facts; the constants file
+      cites them and copies no text. A rights decision on recording the
+      source formally is pending; until then this is a planning record.
+
+  - code: iupac-standard-atomic-weights
+    kind: publisher
+    material: other
+    tier: official_public
+    title: IUPAC Standard Atomic Weights (abridged, 2021 table)
+    publisher: IUPAC Commission on Isotopic Abundances and Atomic Weights
+    url: https://iupac.qmul.ac.uk/AtWt/
+    subjects: [chemistry]
+    metadata_verified: false
+    licences: []
+    notes: >-
+      Atomic weights are facts; the elements file cites the table and copies
+      no text. Values are entered by engineering and await human review
+      against the published table. Planning record until a rights decision.

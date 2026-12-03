@@ -1,0 +1,66 @@
+store: sub-concepts
+store_version: 1
+entries:
+  - id: phy.kinematics_1d.equations_of_motion
+    version: 1
+    status: draft
+    provenance:
+      { origin: eie_engineering, author: "agent:claude", source: eie-engineering-knowledge }
+    permittedUses: [store, display, derive_questions, model_evaluation]
+    parent: phy.kinematics_1d
+    name: Equations of motion under constant acceleration
+    terms: [equations of motion, uniformly accelerated, constant acceleration]
+  - id: phy.projectile.range
+    version: 1
+    status: draft
+    provenance:
+      { origin: eie_engineering, author: "agent:claude", source: eie-engineering-knowledge }
+    permittedUses: [store, display, derive_questions, model_evaluation]
+    parent: phy.projectile
+    name: Horizontal range of a projectile
+    terms: [horizontal range, range of the projectile]
+  - id: phy.projectile.time_of_flight
+    version: 1
+    status: draft
+    provenance:
+      { origin: eie_engineering, author: "agent:claude", source: eie-engineering-knowledge }
+    permittedUses: [store, display, derive_questions, model_evaluation]
+    parent: phy.projectile
+    name: Time of flight of a projectile
+    terms: [time of flight]
+  - id: phy.projectile.max_height
+    version: 1
+    status: draft
+    provenance:
+      { origin: eie_engineering, author: "agent:claude", source: eie-engineering-knowledge }
+    permittedUses: [store, display, derive_questions, model_evaluation]
+    parent: phy.projectile
+    name: Maximum height of a projectile
+    terms: [maximum height, greatest height]
+  - id: che.mole.molar_mass
+    version: 1
+    status: draft
+    provenance:
+      { origin: eie_engineering, author: "agent:claude", source: eie-engineering-knowledge }
+    permittedUses: [store, display, derive_questions, model_evaluation]
+    parent: che.mole
+    name: Molar mass and amount of substance
+    terms: [molar mass, number of moles, amount of substance]
+  - id: che.solutions.molarity
+    version: 1
+    status: draft
+    provenance:
+      { origin: eie_engineering, author: "agent:claude", source: eie-engineering-knowledge }
+    permittedUses: [store, display, derive_questions, model_evaluation]
+    parent: che.solutions
+    name: Molarity
+    terms: [molarity, molar concentration]
+  - id: mat.quadratic.roots
+    version: 1
+    status: draft
+    provenance:
+      { origin: eie_engineering, author: "agent:claude", source: eie-engineering-knowledge }
+    permittedUses: [store, display, derive_questions, model_evaluation]
+    parent: mat.quadratic
+    name: Roots of a quadratic and the discriminant
+    terms: [discriminant, roots of the quadratic, quadratic formula]

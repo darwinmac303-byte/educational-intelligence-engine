@@ -324,6 +324,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      concept_edges: {
+        Row: {
+          author: string;
+          from_concept: string;
+          kind: string;
+          knowledge_version: string;
+          status: Database["public"]["Enums"]["knowledge_status"];
+          to_concept: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author: string;
+          from_concept: string;
+          kind: string;
+          knowledge_version: string;
+          status?: Database["public"]["Enums"]["knowledge_status"];
+          to_concept: string;
+        };
+        Update: {
+          author?: string;
+          from_concept?: string;
+          kind?: string;
+          knowledge_version?: string;
+          status?: Database["public"]["Enums"]["knowledge_status"];
+          to_concept?: string;
+        };
+        Relationships: [];
+      };
       education_boards: {
         Row: {
           code: string;
@@ -514,6 +542,99 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      knowledge_entries: {
+        Row: {
+          author: string;
+          created_at: string;
+          effective_uses: Database["public"]["Enums"]["content_use"][];
+          id: string;
+          knowledge_version: string;
+          origin: string;
+          payload: NonNullable<Json>;
+          permitted_uses: Database["public"]["Enums"]["content_use"][];
+          reviews: NonNullable<Json>;
+          source_code: string;
+          status: Database["public"]["Enums"]["knowledge_status"];
+          store: Database["public"]["Enums"]["knowledge_store"];
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          author: string;
+          created_at?: string;
+          effective_uses?: Database["public"]["Enums"]["content_use"][];
+          id: string;
+          knowledge_version: string;
+          origin: string;
+          payload: NonNullable<Json>;
+          permitted_uses?: Database["public"]["Enums"]["content_use"][];
+          reviews?: NonNullable<Json>;
+          source_code: string;
+          status?: Database["public"]["Enums"]["knowledge_status"];
+          store: Database["public"]["Enums"]["knowledge_store"];
+          updated_at?: string;
+          version: number;
+        };
+        Update: {
+          author?: string;
+          created_at?: string;
+          effective_uses?: Database["public"]["Enums"]["content_use"][];
+          id?: string;
+          knowledge_version?: string;
+          origin?: string;
+          payload?: NonNullable<Json>;
+          permitted_uses?: Database["public"]["Enums"]["content_use"][];
+          reviews?: NonNullable<Json>;
+          source_code?: string;
+          status?: Database["public"]["Enums"]["knowledge_status"];
+          store?: Database["public"]["Enums"]["knowledge_store"];
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [];
+      };
+      knowledge_track_map: {
+        Row: {
+          chapter_id: string;
+          entry_id: string;
+          track_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          entry_id: string;
+          track_id: string;
+        };
+        Update: {
+          chapter_id?: string;
+          entry_id?: string;
+          track_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_track_map_chapter_id_fkey";
+            columns: ["chapter_id"];
+            isOneToOne: false;
+            referencedRelation: "chapters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "knowledge_track_map_entry_id_fkey";
+            columns: ["entry_id"];
+            isOneToOne: false;
+            referencedRelation: "knowledge_entries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "knowledge_track_map_track_id_fkey";
+            columns: ["track_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_tracks";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       licences: {
         Row: {
@@ -736,6 +857,51 @@ export type Database = {
             foreignKeyName: "question_answers_question_id_fkey";
             columns: ["question_id"];
             isOneToOne: true;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      question_concepts: {
+        Row: {
+          assigned_by: Database["public"]["Enums"]["classification_source"];
+          concept_id: string;
+          confirmed_by: string | null;
+          created_at: string;
+          question_id: string;
+          role: string;
+          score: number | null;
+          status: Database["public"]["Enums"]["mapping_status"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assigned_by: Database["public"]["Enums"]["classification_source"];
+          concept_id: string;
+          confirmed_by?: string | null;
+          created_at?: string;
+          question_id: string;
+          role: string;
+          score?: number | null;
+          status?: Database["public"]["Enums"]["mapping_status"];
+          updated_at?: string;
+        };
+        Update: {
+          assigned_by?: Database["public"]["Enums"]["classification_source"];
+          concept_id?: string;
+          confirmed_by?: string | null;
+          created_at?: string;
+          question_id?: string;
+          role?: string;
+          score?: number | null;
+          status?: Database["public"]["Enums"]["mapping_status"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "question_concepts_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
             referencedRelation: "questions";
             referencedColumns: ["id"];
           },
@@ -1642,6 +1808,16 @@ export type Database = {
         | "third_party_ai_processing";
       difficulty_source: "heuristic" | "authored" | "calibrated";
       extraction_status: "pending" | "extracted" | "needs_ocr" | "failed";
+      knowledge_status:
+        "draft" | "agent_prechecked" | "reviewed" | "adjudicated" | "approved" | "retired";
+      knowledge_store:
+        | "sub_concept"
+        | "formula"
+        | "constant"
+        | "element"
+        | "fact_card"
+        | "misconception"
+        | "solution";
       licence_basis:
         | "open_licence"
         | "official_terms"
@@ -1843,6 +2019,23 @@ export const Constants = {
       ],
       difficulty_source: ["heuristic", "authored", "calibrated"],
       extraction_status: ["pending", "extracted", "needs_ocr", "failed"],
+      knowledge_status: [
+        "draft",
+        "agent_prechecked",
+        "reviewed",
+        "adjudicated",
+        "approved",
+        "retired",
+      ],
+      knowledge_store: [
+        "sub_concept",
+        "formula",
+        "constant",
+        "element",
+        "fact_card",
+        "misconception",
+        "solution",
+      ],
       licence_basis: [
         "open_licence",
         "official_terms",

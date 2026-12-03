@@ -1,0 +1,333 @@
+store: constants
+store_version: 1
+entries:
+  - id: const.c
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: c
+    name: speed of light in vacuum
+    value: 299792458
+    unit: m/s
+    exact: true
+  - id: const.h
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: h
+    name: Planck constant
+    value: 6.62607015e-34
+    unit: J*s
+    exact: true
+  - id: const.q_e
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: q_e
+    name: elementary charge
+    value: 1.602176634e-19
+    unit: C
+    exact: true
+  - id: const.k_b
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: k_B
+    name: Boltzmann constant
+    value: 1.380649e-23
+    unit: J/K
+    exact: true
+  - id: const.n_a
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: N_A
+    name: Avogadro constant
+    value: 6.02214076e+23
+    unit: mol^-1
+    exact: true
+  - id: const.r_g
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: R_g
+    name: molar gas constant (N_A k_B; value shown to 10 significant figures)
+    value: 8.314462618
+    unit: J/(mol*K)
+    exact: true
+  - id: const.f_c
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: F_c
+    name: Faraday constant (N_A e; value shown to 10 significant figures)
+    value: 96485.33212
+    unit: C/mol
+    exact: true
+  - id: const.sigma
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: sigma
+    name: Stefan-Boltzmann constant (value shown to 10 significant figures)
+    value: 5.670374419e-08
+    unit: W/(m^2*K^4)
+    exact: true
+  - id: const.g_n
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: g_n
+    name: standard acceleration of gravity (conventional)
+    value: 9.80665
+    unit: m/s^2
+    exact: true
+  - id: const.atm
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: atm
+    name: standard atmosphere (conventional)
+    value: 101325
+    unit: Pa
+    exact: true
+  - id: const.g
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: G
+    name: Newtonian constant of gravitation
+    value: 6.6743e-11
+    unit: m^3/(kg*s^2)
+    exact: false
+    uncertainty: 1.5e-15
+  - id: const.m_e
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: m_e
+    name: electron mass
+    value: 9.1093837015e-31
+    unit: kg
+    exact: false
+    uncertainty: 2.8e-40
+  - id: const.m_p
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: m_p
+    name: proton mass
+    value: 1.67262192369e-27
+    unit: kg
+    exact: false
+    uncertainty: 5.1e-37
+  - id: const.m_n
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: m_n
+    name: neutron mass
+    value: 1.67492749804e-27
+    unit: kg
+    exact: false
+    uncertainty: 9.5e-37
+  - id: const.epsilon_0
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: epsilon_0
+    name: vacuum electric permittivity
+    value: 8.8541878128e-12
+    unit: F/m
+    exact: false
+    uncertainty: 1.3e-21
+  - id: const.mu_0
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: mu_0
+    name: vacuum magnetic permeability
+    value: 1.25663706212e-06
+    unit: N/A^2
+    exact: false
+    uncertainty: 1.9e-16
+  - id: const.m_u
+    version: 1
+    status: draft
+    provenance:
+      origin: official_public_data
+      author: agent:claude
+      source: codata-2018
+      citation: CODATA 2018 recommended values (NIST)
+      url: https://physics.nist.gov/cuu/Constants/
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    symbol: m_u
+    name: atomic mass constant
+    value: 1.6605390666e-27
+    unit: kg
+    exact: false
+    uncertainty: 5.0e-37
