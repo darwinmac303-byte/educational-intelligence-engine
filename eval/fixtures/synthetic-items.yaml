@@ -1,10 +1,12 @@
 # Generated synthetic fixture. Not exam content. See eval/README.md.
 meta:
   synthetic: true
-  description: SYNTHETIC test items for the 0.5-A harness. Not exam content, not a syllabus mapping and
-    not part of EIE-Bench. Subjects and question types are placeholders chosen to exercise every scorer;
-    they say nothing about any exam's pattern. cbse_class and language are null because Q2 and Q3 are
-    OPEN.
+  description: SYNTHETIC test items for the harness and the bench tools. Not exam content, not a syllabus
+    mapping and not part of EIE-Bench. Subjects, chapters and question types are placeholders chosen to
+    exercise every scorer and check; they say nothing about any exam's pattern. Language and CBSE classes
+    follow the EIE-Bench v1 policy (owner decisions B1 and B2); the product-wide questions Q2 and Q3 stay
+    open.
+  schema_version: 2
 items:
 - id: syn-cbse-001
   track: cbse
@@ -25,8 +27,8 @@ items:
   answer:
     options:
     - A
-  cbse_class: null
-  language: null
+  cbse_class: 11
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -34,6 +36,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -44,8 +48,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: b33a26e8de8da97fa4a892fb00a0436998debffd8bba73f1c4f4e550cb08e562
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-001
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-physics-u1
+    chapter: syn-physics-c1
+    topics:
+    - syn-physics-c1-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-cbse-002
   track: cbse
   subject: chemistry
@@ -65,8 +83,8 @@ items:
   answer:
     options:
     - D
-  cbse_class: null
-  language: null
+  cbse_class: 11
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -74,6 +92,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -84,8 +104,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 36561c138c7613afe9da3bdcbd9d4b51f95a246d5305b758cda836b5a03ca888
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-002
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-chemistry-u1
+    chapter: syn-chemistry-c2
+    topics:
+    - syn-chemistry-c2-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-cbse-003
   track: cbse
   subject: mathematics
@@ -105,8 +139,8 @@ items:
   answer:
     options:
     - C
-  cbse_class: null
-  language: null
+  cbse_class: 11
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -114,6 +148,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -124,8 +160,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 44e87ac0841819ad929ee22f90d35fff8f90a589f94be973ee74b18f21f9e547
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-003
+  skill: multi_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-mathematics-u1
+    chapter: syn-mathematics-c3
+    topics:
+    - syn-mathematics-c3-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-cbse-004
   track: cbse
   subject: physics
@@ -146,8 +196,8 @@ items:
     options:
     - B
     - D
-  cbse_class: null
-  language: null
+  cbse_class: 11
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -155,6 +205,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -165,8 +217,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: b047987f6e429af806a6ada49903489167412c45976d2b403a723812d5cfa966
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-004
+  skill: multi_concept
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-physics-u1
+    chapter: syn-physics-c4
+    topics:
+    - syn-physics-c4-t1
+  pattern_ref: syn-pat-mcq_multi
+  marking_ref: syn-mark-all
 - id: syn-cbse-005
   track: cbse
   subject: chemistry
@@ -187,8 +253,8 @@ items:
     options:
     - A
     - C
-  cbse_class: null
-  language: null
+  cbse_class: 11
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -196,6 +262,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -206,8 +274,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 896154cf409eff541c6bdf305c9892a60fcbd93951fe56d2e304bfd7a50f67e1
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-005
+  skill: recall
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-chemistry-u1
+    chapter: syn-chemistry-c5
+    topics:
+    - syn-chemistry-c5-t1
+  pattern_ref: syn-pat-mcq_multi
+  marking_ref: syn-mark-all
 - id: syn-cbse-006
   track: cbse
   subject: mathematics
@@ -222,9 +304,10 @@ items:
       unit: m/s
       abs_tol: null
       rel_tol: 0.01
-      exact: null
-  cbse_class: null
-  language: null
+      exact: 54/3
+      format: syn-fmt-decimal
+  cbse_class: 11
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -232,6 +315,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -242,8 +327,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 3649ba8e4d0a50e702d63368b66b03257fafe8300c3a5412dc74f8ff390abbed
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-006
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-mathematics-u1
+    chapter: syn-mathematics-c6
+    topics:
+    - syn-mathematics-c6-t1
+  pattern_ref: syn-pat-numeric
+  marking_ref: syn-mark-all
 - id: syn-cbse-007
   track: cbse
   subject: physics
@@ -259,8 +358,9 @@ items:
       abs_tol: 0.001
       rel_tol: null
       exact: 10*sqrt(2)
-  cbse_class: null
-  language: null
+      format: syn-fmt-decimal
+  cbse_class: 12
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -268,6 +368,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -278,8 +380,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 5c011c7879f4f4e66c130b2a82047f11d63c30807caaddc436eb2ca498941698
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-007
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-physics-u2
+    chapter: syn-physics-c1
+    topics:
+    - syn-physics-c1-t1
+  pattern_ref: syn-pat-numeric
+  marking_ref: syn-mark-all
 - id: syn-cbse-008
   track: cbse
   subject: chemistry
@@ -289,8 +405,9 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] What is 11 × 18?'
   answer:
     integer: 198
-  cbse_class: null
-  language: null
+    integer_exact: 11*18
+  cbse_class: 12
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -298,6 +415,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -308,8 +427,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 9d511d0a819e9c486e8bb98fa9123b332ad3310a5998aefcd058b300523998c0
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-008
+  skill: multi_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-chemistry-u2
+    chapter: syn-chemistry-c2
+    topics:
+    - syn-chemistry-c2-t1
+  pattern_ref: syn-pat-integer
+  marking_ref: syn-mark-all
 - id: syn-cbse-009
   track: cbse
   subject: mathematics
@@ -319,8 +452,9 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] What is 12 × 20?'
   answer:
     integer: 240
-  cbse_class: null
-  language: null
+    integer_exact: 12*20
+  cbse_class: 12
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -328,6 +462,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -338,23 +474,51 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: be9149b04c2c336ed9c2aeee432d03d94da60364a96703759d04654110cf20f9
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-009
+  skill: multi_concept
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-mathematics-u2
+    chapter: syn-mathematics-c3
+    topics:
+    - syn-mathematics-c3-t1
+  pattern_ref: syn-pat-integer
+  marking_ref: syn-mark-all
 - id: syn-cbse-010
   track: cbse
   subject: physics
   chapter: null
   difficulty: medium
   question_type: matching
-  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number on the left with its double on the
-    right. Left: P) 13, Q) 22, R) 35. Right: 1) 70, 2) 26, 3) 44.'
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number in List I with its double in List II.'
+  match_lists:
+    left:
+    - label: P
+      text: '13'
+    - label: Q
+      text: '22'
+    - label: R
+      text: '35'
+    right:
+    - label: '1'
+      text: '70'
+    - label: '2'
+      text: '26'
+    - label: '3'
+      text: '44'
   answer:
     matching:
       P: '2'
       Q: '3'
       R: '1'
-  cbse_class: null
-  language: null
+  cbse_class: 12
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -362,6 +526,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -372,8 +538,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: d26714436ab890e90aaf562f5f3cc03632bab78905de4ff4ae3cef98334dfb69
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-010
+  skill: recall
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-physics-u2
+    chapter: syn-physics-c4
+    topics:
+    - syn-physics-c4-t1
+  pattern_ref: syn-pat-matching
+  marking_ref: syn-mark-all
 - id: syn-cbse-011
   track: cbse
   subject: chemistry
@@ -394,8 +574,8 @@ items:
   answer:
     options:
     - A
-  cbse_class: null
-  language: null
+  cbse_class: 12
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -403,6 +583,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -413,8 +595,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 8682dad402bf426f5f692f01fba6db6495bb5365ead9605fa3485eccc11a35c1
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-011
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-chemistry-u2
+    chapter: syn-chemistry-c5
+    topics:
+    - syn-chemistry-c5-t1
+  pattern_ref: syn-pat-assertion_reason
+  marking_ref: syn-mark-all
 - id: syn-cbse-012
   track: cbse
   subject: mathematics
@@ -424,8 +620,11 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] In one sentence, explain why 30 is an even number.'
   answer:
     reference_text: 30 is 2 × 15, so it is divisible by 2.
-  cbse_class: null
-  language: null
+    marking_points:
+    - point: States that the number is 2 times a whole number
+      marks: 1
+  cbse_class: 12
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -433,6 +632,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -443,8 +644,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 398f018e34d03cbfb8efd33ddaf9efeb29c810056e3f90852b63680260dd4866
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-cbse-012
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-cbse
+    unit: syn-mathematics-u2
+    chapter: syn-mathematics-c6
+    topics:
+    - syn-mathematics-c6-t1
+  pattern_ref: syn-pat-descriptive
+  marking_ref: syn-mark-all
 - id: syn-jee_main-001
   track: jee_main
   subject: physics
@@ -465,7 +680,7 @@ items:
     options:
     - A
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -473,6 +688,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -483,8 +700,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 24c39a8a075e6ea11e109dcef7c7ddbd3ad1510bce236e92b53268e05a250116
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-001
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-physics-u1
+    chapter: syn-physics-c1
+    topics:
+    - syn-physics-c1-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-jee_main-002
   track: jee_main
   subject: chemistry
@@ -505,7 +736,7 @@ items:
     options:
     - D
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -513,6 +744,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -523,8 +756,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 09ed52146f599f01b52521095fbe58f5a7c9c50e564908e83b59508361ea54d9
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-002
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-chemistry-u1
+    chapter: syn-chemistry-c2
+    topics:
+    - syn-chemistry-c2-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-jee_main-003
   track: jee_main
   subject: mathematics
@@ -545,7 +792,7 @@ items:
     options:
     - C
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -553,6 +800,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -563,8 +812,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 968e4002d71f31536373d507159e666bd135c994e671c70606cca0e8e2209ae7
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-003
+  skill: multi_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-mathematics-u1
+    chapter: syn-mathematics-c3
+    topics:
+    - syn-mathematics-c3-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-jee_main-004
   track: jee_main
   subject: physics
@@ -586,7 +849,7 @@ items:
     - A
     - C
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -594,6 +857,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -604,8 +869,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 896154cf409eff541c6bdf305c9892a60fcbd93951fe56d2e304bfd7a50f67e1
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-004
+  skill: multi_concept
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-physics-u1
+    chapter: syn-physics-c4
+    topics:
+    - syn-physics-c4-t1
+  pattern_ref: syn-pat-mcq_multi
+  marking_ref: syn-mark-all
 - id: syn-jee_main-005
   track: jee_main
   subject: chemistry
@@ -627,7 +906,7 @@ items:
     - B
     - D
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -635,6 +914,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -645,8 +926,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: f15aee47cc782a3aa71151d8e12e43b147901126a18e75a68c3c61cb633767bc
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-005
+  skill: recall
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-chemistry-u1
+    chapter: syn-chemistry-c5
+    topics:
+    - syn-chemistry-c5-t1
+  pattern_ref: syn-pat-mcq_multi
+  marking_ref: syn-mark-all
 - id: syn-jee_main-006
   track: jee_main
   subject: mathematics
@@ -661,9 +956,10 @@ items:
       unit: m/s
       abs_tol: null
       rel_tol: 0.01
-      exact: null
+      exact: 60/3
+      format: syn-fmt-decimal
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -671,6 +967,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -681,8 +979,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 7619c4289f23c9c3f73ee38bddb316b4026cfb9632e014fcea7c16892fe08f04
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-006
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-mathematics-u1
+    chapter: syn-mathematics-c6
+    topics:
+    - syn-mathematics-c6-t1
+  pattern_ref: syn-pat-numeric
+  marking_ref: syn-mark-all
 - id: syn-jee_main-007
   track: jee_main
   subject: physics
@@ -698,8 +1010,9 @@ items:
       abs_tol: 0.001
       rel_tol: null
       exact: 11*sqrt(2)
+      format: syn-fmt-decimal
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -707,6 +1020,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -717,8 +1032,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 093f40745436b4f494e951d79e72ae457abd990ebbebfa760683f88dc2035068
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-007
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-physics-u2
+    chapter: syn-physics-c1
+    topics:
+    - syn-physics-c1-t1
+  pattern_ref: syn-pat-numeric
+  marking_ref: syn-mark-all
 - id: syn-jee_main-008
   track: jee_main
   subject: chemistry
@@ -728,8 +1057,9 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] What is 12 × 19?'
   answer:
     integer: 228
+    integer_exact: 12*19
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -737,6 +1067,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -747,8 +1079,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 9f41ab160f81d553b21ecff2f8d0643b31251dc5c978df2c1f2adfc81487aee6
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-008
+  skill: multi_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-chemistry-u2
+    chapter: syn-chemistry-c2
+    topics:
+    - syn-chemistry-c2-t1
+  pattern_ref: syn-pat-integer
+  marking_ref: syn-mark-all
 - id: syn-jee_main-009
   track: jee_main
   subject: mathematics
@@ -758,8 +1104,9 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] What is 13 × 21?'
   answer:
     integer: 273
+    integer_exact: 13*21
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -767,6 +1114,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -777,23 +1126,51 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 18e72747b737e59c533d8374af3ac658a8f7e2d0e82abbd517d29c6560ce604c
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-009
+  skill: multi_concept
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-mathematics-u2
+    chapter: syn-mathematics-c3
+    topics:
+    - syn-mathematics-c3-t1
+  pattern_ref: syn-pat-integer
+  marking_ref: syn-mark-all
 - id: syn-jee_main-010
   track: jee_main
   subject: physics
   chapter: null
   difficulty: medium
   question_type: matching
-  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number on the left with its double on the
-    right. Left: P) 14, Q) 23, R) 37. Right: 1) 74, 2) 28, 3) 46.'
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number in List I with its double in List II.'
+  match_lists:
+    left:
+    - label: P
+      text: '14'
+    - label: Q
+      text: '23'
+    - label: R
+      text: '37'
+    right:
+    - label: '1'
+      text: '74'
+    - label: '2'
+      text: '28'
+    - label: '3'
+      text: '46'
   answer:
     matching:
       P: '2'
       Q: '3'
       R: '1'
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -801,6 +1178,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -811,8 +1190,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 652ae02297512215c8eb106ef90ec333a1c328a3f1cd4975cd43f67ad561f1ea
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-010
+  skill: recall
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-physics-u2
+    chapter: syn-physics-c4
+    topics:
+    - syn-physics-c4-t1
+  pattern_ref: syn-pat-matching
+  marking_ref: syn-mark-all
 - id: syn-jee_main-011
   track: jee_main
   subject: chemistry
@@ -826,7 +1219,7 @@ items:
     options:
     - A
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -834,6 +1227,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -844,8 +1239,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: e4eb07dff56b5f8a5bfde30943841fe0c1fbd4f792b82193288e7869e1ac265f
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-011
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-chemistry-u2
+    chapter: syn-chemistry-c5
+    topics:
+    - syn-chemistry-c5-t1
+  pattern_ref: syn-pat-assertion_reason
+  marking_ref: syn-mark-all
 - id: syn-jee_main-012
   track: jee_main
   subject: mathematics
@@ -855,8 +1264,11 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] In one sentence, explain why 32 is an even number.'
   answer:
     reference_text: 32 is 2 × 16, so it is divisible by 2.
+    marking_points:
+    - point: States that the number is 2 times a whole number
+      marks: 1
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -864,6 +1276,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -874,8 +1288,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 2ef1811dca06ec8c662c9912efa3b309edcfd0187a289cde5be9433a7278ab30
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_main-012
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_main
+    unit: syn-mathematics-u2
+    chapter: syn-mathematics-c6
+    topics:
+    - syn-mathematics-c6-t1
+  pattern_ref: syn-pat-descriptive
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-001
   track: jee_advanced
   subject: physics
@@ -896,7 +1324,7 @@ items:
     options:
     - A
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -904,6 +1332,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -914,8 +1344,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 60475ad8f02ddbab1ea78c6b33fbdb33f9a6148c521a05694170802c1c4908f1
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-001
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-physics-u1
+    chapter: syn-physics-c1
+    topics:
+    - syn-physics-c1-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-002
   track: jee_advanced
   subject: chemistry
@@ -936,7 +1380,7 @@ items:
     options:
     - D
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -944,6 +1388,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -954,8 +1400,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: cb37759c2f85eae32ba71585fe3929bfcb011a9f6e698937b7645c10fcdbac75
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-002
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-chemistry-u1
+    chapter: syn-chemistry-c2
+    topics:
+    - syn-chemistry-c2-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-003
   track: jee_advanced
   subject: mathematics
@@ -976,7 +1436,7 @@ items:
     options:
     - C
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -984,6 +1444,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -994,8 +1456,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: b1cc0b6545e81a407c550e416af92bc1b3e39e406aaba834b250d3e1b5c297fa
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-003
+  skill: multi_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-mathematics-u1
+    chapter: syn-mathematics-c3
+    topics:
+    - syn-mathematics-c3-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-004
   track: jee_advanced
   subject: physics
@@ -1017,7 +1493,7 @@ items:
     - B
     - D
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1025,6 +1501,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1035,8 +1513,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: f15aee47cc782a3aa71151d8e12e43b147901126a18e75a68c3c61cb633767bc
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-004
+  skill: multi_concept
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-physics-u1
+    chapter: syn-physics-c4
+    topics:
+    - syn-physics-c4-t1
+  pattern_ref: syn-pat-mcq_multi
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-005
   track: jee_advanced
   subject: chemistry
@@ -1058,7 +1550,7 @@ items:
     - A
     - C
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1066,6 +1558,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1076,8 +1570,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 094914ef2dab4c182cafda1e3f4b84e8041523ee51d82b948600e195ee72cfcf
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-005
+  skill: recall
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-chemistry-u1
+    chapter: syn-chemistry-c5
+    topics:
+    - syn-chemistry-c5-t1
+  pattern_ref: syn-pat-mcq_multi
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-006
   track: jee_advanced
   subject: mathematics
@@ -1092,9 +1600,10 @@ items:
       unit: m/s
       abs_tol: null
       rel_tol: 0.01
-      exact: null
+      exact: 66/3
+      format: syn-fmt-decimal
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1102,6 +1611,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1112,8 +1623,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 9e09579fdd28de9af2d904ef10180f93782f88415c62a7f2f2e400d3a66492e7
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-006
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-mathematics-u1
+    chapter: syn-mathematics-c6
+    topics:
+    - syn-mathematics-c6-t1
+  pattern_ref: syn-pat-numeric
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-007
   track: jee_advanced
   subject: physics
@@ -1129,8 +1654,9 @@ items:
       abs_tol: 0.001
       rel_tol: null
       exact: 12*sqrt(2)
+      format: syn-fmt-decimal
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1138,6 +1664,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1148,8 +1676,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: cdbf2a60216d6cbf2d3440a5b6229aa0f288f31c8f2e13ae3726a27e1dc14e41
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-007
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-physics-u2
+    chapter: syn-physics-c1
+    topics:
+    - syn-physics-c1-t1
+  pattern_ref: syn-pat-numeric
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-008
   track: jee_advanced
   subject: chemistry
@@ -1159,8 +1701,9 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] What is 13 × 20?'
   answer:
     integer: 260
+    integer_exact: 13*20
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1168,6 +1711,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1178,8 +1723,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: c45eea858c539164ece4e4cb7fa46992aae5d58d4ffef8978854be5956fd1d38
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-008
+  skill: multi_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-chemistry-u2
+    chapter: syn-chemistry-c2
+    topics:
+    - syn-chemistry-c2-t1
+  pattern_ref: syn-pat-integer
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-009
   track: jee_advanced
   subject: mathematics
@@ -1189,8 +1748,9 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] What is 14 × 22?'
   answer:
     integer: 308
+    integer_exact: 14*22
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1198,6 +1758,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1208,23 +1770,51 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 9e1b98df16d64c90eaa91a207a2f104b80e84b5a3c61ee0ec905dd2230f19884
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-009
+  skill: multi_concept
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-mathematics-u2
+    chapter: syn-mathematics-c3
+    topics:
+    - syn-mathematics-c3-t1
+  pattern_ref: syn-pat-integer
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-010
   track: jee_advanced
   subject: physics
   chapter: null
   difficulty: medium
   question_type: matching
-  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number on the left with its double on the
-    right. Left: P) 15, Q) 24, R) 39. Right: 1) 78, 2) 30, 3) 48.'
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number in List I with its double in List II.'
+  match_lists:
+    left:
+    - label: P
+      text: '15'
+    - label: Q
+      text: '24'
+    - label: R
+      text: '39'
+    right:
+    - label: '1'
+      text: '78'
+    - label: '2'
+      text: '30'
+    - label: '3'
+      text: '48'
   answer:
     matching:
       P: '2'
       Q: '3'
       R: '1'
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1232,6 +1822,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1242,8 +1834,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: deec9f9d284987bd39ed5e11d79bd5b05444409425a33dc7cd4b278d0371efc5
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-010
+  skill: recall
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-physics-u2
+    chapter: syn-physics-c4
+    topics:
+    - syn-physics-c4-t1
+  pattern_ref: syn-pat-matching
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-011
   track: jee_advanced
   subject: chemistry
@@ -1257,7 +1863,7 @@ items:
     options:
     - A
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1265,6 +1871,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1275,8 +1883,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 67c006b8ff37912b80e750d9462870c7805359ad418c7536159228dff320498e
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-011
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-chemistry-u2
+    chapter: syn-chemistry-c5
+    topics:
+    - syn-chemistry-c5-t1
+  pattern_ref: syn-pat-assertion_reason
+  marking_ref: syn-mark-all
 - id: syn-jee_advanced-012
   track: jee_advanced
   subject: mathematics
@@ -1286,8 +1908,11 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] In one sentence, explain why 34 is an even number.'
   answer:
     reference_text: 34 is 2 × 17, so it is divisible by 2.
+    marking_points:
+    - point: States that the number is 2 times a whole number
+      marks: 1
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1295,6 +1920,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1305,8 +1932,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 5d094017b0662b5396881a82de578db996c61528bc24f6bc7ce9d3e6c30cdf3b
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-jee_advanced-012
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-jee_advanced
+    unit: syn-mathematics-u2
+    chapter: syn-mathematics-c6
+    topics:
+    - syn-mathematics-c6-t1
+  pattern_ref: syn-pat-descriptive
+  marking_ref: syn-mark-all
 - id: syn-neet-001
   track: neet
   subject: chemistry
@@ -1327,7 +1968,7 @@ items:
     options:
     - A
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1335,6 +1976,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1345,8 +1988,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: a3cf6eca66cae18a43dba771f4bf28eca5b557b0c62329e4a185822dc37dc8cc
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-001
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-chemistry-u1
+    chapter: syn-chemistry-c1
+    topics:
+    - syn-chemistry-c1-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-neet-002
   track: neet
   subject: biology
@@ -1367,7 +2024,7 @@ items:
     options:
     - D
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1375,6 +2032,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1385,8 +2044,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 800fc873f741f8cb457d3c617de2c36746646bb4f5c005378adcbf4ae8477bed
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-002
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-biology-u1
+    chapter: syn-biology-c2
+    topics:
+    - syn-biology-c2-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-neet-003
   track: neet
   subject: physics
@@ -1407,7 +2080,7 @@ items:
     options:
     - C
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1415,6 +2088,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1425,8 +2100,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: d1859c0bd0889034dd85c574eebbbdfa96d6903cc70512e7fa0986c3428f3aed
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-003
+  skill: multi_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-physics-u1
+    chapter: syn-physics-c3
+    topics:
+    - syn-physics-c3-t1
+  pattern_ref: syn-pat-mcq_single
+  marking_ref: syn-mark-all
 - id: syn-neet-004
   track: neet
   subject: chemistry
@@ -1448,7 +2137,7 @@ items:
     - A
     - C
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1456,6 +2145,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1466,8 +2157,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 094914ef2dab4c182cafda1e3f4b84e8041523ee51d82b948600e195ee72cfcf
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-004
+  skill: multi_concept
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-chemistry-u1
+    chapter: syn-chemistry-c4
+    topics:
+    - syn-chemistry-c4-t1
+  pattern_ref: syn-pat-mcq_multi
+  marking_ref: syn-mark-all
 - id: syn-neet-005
   track: neet
   subject: biology
@@ -1489,7 +2194,7 @@ items:
     - B
     - D
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1497,6 +2202,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1507,8 +2214,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 1909e1fb0076532b82494451d9a88d8bf8ee50236dbd882dd4e635ebd0e31da4
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-005
+  skill: recall
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-biology-u1
+    chapter: syn-biology-c5
+    topics:
+    - syn-biology-c5-t1
+  pattern_ref: syn-pat-mcq_multi
+  marking_ref: syn-mark-all
 - id: syn-neet-006
   track: neet
   subject: physics
@@ -1523,9 +2244,10 @@ items:
       unit: m/s
       abs_tol: null
       rel_tol: 0.01
-      exact: null
+      exact: 72/3
+      format: syn-fmt-decimal
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1533,6 +2255,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1543,8 +2267,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 32c8b7247bb54a169f55a01d792f003b331dcc419b73eee99140d880ed406690
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-006
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-physics-u1
+    chapter: syn-physics-c6
+    topics:
+    - syn-physics-c6-t1
+  pattern_ref: syn-pat-numeric
+  marking_ref: syn-mark-all
 - id: syn-neet-007
   track: neet
   subject: chemistry
@@ -1560,8 +2298,9 @@ items:
       abs_tol: 0.001
       rel_tol: null
       exact: 13*sqrt(2)
+      format: syn-fmt-decimal
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1569,6 +2308,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1579,8 +2320,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: af4d85b1d8d9266e597702eaadccaa586d4b2b895ceba2d8bf7e8e0d8e5f1241
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-007
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-chemistry-u2
+    chapter: syn-chemistry-c1
+    topics:
+    - syn-chemistry-c1-t1
+  pattern_ref: syn-pat-numeric
+  marking_ref: syn-mark-all
 - id: syn-neet-008
   track: neet
   subject: biology
@@ -1590,8 +2345,9 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] What is 14 × 21?'
   answer:
     integer: 294
+    integer_exact: 14*21
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1599,6 +2355,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1609,8 +2367,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 5a70d3b91c60b91b4e805f54d857de9aa5283c7b25f9c3f5d565954546b34d5f
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-008
+  skill: multi_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-biology-u2
+    chapter: syn-biology-c2
+    topics:
+    - syn-biology-c2-t1
+  pattern_ref: syn-pat-integer
+  marking_ref: syn-mark-all
 - id: syn-neet-009
   track: neet
   subject: physics
@@ -1620,8 +2392,9 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] What is 15 × 23?'
   answer:
     integer: 345
+    integer_exact: 15*23
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1629,6 +2402,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1639,23 +2414,51 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 95afd9956ac53f71122ad73fe17c263f6cdff3be9522f86e4ad65da3a9849780
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-009
+  skill: multi_concept
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-physics-u2
+    chapter: syn-physics-c3
+    topics:
+    - syn-physics-c3-t1
+  pattern_ref: syn-pat-integer
+  marking_ref: syn-mark-all
 - id: syn-neet-010
   track: neet
   subject: chemistry
   chapter: null
   difficulty: medium
   question_type: matching
-  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number on the left with its double on the
-    right. Left: P) 16, Q) 25, R) 41. Right: 1) 82, 2) 32, 3) 50.'
+  stem: '[SYNTHETIC TEST ITEM, not exam content] Match each number in List I with its double in List II.'
+  match_lists:
+    left:
+    - label: P
+      text: '16'
+    - label: Q
+      text: '25'
+    - label: R
+      text: '41'
+    right:
+    - label: '1'
+      text: '82'
+    - label: '2'
+      text: '32'
+    - label: '3'
+      text: '50'
   answer:
     matching:
       P: '2'
       Q: '3'
       R: '1'
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1663,6 +2466,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1673,8 +2478,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: c686d8629d61e786ae741f2a0c3dbf707d0f9d8817fa8459cd55928c83bbc82e
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-010
+  skill: recall
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-chemistry-u2
+    chapter: syn-chemistry-c4
+    topics:
+    - syn-chemistry-c4-t1
+  pattern_ref: syn-pat-matching
+  marking_ref: syn-mark-all
 - id: syn-neet-011
   track: neet
   subject: biology
@@ -1688,7 +2507,7 @@ items:
     options:
     - A
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1696,6 +2515,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1706,8 +2527,22 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: f018a9a1130399efba0ff28f2473c1fd9d77d589ff8c0c88d96ec46ff5054ead
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-011
+  skill: conceptual
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-biology-u2
+    chapter: syn-biology-c5
+    topics:
+    - syn-biology-c5-t1
+  pattern_ref: syn-pat-assertion_reason
+  marking_ref: syn-mark-all
 - id: syn-neet-012
   track: neet
   subject: physics
@@ -1717,8 +2552,11 @@ items:
   stem: '[SYNTHETIC TEST ITEM, not exam content] In one sentence, explain why 36 is an even number.'
   answer:
     reference_text: 36 is 2 × 18, so it is divisible by 2.
+    marking_points:
+    - point: States that the number is 2 times a whole number
+      marks: 1
   cbse_class: null
-  language: null
+  language: en
   provenance:
     origin: synthetic
     author_id: synthetic-fixture
@@ -1726,6 +2564,8 @@ items:
     source: null
     source_url: null
     notes: Generated test fixture for the harness; not exam content.
+    originality_declaration: true
+    ai_assistance: none
   rights:
     status: not_applicable
     holder: null
@@ -1736,5 +2576,19 @@ items:
     label: unchecked
     checked_on: null
     method: null
-  status: draft
+    content_hash: 7f76a90faa09c3efacc2cf7caffb10739a14c8ff9c93694ccf18ebcc2c2a0771
+  status: submitted
   version: 1
+  benchmark_set: A
+  family_id: fam-neet-012
+  skill: single_step
+  expected_solve_minutes: 2
+  reference_solution: Synthetic reference solution for a test item.
+  syllabus_ref:
+    map_id: syn-neet
+    unit: syn-physics-u2
+    chapter: syn-physics-c6
+    topics:
+    - syn-physics-c6-t1
+  pattern_ref: syn-pat-descriptive
+  marking_ref: syn-mark-all

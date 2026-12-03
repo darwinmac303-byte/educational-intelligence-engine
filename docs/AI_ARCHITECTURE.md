@@ -60,6 +60,16 @@ schema and the statistical methods are in `docs/eval/HARNESS.md`,
 methods below but does not change any rule or threshold in this section;
 the PROPOSED and OPEN items here stay as they are.
 
+**EIE-Bench v1 foundations (Phase 0.5-B, 2026-12-02).** The benchmark's
+structure, item schema v2, official syllabus maps, blueprints, private item
+store, rights register, review workflow, splits and contamination controls
+are in `docs/eval/BENCHMARK_SPEC.md` and the documents it links
+(`ITEM_SCHEMA.md`, `SYLLABUS_MAPS.md`, `BLUEPRINT.md`, `AUTHORING_GUIDE.md`,
+`REVIEW_WORKFLOW.md`, `RIGHTS_REGISTER.md`, `SPLITS_AND_CONTAMINATION.md`),
+recorded as ADR-019 (Proposed). The owner's decisions B1 to B12 of
+2026-12-01 apply to EIE-Bench v1 and its 160-item pilot; where they settle a
+point below for the benchmark, the text says so. No real item exists yet.
+
 ### 3.1 Candidate pool
 
 | Category | Candidates | Why consider |
@@ -83,7 +93,7 @@ the choice cannot be tuned to a convenient test.
 
 **Composition (target 860 items):**
 
-| Set | CBSE (classes: **OPEN**, see spec §7 Q2; proposed 11–12, not approved) | JEE Main | JEE Advanced | NEET-UG | Total |
+| Set | CBSE (EIE-Bench v1: Classes 11–12, owner decision B2 of 2026-12-01; for the product, spec §7 Q2 stays **OPEN**) | JEE Main | JEE Advanced | NEET-UG | Total |
 |---|---|---|---|---|---|
 | A. Problem solving (final answer + full solution) | 160 (P 40, C 40, M 40, B 40) | 180 (P 60, C 60, M 60) | 180 (P 60, C 60, M 60) | 180 (P 45, C 45, Botany 45, Zoology 45) | 700 |
 | B. Tutor dialogues (multi-turn: "simpler", "another method", "why is my answer wrong", follow-ups) | 25 | 25 | 25 | 25 | 100 |
@@ -108,7 +118,7 @@ Within set A, each track/subject cell is stratified by:
 licensed to use for evaluation; official past papers only after the rights
 check in `CONTENT_PIPELINE.md` §1. No AI-generated items in the benchmark,
 because they could share a model's blind spots. Each item records its
-origin.
+origin. The pilot uses original items only (owner decision B3).
 
 **Human-reviewed reference answers.** Every item has:
 1. a final answer (option key, numeric value with tolerance and unit, or
@@ -120,8 +130,10 @@ origin.
    out of syllabus, refuse to invent).
 
 Two qualified subject reviewers produce or check each reference
-**independently**, with a blind solve (the blind-solve method is
-PROPOSED, NOT APPROVED). Disagreements go to a senior
+**independently**, with a blind solve (adopted for EIE-Bench only by owner
+decision B12 of 2026-12-01, with an independent adjudicator, as in
+`docs/eval/REVIEW_WORKFLOW.md`; for the app's content pipeline the blind
+solve stays PROPOSED, NOT APPROVED). Disagreements go to a senior
 reviewer; an item where reviewers cannot agree is removed. Numeric answers
 are also checked by the verifier. The benchmark is versioned
 (`EIE-Bench v1.0`, `v1.1`, …) and frozen per evaluation run.
@@ -132,7 +144,12 @@ in prompts, few-shot examples, retrieval corpora or fine-tuning). Test
 items are stored in a separate access-controlled location and checked for
 overlap against any training or retrieval data by hash and embedding
 similarity. A fresh 20 % of the test set is replaced each year to limit
-contamination.
+contamination. **Pilot (owner decision B7):** all 160 pilot items are `dev`,
+the 8 calibration items are `train` and never scored, and the `test` split is
+written fresh in 0.5-E, because items sent to a provider are exposed. The
+0.5-B tools find near duplicates with the Python standard library and no
+embedding model (`docs/eval/SPLITS_AND_CONTAMINATION.md`). The full-set
+split above is unchanged and stays a proposal.
 
 ### 3.3 Dimensions, metrics and how each is measured
 

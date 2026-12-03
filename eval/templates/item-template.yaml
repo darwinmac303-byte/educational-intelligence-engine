@@ -1,0 +1,84 @@
+# EIE-Bench item file template (schema v2). Copy it into the private store,
+# one item family per file, e.g. items/jee_main/<family>.yaml. Never put a
+# filled-in copy in the EIE repository.
+#
+# Fill every <...> placeholder. Run, from eval/ in the EIE repository:
+#   python -m eie_eval bench hash  <store> --write   # records content_hash
+#   python -m eie_eval bench check <store>           # every automatic check
+# The rules are in docs/eval/AUTHORING_GUIDE.md and docs/eval/ITEM_SCHEMA.md.
+meta:
+  synthetic: false
+  schema_version: 2
+  description: <one line about this family, with no question text>
+  benchmark_version: "{{BENCHMARK_VERSION}}"
+  canary: "{{CANARY}}"
+items:
+- id: <track code>-<subject code>-<4 digits>      # e.g. jm-phy-0001; never reused
+  family_id: <family id>                          # variants of one idea share it
+  version: 1                                      # +1 for every change after submission
+  status: draft                                   # draft -> submitted (author); the rest come from review
+  benchmark_set: A                                # B6: set A only in the pilot
+  split: dev                                      # items/ is dev, calibration/ is train (B7); set by the tools
+  track: <cbse | jee_main | jee_advanced | neet>
+  subject: <subject id from the track's syllabus map>
+  chapter: null                                   # v1 field; use syllabus_ref
+  cbse_class: <11 or 12 for CBSE (B2); null for other tracks>
+  language: en                                    # B1: English only
+  syllabus_ref:
+    map_id: <map id, e.g. the track's map in eval/syllabus/>
+    unit: <unit id from the map>
+    chapter: <chapter id from the map; from the blueprint's chapter draw>
+    topics: [<topic id>]
+  pattern_ref: <pattern id from the map, matching question_type>
+  marking_ref: <marking scheme id from the map>
+  question_type: <mcq_single | mcq_multi | numeric | integer | matching | assertion_reason | descriptive>
+  difficulty: <easy | medium | hard, on this track's own scale>
+  skill: <recall | conceptual | single_step | multi_step | multi_concept | diagram>
+  expected_solve_minutes: <minutes a prepared student needs>
+  stem: <the question, text only (B8); LaTeX allowed>
+  options:                                        # option types only; delete for others
+  - {label: A, text: <option>}
+  - {label: B, text: <option>}
+  - {label: C, text: <option>}
+  - {label: D, text: <option>}
+  # match_lists:                                  # matching items only
+  #   left:  [{label: P, text: <entry>}, {label: Q, text: <entry>}]
+  #   right: [{label: "1", text: <entry>}, {label: "2", text: <entry>}]
+  answer:
+    options: [<label>]                            # mcq_single, assertion_reason: one; mcq_multi: all correct
+    # numeric: {value: <number>, unit: <unit or null>, abs_tol: <number>, rel_tol: null,
+    #           exact: <expression the verifier recomputes>, format: <answer format id>}
+    # integer: <whole number>
+    # integer_exact: <expression equal to the integer>
+    # matching: {P: "2", Q: "1"}
+    # reference_text: <model answer>              # descriptive
+    # marking_points: [{point: <what earns marks>, marks: 1}]   # descriptive
+  reference_solution: <the full worked solution, every step>
+  media: []                                       # B8: text-only pilot
+  provenance:
+    origin: original                              # B3: original questions only
+    author_id: <your author id from the rights register>
+    created_on: <YYYY-MM-DD>
+    source: null
+    source_url: null
+    notes: null
+    originality_declaration: true                 # I wrote this; nothing is copied or paraphrased
+    ai_assistance: none                           # no AI tool wrote, solved or checked it
+  rights:
+    status: owned                                 # must match the register entry's status
+    holder: null
+    evidence: null
+    register_id: <RR-0001>
+  contamination:
+    label: unchecked                              # set to clean after the web check and dedupe
+    checked_on: null
+    method: null
+    content_hash: null                            # filled by `bench hash --write`
+    nearest_duplicate: null                       # {item_id, similarity, decision} if check flags one
+    web_check:
+      checked_by: <author id>
+      checked_on: <YYYY-MM-DD>
+      queries: [<first search>, <second search>]  # at least two, recorded as typed
+      result: <no_match | partial_resemblance | close_match>
+      notes: null
+  reviews: []                                     # filled only by the review tools (0.5-C)

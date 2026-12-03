@@ -1,0 +1,48 @@
+# EIE-Bench v1 full set A blueprint spec: a PROPOSAL only. Scaling beyond the
+# pilot is the owner's decision E1, taken after the pilot.
+#
+# Per-track and per-subject counts are set A in docs/AI_ARCHITECTURE.md §3.2
+# (700 items). Sets B (tutor dialogues) and C (hallucination probes) need their
+# own formats and are designed in 0.5-E, so they are not here.
+#
+# Generate (from eval/):
+#   python -m eie_eval bench draw-chapters blueprints/full-v1-proposed.spec.yaml \
+#     --out blueprints/full-v1-proposed.yaml [--tracks jee_main,neet]
+blueprint_id: full-v1-proposed
+benchmark_version: EIE-Bench v1.0
+benchmark_set: A
+split: dev
+synthetic: false
+seed: 20261202
+difficulty_shares: {easy: 0.3, medium: 0.4, hard: 0.3}
+limits:
+  # The pilot caps (2 per chapter, 3 per unit) cannot hold 60 to 90 items per
+  # subject: JEE Main Mathematics has 14 units and NEET Biology 10. These caps
+  # only make the draw feasible; the owner sets the real ones at E1.
+  max_per_chapter: 9
+  max_per_unit: 12
+  min_per_type: 2
+  tolerance: 2
+  max_descriptive: {cbse: 40}   # B11's one-in-four share of the CBSE pilot, scaled
+tracks:
+- track: cbse
+  map_id: cbse-2026-27
+  items: 160
+  subjects: {physics: 40, chemistry: 40, mathematics: 40, biology: 40}
+  class_levels: [11, 12]
+- track: jee_main
+  map_id: jee_main-2027
+  items: 180
+  subjects: {physics: 60, chemistry: 60, mathematics: 60}
+- track: jee_advanced
+  map_id: jee_advanced-pending
+  items: 180
+  subjects: {physics: 60, chemistry: 60, mathematics: 60}
+- track: neet
+  map_id: neet-2026
+  items: 180
+  # AI_ARCHITECTURE §3.2 has Botany 45 and Zoology 45; the NMC syllabus lists
+  # Biology as one subject, so the map and this spec do too.
+  subjects: {physics: 45, chemistry: 45, biology: 90}
+notes:
+- PROPOSAL for decision E1 after the pilot. Not approved and not for authoring.

@@ -38,7 +38,7 @@ from eie_eval.providers.base import (
     ProviderKind,
     ProviderRateLimited,
 )
-from eie_eval.schema.item import Item, ItemSet, ItemStatus, load_item_set
+from eie_eval.schema.item import Item, ItemSet, ItemStatus, Split, load_item_set
 from eie_eval.schema.result import (
     CostKind,
     CostRecord,
@@ -124,6 +124,12 @@ def prepare(loaded: LoadedConfig) -> PreparedRun:
     )
     if not items:
         raise RunError("no items to run after the track filter")
+    calibration = [i.id for i in items if i.split is Split.TRAIN]
+    if calibration:
+        raise RunError(
+            "train-split (calibration) items are never scored; remove: "
+            + ", ".join(calibration[:5])
+        )
     unfrozen = [i.id for i in items if not i.is_synthetic and i.status is not ItemStatus.FROZEN]
     if unfrozen:
         raise RunError(f"only frozen items may be run; not frozen: {', '.join(unfrozen[:5])}")

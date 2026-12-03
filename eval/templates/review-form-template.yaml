@@ -1,0 +1,33 @@
+# EIE-Bench review form (what `bench packet` writes into reviews/forms/).
+# This copy documents the fields; real forms are generated per packet and
+# stay in the private store.
+#
+# Step 1, blind: using the packet only, write answer_given and minutes for
+#   every item. Do not open the key sheet yet.
+# Step 2, after the key sheet: fill in self_assessed_match (descriptive items
+#   only), the checklist, decision and reason_code, then reviewed_on.
+# Then the owner runs `bench compare <store>`.
+packet_id: <generated>
+reviewer_id: <your reviewer id; never the item's author>
+role: reviewer                 # or adjudicator, for adjudication packets
+reviewed_on: null              # YYYY-MM-DD when the form is complete
+entries:
+- item_id: <generated>
+  version: <generated>
+  content_hash: <generated>    # the form only counts for this exact version
+  answer_given: null           # e.g. "B", "A, C", "12.5 m/s", "7", "P-2, Q-1", or a short text
+  minutes: null                # minutes to the blind answer
+  self_assessed_match: null    # descriptive items only: true if your answer earns the marking points
+  checklist:                   # CONTENT_PIPELINE.md §4.3; every answer true to accept
+    clear_wording: null
+    one_defensible_answer: null
+    sufficient_data: null
+    key_correct: null
+    solution_correct: null
+    in_syllabus: null
+    difficulty_right_for_track: null
+    no_copied_text: null
+  decision: null               # accept | revise | reject
+  reason_code: null            # needed for revise or reject: wrong_key, ambiguous, out_of_syllabus,
+                               # duplicate, rights_issue, poor_explanation, formatting, other
+  notes: null                  # no question text here; refer to the item id

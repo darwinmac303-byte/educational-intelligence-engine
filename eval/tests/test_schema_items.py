@@ -28,7 +28,8 @@ def test_synthetic_fixture_is_valid_and_covers_every_track_and_type() -> None:
     }  # fmt: skip
     for item in item_set.items:
         assert item.stem.startswith("[SYNTHETIC")
-        assert item.cbse_class is None and item.language is None
+        assert item.language == "en"
+        assert (item.cbse_class in (11, 12)) == (item.track is Track.CBSE)
 
 
 def test_valid_item_passes() -> None:
@@ -113,7 +114,7 @@ def test_parse_item_set_collects_all_errors() -> None:
     with pytest.raises(ItemValidationError) as caught:
         parse_item_set(
             {
-                "meta": {"synthetic": False, "description": "x"},
+                "meta": {"synthetic": False, "description": "x", "schema_version": 2},
                 "items": [bad_one, bad_two, good, good],
             }
         )
@@ -123,7 +124,12 @@ def test_parse_item_set_collects_all_errors() -> None:
 
 @pytest.mark.parametrize(
     "raw",
-    [None, [], {"items": []}, {"meta": {"synthetic": False, "description": "x"}, "items": {}}],
+    [
+        None,
+        [],
+        {"items": []},
+        {"meta": {"synthetic": False, "description": "x", "schema_version": 2}, "items": {}},
+    ],
 )
 def test_parse_item_set_rejects_bad_shapes(raw: Any) -> None:
     with pytest.raises(ItemValidationError):
@@ -132,7 +138,12 @@ def test_parse_item_set_rejects_bad_shapes(raw: Any) -> None:
 
 def test_meta_and_origin_must_agree() -> None:
     with pytest.raises(ItemValidationError, match=r"meta\.synthetic"):
-        parse_item_set({"meta": {"synthetic": True, "description": "x"}, "items": [valid_item()]})
+        parse_item_set(
+            {
+                "meta": {"synthetic": True, "description": "x", "schema_version": 2},
+                "items": [valid_item()],
+            }
+        )
 
 
 def test_bad_meta_and_bad_item_reported_together() -> None:

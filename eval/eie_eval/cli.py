@@ -1,6 +1,7 @@
 """Command line: ``python -m eie_eval <command>``.
 
-Commands: validate-items, run, score, report, sample-size, compare.
+Commands: validate-items, run, score, report, sample-size, compare, and the
+EIE-Bench tools under ``bench`` (see ``eie_eval/bench/cli.py``).
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
+from eie_eval.bench.cli import BENCH_ERRORS, add_bench_parser
 from eie_eval.config import ConfigError, load_config
 from eie_eval.pricing import PricingError
 from eie_eval.providers import UnknownProviderError
@@ -31,6 +33,7 @@ EXPECTED_ERRORS = (
     ResultsFileError,
     RunError,
     UnknownProviderError,
+    *BENCH_ERRORS,
 )
 
 
@@ -151,6 +154,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("run_b")
     p.add_argument("--seed", type=int, default=0)
     p.set_defaults(handler=_compare)
+
+    add_bench_parser(commands)
     return parser
 
 
