@@ -20,7 +20,7 @@ figure below is per reviewer, and the project total is twice it.
 | EIE-02 placement on the same items | (same 40) | +1–2 | 0.7–1.3 | Shares the EIE-01 items |
 | **Total** | | | **43.8–84.9** | Rounded to 45–85 hours |
 
-The held-out set is 89–92 % of the total. Everything else is small.
+The held-out set is 88–91 % of the total. Everything else is small.
 
 Not included: **writing** the held-out items. Someone other than the
 engine's author must write about 600–750 original items with keys and
@@ -71,7 +71,8 @@ So 299 answered items with no wrong answer is the smallest set that can
 pass. With one wrong answer the set must have 473 answered items, with
 two, 628.
 
-**From answered items to items reviewed.** On held-out v2 the solver
+**From answered items to items reviewed.** On held-out v2 (60 agent-written items,
+measured on solver `eie-03/2`, not the current `eie-03/7`) the solver
 answered 28 of 60 items (47 %). At that rate, 299 answered items need about
 640 reviewed items; at 40 % about 750; at 55 % about 545. The ~600 figure
 assumes roughly half and could be short; the owner can add items in packets
@@ -88,16 +89,17 @@ passing depends on the engine's true wrong rate:
 
 | True wrong rate | Pass with 299 answered (0 wrong allowed) | 473 (1 allowed) | 628 (2 allowed) | 1,000 (4 allowed) |
 |---|---|---|---|---|
-| 0.1 % | 74 % | 92 % | 97 % | 100 % |
-| 0.2 % | 55 % | 76 % | 87 % | 95 % |
-| 0.5 % | 22 % | 32 % | 39 % | 44 % |
-| 1.0 % | 5 % | 5 % | 5 % | 5 % |
+| 0.1 % | 74.1 % | 91.8 % | 97.4 % | 99.6 % |
+| 0.2 % | 55.0 % | 75.6 % | 86.7 % | 94.8 % |
+| 0.5 % | 22.3 % | 31.5 % | 39.2 % | 44.0 % |
+| 1.0 % | 5.0 % | 5.0 % | 5.0 % | 2.9 % |
 
 So 299 is the minimum to *demonstrate* ≤ 1 %, not a size that reliably
 does so. An engine that is genuinely five times better than the gate
 (0.2 %) fails the 299 plan almost half the time; 628 answered items give it
 an 87 % chance. The last row is the safeguard: an engine exactly at 1 %
-passes only 5 % of the time, whatever the size.
+passes at most 5 % of the time, exactly 5 % only at the boundary sizes
+299, 473 and 628.
 
 **Recommendation.** Plan for 299 answered items, and if one or two wrong
 answers appear, continue to 473 or 628 rather than declaring failure. This

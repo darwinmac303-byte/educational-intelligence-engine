@@ -5,7 +5,14 @@
  * release gate is met, which needs the frozen set and a single engine run.
  */
 import { agreement, type Agreement } from "./agreement.ts";
-import { incomplete, matchesKey, nextSteps, responsesFor, type ItemStatus } from "./core.ts";
+import {
+  incomplete,
+  itemHash,
+  matchesKey,
+  nextSteps,
+  responsesFor,
+  type ItemStatus,
+} from "./core.ts";
 import type { Assignment, Form, Registry, ReviewSet, Ruling } from "./schema.ts";
 
 export type Workload = {
@@ -55,7 +62,9 @@ export function workload(
           .filter(({ r }) => incomplete(set, r).length === 0)
           .map(({ by, r }) => [by, r]),
       );
-      for (const a of as.filter((x) => x.item === item.id && x.role === "reviewer")) {
+      for (const a of as.filter(
+        (x) => x.item === item.id && x.itemHash === itemHash(item) && x.role === "reviewer",
+      )) {
         const w = row(a.reviewer);
         w.assignedAsReviewer++;
         const r = done.get(a.reviewer);

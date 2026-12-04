@@ -197,7 +197,8 @@ gate does not score can be read into separate fields later.
 - **Example.** "Assertion (A): A body of mass 2 kg moving at 3 m/s has
   kinetic energy 9 J. Reason (R): KE = mv²/2."
 - **Committed convention.** Not addressed.
-- **Parser today.** Reads 2 kg, 3 m/s and 9 J.
+- **Parser today.** Reads 2 kg, 3 m/s and 9 J, and also a bare 2 from
+  mv²/2 (a fourth, spurious quantity).
 - **Options.**
   - A. Not stem quantities: they are part of a claim (same rule as 2).
   - B. Quantities: the solver needs them to check the claim.

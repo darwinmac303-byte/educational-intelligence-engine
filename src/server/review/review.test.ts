@@ -730,11 +730,11 @@ describe("Knowledge Layer bridge", () => {
   } as unknown as Envelope;
 
   it("builds a set bound to the entry hash, without the author; only the owner settles a disagreement", () => {
-    const { set, skipped } = knowledgeSet([entry, { ...entry, id: "const.c" } as Envelope], {
+    const { set, skipped } = knowledgeSet([entry, { ...entry, id: "zz.unknown" } as Envelope], {
       id: "kl-test",
       description: "t",
     });
-    expect(skipped.map((s) => s.id)).toEqual(["const.c"]);
+    expect(skipped.map((s) => s.id)).toEqual(["zz.unknown"]);
     expect(set.items[0]!.subject).toBe("physics");
     expect(set.items[0]!.prompt).not.toContain("reviews");
     expect(set.items[0]!.prompt).not.toContain("agent:drafter");

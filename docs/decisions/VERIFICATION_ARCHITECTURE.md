@@ -107,7 +107,7 @@ misreading. Independence is therefore built in at four levels:
 | Second solution path | Proposed | Where the Knowledge Layer has two different formula chains to the same target (energy conservation versus kinematics), solve both; verified only if they agree |
 | Limiting-case and sanity checks | Proposed | Per formula, cases the answer must satisfy (as a mass → 0, as an angle → 90°), and order-of-magnitude bounds; a violation refutes |
 | MCQ consistency | Exists (`src/server/engine/consistency.ts`) | Every option must be machine-readable and exactly one may match the computed value; otherwise the check cannot verify |
-| Human blind solve | Exists (review infrastructure, `docs/reviewers/INFRASTRUCTURE.md`) | Two appointed reviewers solve evaluation items without the key; disagreements are adjudicated by computation or a cited source. This is the only check that measures reading errors |
+| Human blind solve | Tooling implemented and tested on synthetic data only (`docs/reviewers/INFRASTRUCTURE.md`); no reviewer appointed, no item solved yet | Two appointed reviewers solve evaluation items without the key; disagreements are adjudicated by computation or a cited source. This is the only check that measures reading errors |
 
 ### 3.6 Subject-specific verification
 
@@ -174,8 +174,8 @@ because a per-formula 1 % bound is not affordable:
 | Two verification methods (symbolic says equal, numeric does not) | Unverified, and logged as an engine defect to investigate | Proposed |
 | Two solution paths | Unverified if they disagree; refuted if one is a cleared formula chain and the other is too | Proposed |
 | Two readings of the question | Abstain unless every reading gives the same answer | Exists |
-| Engine and a reviewed key, in evaluation | The item goes to adjudication; the reviewed key wins unless the adjudicator finds it wrong by computation or a cited source | Exists (review infrastructure) |
-| Two reviewers | Adjudication by computation or a cited source, never by vote; Knowledge Layer entries only by the owner | Exists (review infrastructure) |
+| Engine and a reviewed key, in evaluation | The item goes to adjudication; the reviewed key wins unless the adjudicator finds it wrong by computation or a cited source | Proposed (the review store adjudicates reviewer disagreements only; it does not run the engine) |
+| Two reviewers | Adjudication by computation or a cited source, never by vote; Knowledge Layer entries only by the owner | Tooling implemented and tested on synthetic data only; no reviewer appointed |
 | Engine and a student report after release | The item is reopened, the formula's clearance is suspended until the cause is known | Proposed (needs the platform's report button) |
 
 ## 7. Failure cases

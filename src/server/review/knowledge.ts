@@ -27,6 +27,9 @@ export function entrySubject(e: Envelope): Subject | null {
     che: "chemistry",
     mat: "mathematics",
     bio: "biology",
+    // Constants are checked by physics reviewers, atomic weights by chemistry reviewers.
+    const: "physics",
+    elem: "chemistry",
   };
   return p ? (map[p] ?? null) : null;
 }
