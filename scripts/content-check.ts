@@ -14,9 +14,14 @@ import {
   publishersFileSchema,
   toSourceRights,
 } from "../src/server/content/registry.ts";
+import {
+  checkExamSourceRegistry,
+  examSourceRegistrySchema,
+} from "../src/server/content/examSources.ts";
 
 const SOURCES = "content/registry/sources.yaml";
 const PUBLISHERS = "content/registry/publishers.yaml";
+const EXAM_SOURCES = "content/registry/exam_sources.yaml";
 
 let failed = false;
 const registry = parseRegistry(parse(readFileSync(SOURCES, "utf8")));
@@ -55,4 +60,22 @@ for (const s of registry.sources) {
 }
 if (publishers.success)
   console.log(`${PUBLISHERS}: ${publishers.data.publishers.length} publishers, none licensed`);
+
+// Examination Source Registry (inventory only; grants nothing).
+const exam = examSourceRegistrySchema.safeParse(parse(readFileSync(EXAM_SOURCES, "utf8")));
+if (!exam.success) {
+  console.error(`error: ${EXAM_SOURCES}: ${exam.error.message}`);
+  failed = true;
+} else {
+  for (const i of checkExamSourceRegistry(exam.data)) {
+    console[i.severity === "error" ? "error" : "warn"](`${i.severity}: ${i.id}: ${i.message}`);
+    if (i.severity === "error") failed = true;
+  }
+  const d = exam.data.documents;
+  console.log(
+    `${EXAM_SOURCES}: ${d.length} documents (${d.filter((x) => x.retrieval === "hashed").length} hashed), ` +
+      `${exam.data.gaps.length} gaps, ${exam.data.discrepancies.filter((x) => x.status === "open").length} open discrepancies, ` +
+      "none in the Knowledge Layer",
+  );
+}
 process.exit(failed ? 1 : 0);
