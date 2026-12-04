@@ -66,20 +66,25 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
 - **Items.** Original or owner-approved items only, under the content
   decisions CA-1 to CA-5. No copyrighted commercial preparation books.
 - **Planned pairs.** The pairs are not chosen by anyone. They must be
-  exactly `planPairs(items, pairSeed)` (`ranking.ts`): each of 4 rounds
-  shuffles the items with the seed and pairs each item with the next in a
-  cycle, so each item is in about 8 pairs and a set has about 4n pairs.
-  The script refuses any other pair list, so pairs cannot be picked, for
-  example by profile-score gaps. **The owner chooses `pairSeed`** and
-  states it in the plan commit, so a planner cannot try seeds until a
-  draw looks favourable. The set file's **first commit** holds the plan:
-  the items, `pairSeed` and `pairs`, with `judgements: []`. The script
-  refuses a set whose first commit has judgements, or whose items, seed or
-  pairs differ at HEAD from that first commit. A judgement on a pair that
-  is not planned is refused, and a planned pair with no judgement counts
-  against the 5 % cap. So pairs are never chosen, and items cannot be
-  dropped once judging has started. The item list is the one remaining
-  freedom; only the owner's review of the plan commit covers it.
+  exactly `planPairs(items, pairSeed)` (`ranking.ts`). The items are
+  ordered by a hash of the seed and each normalised stem, never by id, so
+  relabelling ids cannot steer the plan. Each of 4 rounds then shuffles
+  that order with the seed and pairs each item with the next in a cycle,
+  so each item is in about 8 pairs and a set has about 4n pairs. The
+  script refuses any other pair list, so pairs cannot be picked, for
+  example by profile-score gaps. The plan is frozen in **two commits**:
+  1. the set file's first commit holds the items only (no `pairSeed`,
+     `pairs` or judgements);
+  2. a later commit adds `pairSeed`, **chosen by the owner** after the
+     items are committed, and the `pairs`, with `judgements: []`.
+
+  The script refuses a set whose items change after commit 1, whose seed
+  or pairs change after commit 2, or that has judgements before or in
+  commit 2. So stem wording cannot be tuned against a known seed, a planner
+  cannot try seeds until a draw looks favourable, and neither pairs nor
+  items can be chosen or dropped once judging has started. The choice of
+  items is the one remaining freedom; only the owner's review of commit 1
+  covers it.
 - **Pairs.** Each item appears in about 8 pairs, so about 4n pairs per set
   (about 200 for 50 items), drawn by `planPairs` from the owner's seed. Each pair is judged by both reviewers. The order of the
   pairs and of the two items in a pair is shuffled for each reviewer.

@@ -11,6 +11,7 @@ import {
   bradleyTerry,
   evaluateRanking,
   isSeededPlan,
+  normaliseStem,
   planPairs,
   ranks,
   rankingSetSchema,
@@ -430,11 +431,14 @@ describe("EIE-06 evaluation script", () => {
 });
 
 describe("EIE-06 pair plan", () => {
-  const ids = Array.from({ length: 50 }, (_, i) => `c${String(i).padStart(2, "0")}`);
+  const items = Array.from({ length: 50 }, (_, i) => ({
+    id: `c${String(i).padStart(2, "0")}`,
+    stem: `Item ${i}: find the speed after ${i + 1} s.`,
+  }));
   it("is deterministic, ignores item order, and gives about 8 pairs per item", () => {
-    const p = planPairs(ids, 20261204);
-    expect(planPairs([...ids].reverse(), 20261204)).toEqual(p);
-    expect(planPairs(ids, 20261205)).not.toEqual(p);
+    const p = planPairs(items, 20261204);
+    expect(planPairs([...items].reverse(), 20261204)).toEqual(p);
+    expect(planPairs(items, 20261205)).not.toEqual(p);
     const keys = new Set(p.map(([a, b]) => `${a},${b}`));
     expect(keys.size).toBe(p.length);
     expect(p.length).toBeGreaterThan(180);
@@ -445,12 +449,26 @@ describe("EIE-06 pair plan", () => {
       deg.set(a, (deg.get(a) ?? 0) + 1);
       deg.set(b, (deg.get(b) ?? 0) + 1);
     }
-    for (const id of ids) expect(deg.get(id)!).toBeGreaterThanOrEqual(4);
+    for (const it of items) expect(deg.get(it.id)!).toBeGreaterThanOrEqual(4);
+  });
+
+  it("cannot be steered by relabelling ids: the same stems meet whatever their ids", () => {
+    const byStem = (its: typeof items) => {
+      const stem = new Map(its.map((x) => [x.id, normaliseStem(x.stem)]));
+      return planPairs(its, 7)
+        .map(([a, b]) => [stem.get(a)!, stem.get(b)!].sort().join(" | "))
+        .sort();
+    };
+    // Reverse the id labels and change only case and spacing of the stems.
+    const relabelled = items.map((x, i) => ({
+      id: items[items.length - 1 - i]!.id,
+      stem: `  ${x.stem.toUpperCase().replace(/ /g, "  ")} `,
+    }));
+    expect(byStem(relabelled)).toEqual(byStem(items));
   });
 
   it("accepts only the seeded plan, in any order or orientation", () => {
-    const items = ids.map((id) => ({ id }));
-    const pairs = planPairs(ids, 7);
+    const pairs = planPairs(items, 7);
     expect(isSeededPlan({ items, pairSeed: 7, pairs })).toBe(true);
     const flipped = pairs.map(([a, b]) => [b, a] as [string, string]).reverse();
     expect(isSeededPlan({ items, pairSeed: 7, pairs: flipped })).toBe(true);

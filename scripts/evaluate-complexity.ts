@@ -98,23 +98,48 @@ if (rankingsPath) {
   const raw = git(["show", `HEAD:${rel}`]);
   refuseProtected(rankingsPath, raw);
   const set = rankingSetSchema.parse(parse(raw));
-  // The plan is frozen: the file's first commit holds the items, seed and planned pairs
-  // with no judgements, and they are unchanged at HEAD. Pairs or items cannot be dropped
-  // or chosen once judging has started.
-  const first = git(["log", "--reverse", "--format=%H", "--", rel]).split("\n")[0]!.trim();
-  const plan = rankingSetSchema.safeParse(parse(git(["show", `${first}:${rel}`])));
+  // The plan is frozen, in two commits that the owner reviews (design: "Planned pairs"):
+  //  1. the file's first commit holds the items only: no pairSeed, pairs or judgements;
+  //  2. a later commit adds pairSeed and pairs with judgements still empty.
+  // The items never change after commit 1, and the seed and pairs never change after
+  // commit 2. So stems are fixed before anyone knows the seed, and neither pairs nor items
+  // can be chosen or dropped once judging has started.
+  const history = git(["log", "--reverse", "--format=%H", "--", rel])
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
   const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
-  if (
-    !plan.success ||
-    plan.data.judgements.length > 0 ||
-    !same(plan.data.items, set.items) ||
-    plan.data.pairSeed !== set.pairSeed ||
-    !same(plan.data.pairs, set.pairs)
-  ) {
-    console.error(
-      `${rel}: the first commit must hold the plan (items, pairSeed, pairs) with no judgements, ` +
-        "unchanged since; this set's plan was changed or committed with judgements",
-    );
+  const itemsOf = (v: unknown) =>
+    Array.isArray(v)
+      ? v.map((i: { id?: unknown; stem?: unknown } | null) => ({ id: i?.id, stem: i?.stem }))
+      : v;
+  const planProblem = (() => {
+    let seeded = false;
+    for (const [n, c] of history.entries()) {
+      let doc: Record<string, unknown>;
+      try {
+        doc = (parse(git(["show", `${c}:${rel}`])) ?? {}) as Record<string, unknown>;
+      } catch {
+        return `commit ${c.slice(0, 7)} does not parse`;
+      }
+      const judged = Array.isArray(doc.judgements) && doc.judgements.length > 0;
+      if (!same(itemsOf(doc.items), itemsOf(set.items)))
+        return `the items differ at ${c.slice(0, 7)} from HEAD`;
+      const hasPlan = doc.pairSeed !== undefined || doc.pairs !== undefined;
+      if (n === 0 && (hasPlan || judged))
+        return "the first commit must hold the items only (no pairSeed, pairs or judgements)";
+      if (!seeded && hasPlan) {
+        seeded = true;
+        if (judged) return `the commit that adds pairSeed (${c.slice(0, 7)}) also adds judgements`;
+      }
+      if (!seeded && judged) return `judgements before the plan, at ${c.slice(0, 7)}`;
+      if (seeded && (doc.pairSeed !== set.pairSeed || !same(doc.pairs, set.pairs)))
+        return `pairSeed or pairs changed at ${c.slice(0, 7)}`;
+    }
+    return undefined;
+  })();
+  if (planProblem) {
+    console.error(`${rel}: ${planProblem}; the plan must be frozen as the design describes`);
     process.exit(1);
   }
   // The pairs themselves are not a choice: they must be exactly planPairs(items, pairSeed),

@@ -11,9 +11,10 @@
  * each id to be appointed; the PR guardrail refuses agent commits that add
  * judgements (scripts/guardrails/knowledge-reviews.mjs).
  */
+import { createHash } from "node:crypto";
 import { z } from "zod";
 
-export const RANKING_VERSION = "eie-06-rank/3";
+export const RANKING_VERSION = "eie-06-rank/4";
 
 /** Design minimums (EIE-06_RANKING_DESIGN.md): below them the gate is never met. */
 export const MIN_ITEMS = 40;
@@ -201,25 +202,39 @@ export function seededRandom(seed: number): () => number {
 /** Rounds of `planPairs`: each round puts every item in two pairs, so 4 rounds ≈ 8 per item. */
 export const PLAN_ROUNDS = 4;
 
+/** A stem as it is hashed for the plan: case, spacing and surrounding blanks do not count. */
+export const normaliseStem = (stem: string) => stem.trim().replace(/\s+/g, " ").toLowerCase();
+
 /**
- * The only accepted pair plan for a set: derived from the item ids and the owner-chosen
- * `pairSeed`, so nobody can pick pairs (for example by profile-score gaps). Each round
- * shuffles the items (sorted by id first, so the order in the file does not matter) and
- * pairs each item with the next one in a cycle; a pair already planned is skipped. Pairs
- * are returned as sorted [a, b] with a < b, in plan order.
+ * The only accepted pair plan for a set, so nobody can pick pairs (for example by
+ * profile-score gaps). The items are first ordered by sha256(pairSeed, normalised stem),
+ * never by id, so relabelling ids cannot steer the plan; the ids are only carried along.
+ * Each round then shuffles that order with the seed and pairs each item with the next
+ * one in a cycle; a pair already planned is skipped. Pairs are returned as sorted
+ * [a, b] (a < b by id), in plan order.
+ *
+ * The stems must be committed before the seed exists (the evaluation script checks
+ * this), so stem wording cannot be tuned against a known seed either.
  */
 export function planPairs(
-  itemIds: readonly string[],
+  items: readonly { readonly id: string; readonly stem: string }[],
   pairSeed: number,
   rounds: number = PLAN_ROUNDS,
 ): [string, string][] {
-  const ids = [...new Set(itemIds)].sort();
+  const keyed = items.map((it) => ({
+    id: it.id,
+    h: createHash("sha256")
+      .update(`${pairSeed}\u0000${normaliseStem(it.stem)}`)
+      .digest("hex"),
+  }));
+  keyed.sort((x, y) => (x.h < y.h ? -1 : x.h > y.h ? 1 : x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+  const base = [...new Set(keyed.map((k) => k.id))];
   const rnd = seededRandom(pairSeed);
   const seen = new Set<string>();
   const out: [string, string][] = [];
-  if (ids.length < 2) return out;
+  if (base.length < 2) return out;
   for (let r = 0; r < rounds; r++) {
-    const order = [...ids];
+    const order = [...base];
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(rnd() * (i + 1));
       [order[i], order[j]] = [order[j]!, order[i]!];
@@ -239,7 +254,7 @@ export function planPairs(
 
 /** True when the set's planned pairs are exactly `planPairs(items, pairSeed)`, as unordered pairs. */
 export function isSeededPlan(set: {
-  readonly items: readonly { readonly id: string }[];
+  readonly items: readonly { readonly id: string; readonly stem: string }[];
   readonly pairSeed: number;
   readonly pairs: readonly (readonly [string, string])[];
 }): boolean {
@@ -248,15 +263,7 @@ export function isSeededPlan(set: {
       .map(([a, b]) => (a < b ? `${a}\u0000${b}` : `${b}\u0000${a}`))
       .sort()
       .join("\n");
-  return (
-    canon(set.pairs) ===
-    canon(
-      planPairs(
-        set.items.map((i) => i.id),
-        set.pairSeed,
-      ),
-    )
-  );
+  return canon(set.pairs) === canon(planPairs(set.items, set.pairSeed));
 }
 
 export type PairResolution = {
