@@ -278,6 +278,24 @@ the lexicon expansion; they remain suggestions only.
   (integration tests needing the local database). `check:full` not run;
   integration last run in P1-M2 (307/307), E2E last run on 2026-12-02.
 
+## 2026-12-04 — Third-party copies of missing syllabi (owner request)
+
+**Implemented and tested** (inventory only; nothing official, nothing in the
+Knowledge Layer).
+
+- Owner asked for the missing syllabi from other public sites. New
+  `unverified_copies:` list in `content/registry/exam_sources.yaml` (9
+  entries) with its own schema and checks in
+  `src/server/content/examSources.ts` (2 new tests, 13 in total).
+- JEE (Advanced) 2026: a re-uploaded copy of the withdrawn IIT Roorkee
+  brochure and a CollegeDekho extract of its syllabus agree word for word
+  (Physics, Chemistry, Mathematics). A Collegedunia "2026 syllabus" is a
+  pre-release prediction and is marked unreliable. No 2027 syllabus exists.
+- CBSE Class VIII 2026-27: Delhi Directorate of Education and Atomic Energy
+  Education Society schemes agree on the NCERT chapter lists.
+- No Reddit source found; the Wayback Machine was not used (needs the
+  owner to name it). Report: `docs/EXAM_SOURCE_REGISTRY.md` §7a.
+
 ## 2026-12-04 — Examination Source Registry (owner-authorised research)
 
 The owner authorised browser research and download of publicly accessible
