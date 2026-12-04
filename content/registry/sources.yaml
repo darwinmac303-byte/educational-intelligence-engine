@@ -51,7 +51,9 @@ sources:
     metadata_verified: false
     licences: []
     notes: >-
-      Owner has been asked for these files (pending). Reuse terms not
+      Located and hashed from cbseacademic.nic.in / cbse.gov.in on
+      2026-12-04 (content/registry/exam_sources.yaml; copies kept outside
+      the repository in quarantine). Still no licence. Reuse terms not
       published; a rights decision is needed before storing them. Copyright
       Act s.52(1)(i) covers reproduction in the course of instruction and in
       examinations; whether that covers a commercial platform is a legal
@@ -68,7 +70,11 @@ sources:
     tracks: [JEE_MAIN]
     metadata_verified: false
     licences: []
-    notes: Reuse terms not published. Needs a written legal check (CONTENT_PIPELINE.md §1, official_exam).
+    notes: >-
+      Reuse terms not published with the papers; the NTA site copyright policy
+      (read 2026-12-04) allows reproduction only after taking permission from
+      NTA. Needs a written legal check (CONTENT_PIPELINE.md §1, official_exam).
+      Inventory and hashes: content/registry/exam_sources.yaml.
 
   - code: nta-neet-ug-past-papers
     kind: official_paper
@@ -81,7 +87,11 @@ sources:
     tracks: [NEET_UG]
     metadata_verified: false
     licences: []
-    notes: Reuse terms not published. Needs a written legal check.
+    notes: >-
+      NTA site copyright policy (read 2026-12-04) allows reproduction only
+      after taking permission from NTA. NTA does not publish NEET question
+      papers on the site, only answer keys. Needs a written legal check.
+      Inventory: content/registry/exam_sources.yaml.
 
   - code: jee-advanced-past-papers
     kind: official_paper
@@ -94,7 +104,11 @@ sources:
     tracks: [JEE_ADV]
     metadata_verified: false
     licences: []
-    notes: Reuse terms not published. Needs a written legal check.
+    notes: >-
+      jeeadv.ac.in states "All Rights Reserved" (read 2026-12-04); no reuse
+      terms. Archive holds 2007-2025 papers; 2026 papers are not on the
+      official site. Needs a written legal check. Inventory:
+      content/registry/exam_sources.yaml.
 
   # ---------------------------------------------------------------------------
   # Openly published, but NOT licensed for a commercial product
