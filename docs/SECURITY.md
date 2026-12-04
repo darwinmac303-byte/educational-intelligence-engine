@@ -163,7 +163,10 @@ code owner.
 - Human review records are bound to the entry's version and content hash
   and to the owner-controlled `knowledge/reviewers.yaml`. A guardrail
   refuses agent commits that add review records or edit the reviewer list,
-  and `scripts/dev/merge-pr.mjs` never self-merges such a PR. These are
+  and `scripts/dev/merge-pr.mjs` never self-merges such a PR. The same
+  applies to any agent change under `eval/engine/rankings/` (EIE-06 expert
+  judgements, P1-M6). The evaluation script reads ranking sets only from
+  that directory, and never from a file that an agent commit has touched. These are
   mechanical checks, not a security boundary.
 - `question_concepts`: content admins write; `confirmed_by` is set to the
   confirming user by trigger; `assigned_by` never changes; engine rows stay

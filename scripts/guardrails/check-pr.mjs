@@ -61,7 +61,8 @@ const commits = commitShas.map((sha) => {
     .filter(Boolean);
   for (const line of files) {
     const [st, path] = line.split("\t");
-    if (!path || !path.startsWith("knowledge/")) continue;
+    if (!path || !(path.startsWith("knowledge/") || path.startsWith("eval/engine/rankings/")))
+      continue;
     const patch = git(["show", "--format=", "--unified=0", sha, "--", path]) ?? "";
     const added = patch
       .split("\n")

@@ -457,6 +457,41 @@ Faithful means traceable, not good or correct. Explanations stay
 `authoritative: false` until the gate's human ratings exist. Report:
 `docs/phase1/P1-M5_REPORT.md`.
 
+### 5.6 EIE-06 complexity profile (P1-M6, implemented)
+
+EIE-06 (`src/server/engine/complexity/profile.ts`, `eie-06/2`) describes how
+much work a solved question takes. It reads counts off the solution graph
+and the Knowledge Layer:
+- steps;
+- distinct formulas;
+- distinct concepts;
+- the deepest step's expression nesting, with extra points when the formula
+  must be rearranged;
+- unit conversions.
+
+It also gives a provisional composite score with hand-set weights.
+
+The profile is not a difficulty label. The gate is Spearman ≥ 0.6 with an
+expert order. It counts as met only when all of these hold:
+- the lower 95 % bootstrap bounds over items and over judgements are both
+  ≥ 0.6;
+- the set has at least 40 items;
+- there are at least 3 resolved pairs per item;
+- at least 90 % of items are profiled;
+- at most 5 % of pairs are unresolved;
+- the judges agree on at least 70 % of pairs.
+
+The expert order comes from pairwise judgements by appointed human
+reviewers, separately per track: two distinct judges per pair, plus an
+adjudicator who is a third person. The order is fitted with Bradley–Terry
+(`complexity/ranking.ts`). Ranking sets live only in
+`eval/engine/rankings/`. Agent commits there are refused by the PR
+guardrail, and the script does not read files that an agent commit has
+touched. Design: `docs/phase1/EIE-06_RANKING_DESIGN.md`.
+
+No judgements exist yet. Today every solved development item is one formula,
+so the profile mostly ranks formulas. Report: `docs/phase1/P1-M6_REPORT.md`.
+
 ## 6. Question generation (Phase 6+)
 
 Pipeline: spec (track, concept, type, difficulty) → generate → **validate**

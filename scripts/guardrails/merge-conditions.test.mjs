@@ -179,3 +179,24 @@ test("merge conditions: a PR recording human reviews is never self-merged", () =
   ];
   assert.equal(evaluateMergeConditions(plain).ok, true);
 });
+
+test("EIE-06 rankings: agent commits cannot add expert judgements", async () => {
+  const { agentReviewViolations, touchesHumanReview } = await import("./knowledge-reviews.mjs");
+  const agent = "feat: x\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
+  const path = "eval/engine/rankings/eie06-cbse-v1.yaml";
+  const judgement = ['  - { a: c01, b: c07, harder: b, judge: "reviewer:r1" }'];
+  const commit = (message, added) => [
+    { sha: "abcdef1234", message, changes: [{ path, added, status: "added" }] },
+  ];
+  assert.equal(agentReviewViolations(commit(agent, judgement)).length, 1);
+  assert.equal(agentReviewViolations(commit("review: judgements", judgement)).length, 0);
+  // Any agent change under the rankings directory counts, in any spelling or format.
+  for (const added of [
+    ["items:", "  - { id: c01, stem: x }"],
+    ['"jud\\x67ements":'],
+    ["? judgements", ": - { a: c01, b: c07, harder: b, judge: reviewer:r1 }"],
+    ['{"\\u006audgements":[]}'],
+  ])
+    assert.equal(agentReviewViolations(commit(agent, added)).length, 1);
+  assert.equal(touchesHumanReview(path, null), true);
+});

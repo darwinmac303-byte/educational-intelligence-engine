@@ -243,11 +243,6 @@ export function checkFaithfulness(
   const graphRefs = new Set(
     graph.nodes.flatMap((n) => (n.kind === "formula" && n.ref ? [n.ref] : [])),
   );
-  // Meanings come only from the formulas this graph uses: "u" is not "final velocity" here
-  // because another library formula happens to use that letter.
-  const graphFormulas = [...graphRefs]
-    .map((r) => formulas.get(r))
-    .filter((f): f is FaithFormula => !!f);
   // A node's meanings come from the formulas it is used in or defined by in this graph,
   // so "launch speed" cannot stand for a kinematics u in a graph with both formulas.
   const meaningsOf = (id: string) =>
