@@ -260,7 +260,7 @@
       "id": "solver-dev-v2/e20",
       "status": "unverified",
       "checks": [
-        "target_match: inconclusive (the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h))"
+        "target_match: inconclusive (the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units))"
       ]
     },
     {

@@ -12,9 +12,9 @@ no human reviewers are appointed (`knowledge/reviewers.yaml` is empty).
 | 19 new draft formulas (35 in total): energy, work, power, momentum, surface gravity, circular motion, spring and pendulum periods, wave speed, electric power, capacitor charge, photon energy, de Broglie wavelength, particle count, molality, first-order half-life, arithmetic progressions | `knowledge/formulas.yaml` |
 | 12 new draft biology fact cards (17 in total) in EIE's own words | `knowledge/fact-cards.yaml` |
 | Solver `eie-03/7`: Planck and Avogadro constants, locality pruning of readings | `src/server/engine/solver/solver.ts` |
-| Verifier `eie-04/10`: quantity kinds and plain words for the new formulas; four new rules that leave a solution unverified | `src/server/engine/verifier/verify.ts` |
+| Verifier `eie-04/10`: quantity kinds and plain words for the new formulas; new rules that leave a solution unverified (listed below) | `src/server/engine/verifier/verify.ts` |
 | New development set, 30 items (24 answerable, 6 that must abstain) | `eval/engine/solver-dev-v2.yaml` |
-| Tests: new formulas, constants, pruning label, verified and never-verified cases, 14 review probes | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
+| Tests: new formulas, constants, pruning label, verified cases with their values, 26 review probes that must never verify | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
 | Results | `eval/engine/results/*-eie-03-7.json`, `verifier-dev-eie-04-10.json`, `*-p1m8.json` |
 
 Every new formula and fact card is a draft by `agent:claude` under the
@@ -62,20 +62,34 @@ leaves a solution unverified when:
   `eie-04/9`);
 - molality is used in a question that says "solution", because the stated
   mass may be the solution's, not the solvent's;
-- m g h is used with a height in km, a height above 64 km, or a satellite,
+- m g h is used with a height in km, a height above 32 km, or a satellite,
   orbit, planet or radius in the question;
 - a circular-motion formula is used and the question does not name the
   radius (a circumference, diameter or "3 m across" is not the radius);
 - surface gravity is used for a question about a height above, or depth
   below, the surface;
-- a given step carries the solver's "chosen by fit" label.
+- a given step carries the solver's "chosen by fit" label;
+- surface gravity is used in a question about an orbit or a satellite;
+- any speed in the graph is above 0.1 c (momentum, kinetic energy and the
+  de Broglie relation need relativity there);
+- a stated value has a unit in rad/s (an angular frequency is not a
+  frequency in Hz);
+- a de Broglie wavelength is asked and the de Broglie relation is not used;
+- a particle count is asked for a salt (formula units, not molecules).
+
+It also no longer treats "gravity" or "due" as plain words on their own; only
+"acceleration due to gravity" is. A computed speed up to 1 % above c (light,
+with c rounded to 3e8 m/s) is inconclusive rather than refuted.
 
 An independent review of the first version of this PR found natural wording
 that the pipeline answered wrongly and EIE-04 marked verified: molality over
 a solution's mass, m g h at 3200 to 6400 km, and a circle's circumference or
-diameter read as its radius. The rules above close those cases; 14 of the
-review's stems are now regression probes that must never verify. As in every
-earlier round, a fresh review may find more. EIE-04 is not a safety net
+diameter read as its radius. A second review of the fixes found more: "the
+force of gravity" answered with the centripetal force, surface gravity from
+an orbital radius, near-light speeds, rad/s read as Hz, a de Broglie
+wavelength of a sound wave, and one false alarm on light's speed. The rules
+above close those cases; 26 review stems are now regression probes that
+must never verify. As in every earlier round, a fresh review may find more. EIE-04 is not a safety net
 until a human-reviewed evaluation measures it.
 
 ## End-to-end evaluation (development data only)
@@ -90,7 +104,7 @@ is agent-written. **None of this is evidence for a release gate.** Runs on
 |---|---|---|---|---|---|
 | solver-dev-v1, before (`eie-03/6`) | 30 | 27 | 0 | 3 | 0 |
 | solver-dev-v1, now (`eie-03/7`) | 33 | 30 | 0 | 3 | 0 |
-| solver-dev-v2, now (new set) | 24 | 20 | 0 | 4 | 1 |
+| solver-dev-v2, now (new set) | 24 | 20 | 0 | 4 | 1 (e28, a wrong value) |
 
 Three solver-dev-v1 keys changed from "abstain" to a value (d10, d12, d35),
 because the library now holds the formula each one needs. Each change is

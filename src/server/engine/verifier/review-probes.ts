@@ -201,6 +201,19 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "A 2 kg ball moves at 4 m/s in a circle 3 m across. Find the centripetal force.",
     "A 2 kg ball moving in a circle at 4 m/s is held 3 m above. Find the centripetal force.",
     "A 2 kg ball moving in a circle at 4 m/s is 3 m above the ball. Find the centripetal force.",
+    // Second P1-M8 review.
+    "A ball of mass 2 kg moves at 4 m/s on a circle of radius 1 m. Find the force of gravity on the ball.",
+    "A ball of mass 2 kg moves at 4 m/s on a circle of radius 1 m. Find the gravity force.",
+    "A car of mass 1000 kg moves at 10 m/s on a circle of radius 50 m. Find the force of gravity on the car.",
+    "A planet of mass 6e24 kg orbits at a radius of 1.5e11 m. Find the acceleration due to gravity at its surface.",
+    "A moon of mass 7e22 kg orbits at radius 3.8e8 m. Find the acceleration due to gravity on its surface.",
+    "An electron of mass 9.1e-31 kg moves at 2.9e8 m/s. Find its momentum.",
+    "An electron of mass 9.1e-31 kg moves at 2e8 m/s. Find its de Broglie wavelength.",
+    "A wave of frequency 500 rad/s has wavelength 2 m. Find the speed of the wave.",
+    "Find the energy of a photon of frequency 6e14 rad/s.",
+    "A sound wave of frequency 500 Hz moves at 340 m/s. Find the de Broglie wavelength.",
+    "A ball of mass 2 kg is raised to a height of 60000 m. Find its potential energy.",
+    "Find the number of molecules in 2 mol of NaCl.",
   ],
 };
 

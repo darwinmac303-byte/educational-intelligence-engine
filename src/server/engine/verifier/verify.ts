@@ -232,7 +232,7 @@ const PLAIN_WORDS = new Set(
   de broglie wavelength electron
   needed required many drives run runs after radians
   cotwo methane glucose urea nacl naoh hcl
-  momentum power raised potential due gravity surface circle centripetal oscillation length
+  momentum power raised potential gravityaccel surface circle centripetal oscillation length
   springconstant simplependulum wave sound frequency photon capacitor capacitance charged charge
   firstorder rateconstant halflife molality`.split(/\s+/),
 );
@@ -663,14 +663,18 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     const notes: string[] = [];
     for (const n of graph.nodes) {
       const u = unitOf(n.unit);
-      if (
-        u &&
-        n.value !== undefined &&
-        sameDimension(u.dim, [1, 0, -1, 0, 0, 0, 0]) &&
-        Math.abs(n.value) >= SPEED_OF_LIGHT
-      ) {
+      const speed =
+        u && n.value !== undefined && sameDimension(u.dim, [1, 0, -1, 0, 0, 0, 0])
+          ? Math.abs(n.value * u.scale)
+          : 0;
+      // Textbooks round c to 3e8 m/s, so light's speed can come out a little above c:
+      // within 1 % it is inconclusive, beyond that a failure.
+      if (speed > SPEED_OF_LIGHT * 1.01) {
         outs.push("fail");
         notes.push(`${n.id}: speed ${n.value} m/s is not below c`);
+      } else if (speed >= SPEED_OF_LIGHT) {
+        outs.push("inconclusive");
+        notes.push(`${n.id}: speed ${n.value} m/s is c to within the rounding of c`);
       }
       if (n.kind !== "formula") continue;
       const f = n.ref ? formulas.get(n.ref) : undefined;
@@ -866,7 +870,9 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       .replace(/\bfirst[\s-]+order\b/gi, "firstorder")
       .replace(/\brate\s+constant\b/gi, "rateconstant")
       .replace(/\bspring\s+constant\b/gi, "springconstant")
-      .replace(/\bsimple\s+pendulum\b/gi, "simplependulum");
+      .replace(/\bsimple\s+pendulum\b/gi, "simplependulum")
+      // Only the full name is plain: "force of gravity" is a weight, not a centripetal force.
+      .replace(/\bacceleration\s+due\s+to\s+gravity\b/gi, "acceleration gravityaccel");
     const unknown = [
       ...new Set(
         (rest.toLowerCase().match(/[a-zδ]+/g) ?? []).filter(
@@ -910,13 +916,31 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
           input.quantities.some((q) => {
             const d = quantityDim(q);
             const m = unitOf("m")?.dim;
-            return !!d && !!m && sameDimension(d, m) && Math.abs(q.si) > 6.4e4;
+            return !!d && !!m && sameDimension(d, m) && Math.abs(q.si) > 3.2e4;
           }))) ||
       // Circular motion needs the radius; a circumference, diameter or "3 m across" is not it.
       (uses("phy.circ.") && !/\bradius\b|\br\s*=/i.test(stem)) ||
       // Surface gravity: a height, depth or altitude means g somewhere else.
       (uses("phy.grav.surface_g") &&
-        /\babove\b|\bheight\b|\baltitude\b|\bdepth\b|\bbelow\b/i.test(stem));
+        /\babove\b|\bheight\b|\baltitude\b|\bdepth\b|\bbelow\b|\borbit\w*|\bsatellite\w*/i.test(
+          stem,
+        )) ||
+      // Speeds above 0.1 c: momentum, kinetic energy and de Broglie need relativity.
+      graph.nodes.some((n) => {
+        const u = unitOf(n.unit);
+        return (
+          !!u &&
+          n.value !== undefined &&
+          sameDimension(u.dim, [1, 0, -1, 0, 0, 0, 0]) &&
+          Math.abs(n.value * u.scale) > 0.1 * SPEED_OF_LIGHT
+        );
+      }) ||
+      // An angular frequency (rad/s) is not a frequency in Hz.
+      input.quantities.some((q) => /rad/.test(q.unit) && q.unit !== "rad") ||
+      // A de Broglie wavelength must come from the de Broglie relation.
+      (/de broglie/.test(desc) && !uses("phy.dual.de_broglie")) ||
+      // Ionic compounds have formula units, not molecules.
+      (uses("che.mole.particles") && /\bnacl\b|\bnaoh\b|\bkcl\b|\bsalt\b/i.test(stem));
     const scopeNote = instant
       ? "the question asks for a value at an instant; EIE-04 cannot tell whether the chain reports that instant"
       : partFlight
@@ -924,7 +948,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         : quadForm
           ? "the equation is not written as a x^2 + b x + c"
           : contextual
-            ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h)"
+            ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units)"
             : strange.length
               ? `the question contains characters EIE-04 does not read (${strange.join(" ")})`
               : twoThings

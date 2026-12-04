@@ -312,17 +312,31 @@ describe("EIE-04 verifier", () => {
       ).not.toBe("verified");
   });
 
-  it("verifies the P1-M8 formulas on plain wording", () => {
-    for (const stem of [
-      "A body of mass 2 kg moves with a velocity of 3 m/s. Find its momentum.",
-      "Find the energy of a photon of frequency 5e14 Hz.",
-      "A ball of mass 0.5 kg is raised to a height of 10 m. Find its potential energy.",
-      "A capacitor of capacitance 2e-6 F is charged to 10 V. Find the charge.",
-      "A first-order reaction has a rate constant of 0.0693 s^-1. Find its half-life.",
-      "Find the period of oscillation of a simple pendulum of length 1 m. Take g = 9.8 m/s^2.",
-      "A car moves at 20 m/s in a circle of radius 100 m. Find its centripetal acceleration.",
-    ])
-      expect(check(solved(stem)).status, stem).toBe("verified");
+  it("verifies the P1-M8 formulas on plain wording, with the right values", () => {
+    const cases: [string, number][] = [
+      ["A body of mass 2 kg moves with a velocity of 3 m/s. Find its momentum.", 6],
+      ["Find the energy of a photon of frequency 5e14 Hz.", 6.62607015e-34 * 5e14],
+      [
+        "A ball of mass 0.5 kg is raised to a height of 10 m. Find its potential energy.",
+        0.5 * 9.80665 * 10,
+      ],
+      ["A capacitor of capacitance 2e-6 F is charged to 10 V. Find the charge.", 2e-5],
+      [
+        "A first-order reaction has a rate constant of 0.0693 s^-1. Find its half-life.",
+        Math.LN2 / 0.0693,
+      ],
+      [
+        "Find the period of oscillation of a simple pendulum of length 1 m. Take g = 9.8 m/s^2.",
+        2 * Math.PI * Math.sqrt(1 / 9.8),
+      ],
+      ["A car moves at 20 m/s in a circle of radius 100 m. Find its centripetal acceleration.", 4],
+    ];
+    for (const [stem, want] of cases) {
+      const s = solved(stem);
+      expect(check(s).status, stem).toBe("verified");
+      const answer = s.graph.nodes.find((n) => n.id === s.graph.answer)!;
+      expect(Math.abs((answer.value ?? NaN) - want) / Math.abs(want), stem).toBeLessThan(1e-6);
+    }
     // A solution's mass is not the solvent's.
     expect(
       check(
