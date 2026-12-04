@@ -99,7 +99,9 @@ All gaps are in the YAML `gaps:` list with the URL checked. The material ones:
 1. **JEE Advanced has no obtainable official syllabus.** 2027 pages say
    "Coming soon"; the 2026 brochure that carried the syllabus (Annexure I)
    now returns 404. JEE Advanced syllabus mapping stays blocked until an
-   official copy is hashed. Third-party copies must not be used.
+   official copy is hashed. Two third-party copies of the 2026 syllabus
+   agree with each other (§7a); they are evidence of its wording, not an
+   official copy.
 2. **JEE Advanced 2026 papers and keys** are not in the official archive
    (stops at 2025).
 3. **JEE Main 2026 January papers** are not on the official site; the 2025
@@ -142,6 +144,42 @@ Class 8 syllabus" compilations. Popularity is not endorsement: none is an
 official source, provenance cannot be verified, and their own content is
 copyright. They were used only to learn that an official document existed.
 Press reports on the NEET 2026 cancellation are recorded as context only.
+
+## 7a. Copies found on non-official sites (owner request, 2026-12-04)
+
+The owner asked for missing syllabi to be looked for on other public
+sites, Reddit included. They are recorded in the YAML `unverified_copies:`
+list, apart from `documents`. The schema fixes `official: false` and
+`knowledge_layer: excluded` for every entry and rejects any authority host.
+A copy can be assessed "consistent" only with a recorded cross-check, and a
+prediction is always "unreliable". The six files obtained are in the same
+quarantine folder, named `EIETP__…`, and were re-hashed after transfer; all
+six match.
+
+| Copy | What it is | Cross-check | Assessment |
+|---|---|---|---|
+| JEE (Advanced) 2026 Information Brochure, re-upload on adarshbarnwal.com (personal site) | The IIT Roorkee brochure, re-compressed with iLovePDF (118 pp); Annexure I has the full 2026 syllabus incl. AAT | Footers and title page are the official brochure's; its syllabus matches the CollegeDekho file word for word | Consistent |
+| JEE Advanced 2026 syllabus, CollegeDekho | 16 pages cut from the brochure (pdftk), with a CollegeDekho watermark and an added note claiming "same as 2025" | Physics, Chemistry and Mathematics identical to the brochure's Annexure I except page numbers and hyphenation | Consistent; the "same as 2025" note is unverified |
+| "JEE Advanced 2026 Syllabus", Collegedunia | A LaTeX document written in September 2025 "based on the expected" syllabus | Its own text says it predates the official release | Unreliable, do not use |
+| Selfstudys, AglaSem Docs | Claimed 2026 syllabus copies | Not fetched (HTML viewer; download page) | Unconfirmed |
+| Class VIII 2026-27 Mathematics and Science syllabi, Directorate of Education, Delhi | The Directorate's own schemes for NCERT Ganita Prakash and Curiosity | Chapter lists match the AEES plan, an independent body | Consistent |
+| Class VIII 2026-27 month-wise plan, Atomic Energy Education Society | Teaching plan for all subjects (revised 10 July 2026) | Textbooks match CBSE Circular Acad-48/2025; chapters match Delhi | Consistent (Science table dated "April 2025", likely a typo, not resolved) |
+| "CBSE Class 8 Syllabus 2026-27", eSaral | 7 KB machine-generated list | None | Unconfirmed; not copied |
+
+Not found or not used:
+
+- **Reddit**: searches turned up no Reddit post carrying a syllabus file;
+  nothing from Reddit is recorded.
+- **Wayback Machine (web.archive.org)**: the most direct route to the
+  withdrawn official brochure and an official byte-for-byte hash. It was
+  not consulted, because the browser tool requires the owner to name that
+  site before it is used.
+- **2027**: no copy of a JEE Advanced 2027 syllabus exists anywhere found;
+  news sites say it is not yet released.
+
+The brochure's notice reserves all rights and forbids modification; the
+re-upload is itself a modified (re-compressed) copy. These files are kept
+as evidence only. **[LEGAL REVIEW]**
 
 ## 8. Recommended next steps
 

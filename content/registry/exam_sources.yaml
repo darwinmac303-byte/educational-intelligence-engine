@@ -7,6 +7,11 @@
 # document: rights live only in content/registry/sources.yaml. Every licence
 # reading below is a non-lawyer's reading and is marked for legal review.
 # No document listed here is in the Knowledge Layer.
+#
+# unverified_copies lists copies found on NON-authority sites (coaching and
+# news sites, personal sites, schools, other government bodies). They are
+# never official, are kept apart from documents, and are described only by
+# what their recorded cross-checks show.
 registry_version: 1
 retrieved_on: 2026-12-04
 method: Each document was fetched from its official URL in a browser session on 2026-12-04 and hashed in place (SHA-256 over the exact bytes served). server_last_modified is the HTTP Last-Modified header and pdf_*_date the PDF's embedded metadata; neither is necessarily the official publication date. Archives (.zip) were hashed as served and not extracted.
@@ -5139,7 +5144,7 @@ gaps:
     item: JEE (Advanced) 2026 information brochure (contained the 2026 syllabus as Annexure I)
     status: withdrawn
     checked_url: https://jeeadv.ac.in/documents/IBEnglish_2026_1.pdf
-    notes: "HTTP 404 from the official host on 2026-12-04. A cached text copy was seen through a web-fetch service; a cache is not an official copy and was not stored or hashed. Consequence: no official JEE (Advanced) syllabus of any year is currently obtainable from jeeadv.ac.in."
+    notes: "HTTP 404 from the official host on 2026-12-04. A cached text copy was seen through a web-fetch service; a cache is not an official copy and was not stored or hashed. Consequence: no official JEE (Advanced) syllabus of any year is currently obtainable from jeeadv.ac.in. Update 2026-12-04 (later): a third-party re-upload of the 2026 brochure and a CollegeDekho extract of its syllabus were found and agree with each other; see unverified_copies (tp-jeeadv-2026-*). They are not official copies."
   - id: gap-jeemain-2026-session1-papers
     exam: JEE_MAIN
     item: JEE (Main) 2026 Session 1 (January) Paper 1 question papers; 2026 shifts other than the nine April shifts listed
@@ -5187,7 +5192,7 @@ gaps:
     item: CBSE curriculum document for Class VIII
     status: not_published_officially
     checked_url: https://cbseacademic.nic.in/curriculum_2027.html
-    notes: "The 2026-27 curriculum page covers IX-XII only. Circular Acad-48/2025 (28 July 2025) tells schools to use the new NCERT Class 8 textbooks (Ganita Prakash, Curiosity, Poorvi) under NCF-SE 2023. Class VIII is therefore defined by NCERT, whose textbooks are copyright-restricted (registry: ncert-textbooks-class11-12-pcmb policy applies equally)."
+    notes: "The 2026-27 curriculum page covers IX-XII only. Circular Acad-48/2025 (28 July 2025) tells schools to use the new NCERT Class 8 textbooks (Ganita Prakash, Curiosity, Poorvi) under NCF-SE 2023. Class VIII is therefore defined by NCERT, whose textbooks are copyright-restricted (registry: ncert-textbooks-class11-12-pcmb policy applies equally). Update 2026-12-04 (later): Class VIII schemes for 2026-27 from the Delhi Directorate of Education and the Atomic Energy Education Society agree on the NCERT chapter lists; see unverified_copies (tp-viii-*)."
   - id: gap-cbse-older-years
     exam: CBSE
     item: CBSE 2023 and 2024-2025 compartment question papers and marking schemes; non-science subjects
@@ -5320,9 +5325,254 @@ third_party:
     examples:
       - https://www.esaral.com/media/uploads/2026/7/24/11358-CBSE_Class_8_Syllabus_2026_27.pdf
     status: not_used
-    reason: CBSE publishes no Class VIII curriculum; these are publisher compilations, not official documents.
+    reason: CBSE publishes no Class VIII curriculum; these are publisher compilations, not official documents. The eSaral file is also recorded, hashed, in unverified_copies (tp-viii-2026-27-esaral).
   - name: Web-fetch cache of the withdrawn JEE (Advanced) 2026 brochure
     examples:
       - https://jeeadv.ac.in/documents/IBEnglish_2026_1.pdf
     status: not_used
     reason: Official URL now returns 404; a cache is not an official copy.
+unverified_copies:
+  - id: tp-jeeadv-2026-brochure-reupload
+    exam: JEE_ADV
+    claims_to_be: "JEE (Advanced) 2026 Information Brochure (IIT Roorkee), including Annexure-I: SYLLABI (Physics, Chemistry, Mathematics and AAT)"
+    claimed_authority: IIT Roorkee, Organizing Institute, JEE (Advanced) 2026
+    url: https://www.adarshbarnwal.com/wp-content/uploads/2025/12/jee-advanced-2026-brochure_compressed.pdf
+    found_via: Web search for the 2026 brochure (the official URL jeeadv.ac.in/documents/IBEnglish_2026_1.pdf returns 404)
+    publisher: adarshbarnwal.com (an individual's education-news site)
+    publisher_kind: personal_site
+    official: false
+    retrieved_on: 2026-12-04
+    retrieval: hashed
+    http_status: 200
+    bytes: 1306751
+    sha256: 1c37f64d5f83d0ddfdeec5c51b9dfef547add4e888e24025821ad747362058f4
+    server_last_modified: Wed, 31 Dec 2025 05:16:20 GMT
+    pdf_metadata: 118 pages; Creator Microsoft Word 2019; Producer iLovePDF; created 2025-12-30 17:31:39 +05:30; modified 2025-12-31 05:14:48 UTC; Author field 'JEE (Adv) 2025;IIT Kanpur' (apparently carried over from the 2025 template)
+    stored_copy: EIETP__JEEADV__2026__brochure__adarshbarnwal-compressed.pdf
+    relation: reupload_of_official
+    cross_checks:
+      - Every page carries the footer '© JEE (Advanced) 2026 – Information Brochure'; the title page names IIT Roorkee as Organizing Institute and links https://jeeadv.ac.in.
+      - Its Annexure-I Physics, Chemistry and Mathematics text matches the independently hosted CollegeDekho extract (tp-jeeadv-2026-syllabus-collegedekho) word for word apart from page numbers and line-break hyphenation (word-sequence similarity 0.966; 23 differences, none in content).
+      - "No byte comparison with the official file is possible: the official PDF is no longer served, and this copy was re-compressed with iLovePDF, so its bytes differ from the original in any case."
+    assessment: consistent_with_cross_check
+    licence:
+      status: all_rights_reserved
+      basis: "The JEE (Advanced) 2026 brochure states: all rights reserved; addition, deletion or modification of the document in any form is not permitted. The third party's own additions are its copyright. Non-lawyer reading [LEGAL REVIEW]."
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Best available evidence of the JEE (Advanced) 2026 syllabus (Annexure-I, pdf pp. 61-80, incl. Architecture Aptitude Test). Re-compression is itself a modification the brochure's notice forbids; it is kept in quarantine as evidence only.
+  - id: tp-jeeadv-2026-syllabus-collegedekho
+    exam: JEE_ADV
+    claims_to_be: JEE (Advanced) 2026 Syllabus (Chemistry, Mathematics, Physics)
+    claimed_authority: IIT Roorkee (via jeeadv.ac.in, per the hosting page)
+    url: https://static.collegedekho.com/media/uploads/2025/12/15/jee-advanced-2026-syllabus.pdf
+    found_via: https://www.collegedekho.com/exam/jee-advanced-syllabus
+    publisher: CollegeDekho
+    publisher_kind: coaching_or_news_site
+    official: false
+    retrieved_on: 2026-12-04
+    retrieval: hashed
+    http_status: 200
+    bytes: 387259
+    sha256: 8f711ff316fe6f51693eaf23bb50c9eb987f590b04acc75152d1bd32f5895185
+    server_last_modified: Sat, 11 Apr 2026 07:05:47 GMT
+    pdf_metadata: 16 pages; Creator pdftk-java 3.3.3; Producer iText; created 2025-12-11 17:51:29 +05:30 (pdftk indicates pages extracted from a larger PDF)
+    stored_copy: EIETP__JEEADV__2026__syllabus__collegedekho.pdf
+    relation: extract_of_official
+    cross_checks:
+      - "Word-level comparison with Annexure-I of the brochure re-upload (tp-jeeadv-2026-brochure-reupload): Chemistry, Mathematics and Physics identical except page numbers, line-break hyphenation, the AAT section (omitted here) and CollegeDekho's additions."
+    assessment: consistent_with_cross_check
+    licence:
+      status: all_rights_reserved
+      basis: "The JEE (Advanced) 2026 brochure states: all rights reserved; addition, deletion or modification of the document in any form is not permitted. The third party's own additions are its copyright. Non-lawyer reading [LEGAL REVIEW]."
+    legal_review: true
+    knowledge_layer: excluded
+    notes: "CollegeDekho added a 'Visit CollegeDekho' watermark and a first-line note 'The syllabus for JEE Advanced 2026 remains the same as JEE Advanced 2025'. That note is CollegeDekho's claim and is NOT verified: no official 2025 syllabus text was obtained."
+  - id: tp-jeeadv-2026-syllabus-collegedunia-prediction
+    exam: JEE_ADV
+    claims_to_be: "'JEE Advanced 2026 Syllabus'"
+    claimed_authority: null
+    url: https://image-static.collegedunia.com/public/image/JEE_Advanced_Syllabus_194bd17063ceb4cdc8c4976da68777ae.pdf
+    found_via: Web search results for 'JEE Advanced syllabus pdf 2026'
+    publisher: Collegedunia
+    publisher_kind: coaching_or_news_site
+    official: false
+    retrieved_on: 2026-12-04
+    retrieval: hashed
+    http_status: 200
+    bytes: 37221
+    sha256: 722c147d887e31865a429370cfeab2dfb57765f2bb4ffd1ff98fc575aa38cecc
+    server_last_modified: Fri, 05 Sep 2025 13:27:43 GMT
+    pdf_metadata: 5 pages; Creator LaTeX with hyperref; Producer xdvipdfmx; created 2025-09-05
+    stored_copy: EIETP__JEEADV__syllabus__collegedunia.pdf
+    relation: prediction
+    cross_checks:
+      - Its own text says it was 'Prepared based on the expected JEE Advanced 2026 syllabus' and that the official syllabus was still to be released; it predates the brochure by about four months.
+    assessment: unreliable
+    licence:
+      status: no_terms_found
+      basis: Third-party authored document; no reuse terms found. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Do not use. Its title could be mistaken for the official syllabus.
+  - id: tp-jeeadv-2026-syllabus-selfstudys
+    exam: JEE_ADV
+    claims_to_be: JEE Advanced 2026 syllabus (full and per subject)
+    claimed_authority: null
+    url: https://www.selfstudys.com/show-pdf/2LC3h6SAmAFrhSIG112E.pdf
+    found_via: https://www.selfstudys.com/update/jee-advanced-2026-syllabus-released-check-physics-chemistry-math-topics
+    publisher: Selfstudys
+    publisher_kind: coaching_or_news_site
+    official: false
+    retrieved_on: 2026-12-04
+    retrieval: unavailable
+    http_status: 200
+    bytes: null
+    sha256: null
+    server_last_modified: null
+    pdf_metadata: null
+    stored_copy: null
+    relation: third_party_compilation
+    cross_checks: []
+    assessment: unconfirmed
+    licence:
+      status: no_terms_found
+      basis: Not obtained. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+    notes: The .pdf link serves an HTML viewer page, not a file, so nothing was hashed. The article contradicts itself (says both 'unchanged from 2025' and 'has been revised').
+  - id: tp-jeeadv-2026-syllabus-aglasem
+    exam: JEE_ADV
+    claims_to_be: JEE Advanced Syllabus 2026 (16 pages), 'Published by IIT'
+    claimed_authority: IIT
+    url: https://docs.aglasem.com/view/3b36e966-194b-11f1-9720-0a5e36bc6706
+    found_via: Web search results for 'JEE Advanced 2026 syllabus PDF'
+    publisher: AglaSem Docs
+    publisher_kind: document_sharing_site
+    official: false
+    retrieved_on: 2026-12-04
+    retrieval: unavailable
+    http_status: null
+    bytes: null
+    sha256: null
+    server_last_modified: null
+    pdf_metadata: null
+    stored_copy: null
+    relation: reupload_of_official
+    cross_checks: []
+    assessment: unconfirmed
+    licence:
+      status: no_terms_found
+      basis: Not obtained. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+    notes: The file is offered only through the site's download product page, so it was not fetched. 16 pages, the same count as the CollegeDekho extract.
+  - id: tp-viii-2026-27-maths-doe-delhi
+    exam: CBSE
+    claims_to_be: Annual Syllabus, Class VIII (2026-2027), Mathematics
+    claimed_authority: Directorate of Education, Government of NCT of Delhi
+    url: https://edustud.nic.in/edu/Syllabus_2026_27/8/8_MATH_SYLLABUS_2026_27_EM.pdf
+    found_via: Web search for Class VIII 2026-27 syllabus
+    publisher: Directorate of Education, GNCT of Delhi
+    publisher_kind: government_body_not_examining
+    official: false
+    retrieved_on: 2026-12-04
+    retrieval: hashed
+    http_status: 200
+    bytes: 366506
+    sha256: 5ac9cec9d7453a6926e5ca985baa046932bf5f7e228b353c7d00c896b8fac2d0
+    server_last_modified: Tue, 07 Apr 2026 10:22:57 GMT
+    pdf_metadata: "Producer Microsoft: Print To PDF; created 2026-04-01 13:28:00 +05:30"
+    stored_copy: EIETP__VIII__2026-27__maths-syllabus__doe-delhi.pdf
+    relation: institution_scheme
+    cross_checks:
+      - "Its 14 chapters (Part I: A Square and a Cube ... Proportional Reasoning-1; Part II: Fractions in Disguise ... Area) match, in order, the Ganit Prakash Parts 1 and 2 chapter list in the AEES break-up (tp-viii-2026-27-aees), an independent body."
+      - Refers schools to the NCERT Class VIII Mathematics textbook, consistent with CBSE Circular Acad-48/2025.
+    assessment: consistent_with_cross_check
+    licence:
+      status: no_terms_found
+      basis: Government department document; no reuse terms found. Its content describes NCERT textbooks, which NCERT asserts copyright over. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Delhi government schools follow CBSE; this is the Directorate's own scheme (term split, competencies, activities), not a CBSE or NCERT document. Useful as an independent statement of the Class VIII chapter list.
+  - id: tp-viii-2026-27-science-doe-delhi
+    exam: CBSE
+    claims_to_be: "Annual Syllabus (2026-27), Class 8, Science (book: Curiosity)"
+    claimed_authority: Directorate of Education, Government of NCT of Delhi
+    url: https://edustud.nic.in/edu/Syllabus_2026_27/8/8_SCIENCE_SYLLABUS_2026_27_EM.pdf
+    found_via: Same folder as the Mathematics syllabus on edustud.nic.in
+    publisher: Directorate of Education, GNCT of Delhi
+    publisher_kind: government_body_not_examining
+    official: false
+    retrieved_on: 2026-12-04
+    retrieval: hashed
+    http_status: 200
+    bytes: 974130
+    sha256: 20bd1c62e799393b437f7aa4b6f29919d52d9a550d5f2d37b041b27c0eba012c
+    server_last_modified: Tue, 07 Apr 2026 10:22:57 GMT
+    pdf_metadata: Producer 4-Heights PDF Library 3.4.0.6904; modified 2026-03-25 03:17:45 UTC
+    stored_copy: EIETP__VIII__2026-27__science-syllabus__doe-delhi.pdf
+    relation: institution_scheme
+    cross_checks:
+      - "Chapter titles (Ch-1 Exploring the Investigative World of Science ... Ch-13 Our Home: Earth, a Unique Life Sustaining Planet) match the Curiosity chapter list in the AEES break-up (tp-viii-2026-27-aees)."
+    assessment: consistent_with_cross_check
+    licence:
+      status: no_terms_found
+      basis: Government department document; no reuse terms found; describes NCERT textbooks. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+    notes: null
+  - id: tp-viii-2026-27-aees
+    exam: CBSE
+    claims_to_be: Revised Month-wise Break-up of Syllabus 2026-27, Class VIII, all subjects (revised 10-07-2026)
+    claimed_authority: Atomic Energy Education Society
+    url: https://aees.gov.in/DOCUMENTS/Class-8-all%20subjects-Syllabus%20-II%20update.pdf
+    found_via: Web search for Class VIII 2026-27 syllabus
+    publisher: Atomic Energy Education Society (school network under the Department of Atomic Energy)
+    publisher_kind: school_or_school_network
+    official: false
+    retrieved_on: 2026-12-04
+    retrieval: hashed
+    http_status: 200
+    bytes: 1560613
+    sha256: 8d8145ffea4da1350347bc25d283db2f9605f10da87aedbe055572c83b520219
+    server_last_modified: Mon, 27 Jul 2026 10:02:38 GMT
+    pdf_metadata: Creator/Producer Microsoft Word 2010; created 2026-07-10 15:44:18 +05:30
+    stored_copy: EIETP__VIII__2026-27__syllabus-breakup__aees.pdf
+    relation: institution_scheme
+    cross_checks:
+      - "Textbooks named (Poorvi, Malhar, Curiosity, Ganit Prakash Parts 1 and 2, Exploring Society: India and Beyond) match the new NCERT Class 8 books named in CBSE Circular Acad-48/2025."
+      - Mathematics and Science chapter lists match the Delhi Directorate of Education syllabi (tp-viii-2026-27-maths-doe-delhi, tp-viii-2026-27-science-doe-delhi).
+    assessment: consistent_with_cross_check
+    licence:
+      status: no_terms_found
+      basis: No reuse terms found; describes NCERT textbooks. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+    notes: A month-by-month teaching plan, not a curriculum. The Science table is headed 'April 2025' while every other subject says 'April 2026' (likely a typo in the source; not resolved here).
+  - id: tp-viii-2026-27-esaral
+    exam: CBSE
+    claims_to_be: CBSE Class 8 Syllabus 2026-27
+    claimed_authority: CBSE (claimed by title)
+    url: https://www.esaral.com/media/uploads/2026/7/24/11358-CBSE_Class_8_Syllabus_2026_27.pdf
+    found_via: https://www.esaral.com/cbse-class-8-syllabus/
+    publisher: eSaral
+    publisher_kind: coaching_or_news_site
+    official: false
+    retrieved_on: 2026-12-04
+    retrieval: hashed
+    http_status: 200
+    bytes: 7090
+    sha256: bfcb4655b52c7913ccf421983d604de3838051e514ed96c81896935df18ce59a
+    server_last_modified: Fri, 24 Jul 2026 06:05:08 GMT
+    pdf_metadata: Producer ReportLab PDF Library; created 2026-07-24 06:04:18 UTC (machine-generated)
+    stored_copy: null
+    relation: third_party_compilation
+    cross_checks: []
+    assessment: unconfirmed
+    licence:
+      status: no_terms_found
+      basis: Third-party compilation. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Titled as a CBSE syllabus, but CBSE issues no Class VIII curriculum; a 7 KB machine-generated list. Not copied; the government-body schemes above are better evidence.
