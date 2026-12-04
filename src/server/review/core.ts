@@ -163,6 +163,8 @@ export function assign(
     date: string;
     existing?: readonly Assignment[];
     openLoad?: ReadonlyMap<string, number>;
+    /** Returned forms for this set, so finished reviews do not count as open load. */
+    forms?: readonly Form[];
   },
 ): AssignResult {
   const load = new Map(opts.openLoad ?? []);
@@ -176,7 +178,12 @@ export function assign(
     const { counted, dropped: d } = countedReviewers(item, registry, existing);
     kept.set(item.id, counted);
     dropped.push(...d.map((x) => ({ item: item.id, ...x })));
-    for (const r of counted) load.set(r, (load.get(r) ?? 0) + 1);
+    const finished = new Set(
+      responsesFor(item, opts.forms ?? [], "reviewer", set)
+        .filter(({ r }) => incomplete(set, r).length === 0)
+        .map(({ by }) => by),
+    );
+    for (const r of counted) if (!finished.has(r)) load.set(r, (load.get(r) ?? 0) + 1);
   }
   const items = [...set.items].sort((a, b) =>
     rank(opts.seed, a.id).localeCompare(rank(opts.seed, b.id)),
@@ -364,6 +371,8 @@ export type ItemStatus = {
   item: string;
   state: ItemState;
   reviewers: string[];
+  /** Everyone assigned to or responding for the item; none may adjudicate it. */
+  involved: string[];
   complete: number;
   why: string[];
   adjudicator?: string;
@@ -412,23 +421,42 @@ export function responsesFor(
   });
 }
 
-/** Why a ruling cannot count (null = it counts). */
+/**
+ * Everyone who has been assigned to the item (any version) or returned a
+ * response for it: none of them may adjudicate it, even if their own
+ * review no longer counts.
+ */
+export function involvedIn(
+  item: Item,
+  assignments: readonly Assignment[],
+  forms: readonly Form[],
+): string[] {
+  return [
+    ...new Set([
+      ...assignments.filter((a) => a.item === item.id).map((a) => a.reviewer),
+      ...forms.filter((f) => f.responses.some((r) => r.item === item.id)).map((f) => f.reviewer),
+    ]),
+  ];
+}
+
+/** Why a ruling cannot count (null = it counts). `involved`: people who may not adjudicate. */
 export function rulingProblem(
   set: ReviewSet,
   registry: Registry,
   item: Item,
   ruling: Ruling,
-  reviewers: readonly string[],
+  involved: readonly string[],
 ): string | null {
   const who = ruling.adjudicator;
-  if (reviewers.includes(who)) return `${who} reviewed this item and cannot adjudicate it`;
+  if (involved.includes(who))
+    return `${who} was assigned to or reviewed this item and cannot adjudicate it`;
   if (person(who) === person(item.author)) return "the item's author cannot adjudicate it";
   if (set.setKind === "knowledge_entry")
     return who === "owner"
       ? null
       : "for Knowledge Layer entries only the owner's ruling settles a disagreement";
   if (who === "owner") return null;
-  if (!eligible(registry, item, "adjudicator", new Set(reviewers)).includes(who))
+  if (!eligible(registry, item, "adjudicator", new Set(involved)).includes(who))
     return `${who} is not an eligible adjudicator for this item (registry, role, subject, track, conflicts)`;
   return null;
 }
@@ -439,7 +467,7 @@ export function settlingRuling(
   registry: Registry,
   item: Item,
   rulings: readonly Ruling[],
-  reviewers: readonly string[],
+  involved: readonly string[],
 ): { ruling: Ruling | null; problems: string[] } {
   const hash = itemHash(item);
   const mine = rulings.filter(
@@ -447,7 +475,7 @@ export function settlingRuling(
   );
   const problems: string[] = [];
   const valid = mine.filter((x) => {
-    const p = rulingProblem(set, registry, item, x, reviewers);
+    const p = rulingProblem(set, registry, item, x, involved);
     if (p) problems.push(p);
     return !p;
   });
@@ -482,7 +510,8 @@ export function nextSteps(
     const done = responsesFor(item, forms, "reviewer", set).filter(
       ({ by, r }) => reviewers.includes(by) && incomplete(set, r).length === 0,
     );
-    const base = { item: item.id, reviewers, complete: done.length };
+    const involved = involvedIn(item, assignments, forms);
+    const base = { item: item.id, reviewers, involved, complete: done.length };
     if (reviewers.length < REVIEWS_PER_ITEM)
       return {
         ...base,
@@ -504,7 +533,7 @@ export function nextSteps(
       if (blindChanged) why.push(`${by} changed a blind answer in a later form`);
     }
     if (why.length === 0) return { ...base, state: "ready_to_freeze" as const, why: [] };
-    const { ruling, problems } = settlingRuling(set, registry, item, rulings, reviewers);
+    const { ruling, problems } = settlingRuling(set, registry, item, rulings, involved);
     if (!ruling) return { ...base, state: "adjudication" as const, why: [...why, ...problems] };
     const state =
       ruling.decision === "accept"
@@ -535,9 +564,9 @@ export function adjudicationQueue(
       const people =
         set.setKind === "knowledge_entry"
           ? []
-          : eligible(registry, item, "adjudicator", new Set(s.reviewers));
+          : eligible(registry, item, "adjudicator", new Set(s.involved));
       const owner =
-        person(item.author) !== "owner" && !s.reviewers.includes("owner") ? ["owner"] : [];
+        person(item.author) !== "owner" && !s.involved.includes("owner") ? ["owner"] : [];
       return { item: s.item, candidates: [...people, ...owner], why: s.why };
     });
 }

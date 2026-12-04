@@ -10,7 +10,7 @@
 import { stringify } from "yaml";
 import type { Envelope } from "../knowledge/schema.ts";
 import { entryContentHash } from "../knowledge/hash.ts";
-import { countedReviewers, incomplete, responsesFor, settlingRuling } from "./core.ts";
+import { countedReviewers, incomplete, involvedIn, responsesFor, settlingRuling } from "./core.ts";
 import type { Assignment, Form, Item, Registry, ReviewSet, Ruling } from "./schema.ts";
 
 type Subject = Item["subject"];
@@ -130,7 +130,13 @@ export function reviewRecords(
       });
     }
     // Only a ruling that settles the item under the same rules as nextSteps.
-    const { ruling } = settlingRuling(set, registry, item, rulings, counted);
+    const { ruling } = settlingRuling(
+      set,
+      registry,
+      item,
+      rulings,
+      involvedIn(item, assignments, forms),
+    );
     if (ruling)
       out.push({
         entry: item.id,

@@ -283,6 +283,22 @@ describe("assignment", () => {
     expect(after.dropped.length).toBeGreaterThan(0);
   });
 
+  it("finished reviews in this set do not count as open load on a re-run", () => {
+    const set = solveSet(2);
+    const capped = registry(
+      ...["asha", "bilal", "chen", "devi"].map((n) => reviewer(n, { maxOpenItems: 1 })),
+    );
+    const first = assign(solveSet(1), capped, { seed: "x", date: D });
+    const forms = allAccept(set, first.assignments);
+    const again = assign(set, capped, {
+      seed: "x",
+      date: D,
+      existing: first.assignments,
+      forms,
+    });
+    expect(again.unassigned).toEqual([]);
+  });
+
   it("counts open load across sets from incomplete counted assignments", () => {
     const set = solveSet(2);
     const { assignments } = assign(set, four, { seed: "s", date: D });
@@ -440,6 +456,31 @@ describe("workflow", () => {
     );
   });
 
+  it("a reviewer whose assignment was dropped cannot adjudicate the item", () => {
+    const set = solveSet(1);
+    const { assignments } = assign(set, four, { seed: "s", date: D });
+    const [r1, r2] = assignments.map((a) => a.reviewer);
+    const others = four.reviewers.map((r) => r.id).filter((id) => id !== r1 && id !== r2);
+    // r1 declares a conflict with r2 and is dropped; a third reviewer takes the place.
+    const reg = registry(
+      ...four.reviewers.map((r) =>
+        reviewer(r.id.slice("reviewer:".length), r.id === r1 ? { conflicts: [r2!] } : {}),
+      ),
+    );
+    const extra: Assignment = { ...assignments[0]!, reviewer: others[0] as Assignment["reviewer"] };
+    // r2 listed first, so r1 is the one dropped for the conflict.
+    const as = [assignments[1]!, assignments[0]!, extra];
+    const forms = [
+      form(set, r1!, [respond(set, "syn.q1")]),
+      form(set, r2!, [respond(set, "syn.q1", { answer: "4" })]),
+      form(set, others[0]!, [respond(set, "syn.q1")]),
+    ];
+    const st = nextSteps(set, reg, as, forms, []);
+    expect(st[0]!.state).toBe("adjudication");
+    expect(adjudicationQueue(set, reg, st)[0]!.candidates).not.toContain(r1);
+    expect(nextSteps(set, reg, as, forms, [ruling(set, r1!)])[0]!.state).toBe("adjudication");
+  });
+
   it("ignores responses for an older version of the item", () => {
     const set = solveSet(1);
     const { assignments } = assign(set, four, { seed: "s", date: D });
@@ -591,6 +632,19 @@ describe("store", () => {
     const log = join(dir, "audit.jsonl");
     writeFileSync(log, readFileSync(log, "utf8").replace('"set.saved"', '"set.edited"'));
     expect(() => audit(dir, { action: "x", actor: "owner", at: D })).toThrow(/audit log is broken/);
+  });
+
+  it("refuses a changed key or solution without a new version", () => {
+    const dir = fresh();
+    const set = solveSet(1);
+    writeSet(dir, set, "owner", D);
+    const quiet = {
+      ...set,
+      items: [{ ...set.items[0]!, key: { ...set.items[0]!.key, solution: "changed" } }],
+    };
+    expect(() => writeSet(dir, quiet, "owner", D)).toThrow(/needs a new version/);
+    writeSet(dir, { ...quiet, items: [{ ...quiet.items[0]!, version: 2 }] }, "owner", D);
+    expect(readSet(dir, set.id).items[0]!.version).toBe(2);
   });
 
   it("notices hand edits of tracked files until they are recorded", () => {

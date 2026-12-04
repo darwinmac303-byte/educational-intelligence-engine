@@ -35,7 +35,6 @@
  *   freeze <set>                       freeze manifest for the owner to sign
  *   kl-records <set>                   review records for the owner to commit
  */
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { parse, stringify } from "yaml";
 import { allEntries } from "../src/server/knowledge/check.ts";
@@ -72,6 +71,8 @@ import {
   readRegistry,
   readRulings,
   readSet,
+  collectedDigests,
+  formDigest,
   requireRecorded,
   setIds,
   unrecorded,
@@ -114,6 +115,7 @@ if (!command)
 if (!storeArg) fail("name the store with --store <dir> or EIE_REVIEW_STORE");
 const store: string = storeArg;
 
+// Commands that change no decision-relevant file (report writes only its aggregate JSON).
 const READ_ONLY = new Set(["check", "status", "queue", "report", "workload", "audit-verify"]);
 const agent = !!(process.env.CLAUDECODE || process.env.AI_AGENT);
 if (agent && !READ_ONLY.has(command)) {
@@ -137,13 +139,20 @@ function setArg(): string {
 }
 
 const print = (v: unknown) => console.log(typeof v === "string" ? v : JSON.stringify(v, null, 2));
-const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 /** Forms that pass checkForm; others are reported by `collect` and ignored. */
+/**
+ * Forms that count: collected (their exact digest is in the audit log) and
+ * passing checkForm. A form placed in the inbox but not collected, or
+ * edited after collection, does not count until `collect` logs it.
+ */
 function validForms(id: string): Form[] {
   const set = readSet(store, id);
   const as = readAssignments(store, id);
-  return readForms(store, id).forms.filter((f) => checkForm(f, set, as).errors.length === 0);
+  const collected = collectedDigests(store, id);
+  return readForms(store, id).forms.filter(
+    (f) => collected.has(formDigest(f)) && checkForm(f, set, as).errors.length === 0,
+  );
 }
 
 function warnUnrecorded(id?: string): void {
@@ -182,7 +191,12 @@ switch (command) {
         const as = readAssignments(store, id);
         const { forms, problems: fp } = readForms(store, id);
         problems.push(...fp.map((p) => `set ${id}: ${p}`));
+        const collected = collectedDigests(store, id);
         for (const f of forms) {
+          if (!collected.has(formDigest(f)))
+            warnings.push(
+              `set ${id}, form of ${f.reviewer}: not collected (or changed since); it does not count until \`collect\``,
+            );
           const { errors, warnings: w } = checkForm(f, set, as, registry);
           problems.push(...errors.map((e) => `set ${id}, form of ${f.reviewer}: ${e}`));
           warnings.push(...w.map((e) => `set ${id}, form of ${f.reviewer}: ${e}`));
@@ -211,6 +225,10 @@ switch (command) {
     if (id) readSet(store, id);
     readRegistry(store);
     const changed = unrecorded(store, id);
+    if (id && changed.includes(`sets/${id}.yaml`))
+      fail(
+        `sets/${id}.yaml was edited by hand. Sets change only through add-set, which refuses a changed item without a new version; restore the file or re-add it with add-set.`,
+      );
     audit(store, {
       action: "files.recorded",
       actor,
@@ -269,6 +287,7 @@ switch (command) {
       date,
       existing,
       openLoad: openLoad(others, registry),
+      forms: validForms(id),
     });
     writeAssignments(store, id, seed, result.assignments);
     const added = result.assignments.filter(
@@ -377,11 +396,12 @@ switch (command) {
     const registry = readRegistry(store);
     const as = readAssignments(store, id);
     const { forms, problems } = readForms(store, id);
-    const logged = new Set(
-      readAudit(store)
-        .filter((l) => l.action === "form.collected" && l.set === id)
-        .map((l) => String(l.detail?.sha256)),
-    );
+    const logged = collectedDigests(store, id);
+    const sameDay = new Map<string, number>();
+    for (const f of forms) {
+      const k = `${f.reviewer} ${f.role} ${f.submittedOn}`;
+      sameDay.set(k, (sameDay.get(k) ?? 0) + 1);
+    }
     const out: {
       reviewer: string;
       role: string;
@@ -392,6 +412,10 @@ switch (command) {
     }[] = [];
     for (const f of forms) {
       const { errors, warnings } = checkForm(f, set, as, registry);
+      if ((sameDay.get(`${f.reviewer} ${f.role} ${f.submittedOn}`) ?? 0) > 1)
+        errors.push(
+          "two forms from this person and role carry the same submission date; the order is ambiguous, so give the later one a later date",
+        );
       out.push({
         reviewer: f.reviewer,
         role: f.role,
@@ -400,7 +424,7 @@ switch (command) {
         errors,
         warnings,
       });
-      const digest = sha(stringify(f));
+      const digest = formDigest(f);
       if (!errors.length && !logged.has(digest))
         audit(store, {
           action: "form.collected",

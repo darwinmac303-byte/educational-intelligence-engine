@@ -84,8 +84,17 @@ Within that, the code applies these rules:
   that has it; the checklist and decision from the latest. A blind answer
   changed in a later form sends the item to adjudication.
 - **Version binding.** Assignments and rulings carry the item's version and
-  full SHA-256; responses carry the version and the shown hash. A changed
-  item invalidates earlier responses; it needs two fresh reviews.
+  full SHA-256; responses carry the version and the shown hash. A set
+  changes only through `add-set`, which refuses an item whose content, key
+  or solution changed while its version did not; a new version invalidates
+  earlier responses and needs two fresh reviews. A hand edit of a set file
+  cannot be recorded.
+- **Only collected forms count.** A form counts only once `collect` has
+  checked it and logged its exact SHA-256. A form placed in the inbox but
+  not collected, or edited after collection, does not count until it is
+  collected again; `check` lists such forms. Two forms from one person and
+  role with the same submission date are refused, because their order would
+  be ambiguous.
 - **Complete reviews only.** A review counts when the blind part (answer or
   labels), every checklist answer and a decision are present. An accept
   needs every checklist answer true; revise and reject need a reason. A form
@@ -99,7 +108,8 @@ Within that, the code applies these rules:
   both reviewers accept, both blind answers match the key, neither
   recognised the item and neither changed a blind answer. Otherwise it
   waits for a ruling by an eligible adjudicator in the registry (role,
-  subject, track, status, conflicts) who neither reviewed nor wrote it, or
+  subject, track, status, conflicts) who was never assigned to it, never
+  returned a response for it and did not write it, or
   by the owner, with evidence that is a computation or a cited source and a
   reason from a fixed list. Valid rulings that disagree settle nothing. For
   Knowledge Layer entries only the owner's ruling counts (as

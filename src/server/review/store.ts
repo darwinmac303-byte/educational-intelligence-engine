@@ -33,6 +33,7 @@ import { dirname, join, resolve } from "node:path";
 import { parse, stringify } from "yaml";
 import type { z } from "zod";
 import { nextLine, verifyChain, type AuditEvent, type AuditLine } from "./audit.ts";
+import { itemHash } from "./core.ts";
 import {
   assignmentFileSchema,
   formSchema,
@@ -150,6 +151,20 @@ export function writeSet(dir: string, set: ReviewSet, actor: string, date: strin
   const parsed = setSchema.parse(set);
   checkSetId(parsed.id);
   requireRecorded(dir, parsed.id);
+  const stored = existsSync(join(dir, "sets", `${parsed.id}.yaml`))
+    ? readSet(dir, parsed.id)
+    : null;
+  for (const item of parsed.items) {
+    const old = stored?.items.find((i) => i.id === item.id);
+    if (old && old.version === item.version && itemHash(old) !== itemHash(item))
+      throw new Error(
+        `${item.id}: content, key or solution changed but the version is still ${item.version}; a changed item needs a new version and two fresh reviews`,
+      );
+    if (old && item.version < old.version)
+      throw new Error(
+        `${item.id}: version ${item.version} is older than the stored ${old.version}`,
+      );
+  }
   writeFileSync(join(dir, "sets", `${set.id}.yaml`), stringify(parsed));
   audit(dir, {
     action: "set.saved",
@@ -286,4 +301,18 @@ export function audit(dir: string, event: AuditEvent): AuditLine {
   });
   appendFileSync(join(dir, "audit.jsonl"), JSON.stringify(line) + "\n");
   return line;
+}
+
+/** SHA-256 of a returned form as parsed, the digest `collect` logs. */
+export function formDigest(form: Form): string {
+  return createHash("sha256").update(stringify(form)).digest("hex");
+}
+
+/** Digests of forms the audit log records as collected for a set. */
+export function collectedDigests(dir: string, set: string): Set<string> {
+  return new Set(
+    readAudit(dir)
+      .filter((l) => l.action === "form.collected" && l.set === set)
+      .map((l) => String(l.detail?.sha256)),
+  );
 }
