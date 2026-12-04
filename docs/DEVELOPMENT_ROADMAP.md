@@ -32,10 +32,11 @@ approval stops; qualifying internal PRs are self-merged (§0 there).
 ### 0.2 Proposed next stage (2026-12-04, PROPOSED, NOT APPROVED)
 
 Phase 1 engineering closed on 2026-12-04 with no release gate met. The
-proposed next stage, "Phase 2 — Evidence and integration", is in
-`docs/phase1/PHASE1_CLOSURE.md` Part D: reviewer tooling first, then
+proposed next stage, "Stage E — Evidence and integration", is in
+`docs/phase1/PHASE1_CLOSURE.md` Part D. It does not change the six-phase
+order above; it draws on Phases 2 and 3. Reviewer tooling first, then
 internal engine integration behind release flags, a track-configuration
-model for the four current tracks (future exams such as CBSE 8–10, IIT
+model for the four current tracks (Proposed ADR first) (future exams such as CBSE 8–10, IIT
 Foundation, NIFT and Olympiads become new configuration records later), and
 coverage targeted at the first review round. It does not implement new
 tracks, adaptive learning or any model.

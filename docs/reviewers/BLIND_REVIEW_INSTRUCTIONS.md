@@ -52,10 +52,12 @@ your blind answer was wrong, leave it and add a note.
 
 ## Labelling conventions (understanding and placement items)
 
-Follow the EIE-01 annotation convention you were given at calibration.
-Until the convention questions are ruled on, use this principle: a number
-is a quantity if a correct solution needs it; a number that only names or
-labels something is not. Note any item where you were unsure.
+Follow the EIE-01 annotation convention as committed
+(`docs/phase1/EIE-01_ANNOTATION.md`, given to you at calibration). Some
+convention questions are still open; where an item touches one, label it by
+the committed convention and add a note saying you were unsure and why. Do
+not apply any other rule until the owner tells you a convention has been
+ruled on.
 
 ## Ratings and comparisons
 

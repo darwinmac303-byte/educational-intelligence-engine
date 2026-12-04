@@ -30,7 +30,7 @@ privacy. Templates: `AGREEMENT_TEMPLATE.md`,
 | Role | Number | Does |
 |---|---|---|
 | Subject reviewer | 2 per subject: physics, chemistry, mathematics, biology (8 in total) | Reviews Knowledge Layer entries; solves, labels or rates blind items |
-| Adjudicator | 1 per subject, or the owner where the owner did not review the item | Settles disagreements between the two reviewers |
+| Adjudicator | 1 per subject, or the owner where the owner did not review the item | Settles disagreements between the two reviewers on engine sets. For Knowledge Layer entries, only the owner's accept settles a disagreement (`src/server/knowledge/check.ts`); a subject adjudicator advises the owner |
 | Owner | darwin reddy | Appoints, signs off sets and results, sees aggregate reports |
 
 A reviewer may cover two subjects only if fully qualified in both, and
@@ -44,7 +44,8 @@ Required:
 - at least two years of teaching or examining the subject at Class 11–12
   level, or for JEE Main, JEE Advanced or NEET preparation; **and**
 - current familiarity with the track's syllabus (CBSE 2026-27, JEE Main
-  2027, NEET (UG) 2026).
+  2027, NEET (UG) 2026). JEE Advanced is not required yet, because it is
+  not mapped until its official documents are supplied.
 
 Preferred: experience setting or marking question papers; experience with
 more than one track; for mathematics, comfort with formal conventions
@@ -215,31 +216,41 @@ minutes per item. Sample sizes come from the provisional gates
   wrong (473 with 1 wrong, 628 with 2).
 - EIE-04, false alarms ≤ 2 %: at least 149 correct graphs with 0 false
   alarms (236 with 1).
-- EIE-05, acceptance ≥ 90 %: at least 29 ratings with 0 rejections, 46 with
-  1, 61 with 2, 76 with 3, 89 with 4, 103 with 5.
-- EIE-06, Spearman ≥ 0.6: about 4 planned pairs per item; a set of 60 items
-  is about 240 pairs.
+- EIE-05, acceptance ≥ 90 %: at least 29 explanations with 0 not accepted
+  (revise or reject), 46 with 1, 61 with 2, 76 with 3, 89 with 4, 103 with
+  5. Here n counts explanations, each settled by both reviewers and
+  adjudication, because two ratings of the same explanation are not
+  independent trials.
+- EIE-06, Spearman ≥ 0.6: per `docs/phase1/EIE-06_RANKING_DESIGN.md`, a set
+  names one track and holds 40–60 items; each item is in about 8 pairs, so
+  a set has about 4n pairs (about 200 per track), each judged by two
+  judges.
 
 ### 5.1 First round
 
 | Work | Physics | Chemistry | Mathematics | Biology | Per item, per reviewer (estimate) |
 |---|---|---|---|---|---|
-| Knowledge Layer entries (current drafts) | ~50 (25 formulas, constants, sub-concepts, 3 misconceptions) | ~45 (6 formulas, 35 atomic weights, sub-concepts, 1 misconception) | ~5 | 17 fact cards | 2–10 min |
-| EIE-03/04 held-out set (answered items for the 1 % gate, plus abstention items) | ~150 | ~100 | ~50 | — | 8–15 min |
+| Knowledge Layer entries (current EIE drafts; constants and atomic weights wait for a rights decision on their sources) | ~32 (25 formulas, 4 sub-concepts, 3 misconceptions) | ~9 (6 formulas, 2 sub-concepts, 1 misconception) | ~5 | 17 fact cards | 2–10 min |
+| EIE-03/04 held-out set (sized for about 300 answered items at the measured answer rate of about half; more if the gate is read per track) | ~300 | ~200 | ~100 | — | 8–15 min |
 | EIE-01 parse blind set (40 items per track) | ~40 | ~40 | ~40 | ~40 | 3–5 min |
 | EIE-02 placement blind set v4 | shares the EIE-01 items | | | | +1–2 min |
 | EIE-01 convention rulings (14 questions) | with mathematics | | lead | | one session |
 
 Each item is done by both reviewers of its subject. Rough first-round time
-per reviewer, at the estimates above: physics about 35–50 hours, chemistry
-about 20–35, mathematics about 12–18, biology about 4–8.
+per reviewer, from the per-item ranges above: physics about 45–85 hours,
+chemistry about 30–55, mathematics about 16–32, biology about 3–8. This is
+a large volunteer commitment; the owner may start with the Knowledge Layer
+entries and a smaller pilot of the held-out set, accepting that a pilot
+cannot show the 1 % gate.
 Adjudication is expected on 10–20 % of items.
 
 ### 5.2 Second round
 
 EIE-05 explanation ratings (about 100 explanations, 3–5 minutes each) and
-EIE-06 pairwise judgements (about 240 pairs, about 1 minute each), split by
-subject in proportion to the items.
+EIE-06 pairwise judgements (about 200 pairs per track, about 1 minute each,
+by two judges). The EIE-06 design needs multi-step items the engine solves;
+the solver cannot produce them yet (all profiled dev items are
+single-formula), so the EIE-06 round cannot be assembled until it can.
 
 ### 5.3 Pace
 
@@ -255,8 +266,12 @@ held-out set.
   its items are never seen by the engine's author before the single run.
 - Items for a release gate are reviewed by two appointed humans and
   adjudicated; agent labels never count (`PHASE1_APPROVAL.md` §2).
-- Benchmark items stay in the owner's private repository. Development
-  sets in this repository are not blind sets.
+- Benchmark items stay in the owner's private repository. Proposed: new
+  human-reviewed engine blind sets live there too, and the owner runs the
+  frozen engine against a local copy with `EIE_BLIND_EVAL=1`, sharing
+  aggregates only. Earlier agent-written blind and held-out sets are
+  committed under `eval/engine/`; guardrails keep them out of engineering
+  reads, and they are spent.
 - Spent sets are listed in `docs/phase1/` reports and never reused for
   tuning.
 - Reviewers follow `BLIND_REVIEW_INSTRUCTIONS.md`.

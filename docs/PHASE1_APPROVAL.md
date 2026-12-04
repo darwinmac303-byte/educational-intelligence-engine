@@ -211,8 +211,9 @@ blind numbers per track; ₹0; no models; nothing deployed.
 
 - [x] **Phase 1 engineering closure** (2026-12-04): closure report,
   decision document, reviewer kit and next-stage proposal
-  (`docs/phase1/PHASE1_CLOSURE.md`, `docs/reviewers/`). Engineering
-  complete; **no release gate met**; educational validation not done.
+  (`docs/phase1/PHASE1_CLOSURE.md`, `docs/reviewers/`). The milestones'
+  engineering is complete; blind set v4 and coverage above remain open;
+  **no release gate met**; educational validation not done.
 
 ## 8. Remaining blockers and owners
 
@@ -227,6 +228,10 @@ blind numbers per track; ₹0; no models; nothing deployed.
 | CBSE sample papers and marking schemes; NEET bulletin PDF | Per-track marking schemes and patterns | darwin reddy |
 | Branch protection unavailable (free private plan) | Enforced reviews; merges guarded only by owner approval | darwin reddy (plan choice; costs money, so not assumed) |
 | Knowledge Layer authoring volume | Coverage beyond pilot chapters | EIE (drafting); reviewers (approval) |
+| Knowledge Layer licence (owner's statement of 2026-12-04 differs from the registry and the code; `PHASE1_CLOSURE.md` B.2) | Any effective use of EIE-drafted entries | darwin reddy |
+| Rights decision for CODATA and IUPAC sources (no licence recorded) | Any effective use of the 52 constants and atomic weights | darwin reddy |
+| EIE-01 convention rulings (14 questions) | The EIE-01 gate; the next human-reviewed blind set | darwin reddy, with appointed reviewers |
+| ADR-032 decision | Formula clearance policy for any "verified" claim | darwin reddy |
 
 ## 9. Confirmation
 
