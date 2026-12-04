@@ -14,7 +14,7 @@ no human reviewers are appointed (`knowledge/reviewers.yaml` is empty).
 | Solver `eie-03/7`: Planck and Avogadro constants, locality pruning of readings | `src/server/engine/solver/solver.ts` |
 | Verifier `eie-04/10`: quantity kinds and plain words for the new formulas; new rules that leave a solution unverified (listed below) | `src/server/engine/verifier/verify.ts` |
 | New development set, 30 items (24 answerable, 6 that must abstain) | `eval/engine/solver-dev-v2.yaml` |
-| Tests: new formulas, constants, pruning label, verified cases with their values, 45 review probes that must never verify and 5 correct ones that must not be refuted | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
+| Tests: new formulas, constants, pruning label, verified cases with their values, 54 review probes that must never verify and 5 correct ones that must not be refuted | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
 | Results | `eval/engine/results/*-eie-03-7.json`, `verifier-dev-eie-04-10.json`, `*-p1m8.json` |
 
 Every new formula and fact card is a draft by `agent:claude` under the
@@ -111,10 +111,16 @@ verified for a body moving down. A fourth review found a test mass taken as
 a planet's mass, a carried mass taken as the carrier's, a planet's radius
 used for a circle, and correct "surface gravity" answers refuted. A fifth
 review found a count of molecules answered in moles and verified (the same
-hole exists on `main`), and a wave speed from two-figure data refuted. The
-rules above close those cases; for
+hole exists on `main`), and a wave speed from two-figure data refuted. A
+sixth review found net work at uniform speed, the net charge on a
+capacitor, molality over "solvent with the solute", and work done by the
+moved body, all verified with the wrong value. These now stay unverified:
+"net" with any of the new formulas; work with uniform motion, rest or "by
+the <body>"; molality unless the mass is stated as "<mass> of solvent" or
+"the mass of the solvent is", without "with". The rules above close those
+cases; for
 work, molality and m g h they are allowlists (the wording must say what the
-formula assumes), not lists of bad words. 45 review stems are now
+formula assumes), not lists of bad words. 54 review stems are now
 regression probes that must never verify, and 5 correct ones must not be
 refuted. As in every earlier round, a fresh review may find more. EIE-04 is not a safety net
 until a human-reviewed evaluation measures it.

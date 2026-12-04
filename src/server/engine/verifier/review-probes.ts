@@ -236,6 +236,16 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "Find the number of molecules in the amount of gas kept at a pressure of 1e5 Pa in a volume of 0.0224 m^3 at 273 K.",
     "Find the number of molecules in an amount of gas at pressure 1e5 Pa, volume 0.0224 m^3 and temperature 273 K.",
     "What is the number of molecules in the amount of an ideal gas that occupies 0.0224 m^3 at a pressure of 1e5 Pa and a temperature of 273 K?",
+    // Sixth P1-M8 review.
+    "A force of 10 N acts on a box moving 5 m in the direction of motion at uniform speed. Find the work done by the net force.",
+    "A force of 10 N moves a box with uniform velocity 5 m in the direction of motion. Find the net work done on the box.",
+    "A force of 10 N moves a box 5 m in the direction of motion; the box starts from rest and comes to rest. Find the net work done.",
+    "A capacitor of capacitance 2 uF is charged to 12 V. Find the net charge on it.",
+    "Find the net charge on a capacitor of capacitance 2 uF charged to a potential difference of 12 V.",
+    "2 mol of glucose is dissolved in solvent. The mass of the solvent with the glucose is 860 g. Find the molality.",
+    "2 mol of urea is dissolved in solvent; with the urea the mass is 620 g. Find the molality.",
+    "A force of 10 N moves a trolley 5 m in the direction of motion. Find the work done by the trolley.",
+    "A force of 10 N moves a block 5 m in the direction of motion. Find the work done by the block.",
   ],
 };
 

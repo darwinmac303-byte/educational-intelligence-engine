@@ -291,7 +291,9 @@ the lexicon expansion; they remain suggestions only.
   more (a test mass as a planet's mass, a carried mass, a planet's radius
   for a circle, refuted "surface gravity" answers), and a fifth review two
   more (a molecule count answered in moles, a refuted two-figure wave
-  speed); all fixed before merge and kept as 50 regression probes. Coverage partial. No gate met: no
+  speed), and a sixth review four more (net work, net charge, molality
+  over solvent plus solute, work done by the moved body); all fixed before
+  merge and kept as 59 regression probes. Coverage partial. No gate met: no
   appointed reviewers. Report: `docs/phase1/P1-M8_REPORT.md`.
 - P1-M7 (EIE-02 integration) **Implemented, tested** (2026-12-04):
   classifier `eie-02/4` adds evidence from verified solutions, topic tags

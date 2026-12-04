@@ -843,6 +843,8 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       .replace(/\bnumber\s+of\s+(?:molecules|atoms|ions|particles)\b/g, "particlecount")
       .replace(/\bnumber\s+of\s+moles\b/g, "moleamount");
     const asked = askedTags(desc);
+    // Detail text quotes the question's own words, not the internal tokens above.
+    const rawDesc = input.target?.description ?? "";
     // Kinds read from the whole description ("surface gravity of a planet of mass …") may
     // name a given, not what is asked: a rival then makes the match inconclusive, not failed.
     const loose = askedFromWholeDescription(desc);
@@ -939,12 +941,25 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       (uses("che.sol.") && /\bwater\b/i.test(stem)) ||
       // Molality divides by the solvent's mass; "500 g of solution" includes the solute.
       // Allowlist: verified only when the mass is named as the solvent's.
-      (uses("che.sol.molality") && (/\bsolution\b/i.test(stem) || !/\bsolvent\b/i.test(stem))) ||
+      (uses("che.sol.molality") &&
+        (/\bsolution\b|\bwith\b/i.test(stem) ||
+          !/\d\s*(?:g|kg)\s+of\s+(?:the\s+)?solvent\b|\bmass\s+of\s+(?:the\s+)?solvent\s+is\b/i.test(
+            stem,
+          ))) ||
+      // "Net": net work, net charge or net momentum differ from what one formula gives
+      // (a capacitor's net charge is 0; at uniform speed net work is 0).
+      (/\bnet\b/i.test(stem) &&
+        ["phy.energy.", "phy.momentum.", "phy.cap.", "phy.elec.power", "phy.circ."].some((f) =>
+          uses(f),
+        )) ||
+      // Work done BY the moved body is the reaction's work, with the opposite sign.
+      (uses("phy.energy.work_constant_force") &&
+        /\bby\s+(?:the|a|an)\s+(?!(?:applied\s+|external\s+)?force\b)\w+/.test(desc)) ||
       // W = F d holds only for a force along the motion. Allowlist: the stem must say so,
       // so a braking force, a force on a circle or at an angle is never verified.
       (uses("phy.energy.work_constant_force") &&
         (!/\b(?:in|along)\s+the\s+direction\s+of\s+(?:the\s+|its\s+)?motion\b/i.test(stem) ||
-          /\bbrak\w*|\bretard\w*|\bdecelerat\w*|\bslow\w*|\bfriction\w*|\bresist\w*|\bdown\b|\bup\b|\bcircle\b/i.test(
+          /\bbrak\w*|\bretard\w*|\bdecelerat\w*|\bslow\w*|\bfriction\w*|\bresist\w*|\bdown\b|\bup\b|\bcircle\b|\buniform\w*|\brest\b|\bnet\b/i.test(
             stem,
           ))) ||
       // m g h is the energy at a height above the reference level; a body moving down,
@@ -1027,7 +1042,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     let detail: string;
     if (!answerNode || !asked.size) {
       outcome = "inconclusive";
-      detail = `EIE-04 cannot tell what "${desc.slice(0, 80)}" asks for`;
+      detail = `EIE-04 cannot tell what "${rawDesc.slice(0, 80)}" asks for`;
     } else {
       const mine = overlap(answerNode.id);
       const rival = graph.nodes.find(
@@ -1052,18 +1067,18 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
           !/\bfinal\b/.test(meaningText));
       if (rival && loose && !endWrong) {
         outcome = "inconclusive";
-        detail = `EIE-04 reads what "${desc.slice(0, 60)}" asks for only loosely`;
+        detail = `EIE-04 reads what "${rawDesc.slice(0, 60)}" asks for only loosely`;
       } else if (rival || endWrong) {
         outcome = "fail";
         detail = rival
-          ? `asked "${desc.slice(0, 60)}"; ${rival.id} fits better than the answer ${answerNode.id}`
-          : `asked "${desc.slice(0, 60)}"; the answer ${answerNode.id} is the other end of the motion`;
+          ? `asked "${rawDesc.slice(0, 60)}"; ${rival.id} fits better than the answer ${answerNode.id}`
+          : `asked "${rawDesc.slice(0, 60)}"; the answer ${answerNode.id} is the other end of the motion`;
       } else if (repeatsGiven) {
         outcome = "inconclusive";
         detail = `the answer ${answerNode.id} only repeats a stated value`;
       } else if (tie) {
         outcome = "inconclusive";
-        detail = `asked "${desc.slice(0, 60)}"; ${tie.id} fits as well as the answer ${answerNode.id}`;
+        detail = `asked "${rawDesc.slice(0, 60)}"; ${tie.id} fits as well as the answer ${answerNode.id}`;
       } else if (scopeNote) {
         outcome = "inconclusive";
         detail = scopeNote;
@@ -1071,13 +1086,13 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         // Kinds read only from the tail may belong to a given ("… in the amount of gas"):
         // never a pass.
         outcome = "inconclusive";
-        detail = `EIE-04 reads what "${desc.slice(0, 60)}" asks for only loosely`;
+        detail = `EIE-04 reads what "${rawDesc.slice(0, 60)}" asks for only loosely`;
       } else if (mine > 0) {
         outcome = "pass";
         detail = `the answer ${answerNode.id} (${meaningText.slice(0, 80)}) is what is asked`;
       } else {
         outcome = "inconclusive";
-        detail = `asked "${desc.slice(0, 60)}"; ${answerNode.id} (${meaningText.slice(0, 60)}) not recognised as it`;
+        detail = `asked "${rawDesc.slice(0, 60)}"; ${answerNode.id} (${meaningText.slice(0, 60)}) not recognised as it`;
       }
     }
     checks.push({ method: "target_match", outcome, detail: detail.slice(0, 500) });
