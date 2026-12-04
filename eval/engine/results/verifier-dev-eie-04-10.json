@@ -13,11 +13,11 @@
   "evidence": "development measurement on agent-written sets and planted errors; not human-reviewed, not a release-gate result",
   "correctGraphs": {
     "n": 95,
-    "verified": 83,
-    "unverified": 12,
+    "verified": 69,
+    "unverified": 26,
     "refuted": 0,
     "falseAlarmRate": 0,
-    "verifyRate": 0.8737
+    "verifyRate": 0.7263
   },
   "wrongGraphs": {
     "n": 1,
@@ -27,28 +27,28 @@
     "caughtRate": 1
   },
   "mutants": {
-    "n": 1372,
+    "n": 1185,
     "verified": 0,
-    "unverified": 100,
-    "refuted": 1272,
+    "unverified": 81,
+    "refuted": 1104,
     "caughtRate": 1,
-    "refutedRate": 0.9271,
+    "refutedRate": 0.9316,
     "byKind": {
       "given_value_scaled": {
-        "n": 196,
+        "n": 170,
         "verified": 0,
         "unverified": 0,
-        "refuted": 196,
+        "refuted": 170,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "given_sign_flipped": {
-        "n": 148,
+        "n": 126,
         "verified": 0,
-        "unverified": 69,
-        "refuted": 79,
+        "unverified": 53,
+        "refuted": 73,
         "caughtRate": 1,
-        "refutedRate": 0.5338
+        "refutedRate": 0.5794
       },
       "unit_not_converted": {
         "n": 33,
@@ -67,98 +67,98 @@
         "refutedRate": 0.3889
       },
       "givens_swapped_across_kinds": {
-        "n": 117,
+        "n": 112,
         "verified": 0,
         "unverified": 0,
-        "refuted": 117,
+        "refuted": 112,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "constant_misbound": {
-        "n": 108,
+        "n": 95,
         "verified": 0,
-        "unverified": 20,
-        "refuted": 88,
+        "unverified": 17,
+        "refuted": 78,
         "caughtRate": 1,
-        "refutedRate": 0.8148
+        "refutedRate": 0.8211
       },
       "constant_wrong": {
-        "n": 4,
+        "n": 1,
         "verified": 0,
         "unverified": 0,
-        "refuted": 4,
+        "refuted": 1,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "formula_altered": {
-        "n": 73,
+        "n": 59,
         "verified": 0,
         "unverified": 0,
-        "refuted": 73,
+        "refuted": 59,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "formula_ref_swapped": {
-        "n": 83,
+        "n": 69,
         "verified": 0,
         "unverified": 0,
-        "refuted": 83,
+        "refuted": 69,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "step_value_perturbed": {
-        "n": 83,
+        "n": 69,
         "verified": 0,
         "unverified": 0,
-        "refuted": 83,
+        "refuted": 69,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "answer_perturbed": {
-        "n": 83,
+        "n": 69,
         "verified": 0,
         "unverified": 0,
-        "refuted": 83,
+        "refuted": 69,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "answer_rounded": {
-        "n": 27,
+        "n": 19,
         "verified": 0,
         "unverified": 0,
-        "refuted": 27,
+        "refuted": 19,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "answer_wrong_node": {
-        "n": 213,
+        "n": 184,
         "verified": 0,
         "unverified": 0,
-        "refuted": 213,
+        "refuted": 184,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "answer_unit_relabelled": {
-        "n": 83,
+        "n": 69,
         "verified": 0,
         "unverified": 0,
-        "refuted": 83,
+        "refuted": 69,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "compute_inserted": {
-        "n": 68,
+        "n": 61,
         "verified": 0,
         "unverified": 0,
-        "refuted": 68,
+        "refuted": 61,
         "caughtRate": 1,
         "refutedRate": 1
       },
       "foreign_formula": {
-        "n": 32,
+        "n": 28,
         "verified": 0,
         "unverified": 0,
-        "refuted": 32,
+        "refuted": 28,
         "caughtRate": 1,
         "refutedRate": 1
       },
@@ -183,18 +183,25 @@
       ]
     },
     {
+      "id": "solver-dev-v1/d10",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (phy.circ.centripetal_acceleration not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
       "id": "solver-dev-v1/d12",
       "status": "unverified",
       "checks": [
         "validity_conditions: inconclusive (no domain to check)",
-        "target_match: inconclusive (the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units, a force not along the motion, a downward move))"
+        "target_match: inconclusive (phy.energy.work_constant_force not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
       ]
     },
     {
       "id": "solver-dev-v1/d35",
       "status": "unverified",
       "checks": [
-        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (oxygen); it cannot tell whether they change what is asked)"
+        "target_match: inconclusive (che.mole.particles not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
       ]
     },
     {
@@ -216,7 +223,15 @@
       "status": "unverified",
       "checks": [
         "validity_conditions: inconclusive (no domain to check)",
-        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (book, shelf, high); it cannot tell whether they change what is asked)"
+        "target_match: inconclusive (phy.energy.potential_gravity not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e02",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (phy.energy.potential_gravity not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
       ]
     },
     {
@@ -224,28 +239,74 @@
       "status": "unverified",
       "checks": [
         "validity_conditions: inconclusive (no domain to check)",
-        "target_match: inconclusive (the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units, a force not along the motion, a downward move))"
+        "target_match: inconclusive (phy.energy.work_constant_force not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
       ]
     },
     {
       "id": "solver-dev-v2/e04",
       "status": "unverified",
       "checks": [
-        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (motor, average); it cannot tell whether they change what is asked)"
+        "target_match: inconclusive (phy.energy.average_power not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e05",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (phy.momentum.linear not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e06",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (phy.momentum.linear not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e07",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (phy.grav.surface_g not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
       ]
     },
     {
       "id": "solver-dev-v2/e09",
       "status": "unverified",
       "checks": [
-        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (tied, string); it cannot tell whether they change what is asked)"
+        "target_match: inconclusive (phy.circ.centripetal_force not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
       ]
     },
     {
       "id": "solver-dev-v2/e10",
       "status": "unverified",
       "checks": [
-        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (attached, spring); it cannot tell whether they change what is asked)"
+        "target_match: inconclusive (phy.shm.spring_period not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e11",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (phy.shm.pendulum_period not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e12",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (phy.wave.speed not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e13",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (phy.wave.speed not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
       ]
     },
     {
@@ -253,14 +314,58 @@
       "status": "unverified",
       "checks": [
         "validity_conditions: inconclusive (no domain to check)",
-        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (bulb, draws, supply); it cannot tell whether they change what is asked)"
+        "target_match: inconclusive (phy.elec.power not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e15",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (phy.cap.charge not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e16",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (phy.dual.photon_energy not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e17",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (phy.dual.de_broglie not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e18",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (che.mole.particles not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
       ]
     },
     {
       "id": "solver-dev-v2/e20",
       "status": "unverified",
       "checks": [
-        "target_match: inconclusive (the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units, a force not along the motion, a downward move))"
+        "target_match: inconclusive (che.sol.molality not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e21",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (che.kin.first_order_half_life not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e22",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (che.kin.first_order_half_life not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation))"
       ]
     },
     {

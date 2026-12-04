@@ -73,6 +73,36 @@ export type VerifyInput = {
 
 const REL = 1e-9;
 const SPEED_OF_LIGHT = 299792458;
+
+/**
+ * Formulas added in P1-M8. Seven independent reviews each found new natural
+ * wording where a graph using them was verified with a wrong value (whose mass,
+ * which radius, which body does the work…). Until a human-reviewed held-out
+ * evaluation clears them, a graph that uses any of them is never verified: the
+ * solver may answer, but the answer is not shown as correct. The contextual
+ * rules for them stay, for when they are cleared.
+ */
+const NOT_YET_CLEARED: ReadonlySet<string> = new Set([
+  "phy.energy.potential_gravity",
+  "phy.energy.work_constant_force",
+  "phy.energy.average_power",
+  "phy.momentum.linear",
+  "phy.grav.surface_g",
+  "phy.circ.centripetal_acceleration",
+  "phy.circ.centripetal_force",
+  "phy.shm.spring_period",
+  "phy.shm.pendulum_period",
+  "phy.wave.speed",
+  "phy.elec.power",
+  "phy.cap.charge",
+  "phy.dual.photon_energy",
+  "phy.dual.de_broglie",
+  "che.mole.particles",
+  "che.sol.molality",
+  "che.kin.first_order_half_life",
+  "mat.ap.nth_term",
+  "mat.ap.sum",
+]);
 const close = (a: number, b: number, rel = REL) =>
   Math.abs(a - b) <= rel * Math.max(Math.abs(a), Math.abs(b), 1e-300) ||
   (a === 0 && Math.abs(b) < 1e-300) ||
@@ -1003,41 +1033,53 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       (/de broglie/.test(desc) && !uses("phy.dual.de_broglie")) ||
       // Ionic compounds have formula units, not molecules.
       (uses("che.mole.particles") && /\bnacl\b|\bnaoh\b|\bkcl\b|\bsalt\b/i.test(stem));
-    const scopeNote = instant
-      ? "the question asks for a value at an instant; EIE-04 cannot tell whether the chain reports that instant"
-      : partFlight
-        ? "the question asks for a time tied to a point of the path"
-        : quadForm
-          ? "the equation is not written as a x^2 + b x + c"
-          : contextual
-            ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units, a force not along the motion, a downward move)"
-            : strange.length
-              ? `the question contains characters EIE-04 does not read (${strange.join(" ")})`
-              : twoThings
-                ? `the question is about more than one thing (${[...things].join(", ")})`
-                : /time of flight\b[^.]*\b(?:to|till|until|up\s+to)\b/.test(desc)
-                  ? "the question asks for part of the flight"
-                  : quad && (minusSign || !plusSign)
-                    ? "a quadratic has two roots and the question does not ask for the + sign"
-                    : quad &&
-                        signWord !== 0 &&
-                        answerValue !== undefined &&
-                        Math.sign(answerValue) !== signWord
-                      ? "the + root does not have the sign the question names"
-                      : unknown.length
-                        ? `the question uses words outside EIE-04's plain vocabulary (${unknown.slice(0, 6).join(", ")}); it cannot tell whether they change what is asked`
-                        : cue
-                          ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
-                          : hasForce && GRAVITY_CUE.test(stem)
-                            ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
-                            : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
-                              ? "the question asks for more than one thing"
-                              : answerValue !== undefined &&
-                                  answerValue < 0 &&
-                                  ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
-                                  !input.quantities.some((q) => Number.isFinite(q.si) && q.si < 0)
-                                ? "a negative answer to a question that states no signed value: a magnitude may be asked"
-                                : null;
+    const uncleared = formulaRefs.filter((f) => NOT_YET_CLEARED.has(f));
+    // A mass kept in, held by or placed on something else is not that thing's mass.
+    const heldMass =
+      /\b(?:kg|g)\s+mass\s+(?:is\s+)?(?:kept|held|placed|carried|put|in|on|inside)\b|\bmass\s+of\s+[\d.e+-]+\s*k?g\s+(?:is\s+)?(?:kept|held|placed|carried|put|in|on|inside)\b/i.test(
+        stem,
+      );
+    const scopeNote = uncleared.length
+      ? `${uncleared.join(", ")} not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation)`
+      : heldMass
+        ? "a mass kept in or held by something else is not that thing's mass"
+        : instant
+          ? "the question asks for a value at an instant; EIE-04 cannot tell whether the chain reports that instant"
+          : partFlight
+            ? "the question asks for a time tied to a point of the path"
+            : quadForm
+              ? "the equation is not written as a x^2 + b x + c"
+              : contextual
+                ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units, a force not along the motion, a downward move)"
+                : strange.length
+                  ? `the question contains characters EIE-04 does not read (${strange.join(" ")})`
+                  : twoThings
+                    ? `the question is about more than one thing (${[...things].join(", ")})`
+                    : /time of flight\b[^.]*\b(?:to|till|until|up\s+to)\b/.test(desc)
+                      ? "the question asks for part of the flight"
+                      : quad && (minusSign || !plusSign)
+                        ? "a quadratic has two roots and the question does not ask for the + sign"
+                        : quad &&
+                            signWord !== 0 &&
+                            answerValue !== undefined &&
+                            Math.sign(answerValue) !== signWord
+                          ? "the + root does not have the sign the question names"
+                          : unknown.length
+                            ? `the question uses words outside EIE-04's plain vocabulary (${unknown.slice(0, 6).join(", ")}); it cannot tell whether they change what is asked`
+                            : cue
+                              ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
+                              : hasForce && GRAVITY_CUE.test(stem)
+                                ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
+                                : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
+                                  ? "the question asks for more than one thing"
+                                  : answerValue !== undefined &&
+                                      answerValue < 0 &&
+                                      ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
+                                      !input.quantities.some(
+                                        (q) => Number.isFinite(q.si) && q.si < 0,
+                                      )
+                                    ? "a negative answer to a question that states no signed value: a magnitude may be asked"
+                                    : null;
     let outcome: Outcome;
     let detail: string;
     if (!answerNode || !asked.size) {

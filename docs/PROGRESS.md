@@ -278,23 +278,15 @@ the lexicon expansion; they remain suggestions only.
 - P1-M8 (coverage and checkpoint) **Implemented, tested** (2026-12-04):
   19 new draft formulas (35 in total) and 12 new draft biology fact cards
   (17); solver `eie-03/7` (locality pruning, Planck and Avogadro
-  constants) and verifier `eie-04/10` (vocabulary and quantity kinds for
-  the new formulas). Development data only: solver 30/33 and 20/24 agree
-  with the key, 0 wrong, 1 answer where an abstention was expected
-  (unverified); verifier 0 false alarms, 0 of 1372 planted errors
-  verified; 83/83 explanations faithful. An independent review found three
-  kinds of wrong answers verified (molality over a solution's mass, m g h at
-  thousands of km, a circumference read as a radius), and a second review
-  six more (force of gravity, orbital radius, near-light speeds, rad/s,
-  de Broglie of a sound wave, one false alarm), and a third review two more
-  (work by a braking force, m g h moving down), and a fourth review four
-  more (a test mass as a planet's mass, a carried mass, a planet's radius
-  for a circle, refuted "surface gravity" answers), and a fifth review two
-  more (a molecule count answered in moles, a refuted two-figure wave
-  speed), and a sixth review four more (net work, net charge, molality
-  over solvent plus solute, work done by the moved body); all fixed before
-  merge and kept as 59 regression probes. Coverage partial. No gate met: no
-  appointed reviewers. Report: `docs/phase1/P1-M8_REPORT.md`.
+  constants). Development data only: solver 30/33 and 20/24 agree with the
+  key, 0 wrong, 1 answer where an abstention was expected. Verifier
+  `eie-04/10` never verifies a graph that uses a new formula (ADR-032):
+  seven independent reviews each found new wrong answers it had verified,
+  so the new formulas wait for a human-reviewed held-out evaluation. Verified
+  graphs on the development sets stay at the 69 verified before this PR, 0
+  false alarms, 0 of 1185 planted errors verified. 61 review stems are
+  regression probes. Coverage partial. No gate met: no appointed
+  reviewers. Report: `docs/phase1/P1-M8_REPORT.md`.
 - P1-M7 (EIE-02 integration) **Implemented, tested** (2026-12-04):
   classifier `eie-02/4` adds evidence from verified solutions, topic tags
   (Knowledge Layer sub-concepts under the chosen chapter's concepts) and

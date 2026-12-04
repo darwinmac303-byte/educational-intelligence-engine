@@ -12,9 +12,9 @@ no human reviewers are appointed (`knowledge/reviewers.yaml` is empty).
 | 19 new draft formulas (35 in total): energy, work, power, momentum, surface gravity, circular motion, spring and pendulum periods, wave speed, electric power, capacitor charge, photon energy, de Broglie wavelength, particle count, molality, first-order half-life, arithmetic progressions | `knowledge/formulas.yaml` |
 | 12 new draft biology fact cards (17 in total) in EIE's own words | `knowledge/fact-cards.yaml` |
 | Solver `eie-03/7`: Planck and Avogadro constants, locality pruning of readings | `src/server/engine/solver/solver.ts` |
-| Verifier `eie-04/10`: quantity kinds and plain words for the new formulas; new rules that leave a solution unverified (listed below) | `src/server/engine/verifier/verify.ts` |
+| Verifier `eie-04/10`: never verifies a graph that uses a new formula (not yet cleared); vocabulary, kinds and rules ready for when they are | `src/server/engine/verifier/verify.ts` |
 | New development set, 30 items (24 answerable, 6 that must abstain) | `eval/engine/solver-dev-v2.yaml` |
-| Tests: new formulas, constants, pruning label, verified cases with their values, 54 review probes that must never verify and 5 correct ones that must not be refuted | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
+| Tests: new formulas, constants, pruning label, the new formulas' values (unverified, no false alarm), 61 review probes that must never verify and 5 correct ones that must not be refuted | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
 | Results | `eval/engine/results/*-eie-03-7.json`, `verifier-dev-eie-04-10.json`, `*-p1m8.json` |
 
 Every new formula and fact card is a draft by `agent:claude` under the
@@ -51,79 +51,47 @@ options and pruning narrowed them, its given step is labelled "role not
 stated; chosen by fit with one formula", and EIE-04 never verifies a graph
 with such a step. Such an answer is never shown as correct.
 
-### Verifier
+### Verifier: the new formulas are not yet cleared for verification
 
-The verifier only verifies questions whose words lie inside a closed
-vocabulary. `eie-04/10` adds the words the new formulas need and the
-quantity kinds they produce (energy, work, power, momentum, period,
-frequency, wavelength, charge, half-life, molality, particle count). It
-leaves a solution unverified when:
-- a solution formula is used in a question about water (kept from
-  `eie-04/9`);
-- molality is used and the question does not name the mass as the
-  solvent's, or says "solution" (the stated mass may be the solution's);
-- W = F d is used and the question does not say the force acts in the
-  direction of motion, or mentions braking, slowing, friction, resistance,
-  up, down or a circle;
-- m g h is used for a body that moves down, falls, drops or is lowered (the
-  sign and the reference level are open);
-- m g h is used with a height in km, a height above 32 km, or a satellite,
-  orbit, planet or radius in the question;
-- a circular-motion formula is used and the question does not name the
-  radius (a circumference, diameter or "3 m across" is not the radius);
-- surface gravity is used for a question about a height above, or depth
-  below, the surface;
-- a given step carries the solver's "chosen by fit" label;
-- surface gravity is used in a question about an orbit or a satellite;
-- any speed in the graph is above 0.1 c (momentum, kinetic energy and the
-  de Broglie relation need relativity there);
-- a stated value has a unit in rad/s (an angular frequency is not a
-  frequency in Hz);
-- a de Broglie wavelength is asked and the de Broglie relation is not used;
-- a particle count is asked for a salt (formula units, not molecules);
-- surface gravity or escape speed is used and the stated mass is not tied
-  to the planet ("a planet of mass", "the mass of the planet", "its mass");
-- a mass is carried by something else ("a car carries a 2 kg mass");
-- circular motion is used and the radius is not the circle's or path's
-  ("circle of radius", "radius of the path", "r =").
+**A graph that uses any of the 19 new formulas is never verified in
+`eie-04/10`.** The solver may answer such a question, but the answer is
+not shown as correct. The formulas wait for a human-reviewed held-out
+evaluation.
 
-When the start of the target names no quantity ("surface gravity of a
-planet of mass …"), EIE-04 reads the kinds from the whole description. Such
-a loose reading never passes and never fails: a better-fitting step makes
-the match inconclusive, and so does a fitting answer, because the kinds may
-come from a given ("number of molecules in the amount of gas"). "Number of
-molecules" and "number of moles" are read as one quantity each. A computed
-speed up to 5 % above c is inconclusive (c and data rounded to two figures),
-not refuted.
+Why: seven independent reviews of this PR each found new, natural wording
+where the pipeline answered wrongly with a new formula and EIE-04 still
+said "verified". Each round was fixed, and the next round found a new kind
+of mistake. The mistakes are about meaning that a formula ignores: whose
+mass it is (a test mass, a mass kept in a car), which radius (a ball's, a
+planet's, a distance from the surface), which body does the work, net
+versus single quantities, the sign of work and potential energy,
+relativistic speeds, angular frequency, and what "number of molecules"
+means. Rules written one review at a time did not converge. This is the
+same pattern P1-M4 recorded for the earlier formulas, and the earlier
+formulas also carry no human-reviewed evidence.
 
-It also no longer treats "gravity" or "due" as plain words on their own; only
-"acceleration due to gravity" is. 
+What `eie-04/10` still adds, so that clearing a formula later is a one-line
+change:
+- the words and quantity kinds the new formulas need;
+- the rules the reviews led to (all of them only make a verdict more
+  cautious): molality only with "<mass> of solvent"; work only for a force
+  "in the direction of motion" and never with braking, uniform motion,
+  "net" or "by the <body>"; m g h never for a body moving down or at
+  heights over 32 km; surface gravity and escape speed only when the mass
+  is the planet's; circular motion only with the circle's or path's
+  radius; nothing above 0.1 c, nothing in rad/s, no salt as molecules, a
+  de Broglie target only through the de Broglie relation;
+- target matching: "number of molecules" and "number of moles" read as one
+  quantity each, and a target read only loosely (kinds found in the whole
+  description, not its head) never passes and never fails;
+- a computed speed up to 5 % above c is inconclusive, not refuted (c and
+  data rounded to two figures);
+- a mass "kept in", "held by" or "placed on" something is never that
+  thing's mass. This one also closes a wrong "verified" answer on `main`
+  with the older kinetic-energy formula.
 
-An independent review of the first version of this PR found natural wording
-that the pipeline answered wrongly and EIE-04 marked verified: molality over
-a solution's mass, m g h at 3200 to 6400 km, and a circle's circumference or
-diameter read as its radius. A second review of the fixes found more: "the
-force of gravity" answered with the centripetal force, surface gravity from
-an orbital radius, near-light speeds, rad/s read as Hz, a de Broglie
-wavelength of a sound wave, and one false alarm on light's speed. A third
-review found work done by a braking force verified as positive, and m g h
-verified for a body moving down. A fourth review found a test mass taken as
-a planet's mass, a carried mass taken as the carrier's, a planet's radius
-used for a circle, and correct "surface gravity" answers refuted. A fifth
-review found a count of molecules answered in moles and verified (the same
-hole exists on `main`), and a wave speed from two-figure data refuted. A
-sixth review found net work at uniform speed, the net charge on a
-capacitor, molality over "solvent with the solute", and work done by the
-moved body, all verified with the wrong value. These now stay unverified:
-"net" with any of the new formulas; work with uniform motion, rest or "by
-the <body>"; molality unless the mass is stated as "<mass> of solvent" or
-"the mass of the solvent is", without "with". The rules above close those
-cases; for
-work, molality and m g h they are allowlists (the wording must say what the
-formula assumes), not lists of bad words. 54 review stems are now
-regression probes that must never verify, and 5 correct ones must not be
-refuted. As in every earlier round, a fresh review may find more. EIE-04 is not a safety net
-until a human-reviewed evaluation measures it.
+61 stems from the reviews are regression probes that must never verify, and
+5 correct answers must never be refuted.
 
 ## End-to-end evaluation (development data only)
 
@@ -164,20 +132,18 @@ On solver-dev-v2:
 | Sets | Correct graphs | Verified | Unverified | Refuted (false alarm) | Planted errors | Planted errors verified |
 |---|---|---|---|---|---|---|
 | solver-dev-v1 + verifier-dev-v1, before (`eie-04/9`) | 72 | 69 | 3 | 0 | 1176 | 0 |
-| same two sets, now (`eie-04/10`) | 75 | 70 | 5 | 0 | 1197 | 0 |
-| all three sets, now | 95 | 83 | 12 | 0 | 1372 | 0 |
+| same two sets, now (`eie-04/10`) | 75 | 69 | 6 | 0 | 1185 | 0 |
+| all three sets, now | 95 | 69 | 26 | 0 | 1185 | 0 |
 
-The extra graphs come from the newly answerable keys. The 12 unverified
-correct graphs use words outside the vocabulary (for example "book",
-"shelf", "motor", "bulb"), or meet one of the rules above (d12 and e03 are
-work without "in the direction of motion"; e20 is molality in water). Leaving them
-unverified is the intended behaviour. The one wrong graph (e28) is
-unverified, not verified.
+The 69 verified graphs are the ones verified before this PR; nothing that
+uses a new formula is verified. No correct graph is refuted, and the one
+wrong graph (e28) is unverified.
 
 ### Explanations (EIE-05)
 
-83 explanations composed from the 83 verified graphs; 83 faithful; 3090 of
-3090 planted unfaithful edits caught (before: 69, 69 and 2588 of 2588).
+Explanations are composed only from verified graphs, so the count is the
+same as before this PR: 69 composed, 69 faithful, 2588 of 2588 planted
+unfaithful edits caught.
 Faithfulness is not quality; no human has rated any explanation.
 
 ### Understanding (EIE-01), complexity (EIE-06), classifier (EIE-02)
@@ -222,7 +188,7 @@ volume, tracked as a blocker in `docs/PHASE1_APPROVAL.md` §8.
 
 - `npm run check:quick`: all checks passed (guardrails, typecheck, lint,
   format, unit tests, data validation, question and knowledge seeds).
-- Engine unit tests: 230 of 230 pass, including 46 solver and verifier tests.
+- Engine unit tests: 231 of 231 pass, including 47 solver and verifier tests.
 - pgTAP on the local database after a reset with the new seed: 197 of 197
   pass.
 - `npm run -s data:validate`: 115 Knowledge Layer entries checked; 0 may be
@@ -243,7 +209,7 @@ that does not exist yet:
 | P1-M5 EIE-05 explanations | Implemented, tested; faithfulness measured | Human ratings |
 | P1-M6 EIE-06 complexity | Implemented, tested | Expert pairwise judgements |
 | P1-M7 EIE-02 integration | Implemented, tested | Human-reviewed blind set v4 |
-| P1-M8 coverage | Implemented, tested; coverage partial | Reviewers for every new entry |
+| P1-M8 coverage | Implemented, tested; coverage partial; new formulas not cleared for verification | Reviewers for every new entry; a human-reviewed held-out set for the new formulas |
 
 Owner decisions pending: reviewer appointments (volunteers at ₹0), ADR-029
 (nerdamer-prime), the `eie-engineering-knowledge` licence, the EIE-01

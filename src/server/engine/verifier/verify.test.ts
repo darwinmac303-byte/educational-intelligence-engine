@@ -312,7 +312,7 @@ describe("EIE-04 verifier", () => {
       ).not.toBe("verified");
   });
 
-  it("verifies the P1-M8 formulas on plain wording, with the right values", () => {
+  it("leaves the P1-M8 formulas unverified until cleared, with the right values and no false alarm", () => {
     const cases: [string, number][] = [
       ["A body of mass 2 kg moves with a velocity of 3 m/s. Find its momentum.", 6],
       ["Find the energy of a photon of frequency 5e14 Hz.", 6.62607015e-34 * 5e14],
@@ -337,7 +337,16 @@ describe("EIE-04 verifier", () => {
     ];
     for (const [stem, want] of cases) {
       const s = solved(stem);
-      expect(check(s).status, stem).toBe("verified");
+      const v = check(s);
+      expect(v.status, stem).toBe("unverified");
+      expect(
+        v.checks.some((c) => c.outcome === "fail"),
+        stem,
+      ).toBe(false);
+      expect(outcome(v, "target_match"), stem).toBe("inconclusive");
+      expect(v.checks.find((c) => c.method === "target_match")?.detail, stem).toMatch(
+        /not yet cleared/,
+      );
       const answer = s.graph.nodes.find((n) => n.id === s.graph.answer)!;
       expect(Math.abs((answer.value ?? NaN) - want) / Math.abs(want), stem).toBeLessThan(1e-6);
     }

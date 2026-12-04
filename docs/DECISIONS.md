@@ -46,6 +46,7 @@ explicit go-ahead.
 | ADR-029 | Proposed; **direction set by the owner 2026-12-03**, dependency NOT approved; **215-problem comparison done in P1-M3, awaiting owner decision** | 2026-12-03 | In-house symbolic engine built (188/215, 0 wrong); nerdamer-prime alone 195/215 with 7 wrong; behind EIE checks 0 wrong. Not installed |
 | ADR-030 | **Accepted** | 2026-12-03 | Owner, explicit acceptance by number (Phase 1 integrated architecture and build order P1-M1..P1-M8; docs/PHASE1_APPROVAL.md). P1-M3 adds an optional `equation` field to solution nodes (a formula solved for one of its inputs), within the accepted contract. P1-M4 adds two non-value check methods, `given_provenance` and `target_match`; the verified rule is unchanged |
 | ADR-031 | Proposed | 2026-12-03 | Knowledge Layer format: canonical YAML in git, database mirror built by a checked generator; not accepted |
+| ADR-032 | Proposed | 2026-12-04 | Formulas added to the library are not verified by EIE-04 until a human-reviewed held-out evaluation clears them (P1-M8: 19 formulas); conservative engineering default, owner may revise |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -921,4 +922,36 @@ be built first. Revisit when reviewers edit content directly.
 (`npm run knowledge:seed`; `check:quick` fails on a stale seed). Hosted
 environments will need a migration-style loader instead of the seed; that
 is designed when hosting is approved.
+
+## ADR-032 — New formulas are not verified until cleared
+
+**Status.** Proposed (2026-12-04). Engineering default under the standing
+authorization; it only makes the verifier more cautious. The owner may
+revise it.
+
+**Context.** P1-M8 added 19 draft formulas. Seven independent reviews of
+the pull request each found natural CBSE/JEE/NEET wording where the
+pipeline answered wrongly with a new formula and EIE-04 still said
+"verified": whose mass, which radius, which body does the work, net versus
+single quantities, signs, relativistic speeds, angular frequency, counts
+versus moles. Rules added after each review closed that review's cases but
+not the next review's.
+
+**Decision.** EIE-04 keeps a list of formulas not yet cleared for
+verification (`NOT_YET_CLEARED` in `src/server/engine/verifier/verify.ts`).
+A graph that uses one is at most "unverified", with a note saying why. The
+solver may still answer, and nothing it answers with those formulas is shown
+as correct. A formula leaves the list only after a human-reviewed held-out
+evaluation of questions that use it meets the EIE-04 gate. The vocabulary
+and the cautious rules written for these formulas stay in place.
+
+**Alternatives.** Keep adding rules per review: did not converge in seven
+rounds. Remove the formulas: loses solver coverage and the work towards
+clearing them.
+
+**Consequences.** Verified coverage on the development sets stays at the
+pre-P1-M8 level (69 graphs). Clearing needs the reviewers the owner is
+recruiting. The earlier formulas went through six review rounds in P1-M4
+and also lack human-reviewed evidence; this ADR does not change their
+status.
 

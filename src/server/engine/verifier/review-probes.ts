@@ -246,6 +246,14 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "2 mol of urea is dissolved in solvent; with the urea the mass is 620 g. Find the molality.",
     "A force of 10 N moves a trolley 5 m in the direction of motion. Find the work done by the trolley.",
     "A force of 10 N moves a block 5 m in the direction of motion. Find the work done by the block.",
+    // Seventh P1-M8 review (the last one, on main too, uses the older kinetic-energy formula).
+    "A 2 kg mass is kept in a car moving at 10 m/s. Find the momentum of the car.",
+    "A 5 kg mass is kept on a trolley moving at 4 m/s. Find the momentum of the trolley.",
+    "A 2 kg mass is kept in a car moving at 10 m/s on a circle of radius 50 m. Find the centripetal force on the car.",
+    "A ball of radius r = 0.1 m and mass 2 kg moves at 4 m/s on a circle. Find the centripetal force.",
+    "A planet of mass 6e24 kg. Find the acceleration due to gravity 1e7 m from its surface.",
+    "A force of 10 N moves a box 5 m in the direction of motion. What work does the box do?",
+    "A 2 kg mass is kept in a car moving at 10 m/s. Find the kinetic energy of the car.",
   ],
 };
 
