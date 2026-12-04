@@ -4,7 +4,7 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-12-04 (reviewer infrastructure implemented and tested on synthetic data only, `docs/reviewers/INFRASTRUCTURE.md`; no reviewer appointed, no real item reviewed, no gate met; owner decision documents prepared, none accepted: `docs/decisions/` (licence and constants, 14 EIE-01 conventions, verification architecture for ADR-032), reviewer workload and statistics `docs/reviewers/WORKLOAD.md`, integration design `docs/architecture/ENGINE_INTEGRATION.md` (document only); Phase 1 engineering closed: closure report, owner decision document, reviewer kit and next-stage proposal in `docs/phase1/PHASE1_CLOSURE.md` and `docs/reviewers/`; no gate met, no ADR accepted; P1-M8 coverage and checkpoint implemented and tested, coverage partial, no gate met; P1-M7 EIE-02 integration implemented and tested, blind v4 blocked on reviewers; P1-M6 EIE-06 complexity profile implemented and tested, gate not measured; P1-M5 EIE-05 explanations implemented and tested, no human ratings; P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; P1-M1 to P1-M8 merged)
+Last updated: 2026-12-04 (Examination Source Registry: 159 official documents inventoried with SHA-256, 16 gaps and 9 discrepancies recorded, none in the Knowledge Layer, `docs/EXAM_SOURCE_REGISTRY.md`; reviewer infrastructure implemented and tested on synthetic data only, `docs/reviewers/INFRASTRUCTURE.md`; no reviewer appointed, no real item reviewed, no gate met; owner decision documents prepared, none accepted: `docs/decisions/` (licence and constants, 14 EIE-01 conventions, verification architecture for ADR-032), reviewer workload and statistics `docs/reviewers/WORKLOAD.md`, integration design `docs/architecture/ENGINE_INTEGRATION.md` (document only); Phase 1 engineering closed: closure report, owner decision document, reviewer kit and next-stage proposal in `docs/phase1/PHASE1_CLOSURE.md` and `docs/reviewers/`; no gate met, no ADR accepted; P1-M8 coverage and checkpoint implemented and tested, coverage partial, no gate met; P1-M7 EIE-02 integration implemented and tested, blind v4 blocked on reviewers; P1-M6 EIE-06 complexity profile implemented and tested, gate not measured; P1-M5 EIE-05 explanations implemented and tested, no human ratings; P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; P1-M1 to P1-M8 merged)
 
 ## 2026-12-02 — build-first directive and new Phase 1
 
@@ -277,6 +277,32 @@ the lexicon expansion; they remain suggestions only.
 - Tests on `main` at `9e9189d`: 438 unit tests passed, 28 skipped
   (integration tests needing the local database). `check:full` not run;
   integration last run in P1-M2 (307/307), E2E last run on 2026-12-02.
+
+## 2026-12-04 — Examination Source Registry (owner-authorised research)
+
+The owner authorised browser research and download of publicly accessible
+official exam documents so they stop depending on manual uploads. Status:
+**Implemented and tested** (inventory and its checks; no content approved).
+
+- `content/registry/exam_sources.yaml`: 159 document records for CBSE,
+  JEE (Main), JEE (Advanced), NEET (UG), NIFT and the Olympiads, 155 hashed
+  (SHA-256, bytes, Last-Modified, PDF dates) from official hosts on
+  2026-12-04; 16 gaps; 9 discrepancies (8 open), none resolved silently.
+- Schema and rules `src/server/content/examSources.ts`, run by
+  `npm run content:check`; 11 unit tests. The schema forces
+  `knowledge_layer: excluded`, has no licence status that grants use, and
+  rejects `official: true` for non-authority hosts.
+- 94 copies are in the project files quarantine (`exam-sources/quarantine/`),
+  outside the repository; all 94 re-hashed after transfer and match. Three
+  hashed files could not be saved to disk (no copy held). CBSE board-paper
+  archives (about 1.6 GB) were hashed in place, not copied.
+- Main findings: no official JEE (Advanced) syllabus of any year is online
+  (2027 "coming soon", 2026 brochure removed); NEET (UG) 2026 was re-held on
+  21 June 2026 after the 3 May exam was cancelled; NTA's site policy requires
+  prior permission to reproduce its material **[LEGAL REVIEW]**; seven owner
+  uploads of 2026-12-01 match today's official files byte for byte.
+- No ADR, Knowledge Layer licence, licence classification or validation
+  policy changed.
 
 ## 2026-12-03 — Merge sequence done; P1-M1 Knowledge Layer implemented
 
