@@ -144,7 +144,11 @@ way, and that whole pairs could be left out. Now:
   seeded plan: items are ordered by a hash of the seed and stem, and the
   stems must be committed before the seed (ranking eie-06-rank/4). The
   review's relabelling search had raised the weaker lower bound by 0.05
-  on average and flipped 1 of 12 failing cases to a pass.
+  on average and flipped 1 of 12 failing cases to a pass;
+- after an eighth pass, the profile is frozen with the plan: the engine,
+  the Knowledge Layer and the evaluation script must be unchanged between
+  the plan commit and the commit measured, so the profile cannot be tuned
+  on committed judgements.
 
 The profile is now `eie-06/2`, because its output changed during review:
 degrees are no longer counted as a conversion, and mL is. Its tolerance is

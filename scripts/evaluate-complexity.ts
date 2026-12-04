@@ -113,8 +113,10 @@ if (rankingsPath) {
     Array.isArray(v)
       ? v.map((i: { id?: unknown; stem?: unknown } | null) => ({ id: i?.id, stem: i?.stem }))
       : v;
+  let seedCommit: string | undefined;
   const planProblem = (() => {
     let seeded = false;
+    seedCommit = undefined;
     for (const [n, c] of history.entries()) {
       let doc: Record<string, unknown>;
       try {
@@ -130,6 +132,7 @@ if (rankingsPath) {
         return "the first commit must hold the items only (no pairSeed, pairs or judgements)";
       if (!seeded && hasPlan) {
         seeded = true;
+        seedCommit = c;
         if (judged) return `the commit that adds pairSeed (${c.slice(0, 7)}) also adds judgements`;
       }
       if (!seeded && judged) return `judgements before the plan, at ${c.slice(0, 7)}`;
@@ -140,6 +143,31 @@ if (rankingsPath) {
   })();
   if (planProblem) {
     console.error(`${rel}: ${planProblem}; the plan must be frozen as the design describes`);
+    process.exit(1);
+  }
+  if (!seedCommit) {
+    console.error(`${rel}: no commit adds pairSeed and pairs`);
+    process.exit(1);
+  }
+  // The profile is frozen with the plan, before any judgement is visible: the engine, the
+  // Knowledge Layer and this script must be the same as at the plan commit. Otherwise a
+  // profile tuned on committed judgements would be scored against them. Measure on a
+  // checkout whose code matches the plan commit; a set whose engine has moved on is spent
+  // for this engine (design: "Keeping the measurement honest").
+  const FROZEN = [
+    "src/server/engine",
+    "src/server/knowledge",
+    "knowledge",
+    "scripts/evaluate-complexity.ts",
+  ];
+  try {
+    execFileSync("git", ["diff", "--quiet", seedCommit, "HEAD", "--", ...FROZEN]);
+  } catch {
+    console.error(
+      `${rel}: the engine, Knowledge Layer or this script changed after the plan commit ` +
+        `${seedCommit.slice(0, 7)}; the profile must be frozen before judging, so measure on a ` +
+        "checkout that matches the plan commit, or the set is spent for this engine",
+    );
     process.exit(1);
   }
   // The pairs themselves are not a choice: they must be exactly planPairs(items, pairSeed),
