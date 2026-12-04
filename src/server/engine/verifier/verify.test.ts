@@ -330,6 +330,10 @@ describe("EIE-04 verifier", () => {
         2 * Math.PI * Math.sqrt(1 / 9.8),
       ],
       ["A car moves at 20 m/s in a circle of radius 100 m. Find its centripetal acceleration.", 4],
+      [
+        "A force of 20 N acts on a box in the direction of motion. The box moves 4 m. Find the work done by the force.",
+        80,
+      ],
     ];
     for (const [stem, want] of cases) {
       const s = solved(stem);

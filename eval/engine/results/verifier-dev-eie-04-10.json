@@ -187,7 +187,7 @@
       "status": "unverified",
       "checks": [
         "validity_conditions: inconclusive (no domain to check)",
-        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (direction); it cannot tell whether they change what is asked)"
+        "target_match: inconclusive (the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units, a force not along the motion, a downward move))"
       ]
     },
     {
@@ -224,7 +224,7 @@
       "status": "unverified",
       "checks": [
         "validity_conditions: inconclusive (no domain to check)",
-        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (pushes, crate, direction); it cannot tell whether they change what is asked)"
+        "target_match: inconclusive (the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units, a force not along the motion, a downward move))"
       ]
     },
     {
@@ -260,7 +260,7 @@
       "id": "solver-dev-v2/e20",
       "status": "unverified",
       "checks": [
-        "target_match: inconclusive (the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units))"
+        "target_match: inconclusive (the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units, a force not along the motion, a downward move))"
       ]
     },
     {

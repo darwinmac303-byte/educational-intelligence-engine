@@ -14,7 +14,7 @@ no human reviewers are appointed (`knowledge/reviewers.yaml` is empty).
 | Solver `eie-03/7`: Planck and Avogadro constants, locality pruning of readings | `src/server/engine/solver/solver.ts` |
 | Verifier `eie-04/10`: quantity kinds and plain words for the new formulas; new rules that leave a solution unverified (listed below) | `src/server/engine/verifier/verify.ts` |
 | New development set, 30 items (24 answerable, 6 that must abstain) | `eval/engine/solver-dev-v2.yaml` |
-| Tests: new formulas, constants, pruning label, verified cases with their values, 26 review probes that must never verify | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
+| Tests: new formulas, constants, pruning label, verified cases with their values, 34 review probes that must never verify | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
 | Results | `eval/engine/results/*-eie-03-7.json`, `verifier-dev-eie-04-10.json`, `*-p1m8.json` |
 
 Every new formula and fact card is a draft by `agent:claude` under the
@@ -60,8 +60,13 @@ frequency, wavelength, charge, half-life, molality, particle count). It
 leaves a solution unverified when:
 - a solution formula is used in a question about water (kept from
   `eie-04/9`);
-- molality is used in a question that says "solution", because the stated
-  mass may be the solution's, not the solvent's;
+- molality is used and the question does not name the mass as the
+  solvent's, or says "solution" (the stated mass may be the solution's);
+- W = F d is used and the question does not say the force acts in the
+  direction of motion, or mentions braking, slowing, friction, resistance,
+  up, down or a circle;
+- m g h is used for a body that moves down, falls, drops or is lowered (the
+  sign and the reference level are open);
 - m g h is used with a height in km, a height above 32 km, or a satellite,
   orbit, planet or radius in the question;
 - a circular-motion formula is used and the question does not name the
@@ -87,9 +92,12 @@ a solution's mass, m g h at 3200 to 6400 km, and a circle's circumference or
 diameter read as its radius. A second review of the fixes found more: "the
 force of gravity" answered with the centripetal force, surface gravity from
 an orbital radius, near-light speeds, rad/s read as Hz, a de Broglie
-wavelength of a sound wave, and one false alarm on light's speed. The rules
-above close those cases; 26 review stems are now regression probes that
-must never verify. As in every earlier round, a fresh review may find more. EIE-04 is not a safety net
+wavelength of a sound wave, and one false alarm on light's speed. A third
+review found work done by a braking force verified as positive, and m g h
+verified for a body moving down. The rules above close those cases; for
+work, molality and m g h they are allowlists (the wording must say what the
+formula assumes), not lists of bad words. 34 review stems are now
+regression probes that must never verify. As in every earlier round, a fresh review may find more. EIE-04 is not a safety net
 until a human-reviewed evaluation measures it.
 
 ## End-to-end evaluation (development data only)
@@ -102,7 +110,7 @@ is agent-written. **None of this is evidence for a release gate.** Runs on
 
 | Set | Answerable | Agree with key | Wrong | Abstained | Answered where key expects abstention |
 |---|---|---|---|---|---|
-| solver-dev-v1, before (`eie-03/6`) | 30 | 27 | 0 | 3 | 0 |
+| solver-dev-v1, before (`eie-03/6`, run on `main` before this PR; not committed) | 30 | 27 | 0 | 3 | 0 |
 | solver-dev-v1, now (`eie-03/7`) | 33 | 30 | 0 | 3 | 0 |
 | solver-dev-v2, now (new set) | 24 | 20 | 0 | 4 | 1 (e28, a wrong value) |
 
@@ -136,7 +144,8 @@ On solver-dev-v2:
 
 The extra graphs come from the newly answerable keys. The 12 unverified
 correct graphs use words outside the vocabulary (for example "book",
-"shelf", "motor", "bulb") or mention two substances. Leaving them
+"shelf", "motor", "bulb"), or meet one of the rules above (d12 and e03 are
+work without "in the direction of motion"; e20 is molality in water). Leaving them
 unverified is the intended behaviour. The one wrong graph (e28) is
 unverified, not verified.
 

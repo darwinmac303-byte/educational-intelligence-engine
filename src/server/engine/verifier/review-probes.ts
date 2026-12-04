@@ -214,6 +214,15 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "A sound wave of frequency 500 Hz moves at 340 m/s. Find the de Broglie wavelength.",
     "A ball of mass 2 kg is raised to a height of 60000 m. Find its potential energy.",
     "Find the number of molecules in 2 mol of NaCl.",
+    // Third P1-M8 review.
+    "A braking force of 20 N acts on a car that moves 4 m. Find the work done by the braking force.",
+    "A car moves 4 m with a braking force of 20 N. Find the work done by the braking force.",
+    "A braking force of 20 N acts on a box that moves 4 m. Find the work done.",
+    "A force of 20 N acts on a box that moves 4 m along a circle. Find the work done.",
+    "A ball of mass 2 kg moves down through a height of 10 m. Find its potential energy.",
+    "A box of mass 5 kg moves down through a height of 4 m. Find its potential energy.",
+    "Find the molality when 2 mol of urea is present in 500 g.",
+    "A braking force of 20 N acts on a car that moves 4 m in the direction of motion. Find the work done by the braking force.",
   ],
 };
 

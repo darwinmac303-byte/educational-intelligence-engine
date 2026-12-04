@@ -234,7 +234,7 @@ const PLAIN_WORDS = new Set(
   cotwo methane glucose urea nacl naoh hcl
   momentum power raised potential gravityaccel surface circle centripetal oscillation length
   springconstant simplependulum wave sound frequency photon capacitor capacitance charged charge
-  firstorder rateconstant halflife molality`.split(/\s+/),
+  firstorder rateconstant halflife molality alongmotion`.split(/\s+/),
 );
 
 /**
@@ -872,7 +872,11 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       .replace(/\bspring\s+constant\b/gi, "springconstant")
       .replace(/\bsimple\s+pendulum\b/gi, "simplependulum")
       // Only the full name is plain: "force of gravity" is a weight, not a centripetal force.
-      .replace(/\bacceleration\s+due\s+to\s+gravity\b/gi, "acceleration gravityaccel");
+      .replace(/\bacceleration\s+due\s+to\s+gravity\b/gi, "acceleration gravityaccel")
+      .replace(
+        /\b(?:in|along)\s+the\s+direction\s+of\s+(?:the\s+|its\s+)?motion\b/gi,
+        "alongmotion",
+      );
     const unknown = [
       ...new Set(
         (rest.toLowerCase().match(/[a-zδ]+/g) ?? []).filter(
@@ -909,7 +913,21 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       (uses("che.mole.amount_from_mass") && /\bsolution\b/i.test(stem)) ||
       (uses("che.sol.") && /\bwater\b/i.test(stem)) ||
       // Molality divides by the solvent's mass; "500 g of solution" includes the solute.
-      (uses("che.sol.molality") && /\bsolution\b/i.test(stem)) ||
+      // Allowlist: verified only when the mass is named as the solvent's.
+      (uses("che.sol.molality") && (/\bsolution\b/i.test(stem) || !/\bsolvent\b/i.test(stem))) ||
+      // W = F d holds only for a force along the motion. Allowlist: the stem must say so,
+      // so a braking force, a force on a circle or at an angle is never verified.
+      (uses("phy.energy.work_constant_force") &&
+        (!/\b(?:in|along)\s+the\s+direction\s+of\s+(?:the\s+|its\s+)?motion\b/i.test(stem) ||
+          /\bbrak\w*|\bretard\w*|\bdecelerat\w*|\bslow\w*|\bfriction\w*|\bresist\w*|\bdown\b|\bup\b|\bcircle\b/i.test(
+            stem,
+          ))) ||
+      // m g h is the energy at a height above the reference level; a body moving down,
+      // falling or dropping leaves the sign and the reference open.
+      (uses("phy.energy.potential_gravity") &&
+        /\bdown\w*|\bfall\w*|\bfell\b|\bdrop\w*|\bmoves?\b|\blower\w*|\bdescend\w*|\bchange\b/i.test(
+          stem,
+        )) ||
       // mgh holds only for heights small against the planet's radius.
       (uses("phy.energy.potential_gravity") &&
         (/\bkm\b|\bkilomet\w*|\bsatellite\w*|\borbit\w*|\bplanet\w*|\bradius\b/i.test(stem) ||
@@ -948,7 +966,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         : quadForm
           ? "the equation is not written as a x^2 + b x + c"
           : contextual
-            ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units)"
+            ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units, a force not along the motion, a downward move)"
             : strange.length
               ? `the question contains characters EIE-04 does not read (${strange.join(" ")})`
               : twoThings
