@@ -270,8 +270,9 @@ held-out set.
   human-reviewed engine blind sets live there too, and the owner runs the
   frozen engine against a local copy with `EIE_BLIND_EVAL=1`, sharing
   aggregates only. Earlier agent-written blind and held-out sets are
-  committed under `eval/engine/`; guardrails keep them out of engineering
-  reads, and they are spent.
+  committed under `eval/engine/`; they are kept out of engineering reads by
+  convention and agent instructions only (a read-blocking hook is an open
+  follow-up), and they are spent.
 - Spent sets are listed in `docs/phase1/` reports and never reused for
   tuning.
 - Reviewers follow `BLIND_REVIEW_INSTRUCTIONS.md`.

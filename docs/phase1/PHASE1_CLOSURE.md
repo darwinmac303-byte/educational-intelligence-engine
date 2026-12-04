@@ -514,7 +514,7 @@ round measures the real times):
 
 | Subject | Reviewers | First-round items per reviewer |
 |---|---|---|
-| Physics | 2 | ~46 knowledge entries (formulas, sub-concepts, misconceptions), ~300 solver/verifier items, ~40 parse items |
+| Physics | 2 | ~32 knowledge entries (formulas, sub-concepts, misconceptions), ~300 solver/verifier items, ~40 parse items |
 | Chemistry | 2 | ~9 knowledge entries, ~200 solver/verifier items, ~40 parse items |
 | Mathematics | 2 | ~5 knowledge entries, ~100 solver/verifier items, ~40 parse items, convention rulings |
 | Biology | 2 | 17 fact cards, ~40 parse/placement items |
@@ -567,7 +567,8 @@ Four workstreams, in this order:
    repository, like EIE-Bench (decision B4), with the owner running the
    frozen engine against a local copy under `EIE_BLIND_EVAL=1` and sharing
    aggregates only. The agent-written blind and held-out sets already in
-   `eval/engine/` stay protected and spent.
+   `eval/engine/` are spent, and are kept out of engineering reads only by
+   convention and agent instructions; E1 adds a read-blocking hook for them.
 2. **E2 Engine service integration** (internal only). Put EIE-01 → EIE-05
    behind one engine interface in `src/server/engine/`, called from the
    platform through a typed service, with a release flag per capability
