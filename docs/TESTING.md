@@ -163,6 +163,18 @@ are development indicators. A held-out set (`blind: true`) is refused unless
 `--blind` is given; then only aggregates are printed, once per frozen
 verifier commit.
 
+### Review infrastructure (2026-12-04)
+
+`src/server/review/review.test.ts` tests the review store and workflow on
+synthetic items only: non-human reviewer ids refused, deterministic
+assignment with author, conflict, calibration, subject, track and cap
+exclusions, blind packets without keys, form checks, blind-answer
+matching, state transitions and adjudicator eligibility (owner-only for
+Knowledge Layer entries), Wilson and Fleiss' kappa values, audit-chain
+tampering, a real store refused inside the repository, and reports
+without item text. Passing these tests says the tooling works; it says
+nothing about the engine's educational quality.
+
 ## 4. Coverage
 
 Target ≥ 80 % line coverage on `src/server/`; coverage is a guide, the

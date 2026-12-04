@@ -5,7 +5,8 @@
  */
 import { createHash } from "node:crypto";
 
-function canonical(v: unknown): string {
+/** Canonical JSON: keys sorted, undefined dropped. Shared with the review store. */
+export function canonical(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
   if (v && typeof v === "object")
     return `{${Object.keys(v)
