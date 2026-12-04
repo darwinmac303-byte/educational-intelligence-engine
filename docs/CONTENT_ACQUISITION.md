@@ -13,7 +13,7 @@ money or commits EIE to a third party needs the owner's approval
 (CLAUDE.md §6). No publisher has been contacted.
 
 The infrastructure that enforces these rules is in `CONTENT_PIPELINE.md`
-§6 and ADR-026. The live registry is `content/registry/sources.yaml`
+§6 and ADR-026. The inventory of official exam documents (where they are, SHA-256, versions, gaps) is `content/registry/exam_sources.yaml`, reported in `EXAM_SOURCE_REGISTRY.md`; it grants no use. The live registry is `content/registry/sources.yaml`
 (works) and `content/registry/publishers.yaml` (publishers).
 
 ## 1. Findings
@@ -34,7 +34,7 @@ rule in `CONTENT_PIPELINE.md` §0 applies: a lawyer confirms before use.
 | DIKSHA | Hosts items under several licences (CC BY 4.0, CC BY-SA 4.0, and NC/ND variants) chosen per item by the uploader | Only the CC BY / CC BY-SA items, item by item | Not addressed | **Possible source**, but each item needs its own licence record and an authorship check (uploaders can only license what they own) |
 | NPTEL | Copyright held jointly by the Ministry of Education, IITs/IISc and faculty; FAQ says material is "likely" to be Creative Commons "in the future" | Not established | Not addressed | **Restricted** until terms are confirmed in writing |
 | CBSE sample papers and marking schemes | No reuse terms published | Unclear | Not addressed | **Official, pending.** Copyright Act s.52(1)(i) covers reproduction "in the course of instruction" and in examinations; whether that covers a commercial platform: **[LEGAL REVIEW]** (CA-2) |
-| JEE Main / NEET (NTA) and JEE Advanced papers | No reuse terms published | Unclear | Not addressed | **Official, pending** a written legal check (already required by `CONTENT_PIPELINE.md` §1). **[LEGAL REVIEW]** (CA-2) |
+| JEE Main / NEET (NTA) and JEE Advanced papers | No reuse terms published with the papers. Update 2026-12-04: the NTA sites' copyright policy allows reproduction only after taking permission from NTA; jeeadv.ac.in states "All Rights Reserved" (`EXAM_SOURCE_REGISTRY.md` §4) | Unclear | Not addressed | **Official, pending** a written legal check (already required by `CONTENT_PIPELINE.md` §1). **[LEGAL REVIEW]** (CA-2) |
 | Third-party "PYQ databases" (e.g. sites aggregating JEE Advanced papers) | No licence or source statement found | No | — | **Do not use.** Origin and rights unverifiable |
 
 #### 1.1a OpenStax, title by title
