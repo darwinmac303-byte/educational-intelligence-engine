@@ -276,7 +276,7 @@ the lexicon expansion; they remain suggestions only.
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
 - P1-M6 (EIE-06 complexity profile) **Implemented, tested** (2026-12-03):
-  profile `eie-06/1` (steps, formulas, concepts, algebraic depth, unit
+  profile `eie-06/2` (steps, formulas, concepts, algebraic depth, unit
   conversions, provisional score) and the expert-ranking evaluation
   (Bradley–Terry, Spearman, bootstrap). Gate not measured: no appointed
   reviewers. All 72 profiled dev items are single-formula. Report:

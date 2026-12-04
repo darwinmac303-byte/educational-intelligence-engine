@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadKnowledge } from "../../knowledge/load";
 import { parse } from "../expr/parser";
@@ -280,6 +282,20 @@ describe("EIE-06 ranking statistics", () => {
     expect(e.judgementCi95[0]).toBeLessThanOrEqual(e.spearman);
   });
 
+  it("counts pairs left without a second judge against the cap", () => {
+    const set = noisySet(40, 5);
+    // Drop reviewer two's judgement on a tenth of the pairs.
+    let k = 0;
+    const thinned = {
+      ...set,
+      judgements: set.judgements.filter((j) => !(j.judge === "reviewer:two" && k++ % 10 === 0)),
+    };
+    const scores = new Map(set.items.map((it, i) => [it.id, i]));
+    const e = evaluateRanking(thinned, scores, { bootstrap: 50 });
+    expect(e.resolution.invalid).toBeGreaterThan(0);
+    expect(e.notMet.some((x) => x.includes("without two judges"))).toBe(true);
+  });
+
   it("refuses a set whose judges rarely agree", () => {
     const set = noisySet(40, 11, false);
     const scores = new Map(set.items.map((it, k) => [it.id, k]));
@@ -338,5 +354,36 @@ describe("EIE-06 ranking statistics", () => {
     expect(rankingSetSchema.safeParse({ ...base, track: "ALL", judgements: [] }).success).toBe(
       false,
     );
+  });
+});
+
+describe("EIE-06 evaluation script", () => {
+  const run = (args: string[]) => {
+    try {
+      execFileSync("node", ["scripts/evaluate-complexity.ts", ...args], {
+        encoding: "utf8",
+        stdio: "pipe",
+      });
+      return { code: 0, err: "" };
+    } catch (e) {
+      const x = e as { status: number; stderr: string };
+      return { code: x.status, err: String(x.stderr) };
+    }
+  };
+
+  it("reads ranking sets only from the rankings directory, and only committed", () => {
+    const outside = run(["--rankings", "eval/engine/rankings/../solver-dev-v1.yaml"]);
+    expect(outside.code).toBe(1);
+    expect(outside.err).toContain("read only from eval/engine/rankings/");
+    mkdirSync("eval/engine/rankings", { recursive: true });
+    const tmp = "eval/engine/rankings/zz-uncommitted-test.yaml";
+    writeFileSync(tmp, "set: x\ntrack: CBSE\nitems: []\njudgements: []\n");
+    try {
+      const r = run(["--rankings", tmp]);
+      expect(r.code).toBe(1);
+      expect(r.err).toMatch(/uncommitted|not committed/);
+    } finally {
+      rmSync(tmp);
+    }
   });
 });

@@ -459,7 +459,7 @@ Faithful means traceable, not good or correct. Explanations stay
 
 ### 5.6 EIE-06 complexity profile (P1-M6, implemented)
 
-EIE-06 (`src/server/engine/complexity/profile.ts`, `eie-06/1`) describes how
+EIE-06 (`src/server/engine/complexity/profile.ts`, `eie-06/2`) describes how
 much work a solved question takes. It reads counts off the solution graph
 and the Knowledge Layer:
 - steps;

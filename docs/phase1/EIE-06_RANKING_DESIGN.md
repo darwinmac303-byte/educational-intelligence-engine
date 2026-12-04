@@ -30,9 +30,14 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
   - ranking sets live only in `eval/engine/rankings/`. The PR guardrail
     refuses any agent commit that changes anything in that directory,
     whatever the format, and the merge script never self-merges such a PR;
-  - the evaluation script reads ranking sets only from that directory. It
-    refuses a file with uncommitted changes, and a file that any commit
+  - the evaluation script reads ranking sets only from that directory, and
+    only the content committed at HEAD, never the working copy. It refuses
+    a file with uncommitted changes, a symlink, and a file that any commit
     with an agent trailer has touched.
+
+  The trailer check, like the guardrail, relies on the commit convention.
+  It is not a security boundary (CLAUDE.md §10). The owner's review of the
+  PR that adds a ranking set is what makes the set trustworthy.
 
   An agent may prepare an item list outside that directory. The owner or a
   reviewer then commits the set.
@@ -85,16 +90,18 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
      on all the data. This covers which items were drawn.
    - **Over judgements:** resample the resolved pairs, refit Bradley–Terry
      and recompute ρ. This covers judgement noise. Refitting on fewer
-     distinct pairs makes the strengths noisier and pulls ρ down, so this
-     interval sits low. It is a conservative check, not a centred
-     interval.
+     distinct pairs makes the strengths noisier, so this interval is
+     usually wider and lower than the one over items, though not always.
+     The gate takes both.
 5. **Gate.** The gate is met **only when all of these hold**:
    - both lower 95 % bounds, over items and over judgements, are ≥ 0.6;
    - at least 40 items are both compared and profiled;
    - there are at least 3 resolved pairs per compared item;
    - at least 90 % of the set's items are profiled;
    - at least 90 % of the bootstrap resamples are usable;
-   - at most 5 % of judged pairs are left unresolved;
+   - at most 5 % of pairs are unresolved or lack two distinct first
+     judges, so a judge skipping inconvenient pairs cannot help a set
+     pass;
    - the first judges agree on at least 70 % of judged pairs.
 
    The result lists every condition that failed. A point estimate of 0.6,

@@ -12,11 +12,11 @@ difficulty labels or adaptive selection.
 
 | Part | Where |
 |---|---|
-| Profile `eie-06/1`. Counts read off an EIE-03 solution graph and the Knowledge Layer. No model is used. | `src/server/engine/complexity/profile.ts` |
+| Profile `eie-06/2`. Counts read off an EIE-03 solution graph and the Knowledge Layer. No model is used. | `src/server/engine/complexity/profile.ts` |
 | Ranking statistics `eie-06-rank/2`: pair resolution with adjudication, Bradley–Terry fit, Spearman, a seeded bootstrap that refits the expert order, and the gate rule (lower 95 % bound ≥ 0.6, plus the design minimums) | `complexity/ranking.ts` |
 | Expert-ranking set design: who judges, set size, pairs, scoring, and how to keep the measurement honest | `docs/phase1/EIE-06_RANKING_DESIGN.md` |
 | Evaluation script: a descriptive profile of the development sets, or the gate measurement from a ranking file. It refuses blind and held-out sets, and judges who are not appointed. | `scripts/evaluate-complexity.ts` (`npm run eval:complexity`) |
-| 16 tests, plus a guardrail that refuses agent commits of judgements | `complexity/complexity.test.ts`, `scripts/guardrails/knowledge-reviews.mjs` |
+| 18 tests, plus a guardrail that refuses agent commits of judgements | `complexity/complexity.test.ts`, `scripts/guardrails/knowledge-reviews.mjs` |
 
 ### The profile
 
@@ -35,7 +35,7 @@ The `score` weights are set by hand and frozen before any judgements exist.
 They are not fitted. Each profile also lists its reasons, for example "a
 formula must be rearranged" or "2 unit conversions (km/h, km/h)".
 
-## Results (development sets, `eval/engine/results/complexity-dev-eie-06-1.json`)
+## Results (development sets, `eval/engine/results/complexity-dev-eie-06-2.json`)
 
 This is a description of agent-written development items, not evidence.
 
@@ -117,6 +117,18 @@ The fixes:
 - **Conversions** are now measured against the formula variable's unit,
   and angles are not counted.
 
+A third round found two more gaps, and both are fixed:
+- the script read the working copy, so `git update-index --skip-worktree`
+  could hide a forged edit. It now reads the content committed at HEAD,
+  and refuses symlinks.
+- a judge could leave inconvenient pairs without a second judgement.
+  Those pairs were dropped as "invalid" and never counted. They now count
+  against the 5 % cap.
+
+The profile is now `eie-06/2`, because its output changed during review:
+degrees are no longer counted as a conversion, and mL is. Its tolerance is
+now purely relative.
+
 The design minimums, distinct judges and the guardrail are described in
 the design document.
 
@@ -128,7 +140,7 @@ The reviewer also confirmed:
 ## Checks run
 
 - `npm run check:quick`: PASS.
-- `npx vitest run src/server/engine/complexity`: 16 tests pass.
+- `npx vitest run src/server/engine/complexity`: 18 tests pass, including the script refusal paths.
 - Guardrail tests, including the new rankings rule: pass.
 
 ## Owner decisions requested

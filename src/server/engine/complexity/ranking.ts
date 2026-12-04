@@ -248,7 +248,7 @@ export type RankingEvaluation = {
   readonly spearman: number;
   /** Over items, with the full-data expert order. */
   readonly ci95: readonly [number, number];
-  /** Over judgements (pairs resampled, order refitted); conservative, sits low. */
+  /** Over judgements (pairs resampled, order refitted); usually wider and lower. */
   readonly judgementCi95: readonly [number, number];
   readonly bootstrap: { readonly requested: number; readonly usable: number };
   readonly gate: number;
@@ -309,9 +309,9 @@ export function evaluateRanking(
   // Two intervals, both from a seeded percentile bootstrap.
   //  - Items: resample items with the full-data expert strengths (which items were drawn).
   //  - Judgements: resample the resolved pairs, refit Bradley–Terry on all items, and
-  //    recompute ρ on all items (judgement noise). Refitting on fewer distinct pairs adds
-  //    noise to the strengths, which pulls ρ down, so this interval sits low: it is a
-  //    conservative check, not a centred interval.
+  //    recompute ρ on the items that still have a pair (judgement noise). Refitting on
+  //    fewer distinct pairs adds noise to the strengths, so this interval is usually wider
+  //    and lower than the one over items, though not always.
   // The gate needs both lower bounds ≥ GATE.
   const rnd = seededRandom(opts.seed ?? 20261203);
   const B = opts.bootstrap ?? 1000;
@@ -327,11 +327,15 @@ export function evaluateRanking(
     if (Number.isFinite(vi)) itemReps.push(vi);
     const outs = pairOutcomes.flatMap(() => pairOutcomes[Math.floor(rnd() * pairOutcomes.length)]!);
     const fit = bradleyTerry(all, outs);
+    // Items left with no drawn pair drop out of this resample; losing over 10 % makes it unusable.
     const kept = usable.filter((id) => Number.isFinite(fit.get(id)));
-    const vj = spearman(
-      kept.map((id) => fit.get(id)!),
-      kept.map((id) => scores.get(id)!),
-    );
+    const vj =
+      kept.length < 0.9 * usable.length
+        ? NaN
+        : spearman(
+            kept.map((id) => fit.get(id)!),
+            kept.map((id) => scores.get(id)!),
+          );
     if (Number.isFinite(vj)) judgementReps.push(vj);
   }
   itemReps.sort((a, b) => a - b);
@@ -357,9 +361,11 @@ export function evaluateRanking(
   if (reps.length < 0.9 * B) notMet.push(`only ${reps.length} of ${B} bootstrap resamples usable`);
   // A set whose judges rarely agree, or whose disagreements were left open, measures an
   // unclear task, and open pairs could hide inconvenient verdicts.
-  if (r.judgedPairs && r.unresolved > MAX_UNRESOLVED_FRACTION * r.judgedPairs)
+  // Pairs missing a second judge count too: a judge skipping inconvenient pairs must not
+  // help a set pass.
+  if (r.pairs && r.unresolved + r.invalid > MAX_UNRESOLVED_FRACTION * r.pairs)
     notMet.push(
-      `${r.unresolved} of ${r.judgedPairs} judged pairs unresolved; at most ${MAX_UNRESOLVED_FRACTION * 100} % allowed`,
+      `${r.unresolved + r.invalid} of ${r.pairs} pairs unresolved or without two judges; at most ${MAX_UNRESOLVED_FRACTION * 100} % allowed`,
     );
   if (r.judgedPairs && r.agreed / r.judgedPairs < MIN_AGREEMENT)
     notMet.push(

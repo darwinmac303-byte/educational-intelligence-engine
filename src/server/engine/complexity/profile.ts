@@ -33,7 +33,7 @@ import { polyDegree } from "../cas/numeric.ts";
 import { parseUnit, sameDimension } from "../units.ts";
 import type { Complexity, Quantity, SolutionGraph } from "../qr/types.ts";
 
-export const COMPLEXITY_VERSION = "eie-06/1";
+export const COMPLEXITY_VERSION = "eie-06/2";
 
 /** Provisional weights. Hand-set, not fitted: see the module comment. */
 export const PROVISIONAL_WEIGHTS = {
@@ -134,7 +134,9 @@ export function complexityProfile(
     }
   };
   const ANGLES = new Set(["deg", "rad"]);
-  const close = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+  // Relative tolerance only: pC and pF values, or nm and pm scales, must not "match".
+  const close = (a: number, b: number) =>
+    a === b || Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
   const dimOk = (gUnit: string | undefined, qUnit: string) => {
     if (OFFSET_UNITS.has(qUnit)) return gUnit === "K";
     try {

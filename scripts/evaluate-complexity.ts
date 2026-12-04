@@ -27,9 +27,9 @@ import { SOLVER_VERSION, solveQuestion } from "../src/server/engine/solver/solve
 import { solverSetSchema } from "../src/server/engine/solver/score.ts";
 import { understand } from "../src/server/engine/understand/understand.ts";
 import { reviewersFileSchema } from "../src/server/knowledge/schema.ts";
+import { loadKnowledge } from "../src/server/knowledge/load.ts";
 
 const RANKINGS_DIR = "eval/engine/rankings/";
-import { loadKnowledge } from "../src/server/knowledge/load.ts";
 
 const args = process.argv.slice(2);
 const rankingsAt = args.indexOf("--rankings");
@@ -65,9 +65,11 @@ function profileStem(stem: string) {
 }
 
 if (rankingsPath) {
-  // Expert judgements are read only where the PR guardrail protects them, only once
-  // committed, and only from files no agent commit has touched (CLAUDE.md: agent labels
-  // are never independent validation).
+  // Expert judgements are read only where the PR guardrail protects them, only as
+  // committed at HEAD (never the working tree, which skip-worktree could hide), and only
+  // from files no agent commit has touched (CLAUDE.md: agent labels are never independent
+  // validation). The agent check reads commit trailers: a convention, not a security
+  // boundary (CLAUDE.md §10).
   const rel = relative(process.cwd(), resolve(rankingsPath)).split(sep).join("/");
   if (!rel.startsWith(RANKINGS_DIR) || rel.includes("..")) {
     console.error(`ranking sets are read only from ${RANKINGS_DIR}`);
@@ -87,7 +89,12 @@ if (rankingsPath) {
     console.error(`${rel}: an agent commit touched this ranking set; it cannot be measured`);
     process.exit(1);
   }
-  const raw = readFileSync(rankingsPath, "utf8");
+  const entry = git(["ls-tree", "HEAD", "--", rel]).trim();
+  if (!/^100644 blob /.test(entry)) {
+    console.error(`${rel}: must be a regular committed file (not a symlink or directory)`);
+    process.exit(1);
+  }
+  const raw = git(["show", `HEAD:${rel}`]);
   refuseProtected(rankingsPath, raw);
   const set = rankingSetSchema.parse(parse(raw));
   const appointed = new Set(
