@@ -163,6 +163,74 @@ export const thirdPartySchema = z
   })
   .strict();
 
+/**
+ * Copies found on NON-authority sites (coaching and news sites, personal
+ * sites, schools, other government bodies) of documents the examining
+ * authority no longer serves or never published. They are kept apart from
+ * `documents` on purpose: they are never official, never in the Knowledge
+ * Layer, and their provenance is only what the cross-checks show.
+ */
+export const UNVERIFIED_RELATIONS = [
+  /** The authority's own document, re-encoded or re-uploaded by someone else. */
+  "reupload_of_official",
+  /** Pages taken out of an official document, possibly with added marks. */
+  "extract_of_official",
+  /** Written by the third party; claims to follow an official source. */
+  "third_party_compilation",
+  /** Written before the official release; a guess, not a copy. */
+  "prediction",
+  /** A school's or another body's own teaching scheme. */
+  "institution_scheme",
+] as const;
+export const UNVERIFIED_ASSESSMENTS = [
+  /** Agrees with an independent copy or the official text in the cross-check. */
+  "consistent_with_cross_check",
+  "unconfirmed",
+  /** Must not be used even as a reference. */
+  "unreliable",
+] as const;
+
+export const unverifiedCopySchema = z
+  .object({
+    id,
+    exam: z.enum(EXAMS),
+    claims_to_be: z.string().min(5),
+    claimed_authority: z.string().min(2).nullable(),
+    url: httpsUrl,
+    found_via: z.string().min(3),
+    publisher: z.string().min(2),
+    publisher_kind: z.enum([
+      "coaching_or_news_site",
+      "personal_site",
+      "school_or_school_network",
+      "government_body_not_examining",
+      "document_sharing_site",
+    ]),
+    official: z.literal(false),
+    retrieved_on: isoDate,
+    retrieval: z.enum(RETRIEVAL),
+    http_status: z.number().int().nullable(),
+    bytes: z.number().int().positive().nullable(),
+    sha256: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .nullable(),
+    server_last_modified: z.string().nullable(),
+    pdf_metadata: z.string().nullable(),
+    stored_copy: z
+      .string()
+      .regex(/^EIETP__[A-Za-z0-9_.-]+\.pdf$/, "a bare EIETP__ file name in the quarantine area")
+      .nullable(),
+    relation: z.enum(UNVERIFIED_RELATIONS),
+    cross_checks: z.array(z.string().min(10)),
+    assessment: z.enum(UNVERIFIED_ASSESSMENTS),
+    licence: z.object({ status: z.enum(EXAM_LICENCE_STATUSES), basis: z.string().min(3) }).strict(),
+    legal_review: z.literal(true),
+    knowledge_layer: z.literal("excluded"),
+    notes: z.string().nullable(),
+  })
+  .strict();
+
 export const examSourceRegistrySchema = z
   .object({
     registry_version: z.literal(1),
@@ -173,11 +241,13 @@ export const examSourceRegistrySchema = z
     gaps: z.array(examGapSchema),
     discrepancies: z.array(examDiscrepancySchema),
     third_party: z.array(thirdPartySchema),
+    unverified_copies: z.array(unverifiedCopySchema).default([]),
   })
   .strict();
 
 export type ExamSourceRegistry = z.infer<typeof examSourceRegistrySchema>;
 export type ExamDocument = z.infer<typeof examDocumentSchema>;
+export type UnverifiedCopy = z.infer<typeof unverifiedCopySchema>;
 
 export interface ExamRegistryIssue {
   severity: "error" | "warning";
@@ -194,7 +264,7 @@ export function checkExamSourceRegistry(r: ExamSourceRegistry): ExamRegistryIssu
   const issues: ExamRegistryIssue[] = [];
   const err = (i: string, message: string) => issues.push({ severity: "error", id: i, message });
   const ids = new Set<string>();
-  for (const x of [...r.documents, ...r.gaps, ...r.discrepancies]) {
+  for (const x of [...r.documents, ...r.gaps, ...r.discrepancies, ...r.unverified_copies]) {
     if (ids.has(x.id)) err(x.id, "duplicate id");
     ids.add(x.id);
   }
@@ -224,5 +294,25 @@ export function checkExamSourceRegistry(r: ExamSourceRegistry): ExamRegistryIssu
   }
   for (const x of r.discrepancies)
     for (const ref of x.documents) if (!docIds.has(ref)) err(x.id, `unknown document ${ref}`);
+  for (const u of r.unverified_copies) {
+    const host = new URL(u.url).hostname;
+    if ((OFFICIAL_HOSTS as readonly string[]).includes(host))
+      err(u.id, `${host} is an examining-authority host: register it under documents`);
+    if (u.retrieval === "hashed") {
+      if (!u.sha256 || !u.bytes) err(u.id, "hashed copies need sha256 and bytes");
+      if (u.http_status !== 200) err(u.id, "hashed copies must have been served with HTTP 200");
+    } else if (u.sha256 || u.stored_copy) {
+      err(u.id, "an unavailable copy cannot have a hash or stored copy");
+    }
+    if (u.assessment === "consistent_with_cross_check" && u.cross_checks.length === 0)
+      err(u.id, "a consistent assessment needs at least one recorded cross-check");
+    if (u.relation === "prediction" && u.assessment !== "unreliable")
+      err(u.id, "a prediction written before the official release is unreliable by definition");
+    if (u.sha256) {
+      const other = hashes.get(u.sha256);
+      if (other) err(u.id, `same SHA-256 as ${other}: one file registered twice`);
+      hashes.set(u.sha256, u.id);
+    }
+  }
   return issues;
 }

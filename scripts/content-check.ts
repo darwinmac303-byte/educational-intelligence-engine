@@ -75,6 +75,7 @@ if (!exam.success) {
   console.log(
     `${EXAM_SOURCES}: ${d.length} documents (${d.filter((x) => x.retrieval === "hashed").length} hashed), ` +
       `${exam.data.gaps.length} gaps, ${exam.data.discrepancies.filter((x) => x.status === "open").length} open discrepancies, ` +
+      `${exam.data.unverified_copies.length} unverified third-party copies (never official), ` +
       "none in the Knowledge Layer",
   );
 }
