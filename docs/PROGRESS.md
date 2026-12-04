@@ -269,7 +269,7 @@ the lexicon expansion; they remain suggestions only.
   appointment, workflow, adjudication, workload, blind instructions,
   agreement template). Documents only.
 - Decisions presented, none accepted: ADR-029, the Knowledge Layer licence
-  (four discrepancies between the owner's stated approval and the registry;
+  (six discrepancies between the owner's stated approval and the registry or code;
   registry unchanged), EIE-01 conventions, G-2, ADR-032.
 - Proposed next stage, "Stage E — Evidence and integration": reviewer
   tooling, internal engine integration behind release flags, a
