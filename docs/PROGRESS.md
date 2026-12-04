@@ -282,7 +282,10 @@ the lexicon expansion; they remain suggestions only.
   the new formulas). Development data only: solver 30/33 and 20/24 agree
   with the key, 0 wrong, 1 answer where an abstention was expected
   (unverified); verifier 0 false alarms, 0 of 1372 planted errors
-  verified; 83/83 explanations faithful. Coverage partial. No gate met: no
+  verified; 83/83 explanations faithful. An independent review found three
+  kinds of wrong answers verified (molality over a solution's mass, m g h at
+  thousands of km, a circumference read as a radius); fixed before merge
+  and kept as regression probes. Coverage partial. No gate met: no
   appointed reviewers. Report: `docs/phase1/P1-M8_REPORT.md`.
 - P1-M7 (EIE-02 integration) **Implemented, tested** (2026-12-04):
   classifier `eie-02/4` adds evidence from verified solutions, topic tags

@@ -12,9 +12,9 @@ no human reviewers are appointed (`knowledge/reviewers.yaml` is empty).
 | 19 new draft formulas (35 in total): energy, work, power, momentum, surface gravity, circular motion, spring and pendulum periods, wave speed, electric power, capacitor charge, photon energy, de Broglie wavelength, particle count, molality, first-order half-life, arithmetic progressions | `knowledge/formulas.yaml` |
 | 12 new draft biology fact cards (17 in total) in EIE's own words | `knowledge/fact-cards.yaml` |
 | Solver `eie-03/7`: Planck and Avogadro constants, locality pruning of readings | `src/server/engine/solver/solver.ts` |
-| Verifier `eie-04/10`: quantity kinds and plain words for the new formulas, two new contextual rules | `src/server/engine/verifier/verify.ts` |
+| Verifier `eie-04/10`: quantity kinds and plain words for the new formulas; four new rules that leave a solution unverified | `src/server/engine/verifier/verify.ts` |
 | New development set, 30 items (24 answerable, 6 that must abstain) | `eval/engine/solver-dev-v2.yaml` |
-| Regression test for the new formulas | `src/server/engine/solver/solver.test.ts` |
+| Tests: new formulas, constants, pruning label, verified and never-verified cases, 14 review probes | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
 | Results | `eval/engine/results/*-eie-03-7.json`, `verifier-dev-eie-04-10.json`, `*-p1m8.json` |
 
 Every new formula and fact card is a draft by `agent:claude` under the
@@ -39,23 +39,44 @@ before measurement:
 
 With more formulas, a question can have more readings (which variable each
 stated number fills). One test question exceeded the 64-reading limit and
-abstained. `eie-03/7` now keeps, for each ambiguous number, only the
-options that share a formula with the most other stated quantities or the
-target. Every remaining reading must still agree before the solver
-answers, so pruning can only remove candidate readings, and the verifier
-still checks the result independently.
+abstained. `eie-03/7` prunes readings, but only when the full set would
+exceed that limit; below it, nothing changes from `eie-03/6`. For each
+ambiguous number it keeps the options that share a formula with the most
+other stated quantities or the target.
+
+Pruning is a guess, not a reading. The independent review showed that a
+length with no role in the problem ("held 3 m above") gets bound to the
+only length left, a circle's radius. So when no word near a value chose its
+options and pruning narrowed them, its given step is labelled "role not
+stated; chosen by fit with one formula", and EIE-04 never verifies a graph
+with such a step. Such an answer is never shown as correct.
 
 ### Verifier
 
 The verifier only verifies questions whose words lie inside a closed
-vocabulary. `eie-04/10` adds the words the new formulas need, the quantity
-kinds they produce (energy, work, power, momentum, period, frequency,
-wavelength, charge, half-life, molality, particle count), and two rules
-that leave a solution unverified:
-- molarity used for a question about water (it may need molality or
-  density);
-- surface gravity used for a question about a height above, or depth below,
-  the surface.
+vocabulary. `eie-04/10` adds the words the new formulas need and the
+quantity kinds they produce (energy, work, power, momentum, period,
+frequency, wavelength, charge, half-life, molality, particle count). It
+leaves a solution unverified when:
+- a solution formula is used in a question about water (kept from
+  `eie-04/9`);
+- molality is used in a question that says "solution", because the stated
+  mass may be the solution's, not the solvent's;
+- m g h is used with a height in km, a height above 64 km, or a satellite,
+  orbit, planet or radius in the question;
+- a circular-motion formula is used and the question does not name the
+  radius (a circumference, diameter or "3 m across" is not the radius);
+- surface gravity is used for a question about a height above, or depth
+  below, the surface;
+- a given step carries the solver's "chosen by fit" label.
+
+An independent review of the first version of this PR found natural wording
+that the pipeline answered wrongly and EIE-04 marked verified: molality over
+a solution's mass, m g h at 3200 to 6400 km, and a circle's circumference or
+diameter read as its radius. The rules above close those cases; 14 of the
+review's stems are now regression probes that must never verify. As in every
+earlier round, a fresh review may find more. EIE-04 is not a safety net
+until a human-reviewed evaluation measures it.
 
 ## End-to-end evaluation (development data only)
 
@@ -84,6 +105,12 @@ On solver-dev-v2:
 - **e08, e19, e23, e24** abstained: a speed read as an initial speed, the
   word "atoms", and two arithmetic-progression wordings the target matcher
   does not recognise.
+- Known gaps found while fixing the review: "a circular track of radius
+  100 m" abstains, because "radius" also matches a planet's radius; the
+  arithmetic-progression formulas do not check that n is a whole number
+  (latent, since the solver cannot reach those targets yet); and the
+  kinematics formulas assume uniform acceleration when a stem does not say
+  so (a limitation from earlier milestones).
 
 ### Verifier (EIE-04)
 
@@ -147,7 +174,7 @@ volume, tracked as a blocker in `docs/PHASE1_APPROVAL.md` §8.
 
 - `npm run check:quick`: all checks passed (guardrails, typecheck, lint,
   format, unit tests, data validation, question and knowledge seeds).
-- Solver unit tests: 26 of 26 pass.
+- Engine unit tests: 230 of 230 pass, including 46 solver and verifier tests.
 - pgTAP on the local database after a reset with the new seed: 197 of 197
   pass.
 - `npm run -s data:validate`: 115 Knowledge Layer entries checked; 0 may be

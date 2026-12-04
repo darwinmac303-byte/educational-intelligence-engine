@@ -183,6 +183,25 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "Find the mass of 3 mol of CO2 in g. Take molar mass of CO 28 g/mol.",
     "2 mol of CO2 gas is kept at 300 K in a volume of 0.1 m^3. Find the pressure of the CO.",
   ],
+  // P1-M8 review (eie-04/10): molality over a solution's mass, mgh at heights comparable
+  // with the Earth's radius, a circle's circumference or diameter read as its radius, and a
+  // length with no stated role bound by locality pruning.
+  p1m8: [
+    "Find the molality of a solution containing 2 mol of urea in 500 g of solution.",
+    "2 mol of glucose is present in 1 kg of solution. Find the molality.",
+    "2 mol of NaCl is present in 1 kg of solution. Find the molality.",
+    "Find the molality of a 500 g solution containing 0.5 mol of NaOH.",
+    "A body of mass 500 kg is raised to a height of 6400 km. Find its potential energy.",
+    "A satellite of mass 500 kg is raised to a height of 3200 km. Find its potential energy.",
+    "A ball of mass 0.5 kg is raised 4000 km. Find its potential energy.",
+    "A car moving at 20 m/s on a circle of length 400 m. Find its centripetal acceleration.",
+    "A cyclist of mass 60 kg moving at 10 m/s on a circle of length 314 m. Find the centripetal force.",
+    "A runner moving at 5 m/s on a circle of length 400 m. Find the centripetal acceleration.",
+    "A cyclist moving at 10 m/s on a circle 100 m across. Find the centripetal acceleration.",
+    "A 2 kg ball moves at 4 m/s in a circle 3 m across. Find the centripetal force.",
+    "A 2 kg ball moving in a circle at 4 m/s is held 3 m above. Find the centripetal force.",
+    "A 2 kg ball moving in a circle at 4 m/s is 3 m above the ball. Find the centripetal force.",
+  ],
 };
 
 /** Correct answers the sixth review saw refuted (usual symbols, "equal to"): never refuted. */

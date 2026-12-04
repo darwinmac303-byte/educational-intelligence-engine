@@ -708,6 +708,13 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     const statedBoth = statedValue("sci_u") && statedValue("sci_v");
     for (const n of graph.nodes) {
       if (n.kind !== "given" || n.value === undefined) continue;
+      // The solver says no word placed this value (P1-M8 locality pruning): its role is
+      // a guess, so the graph is never verified. Kept literal: no code shared with EIE-03.
+      if (/chosen by fit with one formula/.test(n.note ?? "")) {
+        outs.push("inconclusive");
+        notes.push(`${n.id}: the question does not say what this value is`);
+        continue;
+      }
       // Graph values are in the node's unit (a volume of solution in L); compare in SI.
       const scale = unitOf(n.unit)?.scale ?? 1;
       const v = n.value * scale;
@@ -894,7 +901,19 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     const contextual =
       (uses("phy.grav.escape") && /\babove\b|\borbit\w*/i.test(stem)) ||
       (uses("che.mole.amount_from_mass") && /\bsolution\b/i.test(stem)) ||
-      (uses("che.sol.molarity") && /\bwater\b/i.test(stem)) ||
+      (uses("che.sol.") && /\bwater\b/i.test(stem)) ||
+      // Molality divides by the solvent's mass; "500 g of solution" includes the solute.
+      (uses("che.sol.molality") && /\bsolution\b/i.test(stem)) ||
+      // mgh holds only for heights small against the planet's radius.
+      (uses("phy.energy.potential_gravity") &&
+        (/\bkm\b|\bkilomet\w*|\bsatellite\w*|\borbit\w*|\bplanet\w*|\bradius\b/i.test(stem) ||
+          input.quantities.some((q) => {
+            const d = quantityDim(q);
+            const m = unitOf("m")?.dim;
+            return !!d && !!m && sameDimension(d, m) && Math.abs(q.si) > 6.4e4;
+          }))) ||
+      // Circular motion needs the radius; a circumference, diameter or "3 m across" is not it.
+      (uses("phy.circ.") && !/\bradius\b|\br\s*=/i.test(stem)) ||
       // Surface gravity: a height, depth or altitude means g somewhere else.
       (uses("phy.grav.surface_g") &&
         /\babove\b|\bheight\b|\baltitude\b|\bdepth\b|\bbelow\b/i.test(stem));
@@ -905,7 +924,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         : quadForm
           ? "the equation is not written as a x^2 + b x + c"
           : contextual
-            ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume)"
+            ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h)"
             : strange.length
               ? `the question contains characters EIE-04 does not read (${strange.join(" ")})`
               : twoThings

@@ -312,11 +312,31 @@ describe("EIE-04 verifier", () => {
       ).not.toBe("verified");
   });
 
-  it("closes the fourth to sixth reviews' cases: closed vocabulary, characters, two things, quadratic sign, other units", () => {
+  it("verifies the P1-M8 formulas on plain wording", () => {
+    for (const stem of [
+      "A body of mass 2 kg moves with a velocity of 3 m/s. Find its momentum.",
+      "Find the energy of a photon of frequency 5e14 Hz.",
+      "A ball of mass 0.5 kg is raised to a height of 10 m. Find its potential energy.",
+      "A capacitor of capacitance 2e-6 F is charged to 10 V. Find the charge.",
+      "A first-order reaction has a rate constant of 0.0693 s^-1. Find its half-life.",
+      "Find the period of oscillation of a simple pendulum of length 1 m. Take g = 9.8 m/s^2.",
+      "A car moves at 20 m/s in a circle of radius 100 m. Find its centripetal acceleration.",
+    ])
+      expect(check(solved(stem)).status, stem).toBe("verified");
+    // A solution's mass is not the solvent's.
+    expect(
+      check(
+        solved("Find the molality of a solution containing 2 mol of urea in 500 g of solution."),
+      ).status,
+    ).toBe("unverified");
+  });
+
+  it("closes the fourth to sixth and P1-M8 reviews' cases: closed vocabulary, characters, two things, quadratic sign, other units, molality, mgh, radius", () => {
     for (const stem of [
       ...REVIEW_PROBES.round4!,
       ...REVIEW_PROBES.round5!,
       ...REVIEW_PROBES.round6!,
+      ...REVIEW_PROBES.p1m8!,
     ]) {
       const u = understand(stem);
       const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);

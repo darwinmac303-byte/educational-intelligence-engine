@@ -95,6 +95,42 @@ describe("EIE-03 solver core", () => {
     ).toMatchObject({ status: "abstained" });
   });
 
+  it("uses the Planck and Avogadro constants from the Knowledge Layer", () => {
+    const e = solve("Find the energy of a photon of frequency 5e14 Hz.");
+    expect(e.status).toBe("solved");
+    if (e.status === "solved") expect(e.value).toBeCloseTo(6.62607015e-34 * 5e14, 40);
+    const n = solve("Find the number of molecules in 2 mol of water.");
+    expect(n.status).toBe("solved");
+    if (n.status === "solved") expect(n.value).toBeCloseTo(2 * 6.02214076e23, -14);
+  });
+
+  it("prunes readings only past the limit, and labels a value placed by formula fit", () => {
+    const given = (stem: string) => {
+      const r = solve(stem);
+      if (r.status !== "solved") return [];
+      return r.graph.nodes.filter((n) => n.kind === "given").map((n) => n.note ?? "");
+    };
+    const FIT = "(role not stated; chosen by fit with one formula)";
+    // Under the limit: no pruning, so no value is labelled.
+    expect(
+      given("A car accelerates uniformly from 10 m/s to 30 m/s in 5 s. Find its acceleration."),
+    ).not.toContainEqual(expect.stringContaining(FIT));
+    // Past the limit: the answer stands (all readings agree) but is labelled, so EIE-04
+    // can never verify it.
+    expect(
+      given("A car moving at 20 m/s decelerates at 2 m/s^2. Find its speed after covering 75 m."),
+    ).toContainEqual(expect.stringContaining(FIT));
+    // A length with no role ("held 3 m above") bound as the radius: labelled, never clean.
+    const held = solve(
+      "A 2 kg ball moving in a circle at 4 m/s is held 3 m above. Find the centripetal force.",
+    );
+    expect(held.status).toBe("solved");
+    if (held.status === "solved")
+      expect(held.graph.nodes.some((n) => n.kind === "given" && (n.note ?? "").includes(FIT))).toBe(
+        true,
+      );
+  });
+
   it("abstains when the equation has two roots in the domain", () => {
     // Range 20 m at 20 m/s: two launch angles (θ and 90° − θ) give it.
     const r = solve(
