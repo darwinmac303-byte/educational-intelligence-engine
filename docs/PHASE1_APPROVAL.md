@@ -202,8 +202,12 @@ blind numbers per track; ₹0; no models; nothing deployed.
   if the evidence justifies proposing them. (Built and benchmarked on
   development data; embeddings not proposed.)
 - [ ] **P1-M7 blind set v4** (human-reviewed). Blocked: no appointed reviewers.
-- [ ] **P1-M8 Coverage and checkpoint.** Extend formulas and fact cards to
-  remaining chapters; end-to-end evaluation; report to the owner.
+- [x] **P1-M8 Checkpoint.** End-to-end evaluation; report to the owner.
+  (End-to-end evaluation on development data; report
+  `docs/phase1/P1-M8_REPORT.md`.)
+- [ ] **P1-M8 Coverage.** Extend formulas and fact cards to remaining
+  chapters. Partial: 35 formulas and 17 fact cards, all drafts; most
+  chapters still have none (coverage table in the P1-M8 report).
 
 ## 8. Remaining blockers and owners
 

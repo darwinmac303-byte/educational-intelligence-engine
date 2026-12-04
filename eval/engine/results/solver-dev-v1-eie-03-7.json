@@ -1,0 +1,97 @@
+{
+  "set": "solver-dev-v1",
+  "sha256": "fc06498b26e189a4df3fb9cf8c4a88565ace69a1a6743456a2dd76ac41028432",
+  "engine": {
+    "solver": "eie-03/7",
+    "understanding": "eie-01/4",
+    "knowledge": "68688c56c1b33afd"
+  },
+  "mode": "development",
+  "evidence": "engineering indicator (agent-written key); not EIE-04 verification, not human review",
+  "shownAsCorrect": 0,
+  "overall": {
+    "n": 40,
+    "answerable": 33,
+    "correct": 30,
+    "wrong": 0,
+    "abstained": 3,
+    "correctAbstain": 7,
+    "shouldAbstain": 0,
+    "coverage": 0.9091,
+    "precision": 1
+  },
+  "byTrack": {
+    "CBSE": {
+      "n": 12,
+      "answerable": 11,
+      "correct": 10,
+      "wrong": 0,
+      "abstained": 1,
+      "correctAbstain": 1,
+      "shouldAbstain": 0,
+      "coverage": 0.9091,
+      "precision": 1
+    },
+    "JEE_MAIN": {
+      "n": 12,
+      "answerable": 9,
+      "correct": 8,
+      "wrong": 0,
+      "abstained": 1,
+      "correctAbstain": 3,
+      "shouldAbstain": 0,
+      "coverage": 0.8889,
+      "precision": 1
+    },
+    "JEE_ADV": {
+      "n": 4,
+      "answerable": 3,
+      "correct": 2,
+      "wrong": 0,
+      "abstained": 1,
+      "correctAbstain": 1,
+      "shouldAbstain": 0,
+      "coverage": 0.6667,
+      "precision": 1
+    },
+    "NEET_UG": {
+      "n": 12,
+      "answerable": 10,
+      "correct": 10,
+      "wrong": 0,
+      "abstained": 0,
+      "correctAbstain": 2,
+      "shouldAbstain": 0,
+      "coverage": 1,
+      "precision": 1
+    }
+  },
+  "abstainReasons": {
+    "target_not_in_library": 3,
+    "beyond_single_formula": 1,
+    "acceleration_sign_unclear": 1,
+    "angle_reference_unclear": 1,
+    "no_plan": 3,
+    "target_ambiguous": 1
+  },
+  "items": [
+    {
+      "id": "d03",
+      "outcome": "abstained",
+      "got": "target_not_in_library: no library quantity matches \"retardation\"",
+      "expect": "-2 m/s^2"
+    },
+    {
+      "id": "d16",
+      "outcome": "abstained",
+      "got": "acceleration_sign_unclear: the wording gives the acceleration a direction or describes slowing down, and its sign could not be tied to its value",
+      "expect": "14 m/s"
+    },
+    {
+      "id": "d38",
+      "outcome": "abstained",
+      "got": "target_ambiguous: the quantity asked for (t or s) reads as one already given",
+      "expect": "2 s"
+    }
+  ]
+}

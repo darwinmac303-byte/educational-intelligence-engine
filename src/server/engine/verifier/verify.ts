@@ -36,7 +36,7 @@ import { parseUnit, sameDimension } from "../units.ts";
 import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
 import { scanRoots } from "./roots.ts";
 
-export const VERIFIER_VERSION = "eie-04/9";
+export const VERIFIER_VERSION = "eie-04/10";
 
 export type VerifierFormula = {
   readonly id: string;
@@ -73,6 +73,36 @@ export type VerifyInput = {
 
 const REL = 1e-9;
 const SPEED_OF_LIGHT = 299792458;
+
+/**
+ * Formulas added in P1-M8. Seven independent reviews each found new natural
+ * wording where a graph using them was verified with a wrong value (whose mass,
+ * which radius, which body does the work…). Until a human-reviewed held-out
+ * evaluation clears them, a graph that uses any of them is never verified: the
+ * solver may answer, but the answer is not shown as correct. The contextual
+ * rules for them stay, for when they are cleared.
+ */
+const NOT_YET_CLEARED: ReadonlySet<string> = new Set([
+  "phy.energy.potential_gravity",
+  "phy.energy.work_constant_force",
+  "phy.energy.average_power",
+  "phy.momentum.linear",
+  "phy.grav.surface_g",
+  "phy.circ.centripetal_acceleration",
+  "phy.circ.centripetal_force",
+  "phy.shm.spring_period",
+  "phy.shm.pendulum_period",
+  "phy.wave.speed",
+  "phy.elec.power",
+  "phy.cap.charge",
+  "phy.dual.photon_energy",
+  "phy.dual.de_broglie",
+  "che.mole.particles",
+  "che.sol.molality",
+  "che.kin.first_order_half_life",
+  "mat.ap.nth_term",
+  "mat.ap.sum",
+]);
 const close = (a: number, b: number, rel = REL) =>
   Math.abs(a - b) <= rel * Math.max(Math.abs(a), Math.abs(b), 1e-300) ||
   (a === 0 && Math.abs(b) < 1e-300) ||
@@ -235,6 +265,19 @@ const PLAIN_WORDS = new Set(
 );
 
 /**
+ * Words the P1-M8 formulas need. They are plain only in a graph that uses a
+ * P1-M8 formula, and such a graph is not verified until the formula is cleared
+ * (ADR-032). Plain everywhere, they let wrong answers with older formulas
+ * through ("raised by 300 K" read as T, an arc read as a displacement on a
+ * circle, current in an RC circuit): the final P1-M8 review.
+ */
+const P1M8_WORDS: ReadonlySet<string> = new Set(
+  `momentum power raised potential gravityaccel surface circle centripetal oscillation length
+  springconstant simplependulum wave sound frequency photon capacitor capacitance charged charge
+  firstorder rateconstant halflife molality alongmotion solvent`.split(/\s+/),
+);
+
+/**
  * Things a question can be about. Two different ones in one stem ("a moon
  * … orbits a planet", "a ball and a box", "a wire and a resistor") leave
  * open which one the answer belongs to, so the graph is never verified.
@@ -243,7 +286,8 @@ const PLAIN_WORDS = new Set(
 const THINGS = new Set(
   `ball box car bus truck train bike scooter cyclist runner sprinter trolley stone particle
   projectile bullet block planet earth moon satellite resistor wire electron
-  cotwo methane glucose urea nacl naoh hcl water body object`.split(/\s+/),
+  cotwo methane glucose urea nacl naoh hcl water body object wave photon capacitor
+  simplependulum`.split(/\s+/),
 );
 
 /** Kinds whose sign is part of the answer (a deceleration, ΔG); others are magnitudes. */
@@ -288,7 +332,8 @@ type Outcome = Check["outcome"];
  * verifier and deliberately coarse; it shares nothing with the solver's
  * target binding. [pattern in the question's target, pattern in a variable's meaning]
  */
-const KINDS: Readonly<Record<string, readonly [RegExp, RegExp]>> = {
+type Kinds = Readonly<Record<string, readonly [RegExp, RegExp]>>;
+const OLDER_KINDS: Kinds = {
   time: [/\btime\b|how long|\btakes?\b/, /\btime\b/],
   displacement: [
     /distance|how far|\bfar\b|\bfalls?\b|\bruns?\b|\bcover|displacement|travel/,
@@ -315,9 +360,28 @@ const KINDS: Readonly<Record<string, readonly [RegExp, RegExp]>> = {
   angle: [/\bangle\b/, /\bangle\b/],
   escape: [/escape/, /escape/],
 };
+/**
+ * Kinds for the P1-M8 formulas. Each kind names one quantity; meanings are the formula
+ * variables'. Used only when the graph uses a P1-M8 formula, so that graphs built from
+ * older formulas are read exactly as before ("energy" must not match "kinetic energy").
+ */
+const P1M8_KINDS: Kinds = {
+  energy: [/\benergy\b/, /\benergy\b/],
+  work: [/\bwork\b/, /\bwork done\b/],
+  power: [/\bpower\b/, /\bpower\b/],
+  momentum: [/momentum/, /momentum/],
+  period: [/\bperiod\b/, /\bperiod\b/],
+  frequency: [/frequency/, /frequency/],
+  wavelength: [/wavelength/, /wavelength/],
+  charge: [/\bcharge\b/, /\bcharge\b/],
+  halfLife: [/halflife/, /half-life/],
+  molality: [/molality/, /molality/],
+  particles: [/particlecount/, /number of molecules/],
+};
+const ALL_KINDS: Kinds = { ...OLDER_KINDS, ...P1M8_KINDS };
 
 /** Kinds named in the head of the target ("kinetic energy of a 2 kg ball …" → kinetic). */
-function askedTags(desc: string): Set<string> {
+function askedTags(desc: string, kinds: Kinds): Set<string> {
   const strip = desc.replace(/^(?:at |what |which |the |find |how much )+/, "");
   const head =
     strip.split(
@@ -325,7 +389,7 @@ function askedTags(desc: string): Set<string> {
     )[0] ?? "";
   const tags = (s: string) =>
     new Set(
-      Object.entries(KINDS)
+      Object.entries(kinds)
         .filter(([, [q]]) => q.test(s))
         .map(([k]) => k),
     );
@@ -333,10 +397,20 @@ function askedTags(desc: string): Set<string> {
   return h.size ? h : tags(strip);
 }
 
-function meaningTags(meaning: string): Set<string> {
+/** True when the head names no kind, so askedTags fell back to the whole description. */
+function askedFromWholeDescription(desc: string, kinds: Kinds): boolean {
+  const strip = desc.replace(/^(?:at |what |which |the |find |how much )+/, "");
+  const head =
+    strip.split(
+      /\s(?:of|on|across|after|at|from|in|to|for|with|needed|required|through|by|given)\s|\(|\d/,
+    )[0] ?? "";
+  return !Object.values(kinds).some(([q]) => q.test(head));
+}
+
+function meaningTags(meaning: string, kinds: Kinds): Set<string> {
   const m = meaning.toLowerCase();
   return new Set(
-    Object.entries(KINDS)
+    Object.entries(kinds)
       .filter(([, [, v]]) => v.test(m))
       .map(([k]) => k),
   );
@@ -647,14 +721,20 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     const notes: string[] = [];
     for (const n of graph.nodes) {
       const u = unitOf(n.unit);
-      if (
-        u &&
-        n.value !== undefined &&
-        sameDimension(u.dim, [1, 0, -1, 0, 0, 0, 0]) &&
-        Math.abs(n.value) >= SPEED_OF_LIGHT
-      ) {
+      const speed =
+        u && n.value !== undefined && sameDimension(u.dim, [1, 0, -1, 0, 0, 0, 0])
+          ? Math.abs(n.value * u.scale)
+          : 0;
+      // A body never reaches c: a failure. Only a wave speed (f λ for light, with c and
+      // data rounded to two figures) may come out a little above c: within 5 % it is
+      // inconclusive.
+      const waveSpeed = graph.nodes.some((g) => g.ref === "phy.wave.speed");
+      if (speed >= SPEED_OF_LIGHT && (!waveSpeed || speed > SPEED_OF_LIGHT * 1.05)) {
         outs.push("fail");
         notes.push(`${n.id}: speed ${n.value} m/s is not below c`);
+      } else if (speed >= SPEED_OF_LIGHT) {
+        outs.push("inconclusive");
+        notes.push(`${n.id}: speed ${n.value} m/s is c to within the rounding of c`);
       }
       if (n.kind !== "formula") continue;
       const f = n.ref ? formulas.get(n.ref) : undefined;
@@ -692,6 +772,13 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     const statedBoth = statedValue("sci_u") && statedValue("sci_v");
     for (const n of graph.nodes) {
       if (n.kind !== "given" || n.value === undefined) continue;
+      // The solver says no word placed this value (P1-M8 locality pruning): its role is
+      // a guess, so the graph is never verified. Kept literal: no code shared with EIE-03.
+      if (/chosen by fit with one formula/.test(n.note ?? "")) {
+        outs.push("inconclusive");
+        notes.push(`${n.id}: the question does not say what this value is`);
+        continue;
+      }
       // Graph values are in the node's unit (a volume of solution in L); compare in SI.
       const scale = unitOf(n.unit)?.scale ?? 1;
       const v = n.value * scale;
@@ -799,18 +886,32 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         const c = constants.get(n.ref);
         meanings.set(n.id, [...(meanings.get(n.id) ?? []), c?.name ?? ""]);
       }
-    const desc = (input.target?.description ?? "").toLowerCase();
-    const asked = askedTags(desc);
+    const desc = (input.target?.description ?? "")
+      .toLowerCase()
+      .replace(/\bhalf[\s-]+life\b/g, "halflife")
+      // One quantity: "number of molecules" must not be split at "of".
+      .replace(/\bnumber\s+of\s+(?:molecules|atoms|ions|particles)\b/g, "particlecount")
+      .replace(/\bnumber\s+of\s+moles\b/g, "moleamount");
+    const usesP1M8 = graph.nodes.some(
+      (n) => n.kind === "formula" && !!n.ref && NOT_YET_CLEARED.has(n.ref),
+    );
+    const kinds = usesP1M8 ? ALL_KINDS : OLDER_KINDS;
+    const asked = askedTags(desc, kinds);
+    // Detail text quotes the question's own words, not the internal tokens above.
+    const rawDesc = input.target?.description ?? "";
+    // Kinds read from the whole description ("surface gravity of a planet of mass …") may
+    // name a given, not what is asked: a rival then makes the match inconclusive, not failed.
+    const loose = askedFromWholeDescription(desc, kinds);
     const answerNode = byId.get(graph.nodes.find((n) => n.id === graph.answer)?.inputs[0] ?? "");
     const overlap = (id: string) => {
-      const tags = new Set((meanings.get(id) ?? []).flatMap((m) => [...meaningTags(m)]));
+      const tags = new Set((meanings.get(id) ?? []).flatMap((m) => [...meaningTags(m, kinds)]));
       return [...asked].filter((t) => tags.has(t)).length;
     };
     // Wording a single formula chain may not have dealt with: never verified.
     const stem = input.stem;
     const cue = SCOPE_CUES.find(([re]) => re.test(stem));
     const hasForce = graph.nodes.some((n) =>
-      (meanings.get(n.id) ?? []).some((m) => meaningTags(m).has("force")),
+      (meanings.get(n.id) ?? []).some((m) => meaningTags(m, kinds).has("force")),
     );
     const asks = stem.match(ASK_WORD)?.length ?? 0;
     const answerValue = graph.nodes.find((n) => n.id === graph.answer)?.value;
@@ -834,10 +935,29 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       rest = rest.slice(0, q.span[0]) + " " + rest.slice(q.span[1]);
     // "carbon dioxide" is one substance; "carbon" alone is an element, not plain.
     rest = rest.replace(/\bcarbon\s+dioxide\b|\bCO2\b/gi, "cotwo");
+    // "half-life" is one quantity; "half" alone may change what is asked and stays unknown.
+    rest = rest
+      .replace(/\bhalf[\s-]+life\b/gi, "halflife")
+      // Two-word names of one quantity; "first", "rate", "constant", "simple" stay unknown alone.
+      .replace(/\bfirst[\s-]+order\b/gi, "firstorder")
+      .replace(/\brate\s+constant\b/gi, "rateconstant")
+      .replace(/\bspring\s+constant\b/gi, "springconstant")
+      .replace(/\bsimple\s+pendulum\b/gi, "simplependulum")
+      // Only the full name is plain: "force of gravity" is a weight, not a centripetal force.
+      .replace(/\bacceleration\s+due\s+to\s+gravity\b/gi, "acceleration gravityaccel")
+      .replace(
+        /\b(?:in|along)\s+the\s+direction\s+of\s+(?:the\s+|its\s+)?motion\b/gi,
+        "alongmotion",
+      );
     const unknown = [
       ...new Set(
         (rest.toLowerCase().match(/[a-zδ]+/g) ?? []).filter(
-          (w) => !PLAIN_WORDS.has(w) && !rootWords?.test(w) && !symbols.has(w) && !askedUnit.has(w),
+          (w) =>
+            !PLAIN_WORDS.has(w) &&
+            !(usesP1M8 && P1M8_WORDS.has(w)) &&
+            !rootWords?.test(w) &&
+            !symbols.has(w) &&
+            !askedUnit.has(w),
         ),
       ),
     ];
@@ -867,48 +987,133 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
           !/\ba\s*\*?\s*x\s*(?:\^\s*2|²)\s*\+\s*b\s*\*?\s*x\s*\+\s*c\b/.test(stem)));
     const contextual =
       (uses("phy.grav.escape") && /\babove\b|\borbit\w*/i.test(stem)) ||
+      // G M / R: allowlist, the mass must be the planet's ("a 2 kg mass on a planet" is not).
+      ((uses("phy.grav.surface_g") || uses("phy.grav.escape")) &&
+        !/\b(?:planet|moon|earth|star)\s+(?:of|has|having|with|whose)\s+(?:a\s+)?mass\b|\bmass\s+of\s+the\s+(?:planet|moon|earth|star)\b|\bits\s+mass\b/i.test(
+          stem,
+        )) ||
+      // A carried mass is not the carrier's mass.
+      (/\bcarr(?:y|ies|ied|ying)\b/i.test(stem) &&
+        /\bmass\b|\bkg\b/i.test(stem) &&
+        !/\bcurrent\b/i.test(stem)) ||
       (uses("che.mole.amount_from_mass") && /\bsolution\b/i.test(stem)) ||
-      (uses("che.sol.") && /\bwater\b/i.test(stem));
-    const scopeNote = instant
-      ? "the question asks for a value at an instant; EIE-04 cannot tell whether the chain reports that instant"
-      : partFlight
-        ? "the question asks for a time tied to a point of the path"
-        : quadForm
-          ? "the equation is not written as a x^2 + b x + c"
-          : contextual
-            ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume)"
-            : strange.length
-              ? `the question contains characters EIE-04 does not read (${strange.join(" ")})`
-              : twoThings
-                ? `the question is about more than one thing (${[...things].join(", ")})`
-                : /time of flight\b[^.]*\b(?:to|till|until|up\s+to)\b/.test(desc)
-                  ? "the question asks for part of the flight"
-                  : quad && (minusSign || !plusSign)
-                    ? "a quadratic has two roots and the question does not ask for the + sign"
-                    : quad &&
-                        signWord !== 0 &&
-                        answerValue !== undefined &&
-                        Math.sign(answerValue) !== signWord
-                      ? "the + root does not have the sign the question names"
-                      : unknown.length
-                        ? `the question uses words outside EIE-04's plain vocabulary (${unknown.slice(0, 6).join(", ")}); it cannot tell whether they change what is asked`
-                        : cue
-                          ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
-                          : hasForce && GRAVITY_CUE.test(stem)
-                            ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
-                            : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
-                              ? "the question asks for more than one thing"
-                              : answerValue !== undefined &&
-                                  answerValue < 0 &&
-                                  ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
-                                  !input.quantities.some((q) => Number.isFinite(q.si) && q.si < 0)
-                                ? "a negative answer to a question that states no signed value: a magnitude may be asked"
-                                : null;
+      (uses("che.sol.") && /\bwater\b/i.test(stem)) ||
+      // Molality divides by the solvent's mass; "500 g of solution" includes the solute.
+      // Allowlist: verified only when the mass is named as the solvent's.
+      (uses("che.sol.molality") &&
+        (/\bsolution\b|\bwith\b/i.test(stem) ||
+          !/\d\s*(?:g|kg)\s+of\s+(?:the\s+)?solvent\b|\bmass\s+of\s+(?:the\s+)?solvent\s+is\b/i.test(
+            stem,
+          ))) ||
+      // "Net": net work, net charge or net momentum differ from what one formula gives
+      // (a capacitor's net charge is 0; at uniform speed net work is 0).
+      (/\bnet\b/i.test(stem) &&
+        ["phy.energy.", "phy.momentum.", "phy.cap.", "phy.elec.power", "phy.circ."].some((f) =>
+          uses(f),
+        )) ||
+      // Work done BY the moved body is the reaction's work, with the opposite sign.
+      (uses("phy.energy.work_constant_force") &&
+        /\bby\s+(?:the|a|an)\s+(?!(?:applied\s+|external\s+)?force\b)\w+/.test(desc)) ||
+      // W = F d holds only for a force along the motion. Allowlist: the stem must say so,
+      // so a braking force, a force on a circle or at an angle is never verified.
+      (uses("phy.energy.work_constant_force") &&
+        (!/\b(?:in|along)\s+the\s+direction\s+of\s+(?:the\s+|its\s+)?motion\b/i.test(stem) ||
+          /\bbrak\w*|\bretard\w*|\bdecelerat\w*|\bslow\w*|\bfriction\w*|\bresist\w*|\bdown\b|\bup\b|\bcircle\b|\buniform\w*|\brest\b|\bnet\b/i.test(
+            stem,
+          ))) ||
+      // m g h is the energy at a height above the reference level; a body moving down,
+      // falling or dropping leaves the sign and the reference open.
+      (uses("phy.energy.potential_gravity") &&
+        /\bdown\w*|\bfall\w*|\bfell\b|\bdrop\w*|\bmoves?\b|\blower\w*|\bdescend\w*|\bchange\b/i.test(
+          stem,
+        )) ||
+      // mgh holds only for heights small against the planet's radius.
+      (uses("phy.energy.potential_gravity") &&
+        (/\bkm\b|\bkilomet\w*|\bsatellite\w*|\borbit\w*|\bplanet\w*|\bradius\b/i.test(stem) ||
+          input.quantities.some((q) => {
+            const d = quantityDim(q);
+            const m = unitOf("m")?.dim;
+            return !!d && !!m && sameDimension(d, m) && Math.abs(q.si) > 3.2e4;
+          }))) ||
+      // Circular motion needs the radius; a circumference, diameter or "3 m across" is not it.
+      // Allowlist: the radius must be the circle's or the path's, not a planet's.
+      (uses("phy.circ.") &&
+        !/\bcircle\s+of\s+radius\b|\bradius\s+of\s+(?:the\s+)?(?:circle|path|track|orbit)\b|\bcircular\s+\w+\s+of\s+radius\b|\br\s*=/i.test(
+          stem,
+        )) ||
+      // Surface gravity: a height, depth or altitude means g somewhere else.
+      (uses("phy.grav.surface_g") &&
+        /\babove\b|\bheight\b|\baltitude\b|\bdepth\b|\bbelow\b|\borbit\w*|\bsatellite\w*/i.test(
+          stem,
+        )) ||
+      // Speeds above 0.1 c: momentum, kinetic energy and de Broglie need relativity.
+      graph.nodes.some((n) => {
+        const u = unitOf(n.unit);
+        return (
+          !!u &&
+          n.value !== undefined &&
+          sameDimension(u.dim, [1, 0, -1, 0, 0, 0, 0]) &&
+          Math.abs(n.value * u.scale) > 0.1 * SPEED_OF_LIGHT
+        );
+      }) ||
+      // An angular frequency (rad/s) is not a frequency in Hz.
+      input.quantities.some((q) => /rad/.test(q.unit) && q.unit !== "rad") ||
+      // A de Broglie wavelength must come from the de Broglie relation.
+      (/de broglie/.test(desc) && !uses("phy.dual.de_broglie")) ||
+      // Ionic compounds have formula units, not molecules.
+      (uses("che.mole.particles") && /\bnacl\b|\bnaoh\b|\bkcl\b|\bsalt\b/i.test(stem));
+    const uncleared = formulaRefs.filter((f) => NOT_YET_CLEARED.has(f));
+    // A mass kept in, held by or placed on something else is not that thing's mass.
+    const heldMass =
+      /\b(?:kg|g)\s+mass\s+(?:is\s+)?(?:kept|held|placed|carried|put|in|on|inside)\b|\bmass\s+of\s+[\d.e+-]+\s*k?g\s+(?:is\s+)?(?:kept|held|placed|carried|put|in|on|inside)\b/i.test(
+        stem,
+      );
+    const scopeNote = uncleared.length
+      ? `${uncleared.join(", ")} not yet cleared for verification (P1-M8 formulas wait for a human-reviewed evaluation)`
+      : heldMass
+        ? "a mass kept in or held by something else is not that thing's mass"
+        : instant
+          ? "the question asks for a value at an instant; EIE-04 cannot tell whether the chain reports that instant"
+          : partFlight
+            ? "the question asks for a time tied to a point of the path"
+            : quadForm
+              ? "the equation is not written as a x^2 + b x + c"
+              : contextual
+                ? "the wording leaves open what a stated value stands for (a height above a surface, a solution's mass, the solvent's volume, a radius not named, a height too large for m g h, a speed near c, an angular frequency, a salt's formula units, a force not along the motion, a downward move)"
+                : strange.length
+                  ? `the question contains characters EIE-04 does not read (${strange.join(" ")})`
+                  : twoThings
+                    ? `the question is about more than one thing (${[...things].join(", ")})`
+                    : /time of flight\b[^.]*\b(?:to|till|until|up\s+to)\b/.test(desc)
+                      ? "the question asks for part of the flight"
+                      : quad && (minusSign || !plusSign)
+                        ? "a quadratic has two roots and the question does not ask for the + sign"
+                        : quad &&
+                            signWord !== 0 &&
+                            answerValue !== undefined &&
+                            Math.sign(answerValue) !== signWord
+                          ? "the + root does not have the sign the question names"
+                          : unknown.length
+                            ? `the question uses words outside EIE-04's plain vocabulary (${unknown.slice(0, 6).join(", ")}); it cannot tell whether they change what is asked`
+                            : cue
+                              ? `the question mentions ${cue[1]}; EIE-04 cannot tell whether the solution allows for it`
+                              : hasForce && GRAVITY_CUE.test(stem)
+                                ? "vertical motion with a force: EIE-04 cannot tell whether gravity was allowed for"
+                                : asks > 1 || /\band\s+(?:the|its|also)\b/.test(desc)
+                                  ? "the question asks for more than one thing"
+                                  : answerValue !== undefined &&
+                                      answerValue < 0 &&
+                                      ![...asked].some((t) => SIGNED_KINDS.has(t)) &&
+                                      !input.quantities.some(
+                                        (q) => Number.isFinite(q.si) && q.si < 0,
+                                      )
+                                    ? "a negative answer to a question that states no signed value: a magnitude may be asked"
+                                    : null;
     let outcome: Outcome;
     let detail: string;
     if (!answerNode || !asked.size) {
       outcome = "inconclusive";
-      detail = `EIE-04 cannot tell what "${desc.slice(0, 80)}" asks for`;
+      detail = `EIE-04 cannot tell what "${rawDesc.slice(0, 80)}" asks for`;
     } else {
       const mine = overlap(answerNode.id);
       const rival = graph.nodes.find(
@@ -931,26 +1136,34 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         (/\b(?:final|after)\b/.test(desc) &&
           /\binitial\b/.test(meaningText) &&
           !/\bfinal\b/.test(meaningText));
-      if (rival || endWrong) {
+      if (rival && loose && !endWrong) {
+        outcome = "inconclusive";
+        detail = `EIE-04 reads what "${rawDesc.slice(0, 60)}" asks for only loosely`;
+      } else if (rival || endWrong) {
         outcome = "fail";
         detail = rival
-          ? `asked "${desc.slice(0, 60)}"; ${rival.id} fits better than the answer ${answerNode.id}`
-          : `asked "${desc.slice(0, 60)}"; the answer ${answerNode.id} is the other end of the motion`;
+          ? `asked "${rawDesc.slice(0, 60)}"; ${rival.id} fits better than the answer ${answerNode.id}`
+          : `asked "${rawDesc.slice(0, 60)}"; the answer ${answerNode.id} is the other end of the motion`;
       } else if (repeatsGiven) {
         outcome = "inconclusive";
         detail = `the answer ${answerNode.id} only repeats a stated value`;
       } else if (tie) {
         outcome = "inconclusive";
-        detail = `asked "${desc.slice(0, 60)}"; ${tie.id} fits as well as the answer ${answerNode.id}`;
+        detail = `asked "${rawDesc.slice(0, 60)}"; ${tie.id} fits as well as the answer ${answerNode.id}`;
       } else if (scopeNote) {
         outcome = "inconclusive";
         detail = scopeNote;
+      } else if (mine > 0 && loose) {
+        // Kinds read only from the tail may belong to a given ("… in the amount of gas"):
+        // never a pass.
+        outcome = "inconclusive";
+        detail = `EIE-04 reads what "${rawDesc.slice(0, 60)}" asks for only loosely`;
       } else if (mine > 0) {
         outcome = "pass";
         detail = `the answer ${answerNode.id} (${meaningText.slice(0, 80)}) is what is asked`;
       } else {
         outcome = "inconclusive";
-        detail = `asked "${desc.slice(0, 60)}"; ${answerNode.id} (${meaningText.slice(0, 60)}) not recognised as it`;
+        detail = `asked "${rawDesc.slice(0, 60)}"; ${answerNode.id} (${meaningText.slice(0, 60)}) not recognised as it`;
       }
     }
     checks.push({ method: "target_match", outcome, detail: detail.slice(0, 500) });

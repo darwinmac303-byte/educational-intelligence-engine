@@ -27,7 +27,7 @@ import type { Quantity, SolutionGraph, SolutionNode, Target } from "../qr/types.
 import { toSI } from "../understand/understand.ts";
 import { parseUnit, sameDimension, type Dimension } from "../units.ts";
 
-export const SOLVER_VERSION = "eie-03/6";
+export const SOLVER_VERSION = "eie-03/7";
 
 export type SolverFormula = {
   readonly id: string;
@@ -288,8 +288,19 @@ function best(cands: readonly Var[], ws: ReadonlySet<string>): Var[] {
 
 // ------------------------------------------------------------------ binding
 
+/** Marks a given whose role no word states; only its fit with one formula chose it. */
+export const BY_FIT = "(role not stated; chosen by fit with one formula)";
+
 type Given = { readonly key: string; readonly si: number; readonly note: string };
-type Slot = { readonly options: readonly Var[]; readonly si: number; readonly text: string };
+type Slot = {
+  readonly options: readonly Var[];
+  readonly si: number;
+  readonly text: string;
+  /** True when words near the value chose these options; false for the same-dimension fallback. */
+  readonly worded: boolean;
+  /** Set when locality pruning, not wording, left the options (see below). */
+  readonly byFit?: boolean;
+};
 
 const isAngleUnit = (u: string) => u === "deg" || u === "rad";
 const ANGLE_REFERENCE =
@@ -393,6 +404,7 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
     const before = stem.slice(from, q.span[0]);
     const ws = words(`${before} ${q.role ?? ""}`);
     let top = best(cands, ws);
+    const worded = cands.some((v) => score(ws, v) > 0);
     // A bare "velocity"/"speed" with no initial/final cue could be either end of
     // the motion: keep both readings so that disagreement leads to abstention.
     if (
@@ -425,7 +437,7 @@ function bindQuantities(stem: string, qs: readonly Quantity[], vars: ReadonlyMap
       }
     }
     if (top.length === 1) fixed.push({ key: top[0]!.key, si: value, note });
-    else slots.push({ options: top, si: value, text });
+    else slots.push({ options: top, si: value, text, worded });
   });
   return { fixed, slots, signUnclear };
 }
@@ -475,7 +487,15 @@ type Derived = {
  * future variable that happens to share a constant's symbol (c, h) is never
  * filled by coincidence.
  */
-const CONSTANT_FOR: Record<string, string> = { "sci:g": "g_n", "sci:G": "G", "sci:R_g": "R_g" };
+const CONSTANT_FOR: Record<string, string> = {
+  "sci:g": "g_n",
+  "sci:G": "G",
+  "sci:R_g": "R_g",
+  // P1-M8: h is only ever the Planck constant in the library (a height is h_g), and N_A
+  // only the Avogadro constant.
+  "sci:h": "h",
+  "sci:N_A": "N_A",
+};
 /** Standard gravity is Earth's: never assumed for a question set elsewhere. */
 const OTHER_BODY =
   /\b(?:moon|lunar|mars|martian|jupiter|venus|mercury|saturn|planet|asteroid|another (?:body|world))\b/i;
@@ -751,6 +771,38 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
       `the quantity asked for (${targets.map((t) => t.symbol).join(" or ")}) reads as one already given`,
     );
 
+  // Locality (P1-M8): with a larger library, a value whose words match no variable
+  // ("covering 75 m") could be any length. Among a slot's options keep those that sit in
+  // one formula with the most of the already-bound quantities and the target; with no such
+  // formula, keep them all. Pruning runs only when the readings would otherwise exceed
+  // MAX_READINGS (before P1-M8 such questions abstained). It is a guess, not a reading: a
+  // value with no role in the problem ("held 3 m above") is bound to whatever variable is
+  // left (a radius). So a value that no word placed is labelled BY_FIT in its given note,
+  // and EIE-04 never verifies a graph with such a given.
+  const anchor = new Set([...fixedKeys, ...targets.map((t) => t.key)]);
+  const locality = (key: string) =>
+    Math.max(
+      0,
+      ...relations
+        .filter((r) => r.vars.includes(key))
+        .map((r) => r.vars.filter((k) => k !== key && anchor.has(k)).length),
+    );
+  const count = () => slots.reduce((n, s) => n * s.options.length, 1) * targets.length;
+  // Prune only where every reading could not be tried; otherwise all readings must agree.
+  // Values no word placed go first; a slot that words narrowed to a tie ("force": F or
+  // F_cp) is pruned only if the readings still exceed the limit, so its tie can still
+  // decide the answer or make the readings disagree.
+  for (const worded of [false, true]) {
+    for (const [i, slot] of slots.entries()) {
+      if (count() <= MAX_READINGS) break;
+      if (slot.worded !== worded || slot.options.length < 2) continue;
+      const top = Math.max(...slot.options.map((o) => locality(o.key)));
+      if (top === 0) continue;
+      const kept = slot.options.filter((o) => locality(o.key) === top);
+      // Any value whose options pruning narrowed is labelled; EIE-04 never verifies it.
+      slots[i] = { ...slot, options: kept, byFit: kept.length < slot.options.length };
+    }
+  }
   const readings = product(slots.map((s) => s.options));
   if (readings.length * targets.length > MAX_READINGS)
     return abstain(
@@ -768,7 +820,7 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
       ...reading.map((v, i) => ({
         key: v.key,
         si: slots[i]!.si,
-        note: `given: ${slots[i]!.text}`,
+        note: slots[i]!.byFit ? `given: ${slots[i]!.text} ${BY_FIT}` : `given: ${slots[i]!.text}`,
       })),
     ];
     for (const t of targets) {

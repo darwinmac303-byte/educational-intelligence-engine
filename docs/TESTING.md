@@ -106,6 +106,11 @@ otherwise). Sets whose path contains "blind" or "heldout", or that declare
 `blind: true`, print aggregates only. The held-out set is run once per
 frozen solver commit and never read by the solver's author.
 
+`eval/engine/solver-dev-v2.yaml` (P1-M8, 30 items) exercises the formulas
+added in P1-M8. Pass it to `npm run eval:solver`, `eval:verifier`,
+`eval:explanations` and `eval:complexity` with the two earlier development
+sets. It is development data written by the solver's author.
+
 ### Classifier integration (EIE-02 v4, P1-M7)
 
 `node scripts/dev/classifier-dev-eval.ts [--set=fixtures|m7-heldout|numeric-dev] [--errors [--v4]]`

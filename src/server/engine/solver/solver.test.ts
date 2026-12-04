@@ -72,11 +72,63 @@ describe("EIE-03 solver core", () => {
 
   it("abstains when no library quantity is asked for", () => {
     expect(solve("Find the pH of a 0.01 M HCl solution.")).toMatchObject({ status: "abstained" });
+    // Centripetal acceleration joined the library in P1-M8; a magnetic field has not.
     expect(
-      solve("A body moving in a circle of radius 2 m at 4 m/s. Find its centripetal acceleration."),
-    ).toMatchObject({
-      status: "abstained",
-    });
+      solve(
+        "Find the magnetic field at the centre of a circular loop of radius 0.1 m carrying 2 A.",
+      ),
+    ).toMatchObject({ status: "abstained" });
+  });
+
+  it("solves P1-M8 formulas and never binds a value to an unrelated formula", () => {
+    const value = (stem: string) => {
+      const r = solve(stem);
+      return r.status === "solved" ? r.value : r.reason;
+    };
+    expect(
+      value("A body moving in a circle of radius 2 m at 4 m/s. Find its centripetal acceleration."),
+    ).toBe(8);
+    expect(value("Find the momentum of a 0.2 kg ball moving at 15 m/s.")).toBeCloseTo(3, 9);
+    // An orbital period is not a pendulum's: no formula for it, so abstain.
+    expect(
+      solve("A satellite orbits at height 600 km above the Earth. Find its orbital period."),
+    ).toMatchObject({ status: "abstained" });
+  });
+
+  it("uses the Planck and Avogadro constants from the Knowledge Layer", () => {
+    const e = solve("Find the energy of a photon of frequency 5e14 Hz.");
+    expect(e.status).toBe("solved");
+    if (e.status === "solved") expect(e.value).toBeCloseTo(6.62607015e-34 * 5e14, 40);
+    const n = solve("Find the number of molecules in 2 mol of water.");
+    expect(n.status).toBe("solved");
+    if (n.status === "solved") expect(n.value).toBeCloseTo(2 * 6.02214076e23, -14);
+  });
+
+  it("prunes readings only past the limit, and labels a value placed by formula fit", () => {
+    const given = (stem: string) => {
+      const r = solve(stem);
+      if (r.status !== "solved") return [];
+      return r.graph.nodes.filter((n) => n.kind === "given").map((n) => n.note ?? "");
+    };
+    const FIT = "(role not stated; chosen by fit with one formula)";
+    // Under the limit: no pruning, so no value is labelled.
+    expect(
+      given("A car accelerates uniformly from 10 m/s to 30 m/s in 5 s. Find its acceleration."),
+    ).not.toContainEqual(expect.stringContaining(FIT));
+    // Past the limit: the answer stands (all readings agree) but is labelled, so EIE-04
+    // can never verify it.
+    expect(
+      given("A car moving at 20 m/s decelerates at 2 m/s^2. Find its speed after covering 75 m."),
+    ).toContainEqual(expect.stringContaining(FIT));
+    // A length with no role ("held 3 m above") bound as the radius: labelled, never clean.
+    const held = solve(
+      "A 2 kg ball moving in a circle at 4 m/s is held 3 m above. Find the centripetal force.",
+    );
+    expect(held.status).toBe("solved");
+    if (held.status === "solved")
+      expect(held.graph.nodes.some((n) => n.kind === "given" && (n.note ?? "").includes(FIT))).toBe(
+        true,
+      );
   });
 
   it("abstains when the equation has two roots in the domain", () => {

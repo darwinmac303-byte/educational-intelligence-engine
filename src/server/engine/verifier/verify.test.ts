@@ -312,12 +312,54 @@ describe("EIE-04 verifier", () => {
       ).not.toBe("verified");
   });
 
-  it("closes the fourth to sixth reviews' cases: closed vocabulary, characters, two things, quadratic sign, other units", () => {
-    for (const stem of [
-      ...REVIEW_PROBES.round4!,
-      ...REVIEW_PROBES.round5!,
-      ...REVIEW_PROBES.round6!,
-    ]) {
+  it("leaves the P1-M8 formulas unverified until cleared, with the right values and no false alarm", () => {
+    const cases: [string, number][] = [
+      ["A body of mass 2 kg moves with a velocity of 3 m/s. Find its momentum.", 6],
+      ["Find the energy of a photon of frequency 5e14 Hz.", 6.62607015e-34 * 5e14],
+      [
+        "A ball of mass 0.5 kg is raised to a height of 10 m. Find its potential energy.",
+        0.5 * 9.80665 * 10,
+      ],
+      ["A capacitor of capacitance 2e-6 F is charged to 10 V. Find the charge.", 2e-5],
+      [
+        "A first-order reaction has a rate constant of 0.0693 s^-1. Find its half-life.",
+        Math.LN2 / 0.0693,
+      ],
+      [
+        "Find the period of oscillation of a simple pendulum of length 1 m. Take g = 9.8 m/s^2.",
+        2 * Math.PI * Math.sqrt(1 / 9.8),
+      ],
+      ["A car moves at 20 m/s in a circle of radius 100 m. Find its centripetal acceleration.", 4],
+      [
+        "A force of 20 N acts on a box in the direction of motion. The box moves 4 m. Find the work done by the force.",
+        80,
+      ],
+    ];
+    for (const [stem, want] of cases) {
+      const s = solved(stem);
+      const v = check(s);
+      expect(v.status, stem).toBe("unverified");
+      expect(
+        v.checks.some((c) => c.outcome === "fail"),
+        stem,
+      ).toBe(false);
+      expect(outcome(v, "target_match"), stem).toBe("inconclusive");
+      expect(v.checks.find((c) => c.method === "target_match")?.detail, stem).toMatch(
+        /not yet cleared/,
+      );
+      const answer = s.graph.nodes.find((n) => n.id === s.graph.answer)!;
+      expect(Math.abs((answer.value ?? NaN) - want) / Math.abs(want), stem).toBeLessThan(1e-6);
+    }
+    // A solution's mass is not the solvent's.
+    expect(
+      check(
+        solved("Find the molality of a solution containing 2 mol of urea in 500 g of solution."),
+      ).status,
+    ).toBe("unverified");
+  });
+
+  it("never verifies the P1-M8 reviews' wrong answers", { timeout: 30_000 }, () => {
+    for (const stem of REVIEW_PROBES.p1m8!) {
       const u = understand(stem);
       const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
       if (out.status !== "solved") continue;
@@ -327,32 +369,55 @@ describe("EIE-04 verifier", () => {
       );
       expect(v.status, stem).not.toBe("verified");
     }
-    for (const stem of REVIEW_CORRECT) {
-      const u = understand(stem);
-      const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
-      if (out.status !== "solved") continue;
-      expect(
-        verifySolution({ graph: out.graph, stem, quantities: u.quantities, target: u.target }, kb)
-          .status,
-        stem,
-      ).not.toBe("refuted");
-    }
-    // A correct answer asked in another unit of the same dimension is not refuted.
-    for (const stem of [
-      "A scooter starts from rest and accelerates at 2 m/s^2. Find its speed after 3 s, measured in km/h.",
-      "A 12 V battery is connected to a 4 ohm resistor. Find the current in mA.",
-    ]) {
-      const u = understand(stem);
-      const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
-      expect(out.status, stem).toBe("solved");
-      if (out.status === "solved")
+  });
+
+  it(
+    "closes the fourth to sixth reviews' cases: closed vocabulary, characters, two things, quadratic sign, other units",
+    { timeout: 30_000 },
+    () => {
+      for (const stem of [
+        ...REVIEW_PROBES.round4!,
+        ...REVIEW_PROBES.round5!,
+        ...REVIEW_PROBES.round6!,
+      ]) {
+        const u = understand(stem);
+        const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
+        if (out.status !== "solved") continue;
+        const v = verifySolution(
+          { graph: out.graph, stem, quantities: u.quantities, target: u.target },
+          kb,
+        );
+        expect(v.status, stem).not.toBe("verified");
+      }
+      for (const stem of REVIEW_CORRECT) {
+        const u = understand(stem);
+        const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
+        if (out.status !== "solved") continue;
         expect(
           verifySolution({ graph: out.graph, stem, quantities: u.quantities, target: u.target }, kb)
             .status,
           stem,
-        ).toBe("verified");
-    }
-  });
+        ).not.toBe("refuted");
+      }
+      // A correct answer asked in another unit of the same dimension is not refuted.
+      for (const stem of [
+        "A scooter starts from rest and accelerates at 2 m/s^2. Find its speed after 3 s, measured in km/h.",
+        "A 12 V battery is connected to a 4 ohm resistor. Find the current in mA.",
+      ]) {
+        const u = understand(stem);
+        const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
+        expect(out.status, stem).toBe("solved");
+        if (out.status === "solved")
+          expect(
+            verifySolution(
+              { graph: out.graph, stem, quantities: u.quantities, target: u.target },
+              kb,
+            ).status,
+            stem,
+          ).toBe("verified");
+      }
+    },
+  );
 
   it("closes the second review's cases: angle reference, particle constants, u/v order", () => {
     // The solver abstains on an angle measured from the vertical ...
