@@ -16,7 +16,7 @@ difficulty labels or adaptive selection.
 | Ranking statistics `eie-06-rank/2`: pair resolution with adjudication, Bradley–Terry fit, Spearman, a seeded bootstrap that refits the expert order, and the gate rule (lower 95 % bound ≥ 0.6, plus the design minimums) | `complexity/ranking.ts` |
 | Expert-ranking set design: who judges, set size, pairs, scoring, and how to keep the measurement honest | `docs/phase1/EIE-06_RANKING_DESIGN.md` |
 | Evaluation script: a descriptive profile of the development sets, or the gate measurement from a ranking file. It refuses blind and held-out sets, and judges who are not appointed. | `scripts/evaluate-complexity.ts` (`npm run eval:complexity`) |
-| 18 tests, plus a guardrail that refuses agent commits of judgements | `complexity/complexity.test.ts`, `scripts/guardrails/knowledge-reviews.mjs` |
+| 19 tests, plus a guardrail that refuses agent commits of judgements | `complexity/complexity.test.ts`, `scripts/guardrails/knowledge-reviews.mjs` |
 
 ### The profile
 
@@ -125,6 +125,14 @@ A third round found two more gaps, and both are fixed:
   Those pairs were dropped as "invalid" and never counted. They now count
   against the 5 % cap.
 
+A fourth pass found that the reviewer list could still be hidden the same
+way, and that whole pairs could be left out. Now:
+- the reviewer list, the engine and the Knowledge Layer must all match
+  HEAD;
+- a result records its commit;
+- the set must list its planned pairs before judging, and unjudged planned
+  pairs count against the cap.
+
 The profile is now `eie-06/2`, because its output changed during review:
 degrees are no longer counted as a conversion, and mL is. Its tolerance is
 now purely relative.
@@ -140,7 +148,7 @@ The reviewer also confirmed:
 ## Checks run
 
 - `npm run check:quick`: PASS.
-- `npx vitest run src/server/engine/complexity`: 18 tests pass, including the script refusal paths.
+- `npx vitest run src/server/engine/complexity`: 19 tests pass, including the script refusal paths.
 - Guardrail tests, including the new rankings rule: pass.
 
 ## Owner decisions requested

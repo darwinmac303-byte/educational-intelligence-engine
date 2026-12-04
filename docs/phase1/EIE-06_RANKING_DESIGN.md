@@ -34,6 +34,11 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
     only the content committed at HEAD, never the working copy. It refuses
     a file with uncommitted changes, a symlink, and a file that any commit
     with an agent trailer has touched.
+  - the reviewer list is read from HEAD too. The script refuses to measure
+    while the engine, scripts or Knowledge Layer have uncommitted changes,
+    or while any file is flagged skip-worktree or assume-unchanged. The
+    output records the commit and the Knowledge Layer version, so the
+    profile weights a result used can always be traced.
 
   The trailer check, like the guardrail, relies on the commit convention.
   It is not a security boundary (CLAUDE.md §10). The owner's review of the
@@ -60,6 +65,11 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
   report).
 - **Items.** Original or owner-approved items only, under the content
   decisions CA-1 to CA-5. No copyrighted commercial preparation books.
+- **Planned pairs.** The pair list (`pairs`) and its seed (`pairSeed`) are
+  committed in the set file **before any judgement**. A judgement on a
+  pair that is not planned is refused. A planned pair with no judgement
+  counts against the 5 % cap, so pairs cannot be chosen or dropped
+  afterwards.
 - **Pairs.** Each item appears in about 8 pairs, so about 4n pairs per set
   (about 200 for 50 items). The pairs are drawn at random with a fixed,
   recorded seed. Each pair is judged by both reviewers. The order of the
@@ -99,9 +109,9 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
    - there are at least 3 resolved pairs per compared item;
    - at least 90 % of the set's items are profiled;
    - at least 90 % of the bootstrap resamples are usable;
-   - at most 5 % of pairs are unresolved or lack two distinct first
-     judges, so a judge skipping inconvenient pairs cannot help a set
-     pass;
+   - at most 5 % of the **planned** pairs are unresolved, unjudged or
+     lack two distinct first judges. Skipping or leaving out inconvenient
+     pairs can therefore shift the result only within that 5 %;
    - the first judges agree on at least 70 % of judged pairs.
 
    The result lists every condition that failed. A point estimate of 0.6,
@@ -135,6 +145,10 @@ set: eie06-cbse-v1
 track: CBSE
 items:
   - { id: c01, stem: "..." }
+pairSeed: 20261204
+pairs:
+  - [c01, c07]
+  - [c03, c09]
 judgements:
   - { a: c01, b: c07, harder: b, judge: "reviewer:r1" }
   - { a: c01, b: c07, harder: b, judge: "reviewer:r2" }

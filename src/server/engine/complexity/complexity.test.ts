@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadKnowledge } from "../../knowledge/load";
 import { parse } from "../expr/parser";
@@ -205,6 +204,12 @@ describe("EIE-06 ranking statistics", () => {
     ]);
   });
 
+  const plannedFrom = (js: readonly Judgement[]) => [
+    ...new Map(
+      js.map((j) => [[j.a, j.b].sort().join(","), [j.a, j.b] as [string, string]]),
+    ).values(),
+  ];
+
   /** n items, every pair judged by two reviewers who agree that a later item is harder. */
   const perfectSet = (n: number) => {
     const items = Array.from({ length: n }, (_, i) => ({ id: `i${i}`, stem: `item ${i}` }));
@@ -213,7 +218,14 @@ describe("EIE-06 ranking statistics", () => {
       for (let b = a + 1; b < n; b++)
         for (const judge of ["reviewer:one", "reviewer:two"])
           judgements.push(jd(`i${a}`, `i${b}`, "b", judge));
-    return rankingSetSchema.parse({ set: "synthetic", track: "CBSE", items, judgements });
+    return rankingSetSchema.parse({
+      set: "synthetic",
+      track: "CBSE",
+      items,
+      pairSeed: 1,
+      pairs: plannedFrom(judgements),
+      judgements,
+    });
   };
 
   it("meets the gate only on a full-size set whose lower bound clears 0.6", () => {
@@ -267,19 +279,39 @@ describe("EIE-06 ranking statistics", () => {
       judgements.push(jd(`i${a}`, `i${b}`, two, "reviewer:two"));
       if (one !== two) judgements.push(jd(`i${a}`, `i${b}`, say(), "reviewer:three", true));
     }
-    return rankingSetSchema.parse({ set: "synthetic", track: "CBSE", items, judgements });
+    return rankingSetSchema.parse({
+      set: "synthetic",
+      track: "CBSE",
+      items,
+      pairSeed: seed,
+      pairs: plannedFrom(judgements),
+      judgements,
+    });
   };
 
-  it("keeps the point estimate inside its interval, and passes an honest minimum-size set", () => {
+  it("passes an honest minimum-size set and keeps the point estimate inside its interval", () => {
     const set = noisySet(40, 7);
-    const scores = new Map(set.items.map((it, k) => [it.id, k + (k % 3)]));
+    const scores = new Map(set.items.map((it, k) => [it.id, k]));
     const e = evaluateRanking(set, scores, { bootstrap: 300 });
     expect(e.spearman).toBeGreaterThanOrEqual(e.ci95[0]);
     expect(e.spearman).toBeLessThanOrEqual(e.ci95[1]);
     expect(e.bootstrap.usable).toBeGreaterThanOrEqual(0.9 * 300);
-    expect(e.notMet.filter((x) => !/lower 95 %|agree on/.test(x))).toEqual([]);
+    expect(e.notMet).toEqual([]);
+    expect(e.meetsGate).toBe(true);
     // The judgement interval is conservative: it sits at or below the point estimate.
     expect(e.judgementCi95[0]).toBeLessThanOrEqual(e.spearman);
+  });
+
+  it("counts planned pairs that were left out entirely against the cap", () => {
+    const set = noisySet(40, 9);
+    const dropped = new Set(set.pairs.slice(0, 12).map((p) => [...p].sort().join(",")));
+    const omitted = {
+      ...set,
+      judgements: set.judgements.filter((j) => !dropped.has([j.a, j.b].sort().join(","))),
+    };
+    const scores = new Map(set.items.map((it, i) => [it.id, i]));
+    const e = evaluateRanking(omitted, scores, { bootstrap: 50 });
+    expect(e.notMet.some((x) => x.includes("unjudged"))).toBe(true);
   });
 
   it("counts pairs left without a second judge against the cap", () => {
@@ -312,6 +344,8 @@ describe("EIE-06 ranking statistics", () => {
         { id: "a", stem: "a" },
         { id: "b", stem: "b" },
       ],
+      pairSeed: 1,
+      pairs: [["a", "b"]],
     };
     expect(
       rankingSetSchema.safeParse({
@@ -333,6 +367,15 @@ describe("EIE-06 ranking statistics", () => {
         judgements: [],
       }).success,
     ).toBe(false);
+    // The base itself parses; a judgement on a pair that was not planned does not.
+    expect(rankingSetSchema.safeParse({ ...base, judgements: [] }).success).toBe(true);
+    expect(
+      rankingSetSchema.safeParse({
+        ...base,
+        items: [...base.items, { id: "c", stem: "c" }],
+        judgements: [jd("a", "c", "a", "reviewer:one")],
+      }).success,
+    ).toBe(false);
   });
 
   it("refuses judgements from anyone but appointed people", () => {
@@ -343,6 +386,8 @@ describe("EIE-06 ranking statistics", () => {
         { id: "a", stem: "a" },
         { id: "b", stem: "b" },
       ],
+      pairSeed: 1,
+      pairs: [["a", "b"]],
     };
     for (const judge of ["agent:claude", "claude", "reviewer:", "owner"])
       expect(
@@ -375,15 +420,9 @@ describe("EIE-06 evaluation script", () => {
     const outside = run(["--rankings", "eval/engine/rankings/../solver-dev-v1.yaml"]);
     expect(outside.code).toBe(1);
     expect(outside.err).toContain("read only from eval/engine/rankings/");
-    mkdirSync("eval/engine/rankings", { recursive: true });
-    const tmp = "eval/engine/rankings/zz-uncommitted-test.yaml";
-    writeFileSync(tmp, "set: x\ntrack: CBSE\nitems: []\njudgements: []\n");
-    try {
-      const r = run(["--rankings", tmp]);
-      expect(r.code).toBe(1);
-      expect(r.err).toMatch(/uncommitted|not committed/);
-    } finally {
-      rmSync(tmp);
-    }
+    // A path in the directory that was never committed (no file is written).
+    const r = run(["--rankings", "eval/engine/rankings/zz-never-committed.yaml"]);
+    expect(r.code).toBe(1);
+    expect(r.err).toMatch(/not committed/);
   });
 });

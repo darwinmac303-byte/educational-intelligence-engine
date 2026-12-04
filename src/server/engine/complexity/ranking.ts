@@ -49,6 +49,13 @@ export const rankingSetSchema = z
     /** One track per set: tracks are never ranked together. */
     track: z.enum(["CBSE", "JEE_MAIN", "JEE_ADVANCED", "NEET"]),
     items: z.array(z.object({ id: z.string().min(1), stem: z.string().min(1) }).strict()).min(2),
+    /**
+     * The planned pairs, drawn with a recorded seed and committed before any judgement.
+     * Every planned pair counts: one left out or unjudged counts against the cap, and a
+     * judgement on an unplanned pair is refused, so pairs cannot be chosen afterwards.
+     */
+    pairSeed: z.number().int(),
+    pairs: z.array(z.tuple([z.string().min(1), z.string().min(1)])).min(1),
     judgements: z.array(judgementSchema),
   })
   .strict()
@@ -59,8 +66,23 @@ export const rankingSetSchema = z
     const stems = new Set(s.items.map((i) => i.stem.toLowerCase().replace(/\s+/g, " ").trim()));
     if (stems.size !== s.items.length)
       ctx.addIssue({ code: "custom", message: "the same stem appears twice" });
+    const planned = new Set<string>();
+    s.pairs.forEach(([a, b], k) => {
+      if (!ids.has(a) || !ids.has(b) || a === b)
+        ctx.addIssue({
+          code: "custom",
+          path: ["pairs", k],
+          message: "a planned pair names two items",
+        });
+      const key = pairKey(a, b);
+      if (planned.has(key))
+        ctx.addIssue({ code: "custom", path: ["pairs", k], message: "pair planned twice" });
+      planned.add(key);
+    });
     const seen = new Set<string>();
     s.judgements.forEach((j, k) => {
+      if (!planned.has(pairKey(j.a, j.b)))
+        ctx.addIssue({ code: "custom", path: ["judgements", k], message: "pair was not planned" });
       if (!ids.has(j.a) || !ids.has(j.b))
         ctx.addIssue({ code: "custom", path: ["judgements", k], message: "unknown item id" });
       // One judgement per judge per pair: a judge cannot count twice.
@@ -363,9 +385,12 @@ export function evaluateRanking(
   // unclear task, and open pairs could hide inconvenient verdicts.
   // Pairs missing a second judge count too: a judge skipping inconvenient pairs must not
   // help a set pass.
-  if (r.pairs && r.unresolved + r.invalid > MAX_UNRESOLVED_FRACTION * r.pairs)
+  // Planned pairs nobody judged count as well, so leaving out whole pairs cannot help.
+  const planned = set.pairs.length;
+  const open = r.unresolved + r.invalid + Math.max(0, planned - r.pairs);
+  if (open > MAX_UNRESOLVED_FRACTION * planned)
     notMet.push(
-      `${r.unresolved + r.invalid} of ${r.pairs} pairs unresolved or without two judges; at most ${MAX_UNRESOLVED_FRACTION * 100} % allowed`,
+      `${open} of ${planned} planned pairs unresolved, unjudged or without two judges; at most ${MAX_UNRESOLVED_FRACTION * 100} % allowed`,
     );
   if (r.judgedPairs && r.agreed / r.judgedPairs < MIN_AGREEMENT)
     notMet.push(

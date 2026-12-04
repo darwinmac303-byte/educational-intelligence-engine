@@ -97,8 +97,25 @@ if (rankingsPath) {
   const raw = git(["show", `HEAD:${rel}`]);
   refuseProtected(rankingsPath, raw);
   const set = rankingSetSchema.parse(parse(raw));
+  // Everything the measurement depends on comes from HEAD, with no local changes: the
+  // reviewer list, the engine, the scripts and the Knowledge Layer. skip-worktree and
+  // assume-unchanged flags are refused, since they hide local edits from git status.
+  const hidden = git(["ls-files", "-v", "--", "src", "scripts", "knowledge", RANKINGS_DIR])
+    .split("\n")
+    .filter((l) => /^[Sh] |^[a-z] /.test(l));
+  if (hidden.length) {
+    console.error(`files flagged skip-worktree or assume-unchanged: ${hidden.join(", ")}`);
+    process.exit(1);
+  }
+  try {
+    execFileSync("git", ["diff", "HEAD", "--quiet", "--", "src", "scripts", "knowledge"]);
+  } catch {
+    console.error("the engine, scripts or Knowledge Layer have uncommitted changes");
+    process.exit(1);
+  }
+  const head = git(["rev-parse", "HEAD"]).trim();
   const appointed = new Set(
-    reviewersFileSchema.parse(parse(readFileSync("knowledge/reviewers.yaml", "utf8"))).reviewers,
+    reviewersFileSchema.parse(parse(git(["show", "HEAD:knowledge/reviewers.yaml"]))).reviewers,
   );
   const unappointed = [
     ...new Set(set.judgements.map((j) => j.judge).filter((j) => !appointed.has(j))),
@@ -124,7 +141,9 @@ if (rankingsPath) {
           complexity: COMPLEXITY_VERSION,
           ranking: RANKING_VERSION,
           solver: SOLVER_VERSION,
+          knowledge: k.version,
         },
+        commit: head,
         set: set.set,
         track: set.track,
         unprofiled,
