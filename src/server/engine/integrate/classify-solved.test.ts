@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { loadKnowledge } from "../../knowledge/load";
 import { buildIndex, type SyllabusEntry } from "../classify";
 import { classifyQuestion, mergeEvidence } from "../question-classifier";
+import { solveQuestion } from "../solver/solver";
+import { understand } from "../understand/understand";
 import { classifyWithEngine, SOLUTION_EVIDENCE_WEIGHT } from "./classify-solved";
 
 const loaded = loadKnowledge();
@@ -80,6 +82,9 @@ describe("EIE-02 v4: classifier with solution feedback", () => {
   it("adds nothing when the solver solves but EIE-04 does not verify", () => {
     // A dev stem the solver solves and the verifier leaves unverified (mL/L reading).
     const stem = "0.5 mol of NaCl is dissolved to make 2 L of solution. Find the molarity.";
+    const u = understand(stem);
+    const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
+    expect(out.status).toBe("solved"); // precondition: the solver does solve it
     const r = classifyWithEngine(cbse, "CBSE", stem, kb);
     expect(r.solution).toBeUndefined();
     expect(r.classification).toEqual(classifyQuestion(cbse, "CBSE", stem));
@@ -102,10 +107,9 @@ describe("EIE-02 v4: classifier with solution feedback", () => {
       "A body of mass 4 kg moving at 6 m/s. Find the force on it.",
       kb,
     );
-    if (off.classification.status !== "classified") {
-      expect(off.topics).toEqual([]);
-      expect(off.prerequisites).toEqual([]);
-    }
+    expect(off.classification.status).toBe("abstained");
+    expect(off.topics).toEqual([]);
+    expect(off.prerequisites).toEqual([]);
     // The same projectile stem is tagged under NEET's own chapter.
     const range = classifyWithEngine(
       neet,
