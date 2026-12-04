@@ -10,8 +10,8 @@
 import { stringify } from "yaml";
 import type { Envelope } from "../knowledge/schema.ts";
 import { entryContentHash } from "../knowledge/hash.ts";
-import { incomplete, itemHash, responsesFor } from "./core.ts";
-import type { Form, Item, ReviewSet, Ruling } from "./schema.ts";
+import { countedReviewers, incomplete, responsesFor, settlingRuling } from "./core.ts";
+import type { Assignment, Form, Item, Registry, ReviewSet, Ruling } from "./schema.ts";
 
 type Subject = Item["subject"];
 
@@ -31,10 +31,19 @@ export function entrySubject(e: Envelope): Subject | null {
   return p ? (map[p] ?? null) : null;
 }
 
-/** What a reviewer judges: the entry without status and reviews. */
+/**
+ * What a reviewer judges: the entry without status, reviews or its author
+ * (the source and citation stay: checking them is part of the review).
+ */
 export function entryPrompt(e: Envelope): string {
   const rest = Object.fromEntries(
-    Object.entries(e).filter(([k]) => k !== "status" && k !== "reviews"),
+    Object.entries(e)
+      .filter(([k]) => k !== "status" && k !== "reviews")
+      .map(([k, v]) =>
+        k === "provenance" && v && typeof v === "object"
+          ? [k, Object.fromEntries(Object.entries(v).filter(([pk]) => pk !== "author"))]
+          : [k, v],
+      ),
   );
   return "```yaml\n" + stringify(rest).trimEnd() + "\n```";
 }
@@ -97,6 +106,8 @@ export type ReviewRecord = {
  */
 export function reviewRecords(
   set: ReviewSet,
+  registry: Registry,
+  assignments: readonly Assignment[],
   forms: readonly Form[],
   rulings: readonly Ruling[],
   dateOf: (reviewer: string) => string,
@@ -105,8 +116,9 @@ export function reviewRecords(
   const out: ReviewRecord[] = [];
   for (const item of set.items) {
     if (!item.entryHash) continue;
-    for (const { by, r } of responsesFor(item, forms, "reviewer")) {
-      if (incomplete(set, r).length > 0 || !r.decision) continue;
+    const { counted } = countedReviewers(item, registry, assignments);
+    for (const { by, r } of responsesFor(item, forms, "reviewer", set)) {
+      if (!counted.includes(by) || incomplete(set, r).length > 0 || !r.decision) continue;
       out.push({
         entry: item.id,
         reviewer: by,
@@ -117,13 +129,12 @@ export function reviewRecords(
         note: r.reason,
       });
     }
-    const ruling = rulings.find(
-      (x) => x.item === item.id && x.itemHash === itemHash(item) && x.adjudicator === "owner",
-    );
+    // Only a ruling that settles the item under the same rules as nextSteps.
+    const { ruling } = settlingRuling(set, registry, item, rulings, counted);
     if (ruling)
       out.push({
         entry: item.id,
-        reviewer: "owner",
+        reviewer: ruling.adjudicator,
         version: item.version,
         contentHash: item.entryHash,
         outcome: ruling.decision,

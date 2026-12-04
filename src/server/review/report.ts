@@ -6,7 +6,7 @@
  */
 import { agreement, type Agreement } from "./agreement.ts";
 import { incomplete, matchesKey, nextSteps, responsesFor, type ItemStatus } from "./core.ts";
-import type { Assignment, Form, ReviewSet, Ruling } from "./schema.ts";
+import type { Assignment, Form, Registry, ReviewSet, Ruling } from "./schema.ts";
 
 export type Workload = {
   person: string;
@@ -51,7 +51,7 @@ export function workload(
     const fs = forms.get(set.id) ?? [];
     for (const item of set.items) {
       const done = new Map(
-        responsesFor(item, fs, "reviewer")
+        responsesFor(item, fs, "reviewer", set)
           .filter(({ r }) => incomplete(set, r).length === 0)
           .map(({ by, r }) => [by, r]),
       );
@@ -95,11 +95,12 @@ export type SetReport = {
 
 export function setReport(
   set: ReviewSet,
+  registry: Registry,
   assignments: readonly Assignment[],
   forms: readonly Form[],
   rulings: readonly Ruling[],
 ): SetReport {
-  const statuses: ItemStatus[] = nextSteps(set, assignments, forms, rulings);
+  const statuses: ItemStatus[] = nextSteps(set, registry, assignments, forms, rulings);
   const states: Record<string, number> = {};
   for (const s of statuses) states[s.state] = (states[s.state] ?? 0) + 1;
   const reviewed = statuses.filter((s) => s.complete >= 2).length;
@@ -107,7 +108,7 @@ export function setReport(
     (s) => s.state === "adjudication" || s.adjudicator !== undefined,
   ).length;
   const recognised = set.items.filter((item) =>
-    responsesFor(item, forms, "reviewer").some(({ r }) => r.recognised),
+    responsesFor(item, forms, "reviewer", set).some(({ r }) => r.recognised),
   ).length;
   return {
     set: set.id,
@@ -117,9 +118,9 @@ export function setReport(
     items: set.items.length,
     states,
     adjudicationRate: reviewed ? toAdjudicate / reviewed : null,
-    agreement: agreement(set, forms),
+    agreement: agreement(set, registry, assignments, forms),
     recognisedByAReviewer: recognised,
-    // Item ids and reasons only: reasons name reviewers and outcomes, never content.
+    // Item ids and reasons only: reviewer ids, decisions and fixed ruling codes, never content.
     statuses: statuses.map((s) => ({ item: s.item, state: s.state, why: s.why })),
   };
 }

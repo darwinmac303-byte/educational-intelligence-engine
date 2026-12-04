@@ -4,18 +4,28 @@
  *   node scripts/review.ts <command> --store <dir> [options]
  *
  * The store is a private directory outside this repository (or a synthetic
- * one for dry runs). Mutating commands need `--by <owner|reviewer:id>`:
- * the person on whose behalf the step is taken, recorded in the audit log.
+ * one for dry runs). Commands that change the store take
+ * `--by <owner|reviewer:id>`: the person the step is done for. The audit log
+ * records what the person running the tool declares; it does not prove it.
  * Nothing here contacts anyone: packets are written to outbox/ for the owner
  * to send, and returned forms are placed in inbox/<set>/ by the owner.
+ *
+ * Run by an AI agent (CLAUDECODE or AI_AGENT set), only read-only commands
+ * work on a real store; everything works on a synthetic store. This is a
+ * guard against mistakes, not a security boundary: the boundary is that the
+ * owner keeps the real store where agents cannot reach it.
  *
  * Commands:
  *   init [--synthetic]                 create a store
  *   check                              validate everything in the store
+ *   record [<set>]                     log hand edits of the registry, a set's
+ *                                      assignments or rulings in the audit log
  *   add-set <file>                     copy a set file into the store
  *   kl-set <set-id> [--source <code>]  build a Knowledge Layer review set
  *   assign <set> --seed <text>         assign two reviewers per item
- *   packets <set>                      write blind packets, key sheets, forms
+ *   packets <set>                      write blind packets and blank forms
+ *   keys <set>                         write key sheets for people whose
+ *                                      blind part has been collected
  *   collect <set>                      check returned forms in inbox/<set>/
  *   status <set>                       next step for every item
  *   queue <set>                        items waiting for adjudication
@@ -29,16 +39,19 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { parse, stringify } from "yaml";
 import { allEntries } from "../src/server/knowledge/check.ts";
-import { loadKnowledge } from "../src/server/knowledge/load.ts";
+import { knowledgeContext, loadKnowledge } from "../src/server/knowledge/load.ts";
+import { verifyChain } from "../src/server/review/audit.ts";
 import {
   adjudicationQueue,
   assign,
+  blindDone,
   checkForm,
   itemHash,
   nextSteps,
+  openLoad,
+  responsesFor,
   setHash,
 } from "../src/server/review/core.ts";
-import { verifyChain } from "../src/server/review/audit.ts";
 import { knowledgeSet, reviewRecords } from "../src/server/review/knowledge.ts";
 import { blankForm, blindPacket, keySheet } from "../src/server/review/packets.ts";
 import { setReport, workload } from "../src/server/review/report.ts";
@@ -59,7 +72,9 @@ import {
   readRegistry,
   readRulings,
   readSet,
+  requireRecorded,
   setIds,
+  unrecorded,
   writeAssignments,
   writeFile,
   writeSet,
@@ -92,11 +107,23 @@ function fail(msg: string): never {
 process.on("uncaughtException", (e) => fail(`error: ${e.message}`));
 
 const [command, ...rest] = args;
-const store = flag("store") ?? process.env.EIE_REVIEW_STORE;
+const storeArg = flag("store") ?? process.env.EIE_REVIEW_STORE;
 const date = flag("date") ?? new Date().toISOString().slice(0, 10);
 if (!command)
   fail("usage: node scripts/review.ts <command> --store <dir> (see the header of this file)");
-if (!store) fail("name the store with --store <dir> or EIE_REVIEW_STORE");
+if (!storeArg) fail("name the store with --store <dir> or EIE_REVIEW_STORE");
+const store: string = storeArg;
+
+const READ_ONLY = new Set(["check", "status", "queue", "report", "workload", "audit-verify"]);
+const agent = !!(process.env.CLAUDECODE || process.env.AI_AGENT);
+if (agent && !READ_ONLY.has(command)) {
+  const synthetic = command === "init" ? flags.has("synthetic") : readMeta(store).synthetic;
+  if (!synthetic)
+    fail(
+      `refused: \`${command}\` changes or reveals a real review store, and this is running under an AI agent. ` +
+        "Only the owner runs it on a real store.",
+    );
+}
 
 function by(): string {
   const p = personIdSchema.safeParse(flag("by"));
@@ -110,6 +137,20 @@ function setArg(): string {
 }
 
 const print = (v: unknown) => console.log(typeof v === "string" ? v : JSON.stringify(v, null, 2));
+const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+
+/** Forms that pass checkForm; others are reported by `collect` and ignored. */
+function validForms(id: string): Form[] {
+  const set = readSet(store, id);
+  const as = readAssignments(store, id);
+  return readForms(store, id).forms.filter((f) => checkForm(f, set, as).errors.length === 0);
+}
+
+function warnUnrecorded(id?: string): void {
+  const changed = unrecorded(store, id);
+  if (changed.length)
+    console.error(`warning: changed since last recorded in the audit log: ${changed.join(", ")}`);
+}
 
 switch (command) {
   case "init": {
@@ -119,6 +160,7 @@ switch (command) {
   }
   case "check": {
     const problems: string[] = [];
+    const warnings: string[] = [];
     const run = (what: string, f: () => void) => {
       try {
         f();
@@ -128,24 +170,55 @@ switch (command) {
     };
     run("store.yaml", () => readMeta(store));
     run("reviewers.yaml", () => readRegistry(store));
-    for (const id of setIds(store))
-      run(`set ${id}`, () => {
-        const set = readSet(store, id);
-        const as = readAssignments(store, id);
-        const { forms, problems: fp } = readForms(store, id);
-        problems.push(...fp.map((p) => `set ${id}: ${p}`));
-        for (const f of forms) {
-          const { errors } = checkForm(f, set, as);
-          problems.push(...errors.map((e) => `set ${id}, form of ${f.reviewer}: ${e}`));
-        }
-        readRulings(store, id);
-      });
     run("audit.jsonl", () => {
       const p = verifyChain(readAudit(store));
       if (p.length) throw new Error(p.join("; "));
     });
+    warnings.push(...unrecorded(store).map((f) => `${f} changed since last recorded`));
+    for (const id of setIds(store))
+      run(`set ${id}`, () => {
+        const set = readSet(store, id);
+        const registry = readRegistry(store);
+        const as = readAssignments(store, id);
+        const { forms, problems: fp } = readForms(store, id);
+        problems.push(...fp.map((p) => `set ${id}: ${p}`));
+        for (const f of forms) {
+          const { errors, warnings: w } = checkForm(f, set, as, registry);
+          problems.push(...errors.map((e) => `set ${id}, form of ${f.reviewer}: ${e}`));
+          warnings.push(...w.map((e) => `set ${id}, form of ${f.reviewer}: ${e}`));
+        }
+        for (const st of nextSteps(set, registry, as, validForms(id), readRulings(store, id)))
+          for (const w of st.why.filter(
+            (x) => x.includes("no longer eligible") || x.includes("conflict"),
+          ))
+            warnings.push(`set ${id}, ${st.item}: ${w}`);
+        warnings.push(
+          ...unrecorded(store, id)
+            .filter((f) => f !== "reviewers.yaml")
+            .map((f) => `${f} changed since last recorded`),
+        );
+      });
+    for (const w of warnings) console.error(`warning: ${w}`);
     if (problems.length) fail(problems.join("\n"));
-    print(`store ${store}: ${setIds(store).length} set(s), no problems`);
+    print(
+      `store ${store}: ${setIds(store).length} set(s), no problems, ${warnings.length} warning(s)`,
+    );
+    break;
+  }
+  case "record": {
+    const id = rest[0];
+    const actor = by();
+    if (id) readSet(store, id);
+    readRegistry(store);
+    const changed = unrecorded(store, id);
+    audit(store, {
+      action: "files.recorded",
+      actor,
+      at: date,
+      ...(id ? { set: id } : {}),
+      detail: { changed: changed.join(",") || "none" },
+    });
+    print(`recorded ${changed.length ? changed.join(", ") : "no changes"}`);
     break;
   }
   case "add-set": {
@@ -180,38 +253,56 @@ switch (command) {
       flag("seed") ??
       fail("assign needs --seed <text> (recorded, so the assignment can be reproduced)");
     const actor = by();
+    requireRecorded(store, id);
     const set = readSet(store, id);
     const registry = readRegistry(store);
     const existing = readAssignments(store, id);
-    // Open load across every other set, so caps hold store-wide.
-    const openLoad = new Map<string, number>();
-    for (const other of setIds(store).filter((s) => s !== id)) {
-      const os = readSet(store, other);
-      for (const st of nextSteps(
-        os,
-        readAssignments(store, other),
-        readForms(store, other).forms,
-        readRulings(store, other),
-      ))
-        if (st.state === "in_review")
-          for (const r of st.reviewers) openLoad.set(r, (openLoad.get(r) ?? 0) + 1);
-    }
-    const { assignments, unassigned } = assign(set, registry, { seed, date, existing, openLoad });
-    writeAssignments(store, id, seed, assignments);
-    const added = assignments.length - existing.filter((a) => assignments.includes(a)).length;
+    const others = setIds(store)
+      .filter((s) => s !== id)
+      .map((s) => ({
+        set: readSet(store, s),
+        assignments: readAssignments(store, s),
+        forms: validForms(s),
+      }));
+    const result = assign(set, registry, {
+      seed,
+      date,
+      existing,
+      openLoad: openLoad(others, registry),
+    });
+    writeAssignments(store, id, seed, result.assignments);
+    const added = result.assignments.filter(
+      (a) =>
+        !existing.some(
+          (e) => e.item === a.item && e.reviewer === a.reviewer && e.itemHash === a.itemHash,
+        ),
+    ).length;
     audit(store, {
       action: "assigned",
       actor,
       at: date,
       set: id,
-      detail: { assignments: assignments.length, added, unassigned: unassigned.length, seed },
+      detail: {
+        assignments: result.assignments.length,
+        added,
+        dropped: result.dropped.length,
+        unassigned: result.unassigned.length,
+        seed,
+      },
     });
-    print({ set: id, assignments: assignments.length, unassigned });
+    print({
+      set: id,
+      assignments: result.assignments.length,
+      added,
+      dropped: result.dropped,
+      unassigned: result.unassigned,
+    });
     break;
   }
   case "packets": {
     const id = setArg();
     const actor = by();
+    requireRecorded(store, id);
     const set = readSet(store, id);
     const as = readAssignments(store, id);
     const people = [...new Set(as.map((a) => `${a.reviewer}\u0000${a.role}`))];
@@ -223,7 +314,6 @@ switch (command) {
       const items = set.items.filter((i) => ids.has(i.id));
       const dir = `outbox/${person.replace(":", "_")}/${id}`;
       writeFile(store, `${dir}/packet.md`, blindPacket(set, person, items));
-      writeFile(store, `${dir}/key.md`, keySheet(set, person, items));
       writeFile(store, `${dir}/form.yaml`, blankForm(set, person, role, items));
     }
     audit(store, {
@@ -233,13 +323,58 @@ switch (command) {
       set: id,
       detail: { people: people.length },
     });
-    print(`wrote packets for ${people.length} person-role pair(s) under ${store}/outbox`);
+    print(
+      `wrote blind packets and forms for ${people.length} person-role pair(s) under ${store}/outbox`,
+    );
+    break;
+  }
+  case "keys": {
+    const id = setArg();
+    const actor = by();
+    requireRecorded(store, id);
+    const set = readSet(store, id);
+    const as = readAssignments(store, id);
+    const forms = validForms(id);
+    const ready: string[] = [];
+    const waiting: string[] = [];
+    for (const person of [
+      ...new Set(as.filter((a) => a.role === "reviewer").map((a) => a.reviewer)),
+    ]) {
+      const items = set.items.filter((i) =>
+        as.some((a) => a.item === i.id && a.reviewer === person && a.role === "reviewer"),
+      );
+      const blindIn = items.every((item) =>
+        responsesFor(item, forms, "reviewer", set).some(
+          ({ by: who, r }) => who === person && blindDone(set, r),
+        ),
+      );
+      if (!blindIn) {
+        waiting.push(person);
+        continue;
+      }
+      writeFile(
+        store,
+        `outbox/${person.replace(":", "_")}/${id}/key.md`,
+        keySheet(set, person, items),
+      );
+      ready.push(person);
+    }
+    audit(store, {
+      action: "keys.written",
+      actor,
+      at: date,
+      set: id,
+      detail: { people: ready.length, waiting: waiting.length },
+    });
+    print({ set: id, keySheetsWritten: ready, waitingForBlindPart: waiting });
     break;
   }
   case "collect": {
     const id = setArg();
     const actor = by();
+    requireRecorded(store, id);
     const set = readSet(store, id);
+    const registry = readRegistry(store);
     const as = readAssignments(store, id);
     const { forms, problems } = readForms(store, id);
     const logged = new Set(
@@ -250,21 +385,23 @@ switch (command) {
     const out: {
       reviewer: string;
       role: string;
+      submittedOn: string | null;
       responses: number;
       errors: string[];
       warnings: string[];
     }[] = [];
     for (const f of forms) {
-      const { errors, warnings } = checkForm(f, set, as);
+      const { errors, warnings } = checkForm(f, set, as, registry);
       out.push({
         reviewer: f.reviewer,
         role: f.role,
+        submittedOn: f.submittedOn,
         responses: f.responses.length,
         errors,
         warnings,
       });
-      const sha256 = createHash("sha256").update(stringify(f)).digest("hex");
-      if (!errors.length && !logged.has(sha256))
+      const digest = sha(stringify(f));
+      if (!errors.length && !logged.has(digest))
         audit(store, {
           action: "form.collected",
           actor,
@@ -274,7 +411,7 @@ switch (command) {
             reviewer: f.reviewer,
             role: f.role,
             responses: f.responses.length,
-            sha256,
+            sha256: digest,
           },
         });
     }
@@ -284,27 +421,47 @@ switch (command) {
   }
   case "status": {
     const id = setArg();
+    warnUnrecorded(id);
     const set = readSet(store, id);
-    print(nextSteps(set, readAssignments(store, id), validForms(id), readRulings(store, id)));
-    break;
-  }
-  case "queue": {
-    const id = setArg();
-    const set = readSet(store, id);
-    const st = nextSteps(set, readAssignments(store, id), validForms(id), readRulings(store, id));
-    print(adjudicationQueue(set, readRegistry(store), st));
-    break;
-  }
-  case "report": {
-    const ids = rest[0] ? [rest[0]] : setIds(store);
-    const reports = ids.map((id) =>
-      setReport(
-        readSet(store, id),
+    print(
+      nextSteps(
+        set,
+        readRegistry(store),
         readAssignments(store, id),
         validForms(id),
         readRulings(store, id),
       ),
     );
+    break;
+  }
+  case "queue": {
+    const id = setArg();
+    warnUnrecorded(id);
+    const set = readSet(store, id);
+    const registry = readRegistry(store);
+    const st = nextSteps(
+      set,
+      registry,
+      readAssignments(store, id),
+      validForms(id),
+      readRulings(store, id),
+    );
+    print(adjudicationQueue(set, registry, st));
+    break;
+  }
+  case "report": {
+    const ids = rest[0] ? [rest[0]] : setIds(store);
+    const registry = readRegistry(store);
+    const reports = ids.map((id) => {
+      warnUnrecorded(id);
+      return setReport(
+        readSet(store, id),
+        registry,
+        readAssignments(store, id),
+        validForms(id),
+        readRulings(store, id),
+      );
+    });
     for (const r of reports)
       writeFile(store, `reports/${r.set}.json`, JSON.stringify(r, null, 2) + "\n");
     print(reports);
@@ -324,14 +481,22 @@ switch (command) {
     const p = verifyChain(lines);
     if (p.length) fail(p.join("\n"));
     print(`audit log intact: ${lines.length} line(s), head ${lines.at(-1)?.hash ?? "(empty)"}`);
+    warnUnrecorded();
     break;
   }
   case "freeze": {
     const id = setArg();
     const actor = by();
     if (actor !== "owner") fail("only the owner freezes a set");
+    requireRecorded(store, id);
     const set = readSet(store, id);
-    const st = nextSteps(set, readAssignments(store, id), validForms(id), readRulings(store, id));
+    const st = nextSteps(
+      set,
+      readRegistry(store),
+      readAssignments(store, id),
+      validForms(id),
+      readRulings(store, id),
+    );
     const ready = new Set(st.filter((s) => s.state === "ready_to_freeze").map((s) => s.item));
     const frozen = { ...set, items: set.items.filter((i) => ready.has(i.id)) };
     if (frozen.items.length === 0) fail(`no item of ${id} is ready to freeze`);
@@ -369,10 +534,27 @@ switch (command) {
   }
   case "kl-records": {
     const id = setArg();
+    requireRecorded(store, id);
     const set = readSet(store, id);
     const forms = validForms(id);
     const dates = new Map(forms.map((f) => [f.reviewer, f.submittedOn ?? date]));
-    const records = reviewRecords(set, forms, readRulings(store, id), (r) => dates.get(r) ?? date);
+    const records = reviewRecords(
+      set,
+      readRegistry(store),
+      readAssignments(store, id),
+      forms,
+      readRulings(store, id),
+      (r) => dates.get(r) ?? date,
+    );
+    // Knowledge Layer records count only from people in knowledge/reviewers.yaml (or the owner).
+    const known = knowledgeContext().reviewers;
+    const unknown = [...new Set(records.map((r) => r.reviewer))].filter(
+      (r) => r !== "owner" && !known.has(r),
+    );
+    if (unknown.length)
+      console.error(
+        `warning: not in knowledge/reviewers.yaml, so data:validate will refuse their records: ${unknown.join(", ")}`,
+      );
     print(
       "# For the owner to check and add to each entry's reviews list. Agents never commit these.\n" +
         stringify(records),
@@ -381,11 +563,4 @@ switch (command) {
   }
   default:
     fail(`unknown command ${command}`);
-}
-
-/** Forms that pass checkForm; others are reported by `collect` and ignored. */
-function validForms(id: string): Form[] {
-  const set = readSet(store!, id);
-  const as = readAssignments(store!, id);
-  return readForms(store!, id).forms.filter((f) => checkForm(f, set, as).errors.length === 0);
 }

@@ -4,23 +4,30 @@
  * inside this repository is refused unless it is synthetic (tests, dry runs).
  *
  * Layout:
- *   store.yaml                      kind, synthetic flag, creation date
- *   reviewers.yaml                  registry (owner-maintained)
- *   sets/<set>.yaml                 items, keys
- *   assignments/<set>.yaml          who reviews what
- *   outbox/<person>/<set>/          packet.md, key.md, form.yaml to send
- *   inbox/<set>/<person>.<role>.yaml   returned forms, placed by the owner
- *   rulings/<set>.yaml              adjudications, entered by the owner
- *   manifests/<set>.yaml            freeze manifest the owner signs
- *   audit.jsonl                     hash-chained audit log
+ *   store.yaml                         kind, synthetic flag, creation date
+ *   reviewers.yaml                     registry (the owner edits it)
+ *   sets/<set>.yaml                    items, keys
+ *   assignments/<set>.yaml             who reviews what
+ *   outbox/<person>/<set>/             packet.md and form.yaml; key.md only
+ *                                      after the person's blind part is collected
+ *   inbox/<set>/*.yaml                 returned forms, placed by the owner
+ *   rulings/<set>.yaml                 adjudications, entered by the owner
+ *   manifests/<set>.yaml               freeze manifest the owner signs
+ *   audit.jsonl                        hash-chained audit log
+ *
+ * Every audit line records the SHA-256 of the files that decide outcomes
+ * (registry, set, assignments, rulings). A tracked file changed by hand
+ * since the last line that recorded it must be recorded (`record`) before
+ * the next change, so every edit appears in the log.
  */
+import { createHash } from "node:crypto";
 import {
+  appendFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   writeFileSync,
-  appendFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parse, stringify } from "yaml";
@@ -46,15 +53,20 @@ export type StoreMeta = {
   createdOn: string;
 };
 
-/** True when `dir` is inside this EIE repository's working tree. */
+const SET_ID = /^[a-z0-9][a-z0-9-]{1,40}$/;
+function checkSetId(id: string): void {
+  if (!SET_ID.test(id)) throw new Error(`"${id}" is not a set id`);
+}
+
+/**
+ * True when `dir` is inside an EIE checkout (a directory with CLAUDE.md and
+ * knowledge/reviewers.yaml above it), with or without .git, so an exported
+ * copy of the repository is refused too.
+ */
 export function insideEieRepo(dir: string): boolean {
   let d = resolve(dir);
   for (;;) {
-    if (
-      existsSync(join(d, ".git")) &&
-      existsSync(join(d, "knowledge", "reviewers.yaml")) &&
-      existsSync(join(d, "CLAUDE.md"))
-    )
+    if (existsSync(join(d, "knowledge", "reviewers.yaml")) && existsSync(join(d, "CLAUDE.md")))
       return true;
     const up = dirname(d);
     if (up === d) return false;
@@ -122,6 +134,7 @@ export function setIds(dir: string): string[] {
 }
 
 export function readSet(dir: string, id: string): ReviewSet {
+  checkSetId(id);
   const set = readYaml(join(dir, "sets", `${id}.yaml`), setSchema);
   if (set.id !== id) throw new Error(`sets/${id}.yaml holds set ${set.id}`);
   const meta = readMeta(dir);
@@ -135,6 +148,8 @@ export function writeSet(dir: string, set: ReviewSet, actor: string, date: strin
   if (meta.synthetic && !set.synthetic)
     throw new Error("a synthetic store accepts synthetic sets only");
   const parsed = setSchema.parse(set);
+  checkSetId(parsed.id);
+  requireRecorded(dir, parsed.id);
   writeFileSync(join(dir, "sets", `${set.id}.yaml`), stringify(parsed));
   audit(dir, {
     action: "set.saved",
@@ -146,8 +161,12 @@ export function writeSet(dir: string, set: ReviewSet, actor: string, date: strin
 }
 
 export function readAssignments(dir: string, set: string): Assignment[] {
+  checkSetId(set);
   const f = join(dir, "assignments", `${set}.yaml`);
-  return existsSync(f) ? readYaml(f, assignmentFileSchema).assignments : [];
+  if (!existsSync(f)) return [];
+  const file = readYaml(f, assignmentFileSchema);
+  if (file.set !== set) throw new Error(`assignments/${set}.yaml is for set ${file.set}`);
+  return file.assignments;
 }
 
 export function writeAssignments(
@@ -156,6 +175,7 @@ export function writeAssignments(
   seed: string,
   assignments: readonly Assignment[],
 ): void {
+  checkSetId(set);
   writeFileSync(
     join(dir, "assignments", `${set}.yaml`),
     stringify(
@@ -164,8 +184,9 @@ export function writeAssignments(
   );
 }
 
-/** Returned forms for a set, with the file each came from. Unparseable files are reported, not dropped silently. */
+/** Returned forms for a set. Unparseable files are reported, not dropped silently. */
 export function readForms(dir: string, set: string): { forms: Form[]; problems: string[] } {
+  checkSetId(set);
   const d = join(dir, "inbox", set);
   if (!existsSync(d)) return { forms: [], problems: [] };
   const forms: Form[] = [];
@@ -183,14 +204,58 @@ export function readForms(dir: string, set: string): { forms: Form[]; problems: 
 }
 
 export function readRulings(dir: string, set: string): Ruling[] {
+  checkSetId(set);
   const f = join(dir, "rulings", `${set}.yaml`);
-  return existsSync(f) ? readYaml(f, rulingFileSchema).rulings : [];
+  if (!existsSync(f)) return [];
+  const file = readYaml(f, rulingFileSchema);
+  if (file.set !== set) throw new Error(`rulings/${set}.yaml is for set ${file.set}`);
+  return file.rulings;
 }
 
 export function writeFile(dir: string, rel: string, text: string): void {
   const f = join(dir, rel);
   mkdirSync(dirname(f), { recursive: true });
   writeFileSync(f, text);
+}
+
+// ---------------------------------------------------------------------------
+// Audit log and tracked files
+// ---------------------------------------------------------------------------
+
+/** Files whose content decides outcomes, relative to the store. */
+export function trackedFiles(set?: string): string[] {
+  return set
+    ? ["reviewers.yaml", `sets/${set}.yaml`, `assignments/${set}.yaml`, `rulings/${set}.yaml`]
+    : ["reviewers.yaml"];
+}
+
+export function fileHash(dir: string, rel: string): string {
+  const f = join(dir, rel);
+  return existsSync(f) ? createHash("sha256").update(readFileSync(f)).digest("hex") : "absent";
+}
+
+/** The last recorded hash of each tracked file ("absent" if never recorded). */
+function lastRecorded(lines: readonly AuditLine[]): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const l of lines)
+    for (const [k, v] of Object.entries(l.detail ?? {}))
+      if (k.startsWith("sha:")) m.set(k.slice(4), String(v));
+  return m;
+}
+
+/** Tracked files that changed since the audit log last recorded them. */
+export function unrecorded(dir: string, set?: string): string[] {
+  const last = lastRecorded(readAudit(dir));
+  return trackedFiles(set).filter((rel) => fileHash(dir, rel) !== (last.get(rel) ?? "absent"));
+}
+
+/** Refuses to continue while a tracked file has an unrecorded change. */
+export function requireRecorded(dir: string, set?: string): void {
+  const changed = unrecorded(dir, set);
+  if (changed.length)
+    throw new Error(
+      `changed since the audit log last recorded them: ${changed.join(", ")}. Check the change, then run \`record${set ? ` ${set}` : ""}\` to log it`,
+    );
 }
 
 export function readAudit(dir: string): AuditLine[] {
@@ -201,12 +266,24 @@ export function readAudit(dir: string): AuditLine[] {
     .map((l) => JSON.parse(l) as AuditLine);
 }
 
+/**
+ * Appends an event, with the current hash of every tracked file for its set
+ * (or the registry), to a log whose chain must be intact. The actor is
+ * whoever the person running the tool says they are; the log records it,
+ * it does not prove it.
+ */
 export function audit(dir: string, event: AuditEvent): AuditLine {
   const lines = readAudit(dir);
   const problems = verifyChain(lines);
   if (problems.length)
     throw new Error(`audit log is broken; fix it before continuing:\n${problems.join("\n")}`);
-  const line = nextLine(lines.at(-1) ?? null, event);
+  const hashes = Object.fromEntries(
+    trackedFiles(event.set).map((rel) => [`sha:${rel}`, fileHash(dir, rel)]),
+  );
+  const line = nextLine(lines.at(-1) ?? null, {
+    ...event,
+    detail: { ...(event.detail ?? {}), ...hashes },
+  });
   appendFileSync(join(dir, "audit.jsonl"), JSON.stringify(line) + "\n");
   return line;
 }

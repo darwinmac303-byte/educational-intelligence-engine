@@ -5,8 +5,8 @@
  * the same two raters throughout). Raw agreement carries a Wilson 95 %
  * interval. These describe reviewer consistency; they are not accuracy.
  */
-import { incomplete, matchesKey, responsesFor } from "./core.ts";
-import type { Form, ReviewSet } from "./schema.ts";
+import { countedReviewers, incomplete, matchesKey, responsesFor } from "./core.ts";
+import type { Assignment, Form, Registry, ReviewSet } from "./schema.ts";
 
 export type Agreement = {
   measure: string;
@@ -58,11 +58,18 @@ function summarise(measure: string, pairs: (readonly [string, string])[]): Agree
   };
 }
 
-/** Agreement between the two complete reviews of each item, per measure. */
-export function agreement(set: ReviewSet, forms: readonly Form[]): Agreement[] {
+/** Agreement between the two counted, complete reviews of each item, per measure. */
+export function agreement(
+  set: ReviewSet,
+  registry: Registry,
+  assignments: readonly Assignment[],
+  forms: readonly Form[],
+): Agreement[] {
+  const counted = (item: ReviewSet["items"][number]) =>
+    countedReviewers(item, registry, assignments).counted;
   const rated = set.items.flatMap((item) => {
-    const done = responsesFor(item, forms, "reviewer").filter(
-      ({ r }) => incomplete(set, r).length === 0,
+    const done = responsesFor(item, forms, "reviewer", set).filter(
+      ({ by, r }) => counted(item).includes(by) && incomplete(set, r).length === 0,
     );
     const two = done.slice(0, 2);
     return two.length === 2 ? [{ item, a: two[0]!.r, b: two[1]!.r }] : [];

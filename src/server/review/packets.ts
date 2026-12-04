@@ -5,7 +5,7 @@
  * output; tests check that.
  */
 import { stringify } from "yaml";
-import { checklistFor, itemHash } from "./core.ts";
+import { checklistFor, shownHash } from "./core.ts";
 import type { Form, Item, ReviewSet } from "./schema.ts";
 
 const INSTRUCTIONS = "docs/reviewers/BLIND_REVIEW_INSTRUCTIONS.md";
@@ -78,7 +78,7 @@ export function blankForm(
     responses: items.map((item) => ({
       item: item.id,
       version: item.version,
-      itemHash: itemHash(item),
+      shownHash: shownHash(item),
       answer: null,
       labels: Object.fromEntries(set.labelFields.map((f) => [f, ""])),
       minutes: null,

@@ -5,8 +5,10 @@
  * A review store is a directory the owner keeps outside this repository
  * (blind items and keys never enter git). Everything in it is validated
  * against these schemas. Only people the owner appoints review: reviewer
- * ids are pseudonymous (`reviewer:<slug>`), and ids that name an agent or a
- * model are refused, so agent output can never be recorded as a human review.
+ * ids are pseudonymous (`reviewer:<slug>`). Ids containing obvious agent or
+ * model words are refused, but that is a typing guard, not a control: the
+ * control is that only the owner edits the registry and the store, which
+ * live outside agents' reach (docs/reviewers/INFRASTRUCTURE.md §2).
  */
 import { z } from "zod";
 
@@ -24,6 +26,20 @@ export type SetKind = (typeof SET_KINDS)[number];
 
 export const DECISIONS = ["accept", "revise", "reject"] as const;
 export type Decision = (typeof DECISIONS)[number];
+
+/** Why an adjudicator ruled as they did. */
+export const RULING_REASONS = [
+  "reviewer_error",
+  "key_wrong",
+  "key_ambiguous",
+  "wording_unclear",
+  "insufficient_data",
+  "out_of_syllabus",
+  "copied_text",
+  "recognised",
+  "unresolved",
+  "other",
+] as const;
 
 /** Checklist every reviewer completes after the blind part (CONTENT_PIPELINE.md §4.3). */
 export const CHECKLIST = [
@@ -227,7 +243,8 @@ export const responseSchema = z
   .object({
     item: z.string(),
     version: z.number().int().positive(),
-    itemHash: sha256,
+    /** Hash of what the reviewer was shown (core.ts `shownHash`), never of the key. */
+    shownHash: sha256,
     /** Blind part. */
     answer: z.string().nullable().default(null),
     labels: z.record(z.string(), z.string()).default({}),
@@ -266,8 +283,8 @@ export const rulingSchema = z
     itemHash: sha256,
     adjudicator: personIdSchema,
     decision: z.enum(DECISIONS),
-    /** "key_wrong", "wording_unclear", "reviewer_error", "unresolved", … */
-    reason: z.string().min(1),
+    /** A fixed code, so reports can show it without leaking content; details go in evidence. */
+    reason: z.enum(RULING_REASONS),
     evidence: z
       .object({
         kind: z.enum(["computation", "source"]),
