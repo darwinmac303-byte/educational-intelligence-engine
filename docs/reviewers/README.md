@@ -175,17 +175,18 @@ are listed in §3.4.
   (`docs/phase1/EIE-06_RANKING_DESIGN.md`). Judgements are owner-committed
   under `eval/engine/rankings/`.
 
-### 3.4 Tooling still to build (next stage, workstream E1)
+### 3.4 Tooling
 
-Exists: EIE-Bench `bench packet`, `bench compare`, `bench freeze` (Python,
-`eval/`); `knowledge:review-stub`; the EIE-06 ranking evaluation; review
-binding to version and content hash.
+Built (2026-12-04, synthetic data only): the review store and
+`npm run review` (registry, deterministic assignment, blind packets, key
+sheets and forms, form checks, status, adjudication queue, agreement,
+reports, workload, hash-chained audit log, freeze manifests, Knowledge
+Layer review records). See `INFRASTRUCTURE.md`. Also: EIE-Bench
+`bench packet`, `bench compare`, `bench freeze` (Python, `eval/`);
+`knowledge:review-stub`; the EIE-06 ranking evaluation.
 
-To build: packets and forms for Knowledge Layer entries and for EIE-01 to
-EIE-05 engine sets in the same shape as EIE-Bench packets; a compare step
-that reads them; an adjudication queue; an owner dashboard of review
-status (counts only). No hosted service is needed: packets are files the
-owner sends.
+Still open: a hook that blocks agent reads of committed blind and held-out
+sets (§6).
 
 ## 4. Adjudication
 

@@ -206,6 +206,11 @@ only, using this checklist's questions. This pipeline is unchanged.
    (`wrong_key`, `ambiguous`, `out_of_syllabus`, `duplicate`,
    `rights_issue`, `poor_explanation`, `formatting`, `other`) and a note.
 
+Until the in-app review system exists, Knowledge Layer entries and engine
+evaluation sets are reviewed offline with the review store
+(`docs/reviewers/INFRASTRUCTURE.md`), which applies the same checklist,
+two-reviewer and adjudication rules.
+
 ### 4.4 Approval rules
 
 **APPROVED (owner, 2026-11-27):** AI-generated questions need **two

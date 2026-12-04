@@ -87,3 +87,6 @@ reports/
 
 # Extraction output (manifests hold extracted text; never committed)
 content/work/
+
+# Review stores hold blind items and keys; they never belong in git (docs/reviewers/INFRASTRUCTURE.md)
+review-store*/

@@ -962,3 +962,8 @@ recruiting. The earlier formulas went through six review rounds in P1-M4
 and also lack human-reviewed evidence; this ADR does not change their
 status.
 
+**Full proposal (2026-12-04).** The complete formula and
+answer-verification architecture the owner asked for (symbolic, numerical
+and dimensional verification, independent methods, disagreement handling,
+uncertainty, failure cases, formula clearance options) is in
+`docs/decisions/VERIFICATION_ARCHITECTURE.md`. Still Proposed.
