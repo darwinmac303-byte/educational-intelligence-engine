@@ -10,6 +10,8 @@ import { COMPLEXITY_VERSION, complexityProfile, nesting } from "./profile";
 import {
   bradleyTerry,
   evaluateRanking,
+  isSeededPlan,
+  planPairs,
   ranks,
   rankingSetSchema,
   resolvePairs,
@@ -424,5 +426,38 @@ describe("EIE-06 evaluation script", () => {
     const r = run(["--rankings", "eval/engine/rankings/zz-never-committed.yaml"]);
     expect(r.code).toBe(1);
     expect(r.err).toMatch(/not committed/);
+  });
+});
+
+describe("EIE-06 pair plan", () => {
+  const ids = Array.from({ length: 50 }, (_, i) => `c${String(i).padStart(2, "0")}`);
+  it("is deterministic, ignores item order, and gives about 8 pairs per item", () => {
+    const p = planPairs(ids, 20261204);
+    expect(planPairs([...ids].reverse(), 20261204)).toEqual(p);
+    expect(planPairs(ids, 20261205)).not.toEqual(p);
+    const keys = new Set(p.map(([a, b]) => `${a},${b}`));
+    expect(keys.size).toBe(p.length);
+    expect(p.length).toBeGreaterThan(180);
+    expect(p.length).toBeLessThanOrEqual(200);
+    const deg = new Map<string, number>();
+    for (const [a, b] of p) {
+      expect(a < b).toBe(true);
+      deg.set(a, (deg.get(a) ?? 0) + 1);
+      deg.set(b, (deg.get(b) ?? 0) + 1);
+    }
+    for (const id of ids) expect(deg.get(id)!).toBeGreaterThanOrEqual(4);
+  });
+
+  it("accepts only the seeded plan, in any order or orientation", () => {
+    const items = ids.map((id) => ({ id }));
+    const pairs = planPairs(ids, 7);
+    expect(isSeededPlan({ items, pairSeed: 7, pairs })).toBe(true);
+    const flipped = pairs.map(([a, b]) => [b, a] as [string, string]).reverse();
+    expect(isSeededPlan({ items, pairSeed: 7, pairs: flipped })).toBe(true);
+    // A hand-picked plan (one pair swapped for another) is refused, and so is a dropped pair.
+    const swapped = [...pairs.slice(1), ["c00", "c49"] as [string, string]];
+    expect(isSeededPlan({ items, pairSeed: 7, pairs: swapped })).toBe(false);
+    expect(isSeededPlan({ items, pairSeed: 7, pairs: pairs.slice(1) })).toBe(false);
+    expect(isSeededPlan({ items, pairSeed: 8, pairs })).toBe(false);
   });
 });

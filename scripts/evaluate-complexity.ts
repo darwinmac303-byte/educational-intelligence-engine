@@ -20,6 +20,7 @@ import { parse } from "yaml";
 import { COMPLEXITY_VERSION, complexityProfile } from "../src/server/engine/complexity/profile.ts";
 import {
   evaluateRanking,
+  isSeededPlan,
   RANKING_VERSION,
   rankingSetSchema,
 } from "../src/server/engine/complexity/ranking.ts";
@@ -113,6 +114,15 @@ if (rankingsPath) {
     console.error(
       `${rel}: the first commit must hold the plan (items, pairSeed, pairs) with no judgements, ` +
         "unchanged since; this set's plan was changed or committed with judgements",
+    );
+    process.exit(1);
+  }
+  // The pairs themselves are not a choice: they must be exactly planPairs(items, pairSeed),
+  // so nobody can plan pairs with large profile-score gaps. The owner chooses pairSeed.
+  if (!isSeededPlan(set)) {
+    console.error(
+      `${rel}: pairs must be exactly planPairs(items, pairSeed) (src/server/engine/complexity/ranking.ts); ` +
+        "hand-chosen pairs are refused",
     );
     process.exit(1);
   }

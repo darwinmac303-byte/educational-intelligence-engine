@@ -13,7 +13,7 @@ difficulty labels or adaptive selection.
 | Part | Where |
 |---|---|
 | Profile `eie-06/2`. Counts read off an EIE-03 solution graph and the Knowledge Layer. No model is used. | `src/server/engine/complexity/profile.ts` |
-| Ranking statistics `eie-06-rank/2`: pair resolution with adjudication, Bradley–Terry fit, Spearman, a seeded bootstrap that refits the expert order, and the gate rule (lower 95 % bound ≥ 0.6, plus the design minimums) | `complexity/ranking.ts` |
+| Ranking statistics `eie-06-rank/3`: pair resolution with adjudication, Bradley–Terry fit, Spearman, a seeded bootstrap that refits the expert order, and the gate rule (lower 95 % bound ≥ 0.6, plus the design minimums) | `complexity/ranking.ts` |
 | Expert-ranking set design: who judges, set size, pairs, scoring, and how to keep the measurement honest | `docs/phase1/EIE-06_RANKING_DESIGN.md` |
 | Evaluation script: a descriptive profile of the development sets, or the gate measurement from a ranking file. It refuses blind and held-out sets, and judges who are not appointed. | `scripts/evaluate-complexity.ts` (`npm run eval:complexity`) |
 | 19 tests, plus a guardrail that refuses agent commits of judgements | `complexity/complexity.test.ts`, `scripts/guardrails/knowledge-reviews.mjs` |
@@ -134,7 +134,12 @@ way, and that whole pairs could be left out. Now:
   pairs count against the cap;
 - after a fifth pass, the plan is frozen: the file's first commit must hold
   the items, seed and pairs with no judgements, and they must be unchanged
-  at HEAD.
+  at HEAD;
+- after a sixth pass, the pairs are no longer a choice: they must equal
+  `planPairs(items, pairSeed)` with an owner-chosen seed (ranking
+  eie-06-rank/3). The review showed that a plan of the pairs with the
+  largest profile-score gaps lifted a failing set (ρ 0.71, gate false) to
+  ρ 0.93 and a passing gate, with honest judges.
 
 The profile is now `eie-06/2`, because its output changed during review:
 degrees are no longer counted as a conversion, and mL is. Its tolerance is

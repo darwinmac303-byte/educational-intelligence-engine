@@ -13,7 +13,7 @@
  */
 import { z } from "zod";
 
-export const RANKING_VERSION = "eie-06-rank/2";
+export const RANKING_VERSION = "eie-06-rank/3";
 
 /** Design minimums (EIE-06_RANKING_DESIGN.md): below them the gate is never met. */
 export const MIN_ITEMS = 40;
@@ -196,6 +196,67 @@ export function seededRandom(seed: number): () => number {
     s ^= s << 5;
     return (s >>> 0) / 2 ** 32;
   };
+}
+
+/** Rounds of `planPairs`: each round puts every item in two pairs, so 4 rounds ≈ 8 per item. */
+export const PLAN_ROUNDS = 4;
+
+/**
+ * The only accepted pair plan for a set: derived from the item ids and the owner-chosen
+ * `pairSeed`, so nobody can pick pairs (for example by profile-score gaps). Each round
+ * shuffles the items (sorted by id first, so the order in the file does not matter) and
+ * pairs each item with the next one in a cycle; a pair already planned is skipped. Pairs
+ * are returned as sorted [a, b] with a < b, in plan order.
+ */
+export function planPairs(
+  itemIds: readonly string[],
+  pairSeed: number,
+  rounds: number = PLAN_ROUNDS,
+): [string, string][] {
+  const ids = [...new Set(itemIds)].sort();
+  const rnd = seededRandom(pairSeed);
+  const seen = new Set<string>();
+  const out: [string, string][] = [];
+  if (ids.length < 2) return out;
+  for (let r = 0; r < rounds; r++) {
+    const order = [...ids];
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [order[i], order[j]] = [order[j]!, order[i]!];
+    }
+    for (let i = 0; i < order.length; i++) {
+      const x = order[i]!;
+      const y = order[(i + 1) % order.length]!;
+      const pair: [string, string] = x < y ? [x, y] : [y, x];
+      const key = pair.join("\u0000");
+      if (x === y || seen.has(key)) continue;
+      seen.add(key);
+      out.push(pair);
+    }
+  }
+  return out;
+}
+
+/** True when the set's planned pairs are exactly `planPairs(items, pairSeed)`, as unordered pairs. */
+export function isSeededPlan(set: {
+  readonly items: readonly { readonly id: string }[];
+  readonly pairSeed: number;
+  readonly pairs: readonly (readonly [string, string])[];
+}): boolean {
+  const canon = (ps: readonly (readonly [string, string])[]) =>
+    ps
+      .map(([a, b]) => (a < b ? `${a}\u0000${b}` : `${b}\u0000${a}`))
+      .sort()
+      .join("\n");
+  return (
+    canon(set.pairs) ===
+    canon(
+      planPairs(
+        set.items.map((i) => i.id),
+        set.pairSeed,
+      ),
+    )
+  );
 }
 
 export type PairResolution = {
