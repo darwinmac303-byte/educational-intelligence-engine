@@ -792,3 +792,803 @@ entries:
     explanation:
       From the definition of the derivative, ((x + h)^k − x^k)/h tends to k x^(k−1) as h tends
       to 0.
+  - id: phy.energy.potential_gravity
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Gravitational potential energy near the Earth's surface"
+    subject: physics
+    concepts:
+      - phy.work_energy
+    defines: U_g
+    expr: m*g*h_g
+    variables:
+      - symbol: U_g
+        meaning: "gravitational potential energy"
+        unit: J
+      - symbol: m
+        meaning: "mass"
+        unit: kg
+      - symbol: g
+        meaning: "acceleration due to gravity"
+        unit: m/s^2
+      - symbol: h_g
+        meaning: "height above the reference level"
+        unit: m
+    validity:
+      - "g is constant over the height"
+      - "the height is small compared with the planet's radius"
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c05
+      JEE_MAIN:
+        - jm-phy-u04-c1
+      NEET_UG:
+        - neet-phy-u04-c1
+    explanation: "Lifting a mass m through a height h against a weight mg stores mgh of energy."
+  - id: phy.energy.work_constant_force
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Work done by a constant force along the displacement"
+    subject: physics
+    concepts:
+      - phy.work_energy
+    defines: W
+    expr: F*d
+    variables:
+      - symbol: W
+        meaning: "work done"
+        unit: J
+      - symbol: F
+        meaning: "applied force"
+        unit: N
+      - symbol: d
+        meaning: "distance moved along the force"
+        unit: m
+    validity:
+      - "the force is constant"
+      - "the force acts along the direction of motion"
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c05
+      JEE_MAIN:
+        - jm-phy-u04-c1
+      NEET_UG:
+        - neet-phy-u04-c1
+    explanation: "Work is force times the distance moved in the direction of the force."
+  - id: phy.energy.average_power
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Average power"
+    subject: physics
+    concepts:
+      - phy.work_energy
+    defines: P_w
+    expr: W/t
+    variables:
+      - symbol: P_w
+        meaning: "average power"
+        unit: W
+      - symbol: W
+        meaning: "work done"
+        unit: J
+      - symbol: t
+        meaning: "time taken"
+        unit: s
+    validity:
+      - "average over the whole time interval"
+    domains:
+      t:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c05
+      JEE_MAIN:
+        - jm-phy-u04-c1
+      NEET_UG:
+        - neet-phy-u04-c1
+    explanation: "Power is the rate of doing work: work done divided by the time taken."
+  - id: phy.momentum.linear
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Linear momentum"
+    subject: physics
+    concepts:
+      - phy.newton_laws
+    defines: p_m
+    expr: m*v
+    variables:
+      - symbol: p_m
+        meaning: "linear momentum"
+        unit: kg*m/s
+      - symbol: m
+        meaning: "mass"
+        unit: kg
+      - symbol: v
+        meaning: "velocity"
+        unit: m/s
+    validity:
+      - "the speed is much less than the speed of light"
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c04
+      JEE_MAIN:
+        - jm-phy-u03-c1
+      NEET_UG:
+        - neet-phy-u03-c1
+    explanation: "Momentum is mass times velocity; it points the same way as the velocity."
+  - id: phy.grav.surface_g
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Acceleration due to gravity at a planet's surface"
+    subject: physics
+    concepts:
+      - phy.gravitation
+    defines: g
+    expr: G*M/R_b^2
+    variables:
+      - symbol: g
+        meaning: "acceleration due to gravity at the surface"
+        unit: m/s^2
+      - symbol: G
+        meaning: "gravitational constant"
+        unit: m^3/(kg*s^2)
+      - symbol: M
+        meaning: "mass of the body"
+        unit: kg
+      - symbol: R_b
+        meaning: "radius of the body"
+        unit: m
+    validity:
+      - "the body is spherically symmetric"
+      - "rotation of the body is ignored"
+    domains:
+      R_b:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c07
+      JEE_MAIN:
+        - jm-phy-u06-c1
+      NEET_UG:
+        - neet-phy-u06-c1
+    explanation: "At the surface, the weight mg equals the gravitational force GMm/R^2, so g = GM/R^2."
+  - id: phy.circ.centripetal_acceleration
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Centripetal acceleration in uniform circular motion"
+    subject: physics
+    concepts:
+      - phy.circular_motion
+    defines: a_c
+    expr: v^2/r
+    variables:
+      - symbol: a_c
+        meaning: "centripetal acceleration"
+        unit: m/s^2
+      - symbol: v
+        meaning: "speed"
+        unit: m/s
+      - symbol: r
+        meaning: "radius of the circle"
+        unit: m
+    validity:
+      - "the speed is constant"
+      - "the path is a circle"
+    domains:
+      r:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c03
+      JEE_MAIN:
+        - jm-phy-u02-c1
+      NEET_UG:
+        - neet-phy-u02-c1
+    explanation: "A body moving at constant speed on a circle accelerates towards the centre by v^2/r."
+  - id: phy.circ.centripetal_force
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Centripetal force"
+    subject: physics
+    concepts:
+      - phy.circular_dynamics
+    defines: F_cp
+    expr: m*v^2/r
+    variables:
+      - symbol: F_cp
+        meaning: "centripetal force"
+        unit: N
+      - symbol: m
+        meaning: "mass"
+        unit: kg
+      - symbol: v
+        meaning: "speed"
+        unit: m/s
+      - symbol: r
+        meaning: "radius of the circle"
+        unit: m
+    validity:
+      - "the speed is constant"
+      - "the path is a circle"
+    domains:
+      r:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c04
+      JEE_MAIN:
+        - jm-phy-u03-c1
+      NEET_UG:
+        - neet-phy-u03-c1
+    explanation: "The net force towards the centre needed for circular motion is mass times v^2/r."
+  - id: phy.shm.spring_period
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Period of a mass on a spring"
+    subject: physics
+    concepts:
+      - phy.shm
+    defines: T_p
+    expr: 2*pi*sqrt(m/k_s)
+    variables:
+      - symbol: T_p
+        meaning: "period of oscillation of a mass on a spring"
+        unit: s
+      - symbol: m
+        meaning: "mass"
+        unit: kg
+      - symbol: k_s
+        meaning: "spring constant"
+        unit: N/m
+    validity:
+      - "the spring obeys Hooke's law"
+      - "the spring's own mass is ignored"
+      - "no damping"
+    domains:
+      m:
+        - 0
+        - null
+      k_s:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c13
+      JEE_MAIN:
+        - jm-phy-u10-c1
+      NEET_UG:
+        - neet-phy-u10-c1
+    explanation: "A stiffer spring or a lighter mass oscillates faster; the period does not depend on the amplitude."
+  - id: phy.shm.pendulum_period
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Period of a simple pendulum"
+    subject: physics
+    concepts:
+      - phy.shm
+    defines: T_p
+    expr: 2*pi*sqrt(L_p/g)
+    variables:
+      - symbol: T_p
+        meaning: "period of oscillation of a simple pendulum"
+        unit: s
+      - symbol: L_p
+        meaning: "length of the pendulum"
+        unit: m
+      - symbol: g
+        meaning: "acceleration due to gravity"
+        unit: m/s^2
+    validity:
+      - "small angular amplitude"
+      - "the string is light and inextensible"
+    domains:
+      L_p:
+        - 0
+        - null
+      g:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c13
+      JEE_MAIN:
+        - jm-phy-u10-c1
+      NEET_UG:
+        - neet-phy-u10-c1
+    explanation: "For small swings the period depends only on the length and g, not on the mass."
+  - id: phy.wave.speed
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Wave speed, frequency and wavelength"
+    subject: physics
+    concepts:
+      - phy.waves
+    defines: v_w
+    expr: f*lambda
+    variables:
+      - symbol: v_w
+        meaning: "wave speed"
+        unit: m/s
+      - symbol: f
+        meaning: "frequency"
+        unit: Hz
+      - symbol: lambda
+        meaning: "wavelength"
+        unit: m
+    validity:
+      - "a periodic wave in one medium"
+    taughtIn:
+      CBSE:
+        - cbse-phy-11-c14
+      JEE_MAIN:
+        - jm-phy-u10-c1
+      NEET_UG:
+        - neet-phy-u10-c1
+    explanation: "In one period the wave advances one wavelength, so its speed is frequency times wavelength."
+  - id: phy.elec.power
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Electric power"
+    subject: physics
+    concepts:
+      - phy.current_electricity
+    defines: P_e
+    expr: V_pd*I
+    variables:
+      - symbol: P_e
+        meaning: "electric power"
+        unit: W
+      - symbol: V_pd
+        meaning: "potential difference"
+        unit: V
+      - symbol: I
+        meaning: "current"
+        unit: A
+    validity:
+      - "steady current"
+    taughtIn:
+      CBSE:
+        - cbse-phy-12-c03
+      JEE_MAIN:
+        - jm-phy-u12-c1
+      NEET_UG:
+        - neet-phy-u12-c1
+    explanation: "Each coulomb passing through a potential difference V gives up V joules, so the power is VI."
+  - id: phy.cap.charge
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Charge on a capacitor"
+    subject: physics
+    concepts:
+      - phy.potential_capacitance
+    defines: Q_c
+    expr: C_cap*V_pd
+    variables:
+      - symbol: Q_c
+        meaning: "charge on the capacitor"
+        unit: C
+      - symbol: C_cap
+        meaning: "capacitance"
+        unit: F
+      - symbol: V_pd
+        meaning: "potential difference"
+        unit: V
+    validity:
+      - "an ideal capacitor"
+    taughtIn:
+      CBSE:
+        - cbse-phy-12-c02
+      JEE_MAIN:
+        - jm-phy-u11-c1
+      NEET_UG:
+        - neet-phy-u11-c1
+    explanation: "The charge stored is proportional to the potential difference; the constant is the capacitance."
+  - id: phy.dual.photon_energy
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Energy of a photon"
+    subject: physics
+    concepts:
+      - phy.dual_nature
+    defines: E_ph
+    expr: h*f
+    variables:
+      - symbol: E_ph
+        meaning: "energy of a photon"
+        unit: J
+      - symbol: h
+        meaning: "Planck constant"
+        unit: J*s
+      - symbol: f
+        meaning: "frequency"
+        unit: Hz
+    validity:
+      - "light treated as photons"
+    taughtIn:
+      CBSE:
+        - cbse-phy-12-c11
+      JEE_MAIN:
+        - jm-phy-u17-c1
+      NEET_UG:
+        - neet-phy-u17-c1
+    explanation: "Light of frequency f comes in packets of energy hf."
+  - id: phy.dual.de_broglie
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "de Broglie wavelength of a particle"
+    subject: physics
+    concepts:
+      - phy.dual_nature
+    defines: lambda
+    expr: h/(m*v)
+    variables:
+      - symbol: lambda
+        meaning: "wavelength"
+        unit: m
+      - symbol: h
+        meaning: "Planck constant"
+        unit: J*s
+      - symbol: m
+        meaning: "mass"
+        unit: kg
+      - symbol: v
+        meaning: "speed"
+        unit: m/s
+    validity:
+      - "non-relativistic speed"
+    domains:
+      m:
+        - 0
+        - null
+      v:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-phy-12-c11
+      JEE_MAIN:
+        - jm-phy-u17-c1
+      NEET_UG:
+        - neet-phy-u17-c1
+    explanation: "A particle of momentum mv has a wavelength h divided by its momentum."
+  - id: che.mole.particles
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Number of particles in an amount of substance"
+    subject: chemistry
+    concepts:
+      - che.mole
+    defines: N_p
+    expr: n*N_A
+    variables:
+      - symbol: N_p
+        meaning: "number of molecules or atoms"
+        unit: "1"
+      - symbol: n
+        meaning: "amount of substance"
+        unit: mol
+      - symbol: N_A
+        meaning: "Avogadro constant"
+        unit: mol^-1
+    validity:
+      - "the particles are the stated entities (atoms, molecules or ions)"
+    domains:
+      n:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-che-11-u01-c1
+      JEE_MAIN:
+        - jm-che-u01-c1
+      NEET_UG:
+        - neet-che-u01-c1
+    explanation: "One mole holds Avogadro's number of particles, so n moles hold n times that number."
+  - id: che.sol.molality
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Molality"
+    subject: chemistry
+    concepts:
+      - che.solutions
+    defines: b_m
+    expr: n/m_solv
+    variables:
+      - symbol: b_m
+        meaning: "molality"
+        unit: mol/kg
+      - symbol: n
+        meaning: "amount of solute"
+        unit: mol
+      - symbol: m_solv
+        meaning: "mass of the solvent"
+        unit: kg
+    validity:
+      - "the mass is of the solvent, not of the solution"
+    domains:
+      m_solv:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-che-12-u01-c1
+      JEE_MAIN:
+        - jm-che-u05-c1
+      NEET_UG:
+        - neet-che-u05-c1
+    explanation: "Molality counts moles of solute per kilogram of solvent, so it does not change with temperature."
+  - id: che.kin.first_order_half_life
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Half-life of a first-order reaction"
+    subject: chemistry
+    concepts:
+      - che.kinetics
+    defines: t_half
+    expr: ln(2)/k_r
+    variables:
+      - symbol: t_half
+        meaning: "half-life"
+        unit: s
+      - symbol: k_r
+        meaning: "rate constant"
+        unit: s^-1
+    validity:
+      - "the reaction is first order"
+    domains:
+      k_r:
+        - 0
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-che-12-u03-c1
+      JEE_MAIN:
+        - jm-che-u08-c1
+      NEET_UG:
+        - neet-che-u08-c1
+    explanation: "For a first-order reaction the half-life is ln 2 divided by the rate constant and does not depend on the starting concentration."
+  - id: mat.ap.nth_term
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "nth term of an arithmetic progression"
+    subject: mathematics
+    concepts:
+      - mat.sequences
+    defines: a_n
+    expr: a_1 + (k_n - 1)*d_ap
+    variables:
+      - symbol: a_n
+        meaning: "nth term"
+        unit: "1"
+      - symbol: a_1
+        meaning: "first term"
+        unit: "1"
+      - symbol: k_n
+        meaning: "number of the term"
+        unit: "1"
+      - symbol: d_ap
+        meaning: "common difference"
+        unit: "1"
+    validity:
+      - "the sequence is an arithmetic progression"
+      - "k_n is a positive whole number"
+    domains:
+      k_n:
+        - 1
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-mat-11-u02-c05
+      JEE_MAIN:
+        - jm-mat-u06-c1
+    explanation: "Each step adds the common difference, and reaching the nth term takes n - 1 steps."
+  - id: mat.ap.sum
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    name: "Sum of the first n terms of an arithmetic progression"
+    subject: mathematics
+    concepts:
+      - mat.sequences
+    defines: S_n
+    expr: k_n*(2*a_1 + (k_n - 1)*d_ap)/2
+    variables:
+      - symbol: S_n
+        meaning: "sum of the first n terms"
+        unit: "1"
+      - symbol: k_n
+        meaning: "number of terms"
+        unit: "1"
+      - symbol: a_1
+        meaning: "first term"
+        unit: "1"
+      - symbol: d_ap
+        meaning: "common difference"
+        unit: "1"
+    validity:
+      - "the sequence is an arithmetic progression"
+      - "k_n is a positive whole number"
+    domains:
+      k_n:
+        - 1
+        - null
+    taughtIn:
+      CBSE:
+        - cbse-mat-11-u02-c05
+      JEE_MAIN:
+        - jm-mat-u06-c1
+    explanation: "Pairing the first and last terms gives n/2 pairs, each summing to 2a + (n - 1)d."

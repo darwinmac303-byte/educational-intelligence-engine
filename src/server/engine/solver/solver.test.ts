@@ -72,11 +72,27 @@ describe("EIE-03 solver core", () => {
 
   it("abstains when no library quantity is asked for", () => {
     expect(solve("Find the pH of a 0.01 M HCl solution.")).toMatchObject({ status: "abstained" });
+    // Centripetal acceleration joined the library in P1-M8; a magnetic field has not.
     expect(
-      solve("A body moving in a circle of radius 2 m at 4 m/s. Find its centripetal acceleration."),
-    ).toMatchObject({
-      status: "abstained",
-    });
+      solve(
+        "Find the magnetic field at the centre of a circular loop of radius 0.1 m carrying 2 A.",
+      ),
+    ).toMatchObject({ status: "abstained" });
+  });
+
+  it("solves P1-M8 formulas and never binds a value to an unrelated formula", () => {
+    const value = (stem: string) => {
+      const r = solve(stem);
+      return r.status === "solved" ? r.value : r.reason;
+    };
+    expect(
+      value("A body moving in a circle of radius 2 m at 4 m/s. Find its centripetal acceleration."),
+    ).toBe(8);
+    expect(value("Find the momentum of a 0.2 kg ball moving at 15 m/s.")).toBeCloseTo(3, 9);
+    // An orbital period is not a pendulum's: no formula for it, so abstain.
+    expect(
+      solve("A satellite orbits at height 600 km above the Earth. Find its orbital period."),
+    ).toMatchObject({ status: "abstained" });
   });
 
   it("abstains when the equation has two roots in the domain", () => {

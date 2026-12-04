@@ -27,7 +27,7 @@ import type { Quantity, SolutionGraph, SolutionNode, Target } from "../qr/types.
 import { toSI } from "../understand/understand.ts";
 import { parseUnit, sameDimension, type Dimension } from "../units.ts";
 
-export const SOLVER_VERSION = "eie-03/6";
+export const SOLVER_VERSION = "eie-03/7";
 
 export type SolverFormula = {
   readonly id: string;
@@ -475,7 +475,15 @@ type Derived = {
  * future variable that happens to share a constant's symbol (c, h) is never
  * filled by coincidence.
  */
-const CONSTANT_FOR: Record<string, string> = { "sci:g": "g_n", "sci:G": "G", "sci:R_g": "R_g" };
+const CONSTANT_FOR: Record<string, string> = {
+  "sci:g": "g_n",
+  "sci:G": "G",
+  "sci:R_g": "R_g",
+  // P1-M8: h is only ever the Planck constant in the library (a height is h_g), and N_A
+  // only the Avogadro constant.
+  "sci:h": "h",
+  "sci:N_A": "N_A",
+};
 /** Standard gravity is Earth's: never assumed for a question set elsewhere. */
 const OTHER_BODY =
   /\b(?:moon|lunar|mars|martian|jupiter|venus|mercury|saturn|planet|asteroid|another (?:body|world))\b/i;
@@ -751,6 +759,25 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
       `the quantity asked for (${targets.map((t) => t.symbol).join(" or ")}) reads as one already given`,
     );
 
+  // Locality (P1-M8): with a larger library, a value whose words match no variable
+  // ("covering 75 m") could be any length. Among a slot's options keep those that sit in
+  // one formula with the most of the already-bound quantities and the target; with no such
+  // formula, keep them all. Readings must still agree, so this only removes readings that
+  // tie the value to an unrelated formula.
+  const anchor = new Set([...fixedKeys, ...targets.map((t) => t.key)]);
+  const locality = (key: string) =>
+    Math.max(
+      0,
+      ...relations
+        .filter((r) => r.vars.includes(key))
+        .map((r) => r.vars.filter((k) => k !== key && anchor.has(k)).length),
+    );
+  for (const [i, slot] of slots.entries()) {
+    if (slot.options.length < 2) continue;
+    const top = Math.max(...slot.options.map((o) => locality(o.key)));
+    if (top > 0)
+      slots[i] = { ...slot, options: slot.options.filter((o) => locality(o.key) === top) };
+  }
   const readings = product(slots.map((s) => s.options));
   if (readings.length * targets.length > MAX_READINGS)
     return abstain(

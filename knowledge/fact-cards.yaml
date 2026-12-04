@@ -117,3 +117,255 @@ entries:
         - cbse-bio-11-c09
       NEET_UG:
         - neet-bio-u03-c1
+  - id: fact.bio.cell.mitochondria_atp
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.cell
+    statement: "Mitochondria are the main site of aerobic respiration in a eukaryotic cell; most of the cell's ATP is made on their inner membrane, which is folded into cristae."
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c08
+      NEET_UG:
+        - neet-bio-u03-c1
+  - id: fact.bio.cell.ribosome_types
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.cell
+    statement: "Prokaryotic cells have 70S ribosomes, while the ribosomes in the cytoplasm of eukaryotic cells are 80S; mitochondria and chloroplasts also contain 70S ribosomes."
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c08
+      NEET_UG:
+        - neet-bio-u03-c1
+  - id: fact.bio.plant_respiration.glycolysis
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.plant_respiration
+    statement: "Glycolysis takes place in the cytoplasm and breaks one glucose molecule into two molecules of pyruvic acid, with a net gain of two ATP; it does not need oxygen."
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c12
+      NEET_UG:
+        - neet-bio-u04-c1
+  - id: fact.bio.breathing.haemoglobin_oxygen
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.breathing
+    statement: "Most oxygen in the blood is carried bound to haemoglobin in red blood cells; only a small fraction travels dissolved in plasma."
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c14
+      NEET_UG:
+        - neet-bio-u05-c1
+  - id: fact.bio.circulation.double_circulation
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.circulation
+    statement: "Humans have double circulation: blood passes through the heart twice in one complete circuit, once for the lungs (pulmonary) and once for the rest of the body (systemic)."
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c15
+      NEET_UG:
+        - neet-bio-u05-c1
+  - id: fact.bio.excretion.nephron_unit
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.excretion
+    statement: "The nephron is the structural and functional unit of the kidney; filtration of blood happens at the glomerulus inside Bowman's capsule."
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c16
+      NEET_UG:
+        - neet-bio-u05-c1
+  - id: fact.bio.neural.myelin_speed
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.neural
+    statement: "A nerve impulse travels faster along a myelinated axon because it jumps from one node of Ranvier to the next (saltatory conduction)."
+    taughtIn:
+      CBSE:
+        - cbse-bio-11-c18
+      NEET_UG:
+        - neet-bio-u05-c1
+  - id: fact.bio.inheritance.monohybrid_ratio
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.inheritance
+    statement: "In a monohybrid cross between two pure-breeding parents differing in one trait with complete dominance, the F2 generation shows a 3:1 phenotypic ratio and a 1:2:1 genotypic ratio."
+    taughtIn:
+      CBSE:
+        - cbse-bio-12-c04
+      NEET_UG:
+        - neet-bio-u07-c1
+  - id: fact.bio.molecular_inheritance.base_pairing
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.molecular_inheritance
+    statement: "In double-stranded DNA, adenine pairs with thymine through two hydrogen bonds and guanine pairs with cytosine through three; in RNA, uracil takes the place of thymine."
+    taughtIn:
+      CBSE:
+        - cbse-bio-12-c05
+      NEET_UG:
+        - neet-bio-u07-c1
+  - id: fact.bio.ecosystem.ten_percent
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.ecosystem
+    statement: "On average only about 10 % of the energy at one trophic level is passed on to the next; the rest is mostly lost as heat in respiration."
+    taughtIn:
+      CBSE:
+        - cbse-bio-12-c12
+      NEET_UG:
+        - neet-bio-u10-c1
+  - id: fact.bio.human_reproduction.fertilisation_site
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.human_reproduction
+    statement: "In humans, fertilisation usually takes place in the ampullary region of the fallopian tube (oviduct)."
+    taughtIn:
+      CBSE:
+        - cbse-bio-12-c02
+      NEET_UG:
+        - neet-bio-u06-c1
+  - id: fact.bio.biotech_principles.restriction_enzymes
+    version: 1
+    status: draft
+    provenance:
+      origin: eie_engineering
+      author: agent:claude
+      source: eie-engineering-knowledge
+    permittedUses:
+      - store
+      - display
+      - derive_questions
+      - model_evaluation
+    subject: biology
+    concepts:
+      - bio.biotech_principles
+    statement: "Restriction endonucleases cut DNA at specific recognition sequences, often palindromic; many leave sticky ends that DNA ligase can join to another fragment cut with the same enzyme."
+    taughtIn:
+      CBSE:
+        - cbse-bio-12-c09
+      NEET_UG:
+        - neet-bio-u09-c1

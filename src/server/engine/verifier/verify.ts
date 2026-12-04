@@ -36,7 +36,7 @@ import { parseUnit, sameDimension } from "../units.ts";
 import { evalVerifierExpr, namesIn, VerifierExprError } from "./evaluate.ts";
 import { scanRoots } from "./roots.ts";
 
-export const VERIFIER_VERSION = "eie-04/9";
+export const VERIFIER_VERSION = "eie-04/10";
 
 export type VerifierFormula = {
   readonly id: string;
@@ -231,7 +231,10 @@ const PLAIN_WORDS = new Set(
   δg δh δs process reaction
   de broglie wavelength electron
   needed required many drives run runs after radians
-  cotwo methane glucose urea nacl naoh hcl`.split(/\s+/),
+  cotwo methane glucose urea nacl naoh hcl
+  momentum power raised potential due gravity surface circle centripetal oscillation length
+  springconstant simplependulum wave sound frequency photon capacitor capacitance charged charge
+  firstorder rateconstant halflife molality`.split(/\s+/),
 );
 
 /**
@@ -243,7 +246,8 @@ const PLAIN_WORDS = new Set(
 const THINGS = new Set(
   `ball box car bus truck train bike scooter cyclist runner sprinter trolley stone particle
   projectile bullet block planet earth moon satellite resistor wire electron
-  cotwo methane glucose urea nacl naoh hcl water body object`.split(/\s+/),
+  cotwo methane glucose urea nacl naoh hcl water body object wave photon capacitor
+  simplependulum`.split(/\s+/),
 );
 
 /** Kinds whose sign is part of the answer (a deceleration, ΔG); others are magnitudes. */
@@ -314,6 +318,18 @@ const KINDS: Readonly<Record<string, readonly [RegExp, RegExp]>> = {
   root: [/\broot\b/, /\broot\b/],
   angle: [/\bangle\b/, /\bangle\b/],
   escape: [/escape/, /escape/],
+  // P1-M8 formulas. Each kind names one quantity; meanings are the formula variables'.
+  energy: [/\benergy\b/, /\benergy\b/],
+  work: [/\bwork\b/, /\bwork done\b/],
+  power: [/\bpower\b/, /\bpower\b/],
+  momentum: [/momentum/, /momentum/],
+  period: [/\bperiod\b/, /\bperiod\b/],
+  frequency: [/frequency/, /frequency/],
+  wavelength: [/wavelength/, /wavelength/],
+  charge: [/\bcharge\b/, /\bcharge\b/],
+  halfLife: [/halflife/, /half-life/],
+  molality: [/molality/, /molality/],
+  particles: [/number of (?:molecules|atoms|ions|particles)/, /number of molecules/],
 };
 
 /** Kinds named in the head of the target ("kinetic energy of a 2 kg ball …" → kinetic). */
@@ -799,7 +815,9 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         const c = constants.get(n.ref);
         meanings.set(n.id, [...(meanings.get(n.id) ?? []), c?.name ?? ""]);
       }
-    const desc = (input.target?.description ?? "").toLowerCase();
+    const desc = (input.target?.description ?? "")
+      .toLowerCase()
+      .replace(/\bhalf[\s-]+life\b/g, "halflife");
     const asked = askedTags(desc);
     const answerNode = byId.get(graph.nodes.find((n) => n.id === graph.answer)?.inputs[0] ?? "");
     const overlap = (id: string) => {
@@ -834,6 +852,14 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       rest = rest.slice(0, q.span[0]) + " " + rest.slice(q.span[1]);
     // "carbon dioxide" is one substance; "carbon" alone is an element, not plain.
     rest = rest.replace(/\bcarbon\s+dioxide\b|\bCO2\b/gi, "cotwo");
+    // "half-life" is one quantity; "half" alone may change what is asked and stays unknown.
+    rest = rest
+      .replace(/\bhalf[\s-]+life\b/gi, "halflife")
+      // Two-word names of one quantity; "first", "rate", "constant", "simple" stay unknown alone.
+      .replace(/\bfirst[\s-]+order\b/gi, "firstorder")
+      .replace(/\brate\s+constant\b/gi, "rateconstant")
+      .replace(/\bspring\s+constant\b/gi, "springconstant")
+      .replace(/\bsimple\s+pendulum\b/gi, "simplependulum");
     const unknown = [
       ...new Set(
         (rest.toLowerCase().match(/[a-zδ]+/g) ?? []).filter(
@@ -868,7 +894,10 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     const contextual =
       (uses("phy.grav.escape") && /\babove\b|\borbit\w*/i.test(stem)) ||
       (uses("che.mole.amount_from_mass") && /\bsolution\b/i.test(stem)) ||
-      (uses("che.sol.") && /\bwater\b/i.test(stem));
+      (uses("che.sol.molarity") && /\bwater\b/i.test(stem)) ||
+      // Surface gravity: a height, depth or altitude means g somewhere else.
+      (uses("phy.grav.surface_g") &&
+        /\babove\b|\bheight\b|\baltitude\b|\bdepth\b|\bbelow\b/i.test(stem));
     const scopeNote = instant
       ? "the question asks for a value at an instant; EIE-04 cannot tell whether the chain reports that instant"
       : partFlight

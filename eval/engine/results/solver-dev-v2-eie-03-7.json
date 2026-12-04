@@ -1,0 +1,106 @@
+{
+  "set": "solver-dev-v2",
+  "sha256": "d24a3f77ed9d2756909e84d1b27350977de27d6e1af96be9878af721f2b55f7a",
+  "engine": {
+    "solver": "eie-03/7",
+    "understanding": "eie-01/4",
+    "knowledge": "68688c56c1b33afd"
+  },
+  "mode": "development",
+  "evidence": "engineering indicator (agent-written key); not EIE-04 verification, not human review",
+  "shownAsCorrect": 0,
+  "overall": {
+    "n": 30,
+    "answerable": 24,
+    "correct": 20,
+    "wrong": 0,
+    "abstained": 4,
+    "correctAbstain": 5,
+    "shouldAbstain": 1,
+    "coverage": 0.8333,
+    "precision": 0.9524
+  },
+  "byTrack": {
+    "CBSE": {
+      "n": 11,
+      "answerable": 9,
+      "correct": 7,
+      "wrong": 0,
+      "abstained": 2,
+      "correctAbstain": 2,
+      "shouldAbstain": 0,
+      "coverage": 0.7778,
+      "precision": 1
+    },
+    "JEE_MAIN": {
+      "n": 9,
+      "answerable": 7,
+      "correct": 6,
+      "wrong": 0,
+      "abstained": 1,
+      "correctAbstain": 1,
+      "shouldAbstain": 1,
+      "coverage": 0.8571,
+      "precision": 0.8571
+    },
+    "JEE_ADV": {
+      "n": 0,
+      "answerable": 0,
+      "correct": 0,
+      "wrong": 0,
+      "abstained": 0,
+      "correctAbstain": 0,
+      "shouldAbstain": 0,
+      "coverage": null,
+      "precision": null
+    },
+    "NEET_UG": {
+      "n": 10,
+      "answerable": 8,
+      "correct": 7,
+      "wrong": 0,
+      "abstained": 1,
+      "correctAbstain": 2,
+      "shouldAbstain": 0,
+      "coverage": 0.875,
+      "precision": 1
+    }
+  },
+  "abstainReasons": {
+    "no_plan": 4,
+    "target_not_in_library": 4,
+    "target_ambiguous": 1
+  },
+  "items": [
+    {
+      "id": "e08",
+      "outcome": "abstained",
+      "got": "no_plan: no chain of library formulas reaches the target from the given quantities",
+      "expect": "2 m/s^2"
+    },
+    {
+      "id": "e19",
+      "outcome": "abstained",
+      "got": "target_not_in_library: no library quantity matches \"atoms are present in 3 mol of helium\"",
+      "expect": "1.80664e+24 1"
+    },
+    {
+      "id": "e23",
+      "outcome": "abstained",
+      "got": "target_not_in_library: no library quantity matches \"10th term of the arithmetic progression with first term 3 and common difference \"",
+      "expect": "39 1"
+    },
+    {
+      "id": "e24",
+      "outcome": "abstained",
+      "got": "no_plan: no chain of library formulas reaches the target from the given quantities",
+      "expect": "610 1"
+    },
+    {
+      "id": "e28",
+      "outcome": "should_abstain",
+      "got": "100 J (W)",
+      "expect": "abstain"
+    }
+  ]
+}

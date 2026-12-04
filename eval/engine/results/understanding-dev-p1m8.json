@@ -1,0 +1,73 @@
+{
+  "set": "understanding-dev",
+  "sha256": "6b1b3bf706660a3546ae6d528172654212fb15ac92fe753b652d23cc07c18526",
+  "engine": "eie-01/4",
+  "mode": "development",
+  "evidence": "engineering indicator (agent-labelled); not release-gate evidence",
+  "gate": {
+    "formatAccuracy": 0.98,
+    "quantityF1": 0.95,
+    "met": false
+  },
+  "overall": {
+    "n": 120,
+    "formatAccuracy": 1,
+    "quantityPrecision": 1,
+    "quantityRecall": 0.9942,
+    "quantityF1": 0.9971,
+    "targetKindAccuracy": 1,
+    "targetUnitAccuracy": 1
+  },
+  "byTrack": {
+    "CBSE": {
+      "n": 26,
+      "formatAccuracy": 1,
+      "quantityPrecision": 1,
+      "quantityRecall": 1,
+      "quantityF1": 1,
+      "targetKindAccuracy": 1,
+      "targetUnitAccuracy": 1
+    },
+    "JEE_MAIN": {
+      "n": 26,
+      "formatAccuracy": 1,
+      "quantityPrecision": 1,
+      "quantityRecall": 1,
+      "quantityF1": 1,
+      "targetKindAccuracy": 1,
+      "targetUnitAccuracy": 1
+    },
+    "JEE_ADV": {
+      "n": 36,
+      "formatAccuracy": 1,
+      "quantityPrecision": 1,
+      "quantityRecall": 0.9811,
+      "quantityF1": 0.9905,
+      "targetKindAccuracy": 1,
+      "targetUnitAccuracy": 1
+    },
+    "NEET_UG": {
+      "n": 32,
+      "formatAccuracy": 1,
+      "quantityPrecision": 1,
+      "quantityRecall": 1,
+      "quantityF1": 1,
+      "targetKindAccuracy": 1,
+      "targetUnitAccuracy": 1
+    }
+  },
+  "misses": [
+    {
+      "id": "ud-ja-029",
+      "quantities": {
+        "gold": [
+          "1 1",
+          "4 1"
+        ],
+        "predicted": [
+          "4 1"
+        ]
+      }
+    }
+  ]
+}

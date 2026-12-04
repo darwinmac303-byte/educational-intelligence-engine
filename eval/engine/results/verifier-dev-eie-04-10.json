@@ -1,0 +1,272 @@
+{
+  "sets": {
+    "eval/engine/solver-dev-v1.yaml": "fc06498b26e189a4df3fb9cf8c4a88565ace69a1a6743456a2dd76ac41028432",
+    "eval/engine/verifier-dev-v1.yaml": "416332037d755ea45028ebb229496ffea9a032c4e2d5db4a2cc4e0ea34bc71e7",
+    "eval/engine/solver-dev-v2.yaml": "d24a3f77ed9d2756909e84d1b27350977de27d6e1af96be9878af721f2b55f7a"
+  },
+  "engine": {
+    "verifier": "eie-04/10",
+    "solver": "eie-03/7",
+    "understanding": "eie-01/4",
+    "knowledge": "68688c56c1b33afd"
+  },
+  "evidence": "development measurement on agent-written sets and planted errors; not human-reviewed, not a release-gate result",
+  "correctGraphs": {
+    "n": 95,
+    "verified": 83,
+    "unverified": 12,
+    "refuted": 0,
+    "falseAlarmRate": 0,
+    "verifyRate": 0.8737
+  },
+  "wrongGraphs": {
+    "n": 1,
+    "verified": 0,
+    "unverified": 1,
+    "refuted": 0,
+    "caughtRate": 1
+  },
+  "mutants": {
+    "n": 1372,
+    "verified": 0,
+    "unverified": 100,
+    "refuted": 1272,
+    "caughtRate": 1,
+    "refutedRate": 0.9271,
+    "byKind": {
+      "given_value_scaled": {
+        "n": 196,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 196,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "given_sign_flipped": {
+        "n": 148,
+        "verified": 0,
+        "unverified": 69,
+        "refuted": 79,
+        "caughtRate": 1,
+        "refutedRate": 0.5338
+      },
+      "unit_not_converted": {
+        "n": 33,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 33,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "givens_swapped": {
+        "n": 18,
+        "verified": 0,
+        "unverified": 11,
+        "refuted": 7,
+        "caughtRate": 1,
+        "refutedRate": 0.3889
+      },
+      "givens_swapped_across_kinds": {
+        "n": 117,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 117,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "constant_misbound": {
+        "n": 108,
+        "verified": 0,
+        "unverified": 20,
+        "refuted": 88,
+        "caughtRate": 1,
+        "refutedRate": 0.8148
+      },
+      "constant_wrong": {
+        "n": 4,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 4,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "formula_altered": {
+        "n": 73,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 73,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "formula_ref_swapped": {
+        "n": 83,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 83,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "step_value_perturbed": {
+        "n": 83,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 83,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "answer_perturbed": {
+        "n": 83,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 83,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "answer_rounded": {
+        "n": 27,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 27,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "answer_wrong_node": {
+        "n": 213,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 213,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "answer_unit_relabelled": {
+        "n": 83,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 83,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "compute_inserted": {
+        "n": 68,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 68,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "foreign_formula": {
+        "n": 32,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 32,
+        "caughtRate": 1,
+        "refutedRate": 1
+      },
+      "other_root": {
+        "n": 3,
+        "verified": 0,
+        "unverified": 0,
+        "refuted": 3,
+        "caughtRate": 1,
+        "refutedRate": 1
+      }
+    }
+  },
+  "mode": "development",
+  "escapes": [],
+  "notVerifiedOrWrong": [
+    {
+      "id": "solver-dev-v1/d08",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (make); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d12",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (direction); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "solver-dev-v1/d35",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (oxygen); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v29",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (s); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "verifier-dev-v1/v45",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (make); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e01",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (book, shelf, high); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e03",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (pushes, crate, direction); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e04",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (motor, average); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e09",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (tied, string); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e10",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (attached, spring); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e14",
+      "status": "unverified",
+      "checks": [
+        "validity_conditions: inconclusive (no domain to check)",
+        "target_match: inconclusive (the question uses words outside EIE-04's plain vocabulary (bulb, draws, supply); it cannot tell whether they change what is asked)"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e20",
+      "status": "unverified",
+      "checks": [
+        "target_match: inconclusive (the question is about more than one thing (glucose, water))"
+      ]
+    },
+    {
+      "id": "solver-dev-v2/e28",
+      "outcome": "should_abstain",
+      "status": "unverified"
+    }
+  ]
+}

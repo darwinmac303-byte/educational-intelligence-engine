@@ -1,0 +1,197 @@
+# P1-M8 development set for the formulas added in P1-M8. Tuned against: not a held-out measurement.
+set: solver-dev-v2
+author: 'agent:claude (also the solver''s and the formulas'' author: development set, not evidence)'
+note: Original questions written for EIE; not from any book or past paper. Values computed by an independent Python script, not by the engine.
+items:
+- id: e01
+  track: CBSE
+  stem: Find the potential energy of a 2 kg book kept on a shelf 1.5 m high. Take g = 10 m/s^2.
+  expect:
+    value: 30.0
+    unit: J
+    rel_tol: 0.01
+- id: e02
+  track: NEET_UG
+  stem: A 50 kg box is raised to a height of 4 m. Find its potential energy. Take g = 9.8 m/s^2.
+  expect:
+    value: 1960.0
+    unit: J
+    rel_tol: 0.01
+- id: e03
+  track: CBSE
+  stem: A force of 25 N pushes a crate 4 m along the direction of the force. Find the work done.
+  expect:
+    value: 100.0
+    unit: J
+    rel_tol: 0.01
+- id: e04
+  track: JEE_MAIN
+  stem: A motor does 6000 J of work in 20 s. Find its average power.
+  expect:
+    value: 300.0
+    unit: W
+    rel_tol: 0.01
+- id: e05
+  track: CBSE
+  stem: Find the momentum of a 0.2 kg ball moving at 15 m/s.
+  expect:
+    value: 3.0
+    unit: kg*m/s
+    rel_tol: 0.01
+- id: e06
+  track: NEET_UG
+  stem: A truck of mass 3000 kg moves at 20 m/s. Find its momentum.
+  expect:
+    value: 60000.0
+    unit: kg*m/s
+    rel_tol: 0.01
+- id: e07
+  track: JEE_MAIN
+  stem: A planet has mass 6e24 kg and radius 6.4e6 m. Find the acceleration due to gravity at its surface. Take G = 6.67e-11 N m^2/kg^2.
+  expect:
+    value: 9.77051
+    unit: m/s^2
+    rel_tol: 0.01
+- id: e08
+  track: CBSE
+  stem: A car moves at 10 m/s on a circular track of radius 50 m. Find its centripetal acceleration.
+  expect:
+    value: 2.0
+    unit: m/s^2
+    rel_tol: 0.01
+- id: e09
+  track: NEET_UG
+  stem: A 0.5 kg stone tied to a string moves in a circle of radius 2 m at 4 m/s. Find the centripetal force.
+  expect:
+    value: 4.0
+    unit: N
+    rel_tol: 0.01
+- id: e10
+  track: JEE_MAIN
+  stem: A 2 kg mass is attached to a spring of spring constant 800 N/m. Find the period of oscillation.
+  expect:
+    value: 0.314159
+    unit: s
+    rel_tol: 0.01
+- id: e11
+  track: CBSE
+  stem: Find the period of a simple pendulum of length 2.5 m. Take g = 10 m/s^2.
+  expect:
+    value: 3.14159
+    unit: s
+    rel_tol: 0.01
+- id: e12
+  track: NEET_UG
+  stem: A sound wave has frequency 500 Hz and wavelength 0.68 m. Find the speed of the wave.
+  expect:
+    value: 340.0
+    unit: m/s
+    rel_tol: 0.01
+- id: e13
+  track: JEE_MAIN
+  stem: A wave travels at 300 m/s with a frequency of 600 Hz. Find its wavelength.
+  expect:
+    value: 0.5
+    unit: m
+    rel_tol: 0.01
+- id: e14
+  track: CBSE
+  stem: A bulb draws a current of 0.5 A from a 220 V supply. Find the power.
+  expect:
+    value: 110.0
+    unit: W
+    rel_tol: 0.01
+- id: e15
+  track: NEET_UG
+  stem: A capacitor of capacitance 4e-6 F is charged to 50 V. Find the charge on it.
+  expect:
+    value: 0.0002
+    unit: C
+    rel_tol: 0.01
+- id: e16
+  track: JEE_MAIN
+  stem: Find the energy of a photon of frequency 6e14 Hz.
+  expect:
+    value: 3.97564e-19
+    unit: J
+    rel_tol: 0.01
+- id: e17
+  track: NEET_UG
+  stem: An electron of mass 9.1e-31 kg moves at 2e6 m/s. Find its de Broglie wavelength.
+  expect:
+    value: 3.6407e-10
+    unit: m
+    rel_tol: 0.01
+- id: e18
+  track: CBSE
+  stem: Find the number of molecules in 0.5 mol of water.
+  expect:
+    value: 3.01107e+23
+    unit: '1'
+    rel_tol: 0.01
+- id: e19
+  track: NEET_UG
+  stem: How many atoms are present in 3 mol of helium?
+  expect:
+    value: 1.80664e+24
+    unit: '1'
+    rel_tol: 0.01
+- id: e20
+  track: CBSE
+  stem: 2 mol of glucose is dissolved in 4 kg of water. Find the molality of the solution.
+  expect:
+    value: 0.5
+    unit: mol/kg
+    rel_tol: 0.01
+- id: e21
+  track: JEE_MAIN
+  stem: A first-order reaction has a rate constant of 0.0231 s^-1. Find its half-life.
+  expect:
+    value: 30.0064
+    unit: s
+    rel_tol: 0.01
+- id: e22
+  track: NEET_UG
+  stem: The rate constant of a first-order reaction is 0.005 s^-1. Find its half-life.
+  expect:
+    value: 138.629
+    unit: s
+    rel_tol: 0.01
+- id: e23
+  track: CBSE
+  stem: Find the 10th term of the arithmetic progression with first term 3 and common difference 4.
+  expect:
+    value: 39.0
+    unit: '1'
+    rel_tol: 0.01
+- id: e24
+  track: JEE_MAIN
+  stem: Find the sum of the first 20 terms of the arithmetic progression with first term 2 and common difference 3.
+  expect:
+    value: 610.0
+    unit: '1'
+    rel_tol: 0.01
+- id: e25
+  track: JEE_MAIN
+  stem: A satellite orbits at height 600 km above the Earth. Find its orbital period.
+  expect: abstain
+- id: e26
+  track: CBSE
+  stem: A body is lifted 3 m in 2 s. Find the power.
+  expect: abstain
+- id: e27
+  track: NEET_UG
+  stem: Find the period of a pendulum on the Moon of length 1 m.
+  expect: abstain
+- id: e28
+  track: JEE_MAIN
+  stem: "A force of 20 N acts at 60\xB0 to the direction of motion of a box moving 5 m. Find the work done."
+  expect: abstain
+- id: e29
+  track: CBSE
+  stem: Find the momentum of a ball.
+  expect: abstain
+- id: e30
+  track: NEET_UG
+  stem: Find the heat needed to warm 2 kg of water by 10 K.
+  expect: abstain

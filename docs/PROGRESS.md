@@ -4,7 +4,7 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-12-04 (P1-M7 EIE-02 integration implemented and tested, blind v4 blocked on reviewers; P1-M6 EIE-06 complexity profile implemented and tested, gate not measured; P1-M5 EIE-05 explanations implemented and tested, no human ratings; P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; P1-M1 to P1-M6 merged)
+Last updated: 2026-12-04 (P1-M8 coverage and checkpoint implemented and tested, coverage partial, no gate met; P1-M7 EIE-02 integration implemented and tested, blind v4 blocked on reviewers; P1-M6 EIE-06 complexity profile implemented and tested, gate not measured; P1-M5 EIE-05 explanations implemented and tested, no human ratings; P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; P1-M1 to P1-M6 merged)
 
 ## 2026-12-02 — build-first directive and new Phase 1
 
@@ -275,6 +275,15 @@ the lexicon expansion; they remain suggestions only.
   `docs/phase1/P1-M1_REPORT.md`. Every entry is a draft; nothing is
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
+- P1-M8 (coverage and checkpoint) **Implemented, tested** (2026-12-04):
+  19 new draft formulas (35 in total) and 12 new draft biology fact cards
+  (17); solver `eie-03/7` (locality pruning, Planck and Avogadro
+  constants) and verifier `eie-04/10` (vocabulary and quantity kinds for
+  the new formulas). Development data only: solver 30/33 and 20/24 agree
+  with the key, 0 wrong, 1 answer where an abstention was expected
+  (unverified); verifier 0 false alarms, 0 of 1372 planted errors
+  verified; 83/83 explanations faithful. Coverage partial. No gate met: no
+  appointed reviewers. Report: `docs/phase1/P1-M8_REPORT.md`.
 - P1-M7 (EIE-02 integration) **Implemented, tested** (2026-12-04):
   classifier `eie-02/4` adds evidence from verified solutions, topic tags
   (Knowledge Layer sub-concepts under the chosen chapter's concepts) and

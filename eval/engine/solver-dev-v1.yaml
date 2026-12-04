@@ -67,7 +67,11 @@ items:
 - id: d10
   track: CBSE
   stem: A body moving in a circle of radius 2 m at 4 m/s. Find its centripetal acceleration.
-  expect: abstain
+  # Key changed in P1-M8 (2026-12-04): was abstain because the library had no such formula; now 4^2/2.
+  expect:
+    value: 8.0
+    unit: m/s^2
+    rel_tol: 0.01
 - id: d11
   track: CBSE
   stem: A potential difference of 9 V drives a current of 0.5 A through a wire. Find its resistance.
@@ -78,7 +82,11 @@ items:
 - id: d12
   track: CBSE
   stem: Find the work done by a force of 10 N moving a box 3 m along its direction.
-  expect: abstain
+  # Key changed in P1-M8 (2026-12-04): was abstain (no formula); now 10 x 3.
+  expect:
+    value: 30.0
+    unit: J
+    rel_tol: 0.01
 - id: d13
   track: JEE_MAIN
   stem: A particle is projected with a speed of 30 m/s at an angle of 60° to the horizontal. Find its maximum height. Take g = 10 m/s^2.
@@ -221,7 +229,11 @@ items:
 - id: d35
   track: NEET_UG
   stem: Find the number of molecules in 2 mol of oxygen gas.
-  expect: abstain
+  # Key changed in P1-M8 (2026-12-04): was abstain (no formula); now 2 x 6.02214076e23.
+  expect:
+    value: 1.20443e+24
+    unit: '1'
+    rel_tol: 0.01
 - id: d36
   track: NEET_UG
   stem: A car accelerates from 36 km/h to 54 km/h in 5 s. Find its acceleration.
