@@ -19,10 +19,13 @@
  *                    (solved for an input), +1 more when the rearranged
  *                    equation is not linear in the unknown (a quadratic,
  *                    the unknown in a denominator, a root or a function)
- *   unitConversions  stated quantities the solution uses that need a
- *                    scale or offset change to reach SI. A quantity is
- *                    matched to a given node by SI value AND dimension, one
- *                    to one, so a distractor of another dimension never counts
+ *   unitConversions  stated quantities the solution uses whose unit has
+ *                    another scale or offset than the formula variable's
+ *                    unit (mL for a volume in L, g for a mass in kg, °C
+ *                    for K); angles in degrees are not counted. A quantity
+ *                    is matched to a given node by value (in SI) AND
+ *                    dimension, one to one, so a distractor of another
+ *                    dimension never counts
  */
 import type { Node } from "../expr/parser.ts";
 import { parse } from "../expr/parser.ts";
@@ -118,8 +121,19 @@ export function complexityProfile(
     }
   }
 
-  // A stated quantity is used when a given node carries its SI value.
+  // A stated quantity is used when a given node carries its value. Given nodes are in the
+  // formula variable's unit (L, mol/L, …), so compare in SI. A conversion is a stated unit
+  // with another scale or offset than the variable's own unit: mL for a volume in L counts,
+  // and so does g for a mass in kg. Angles do not count: a student uses sin 30° as written.
   const givens = graph.nodes.filter((n) => n.kind === "given" && n.value !== undefined);
+  const scaleOf = (u: string | undefined) => {
+    try {
+      return parseUnit(u ?? "1").scale;
+    } catch {
+      return undefined;
+    }
+  };
+  const ANGLES = new Set(["deg", "rad"]);
   const close = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
   const dimOk = (gUnit: string | undefined, qUnit: string) => {
     if (OFFSET_UNITS.has(qUnit)) return gUnit === "K";
@@ -133,10 +147,20 @@ export function complexityProfile(
   const free = new Set(givens.map((g) => g.id));
   const conversions: Quantity[] = [];
   for (const q of input.quantities ?? []) {
-    const g = givens.find((x) => free.has(x.id) && close(x.value!, q.si) && dimOk(x.unit, q.unit));
+    const g = givens.find((x) => {
+      if (!free.has(x.id) || !dimOk(x.unit, q.unit)) return false;
+      if (x.unit === "K" && OFFSET_UNITS.has(q.unit)) return close(x.value!, q.si);
+      const s = scaleOf(x.unit);
+      return s !== undefined && close(x.value! * s, q.si);
+    });
     if (!g) continue;
     free.delete(g.id);
-    if (OFFSET_UNITS.has(q.unit) || !close(q.value, q.si)) conversions.push(q);
+    if (ANGLES.has(q.unit) && ANGLES.has(g.unit ?? "")) continue;
+    const offset = OFFSET_UNITS.has(q.unit) && g.unit !== q.unit;
+    const qs = scaleOf(q.unit);
+    const gs = scaleOf(g.unit);
+    if (offset || (q.unit !== g.unit && qs !== undefined && gs !== undefined && !close(qs, gs)))
+      conversions.push(q);
   }
   const unitConversions = conversions.length;
 

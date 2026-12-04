@@ -147,13 +147,14 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 1,
-        "unitConversions": 0,
-        "score": 2.5
+        "unitConversions": 1,
+        "score": 3
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts"
+        "2 concepts",
+        "1 unit conversion (mL)"
       ]
     },
     {
@@ -180,14 +181,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 4,
-        "unitConversions": 1,
-        "score": 4.5
+        "unitConversions": 0,
+        "score": 4
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -197,14 +197,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 3,
-        "unitConversions": 1,
-        "score": 4
+        "unitConversions": 0,
+        "score": 3.5
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -214,14 +213,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 4,
-        "unitConversions": 1,
-        "score": 4.5
+        "unitConversions": 0,
+        "score": 4
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -381,13 +379,14 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 1,
-        "unitConversions": 0,
-        "score": 2.5
+        "unitConversions": 1,
+        "score": 3
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts"
+        "2 concepts",
+        "1 unit conversion (mL)"
       ]
     },
     {
@@ -431,14 +430,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 4,
-        "unitConversions": 1,
-        "score": 4.5
+        "unitConversions": 0,
+        "score": 4
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -730,14 +728,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 4,
-        "unitConversions": 1,
-        "score": 4.5
+        "unitConversions": 0,
+        "score": 4
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -747,14 +744,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 4,
-        "unitConversions": 1,
-        "score": 4.5
+        "unitConversions": 0,
+        "score": 4
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -764,14 +760,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 3,
-        "unitConversions": 1,
-        "score": 4
+        "unitConversions": 0,
+        "score": 3.5
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -781,14 +776,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 4,
-        "unitConversions": 1,
-        "score": 4.5
+        "unitConversions": 0,
+        "score": 4
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -798,14 +792,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 3,
-        "unitConversions": 1,
-        "score": 4
+        "unitConversions": 0,
+        "score": 3.5
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -815,14 +808,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 4,
-        "unitConversions": 1,
-        "score": 4.5
+        "unitConversions": 0,
+        "score": 4
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -832,14 +824,13 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 4,
-        "unitConversions": 1,
-        "score": 4.5
+        "unitConversions": 0,
+        "score": 4
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts",
-        "1 unit conversion (deg)"
+        "2 concepts"
       ]
     },
     {
@@ -1166,13 +1157,14 @@
         "distinctConcepts": 2,
         "formulaCount": 1,
         "algebraicDepth": 1,
-        "unitConversions": 0,
-        "score": 2.5
+        "unitConversions": 1,
+        "score": 3
       },
       "reasons": [
         "1 step",
         "1 formula",
-        "2 concepts"
+        "2 concepts",
+        "1 unit conversion (mL)"
       ]
     },
     {

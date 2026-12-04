@@ -472,15 +472,22 @@ and the Knowledge Layer:
 It also gives a provisional composite score with hand-set weights.
 
 The profile is not a difficulty label. The gate is Spearman ≥ 0.6 with an
-expert order. It counts as met only when the lower 95 % bootstrap bound is
-≥ 0.6 and the set meets the design minimums (40 items, 3 resolved pairs
-per item, 90 % profiled).
+expert order. It counts as met only when all of these hold:
+- the lower 95 % bootstrap bounds over items and over judgements are both
+  ≥ 0.6;
+- the set has at least 40 items;
+- there are at least 3 resolved pairs per item;
+- at least 90 % of items are profiled;
+- at most 5 % of pairs are unresolved;
+- the judges agree on at least 70 % of pairs.
 
 The expert order comes from pairwise judgements by appointed human
 reviewers, separately per track: two distinct judges per pair, plus an
 adjudicator who is a third person. The order is fitted with Bradley–Terry
-(`complexity/ranking.ts`). Agent commits that add judgements are refused
-by the PR guardrail. Design: `docs/phase1/EIE-06_RANKING_DESIGN.md`.
+(`complexity/ranking.ts`). Ranking sets live only in
+`eval/engine/rankings/`. Agent commits there are refused by the PR
+guardrail, and the script does not read files that an agent commit has
+touched. Design: `docs/phase1/EIE-06_RANKING_DESIGN.md`.
 
 No judgements exist yet. Today every solved development item is one formula,
 so the profile mostly ranks formulas. Report: `docs/phase1/P1-M6_REPORT.md`.

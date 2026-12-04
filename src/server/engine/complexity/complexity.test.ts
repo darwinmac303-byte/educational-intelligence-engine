@@ -12,6 +12,7 @@ import {
   ranks,
   rankingSetSchema,
   resolvePairs,
+  seededRandom,
   spearman,
   type Judgement,
 } from "./ranking";
@@ -58,6 +59,21 @@ describe("EIE-06 complexity profile", () => {
       kb,
     );
     expect(p.ok && p.complexity.unitConversions).toBe(2);
+  });
+
+  it("counts mL for a volume the formula takes in L, and not degrees", () => {
+    const p = complexityProfile(
+      solved("0.5 mol of NaCl is dissolved in 500 mL of solution. Find the molarity."),
+      kb,
+    );
+    expect(p.ok && p.complexity.unitConversions).toBe(1);
+    const angle = complexityProfile(
+      solved(
+        "A ball is projected at 20 m/s at 30° above the horizontal. Find the range. Take g = 10 m/s^2.",
+      ),
+      kb,
+    );
+    expect(angle.ok && angle.complexity.unitConversions).toBe(0);
   });
 
   it("does not count a distractor of another dimension as a conversion", () => {
@@ -225,6 +241,53 @@ describe("EIE-06 ranking statistics", () => {
     expect(e.meetsGate).toBe(false);
   });
 
+  /**
+   * A noisy synthetic set at the design minimum: n items, 3n random pairs, two judges who
+   * each follow a Bradley–Terry model of the true order (sometimes disagreeing), and a
+   * third person who adjudicates every disagreement.
+   */
+  const noisySet = (n: number, seed: number, agree = true) => {
+    const rnd = seededRandom(seed);
+    const items = Array.from({ length: n }, (_, i) => ({ id: `i${i}`, stem: `item ${i}` }));
+    const judgements: Judgement[] = [];
+    const seen = new Set<string>();
+    while (seen.size < 3 * n) {
+      const a = Math.floor(rnd() * n);
+      const b = Math.floor(rnd() * n);
+      const key = `${Math.min(a, b)},${Math.max(a, b)}`;
+      if (a === b || seen.has(key)) continue;
+      seen.add(key);
+      const pB = 1 / (1 + Math.exp(-(b - a) / (n / 8)));
+      const say = () => (agree ? (rnd() < pB ? "b" : "a") : rnd() < 0.5 ? "b" : "a");
+      const one = say();
+      const two = say();
+      judgements.push(jd(`i${a}`, `i${b}`, one, "reviewer:one"));
+      judgements.push(jd(`i${a}`, `i${b}`, two, "reviewer:two"));
+      if (one !== two) judgements.push(jd(`i${a}`, `i${b}`, say(), "reviewer:three", true));
+    }
+    return rankingSetSchema.parse({ set: "synthetic", track: "CBSE", items, judgements });
+  };
+
+  it("keeps the point estimate inside its interval, and passes an honest minimum-size set", () => {
+    const set = noisySet(40, 7);
+    const scores = new Map(set.items.map((it, k) => [it.id, k + (k % 3)]));
+    const e = evaluateRanking(set, scores, { bootstrap: 300 });
+    expect(e.spearman).toBeGreaterThanOrEqual(e.ci95[0]);
+    expect(e.spearman).toBeLessThanOrEqual(e.ci95[1]);
+    expect(e.bootstrap.usable).toBeGreaterThanOrEqual(0.9 * 300);
+    expect(e.notMet.filter((x) => !/lower 95 %|agree on/.test(x))).toEqual([]);
+    // The judgement interval is conservative: it sits at or below the point estimate.
+    expect(e.judgementCi95[0]).toBeLessThanOrEqual(e.spearman);
+  });
+
+  it("refuses a set whose judges rarely agree", () => {
+    const set = noisySet(40, 11, false);
+    const scores = new Map(set.items.map((it, k) => [it.id, k]));
+    const e = evaluateRanking(set, scores, { bootstrap: 50 });
+    expect(e.meetsGate).toBe(false);
+    expect(e.notMet.some((x) => x.includes("agree on"))).toBe(true);
+  });
+
   it("refuses duplicate judgements by one judge and unknown items", () => {
     const base = {
       set: "s",
@@ -243,6 +306,16 @@ describe("EIE-06 ranking statistics", () => {
     expect(
       rankingSetSchema.safeParse({ ...base, judgements: [jd("a", "zz", "a", "reviewer:one")] })
         .success,
+    ).toBe(false);
+    expect(
+      rankingSetSchema.safeParse({
+        ...base,
+        items: [
+          { id: "a", stem: "Same  question" },
+          { id: "b", stem: "same question" },
+        ],
+        judgements: [],
+      }).success,
     ).toBe(false);
   });
 

@@ -19,6 +19,8 @@ export const RANKING_VERSION = "eie-06-rank/2";
 export const MIN_ITEMS = 40;
 export const MIN_PAIRS_PER_ITEM = 3;
 export const MIN_PROFILED_FRACTION = 0.9;
+export const MAX_UNRESOLVED_FRACTION = 0.05;
+export const MIN_AGREEMENT = 0.7;
 export const GATE = 0.6;
 
 const judgeId = z
@@ -53,6 +55,10 @@ export const rankingSetSchema = z
   .superRefine((s, ctx) => {
     const ids = new Set(s.items.map((i) => i.id));
     if (ids.size !== s.items.length) ctx.addIssue({ code: "custom", message: "duplicate item id" });
+    // The same question under two ids would count twice toward the minimum size.
+    const stems = new Set(s.items.map((i) => i.stem.toLowerCase().replace(/\s+/g, " ").trim()));
+    if (stems.size !== s.items.length)
+      ctx.addIssue({ code: "custom", message: "the same stem appears twice" });
     const seen = new Set<string>();
     s.judgements.forEach((j, k) => {
       if (!ids.has(j.a) || !ids.has(j.b))
@@ -240,13 +246,26 @@ export type RankingEvaluation = {
   readonly resolution: Omit<PairResolution, "outcomes">;
   readonly firstJudgeAgreement: number | null;
   readonly spearman: number;
+  /** Over items, with the full-data expert order. */
   readonly ci95: readonly [number, number];
+  /** Over judgements (pairs resampled, order refitted); conservative, sits low. */
+  readonly judgementCi95: readonly [number, number];
   readonly bootstrap: { readonly requested: number; readonly usable: number };
   readonly gate: number;
   readonly meetsGate: boolean;
   /** Why the gate is not met, when it is not. */
   readonly notMet: readonly string[];
 };
+
+/** Outcomes grouped by pair, so a bootstrap resamples whole pairs (a tie is two halves). */
+function groupByPair(outcomes: readonly Outcome[]): Outcome[][] {
+  const m = new Map<string, Outcome[]>();
+  for (const o of outcomes) {
+    const k = pairKey(o.winner, o.loser);
+    m.set(k, [...(m.get(k) ?? []), o]);
+  }
+  return [...m.values()];
+}
 
 /** Linear-interpolated quantile of sorted values (type 7). */
 function quantile(sorted: readonly number[], p: number): number {
@@ -259,15 +278,17 @@ function quantile(sorted: readonly number[], p: number): number {
 
 /**
  * Spearman between the expert Bradley–Terry order and the profile scores,
- * with a percentile bootstrap that resamples items and refits Bradley–Terry
- * on the comparisons among the resampled items each time, so the interval
- * covers judgement noise as well as item sampling.
+ * with two seeded percentile bootstraps: over items (with the full-data
+ * order), and over judgements (pairs resampled, order refitted; this one
+ * is conservative). The gate needs both lower bounds ≥ 0.6.
  *
  * The gate counts as met only when all hold: the lower 95 % bound is
  * ≥ 0.6; at least MIN_ITEMS items are compared and profiled; there are
  * MIN_PAIRS_PER_ITEM resolved pairs per compared item; at least
- * MIN_PROFILED_FRACTION of the set's items are profiled; and at least 90 %
- * of bootstrap resamples are usable. The expert order is fitted on all of
+ * MIN_PROFILED_FRACTION of the set's items are profiled; at least 90 % of
+ * bootstrap resamples are usable; at most MAX_UNRESOLVED_FRACTION of judged
+ * pairs are unresolved; and the first judges agree on at least
+ * MIN_AGREEMENT of judged pairs. The expert order is fitted on all of
  * the set's items, before any are dropped for lacking a profile.
  */
 export function evaluateRanking(
@@ -285,29 +306,42 @@ export function evaluateRanking(
     usable.map((id) => scores.get(id)!),
   );
 
+  // Two intervals, both from a seeded percentile bootstrap.
+  //  - Items: resample items with the full-data expert strengths (which items were drawn).
+  //  - Judgements: resample the resolved pairs, refit Bradley–Terry on all items, and
+  //    recompute ρ on all items (judgement noise). Refitting on fewer distinct pairs adds
+  //    noise to the strengths, which pulls ρ down, so this interval sits low: it is a
+  //    conservative check, not a centred interval.
+  // The gate needs both lower bounds ≥ GATE.
   const rnd = seededRandom(opts.seed ?? 20261203);
   const B = opts.bootstrap ?? 1000;
-  const reps: number[] = [];
+  const itemReps: number[] = [];
+  const judgementReps: number[] = [];
+  const pairOutcomes = groupByPair(r.outcomes);
   for (let b = 0; b < B && usable.length >= 3; b++) {
     const sample = usable.map(() => usable[Math.floor(rnd() * usable.length)]!);
-    const mult = new Map<string, number>();
-    for (const id of sample) mult.set(id, (mult.get(id) ?? 0) + 1);
-    // Comparisons among the resampled items, weighted by how often each was drawn.
-    const outs = r.outcomes
-      .filter((o) => mult.has(o.winner) && mult.has(o.loser))
-      .map((o) => ({ ...o, w: o.w * mult.get(o.winner)! * mult.get(o.loser)! }));
-    const fit = bradleyTerry([...mult.keys()], outs);
-    const xs = sample.map((id) => fit.get(id)!);
-    const v = xs.every(Number.isFinite)
-      ? spearman(
-          xs,
-          sample.map((id) => scores.get(id)!),
-        )
-      : NaN;
-    if (Number.isFinite(v)) reps.push(v);
+    const vi = spearman(
+      sample.map((id) => bt.get(id)!),
+      sample.map((id) => scores.get(id)!),
+    );
+    if (Number.isFinite(vi)) itemReps.push(vi);
+    const outs = pairOutcomes.flatMap(() => pairOutcomes[Math.floor(rnd() * pairOutcomes.length)]!);
+    const fit = bradleyTerry(all, outs);
+    const kept = usable.filter((id) => Number.isFinite(fit.get(id)));
+    const vj = spearman(
+      kept.map((id) => fit.get(id)!),
+      kept.map((id) => scores.get(id)!),
+    );
+    if (Number.isFinite(vj)) judgementReps.push(vj);
   }
-  reps.sort((a, b) => a - b);
-  const ci: [number, number] = [quantile(reps, 0.025), quantile(reps, 0.975)];
+  itemReps.sort((a, b) => a - b);
+  judgementReps.sort((a, b) => a - b);
+  const ci: [number, number] = [quantile(itemReps, 0.025), quantile(itemReps, 0.975)];
+  const judgementCi: [number, number] = [
+    quantile(judgementReps, 0.025),
+    quantile(judgementReps, 0.975),
+  ];
+  const reps = itemReps.length <= judgementReps.length ? itemReps : judgementReps;
 
   const resolved = r.agreed + r.adjudicated;
   const profiled = all.filter((id) => scores.has(id)).length;
@@ -321,17 +355,36 @@ export function evaluateRanking(
       `${profiled} of ${all.length} items profiled; the design needs ${MIN_PROFILED_FRACTION * 100} %`,
     );
   if (reps.length < 0.9 * B) notMet.push(`only ${reps.length} of ${B} bootstrap resamples usable`);
-  if (!(ci[0] >= GATE)) notMet.push(`lower 95 % bound ${ci[0]} is below ${GATE}`);
+  // A set whose judges rarely agree, or whose disagreements were left open, measures an
+  // unclear task, and open pairs could hide inconvenient verdicts.
+  if (r.judgedPairs && r.unresolved > MAX_UNRESOLVED_FRACTION * r.judgedPairs)
+    notMet.push(
+      `${r.unresolved} of ${r.judgedPairs} judged pairs unresolved; at most ${MAX_UNRESOLVED_FRACTION * 100} % allowed`,
+    );
+  if (r.judgedPairs && r.agreed / r.judgedPairs < MIN_AGREEMENT)
+    notMet.push(
+      `first judges agree on ${Math.round((100 * r.agreed) / r.judgedPairs)} % of pairs; the design needs ${MIN_AGREEMENT * 100} %`,
+    );
+  if (!(ci[0] >= GATE)) notMet.push(`lower 95 % bound over items ${ci[0]} is below ${GATE}`);
+  if (!(judgementCi[0] >= GATE))
+    notMet.push(`lower 95 % bound over judgements ${judgementCi[0]} is below ${GATE}`);
 
-  const { outcomes: _outcomes, ...resolution } = r;
   return {
     itemsInSet: all.length,
     itemsProfiled: profiled,
     itemsCompared: compared.length,
-    resolution,
+    resolution: {
+      pairs: r.pairs,
+      judgedPairs: r.judgedPairs,
+      agreed: r.agreed,
+      adjudicated: r.adjudicated,
+      unresolved: r.unresolved,
+      invalid: r.invalid,
+    },
     firstJudgeAgreement: r.judgedPairs ? r.agreed / r.judgedPairs : null,
     spearman: rho,
     ci95: ci,
+    judgementCi95: judgementCi,
     bootstrap: { requested: B, usable: reps.length },
     gate: GATE,
     meetsGate: notMet.length === 0,

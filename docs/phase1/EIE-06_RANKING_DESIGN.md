@@ -27,13 +27,18 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
 - **Agents never judge.** Three checks keep agent judgements out:
   - the schema accepts only `reviewer:<id>` judges;
   - the evaluation script refuses any id that is not appointed;
-  - the PR guardrail refuses agent commits that add judgements under
-    `eval/engine/rankings/`, and the merge script never self-merges such
-    a PR.
+  - ranking sets live only in `eval/engine/rankings/`. The PR guardrail
+    refuses any agent commit that changes anything in that directory,
+    whatever the format, and the merge script never self-merges such a PR;
+  - the evaluation script reads ranking sets only from that directory. It
+    refuses a file with uncommitted changes, and a file that any commit
+    with an agent trailer has touched.
 
-  An agent may prepare the item list, but never the judgements.
+  An agent may prepare an item list outside that directory. The owner or a
+  reviewer then commits the set.
 - **One judgement per judge per pair.** A file where one judge judges the
-  same pair twice is refused.
+  same pair twice is refused. So is a set that has the same stem under two
+  ids.
 - **Judges work blind.** They see only the two question stems, with no
   profile, score or solution.
 - The reviewers are volunteers at ₹0. Reaching them is the owner's step,
@@ -74,23 +79,34 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
    engine's coverage cannot change the expert order.
 3. **Compare.** Spearman's ρ is computed between the Bradley–Terry
    strengths and the profile `score`. Ties get average ranks.
-4. **Uncertainty.** A 95 % percentile bootstrap over items gives an
-   interval: 1000 resamples with a fixed seed, and interpolated quantiles.
-   Each resample refits Bradley–Terry on the comparisons among the
-   resampled items, so the interval covers judgement noise as well as
-   which items were drawn.
+4. **Uncertainty.** Two 95 % percentile bootstraps, each with 1000
+   resamples, a fixed seed and interpolated quantiles:
+   - **Over items:** resample the items, keeping the expert order fitted
+     on all the data. This covers which items were drawn.
+   - **Over judgements:** resample the resolved pairs, refit Bradley–Terry
+     and recompute ρ. This covers judgement noise. Refitting on fewer
+     distinct pairs makes the strengths noisier and pulls ρ down, so this
+     interval sits low. It is a conservative check, not a centred
+     interval.
 5. **Gate.** The gate is met **only when all of these hold**:
-   - the lower bound of the 95 % interval is ≥ 0.6;
+   - both lower 95 % bounds, over items and over judgements, are ≥ 0.6;
    - at least 40 items are both compared and profiled;
    - there are at least 3 resolved pairs per compared item;
    - at least 90 % of the set's items are profiled;
-   - at least 90 % of the bootstrap resamples are usable.
+   - at least 90 % of the bootstrap resamples are usable;
+   - at most 5 % of judged pairs are left unresolved;
+   - the first judges agree on at least 70 % of judged pairs.
 
    The result lists every condition that failed. A point estimate of 0.6,
    or a perfect order on a handful of items, is not enough.
-6. **Agreement is reported too:** how often the two first judges agreed. If
-   they agree on fewer than about 70 % of pairs, the task itself is
-   unclear. The fix is to refine the question to judges, not the profile.
+6. **Agreement.** If the first judges agree on fewer than 70 % of pairs,
+   the task itself is unclear and the gate is not met. The fix is to
+   refine the question to judges, not the profile.
+
+On synthetic judges who follow a strong true order, sets at the minimum
+size pass. For example, 40 items with 3 pairs per item gave ρ = 0.90, an
+interval over items of [0.80, 0.95] and an interval over judgements of
+[0.75, 0.90]. These are tests of the statistics only.
 
 `npm run eval:complexity -- --rankings <set.yaml>` runs these steps.
 

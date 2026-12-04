@@ -32,14 +32,13 @@ export function addedLines(patch) {
 
 /** EIE-06 expert-ranking sets: their judgements are human review too (P1-M6). */
 export const RANKINGS_DIR = "eval/engine/rankings/";
-/** A YAML line that records a judgement: a `judge` or `judgements` key. */
-const JUDGEMENT_LINE = /(^|[\s{,\-])["']?(judge|judgements)["']?\s*:/;
 
 /** True if a change to this file records a human review or alters who may review. */
 export function touchesHumanReview(path, added, status = "modified") {
-  // Expert judgements may only come from people, whatever the file looks like.
-  if (path.startsWith(RANKINGS_DIR))
-    return added === null || added.some((l) => JUDGEMENT_LINE.test(l));
+  // Expert judgements may only come from people. Any change under the rankings directory
+  // counts, whatever its format: matching lines would miss quoted, escaped or explicit
+  // YAML keys and JSON escapes. Agents prepare item lists elsewhere.
+  if (path.startsWith(RANKINGS_DIR)) return true;
   // No diff text (GitHub omits it for large files): assume the worst.
   if (added === null) return path === REVIEWERS_FILE || path.startsWith("knowledge/");
   if (path === REVIEWERS_FILE) return status !== "added" || added.some((l) => /^\s*-\s*\S/.test(l));

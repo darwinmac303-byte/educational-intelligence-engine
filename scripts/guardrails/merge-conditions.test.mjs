@@ -190,11 +190,13 @@ test("EIE-06 rankings: agent commits cannot add expert judgements", async () => 
   ];
   assert.equal(agentReviewViolations(commit(agent, judgement)).length, 1);
   assert.equal(agentReviewViolations(commit("review: judgements", judgement)).length, 0);
-  // An agent may prepare the item list, without judgements.
-  assert.equal(
-    agentReviewViolations(commit(agent, ["items:", "  - { id: c01, stem: x }"])).length,
-    0,
-  );
+  // Any agent change under the rankings directory counts, in any spelling or format.
+  for (const added of [
+    ["items:", "  - { id: c01, stem: x }"],
+    ['"jud\\x67ements":'],
+    ["? judgements", ": - { a: c01, b: c07, harder: b, judge: reviewer:r1 }"],
+    ['{"\\u006audgements":[]}'],
+  ])
+    assert.equal(agentReviewViolations(commit(agent, added)).length, 1);
   assert.equal(touchesHumanReview(path, null), true);
-  assert.equal(touchesHumanReview(path, ["judgements:"]), true);
 });

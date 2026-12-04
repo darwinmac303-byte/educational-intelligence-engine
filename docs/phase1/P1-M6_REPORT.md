@@ -16,7 +16,7 @@ difficulty labels or adaptive selection.
 | Ranking statistics `eie-06-rank/2`: pair resolution with adjudication, Bradley–Terry fit, Spearman, a seeded bootstrap that refits the expert order, and the gate rule (lower 95 % bound ≥ 0.6, plus the design minimums) | `complexity/ranking.ts` |
 | Expert-ranking set design: who judges, set size, pairs, scoring, and how to keep the measurement honest | `docs/phase1/EIE-06_RANKING_DESIGN.md` |
 | Evaluation script: a descriptive profile of the development sets, or the gate measurement from a ranking file. It refuses blind and held-out sets, and judges who are not appointed. | `scripts/evaluate-complexity.ts` (`npm run eval:complexity`) |
-| 13 tests, plus a guardrail that refuses agent commits of judgements | `complexity/complexity.test.ts`, `scripts/guardrails/knowledge-reviews.mjs` |
+| 16 tests, plus a guardrail that refuses agent commits of judgements | `complexity/complexity.test.ts`, `scripts/guardrails/knowledge-reviews.mjs` |
 
 ### The profile
 
@@ -28,7 +28,7 @@ These fields fill the QR's existing `complexity` part.
 | `formulaCount` | Distinct Knowledge Layer formulas used |
 | `distinctConcepts` | Distinct concepts of those formulas, plus any the QR is tagged with |
 | `algebraicDepth` | The deepest single step: how deeply its expression nests operators and functions. Add 2 when the formula must be rearranged, and 1 more when the rearranged equation is not linear in the unknown (a quadratic, or the unknown in a denominator, root or function). |
-| `unitConversions` | Stated quantities the solution uses that need a scale or offset change to reach SI (for example g, km/h, degrees, kJ/mol). A quantity is matched to a given node by SI value and dimension, one to one. |
+| `unitConversions` | Stated quantities whose unit has another scale or offset than the formula variable's unit, for example mL for a volume in L, km/h, g, kJ/mol or °C. Angles in degrees are not counted, because students use sin 30° as written. Each quantity is matched to a given node by value (in SI) and dimension, one to one. |
 | `score` | A provisional composite: steps + 0.5 × concepts + 0.5 × depth + 0.5 × conversions |
 
 The `score` weights are set by hand and frozen before any judgements exist.
@@ -48,7 +48,7 @@ This is a description of agent-written development items, not evidence.
 | formulaCount | 1 (72) |
 | distinctConcepts | 1 (28), 2 (44) |
 | algebraicDepth | 1 (14), 2 (7), 3 (9), 4 (25), 5 (7), 6 (6), 7 (1), 8 (3) |
-| unitConversions | 0 (46), 1 (20), 2 (6) |
+| unitConversions | 0 (54), 1 (12), 2 (6) |
 
 **Reading this.** The solver currently solves only single-formula
 questions. On today's items, almost all the spread in `score` comes from:
@@ -76,9 +76,9 @@ them.
   quantity's SI value and dimension to a given node. Two quantities with
   the same value and dimension could still be confused.
 - **No track adjustment.** A conversion counts the same in every track.
-  For example, g/mol stated for a calculation done in kg/mol counts as a
-  conversion even though students do not convert it. Each track's expert
-  order will show whether this hurts.
+  For example, g with g/mol for n = m/M counts as two conversions even
+  though the units cancel and students do not convert them. Each track's
+  expert order will show whether this hurts.
 - **Not used for difficulty.** The profile is not combined with the existing
   difficulty heuristic (`src/server/engine/difficulty.ts`) and does not
   replace it. Neither is a calibrated difficulty.
@@ -95,8 +95,30 @@ could be met dishonestly. Each of these cases was reproduced:
   agreed;
 - the bootstrap did not refit the expert order.
 
-All of these are fixed (`eie-06-rank/2`) and tested. The design minimums,
-distinct judges and the guardrail are described in the design document.
+All of these are fixed (`eie-06-rank/2`) and tested.
+
+A second round found more problems:
+- the guardrail could be bypassed: judgements could be put outside the
+  rankings directory, or written as escaped or explicit YAML keys;
+- the bootstrap interval could exclude its own point estimate;
+- honest sets at the design minimum failed on a statistical artefact;
+- conversions were missed for formula variables in L or mol/L;
+- nothing bounded unresolved pairs or judge agreement.
+
+The fixes:
+- **Guardrail.** Any agent change under `eval/engine/rankings/` is
+  refused, whatever the format. The script reads ranking sets only from
+  there, only once committed, and never from a file an agent commit has
+  touched.
+- **Intervals.** There are now two: one over items, and a conservative one
+  over judgements.
+- **Gate conditions.** At most 5 % of pairs may be unresolved, and the
+  first judges must agree on at least 70 %.
+- **Conversions** are now measured against the formula variable's unit,
+  and angles are not counted.
+
+The design minimums, distinct judges and the guardrail are described in
+the design document.
 
 The reviewer also confirmed:
 - the Bradley–Terry update is a correct MM step, and it converges;
@@ -106,7 +128,7 @@ The reviewer also confirmed:
 ## Checks run
 
 - `npm run check:quick`: PASS.
-- `npx vitest run src/server/engine/complexity`: 13 tests pass.
+- `npx vitest run src/server/engine/complexity`: 16 tests pass.
 - Guardrail tests, including the new rankings rule: pass.
 
 ## Owner decisions requested

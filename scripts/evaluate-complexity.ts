@@ -13,7 +13,9 @@
  *
  * Blind and held-out sets are refused in both modes.
  */
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { relative, resolve, sep } from "node:path";
 import { parse } from "yaml";
 import { COMPLEXITY_VERSION, complexityProfile } from "../src/server/engine/complexity/profile.ts";
 import {
@@ -25,6 +27,8 @@ import { SOLVER_VERSION, solveQuestion } from "../src/server/engine/solver/solve
 import { solverSetSchema } from "../src/server/engine/solver/score.ts";
 import { understand } from "../src/server/engine/understand/understand.ts";
 import { reviewersFileSchema } from "../src/server/knowledge/schema.ts";
+
+const RANKINGS_DIR = "eval/engine/rankings/";
 import { loadKnowledge } from "../src/server/knowledge/load.ts";
 
 const args = process.argv.slice(2);
@@ -61,6 +65,28 @@ function profileStem(stem: string) {
 }
 
 if (rankingsPath) {
+  // Expert judgements are read only where the PR guardrail protects them, only once
+  // committed, and only from files no agent commit has touched (CLAUDE.md: agent labels
+  // are never independent validation).
+  const rel = relative(process.cwd(), resolve(rankingsPath)).split(sep).join("/");
+  if (!rel.startsWith(RANKINGS_DIR) || rel.includes("..")) {
+    console.error(`ranking sets are read only from ${RANKINGS_DIR}`);
+    process.exit(1);
+  }
+  const git = (a: string[]) => execFileSync("git", a, { encoding: "utf8" });
+  if (git(["status", "--porcelain", "--", rel]).trim()) {
+    console.error(`${rel}: has uncommitted changes; only a committed ranking set is measured`);
+    process.exit(1);
+  }
+  const messages = git(["log", "--format=%B%x00", "--", rel]);
+  if (!messages.trim()) {
+    console.error(`${rel}: is not committed`);
+    process.exit(1);
+  }
+  if (/^(Co-Authored-By: Claude\b|Claude-Session:)/im.test(messages)) {
+    console.error(`${rel}: an agent commit touched this ranking set; it cannot be measured`);
+    process.exit(1);
+  }
   const raw = readFileSync(rankingsPath, "utf8");
   refuseProtected(rankingsPath, raw);
   const set = rankingSetSchema.parse(parse(raw));
