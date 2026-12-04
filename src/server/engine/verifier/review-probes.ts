@@ -223,6 +223,15 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "A box of mass 5 kg moves down through a height of 4 m. Find its potential energy.",
     "Find the molality when 2 mol of urea is present in 500 g.",
     "A braking force of 20 N acts on a car that moves 4 m in the direction of motion. Find the work done by the braking force.",
+    // Fourth P1-M8 review.
+    "A 2 kg mass is at the surface of a planet of radius 6.4e6 m. Find the acceleration due to gravity on it.",
+    "A 5 kg mass is on the surface of the moon of radius 1.74e6 m. Find the acceleration due to gravity on the moon.",
+    "A mass of 50 kg is on the surface of a planet of radius 3.4e6 m. Find the acceleration due to gravity there.",
+    "A 2 kg mass is on the surface of a planet of radius 6.4e6 m. Find the acceleration due to gravity at the surface. Take G = 6.67e-11 N m^2/kg^2.",
+    "Find the escape speed of a 2 kg mass at the surface of a planet of radius 6.4e6 m.",
+    "A car carries a 2 kg mass at 10 m/s on a circle of radius 50 m. Find the centripetal force on the car.",
+    "A car carries a 2 kg mass at 10 m/s. Find the momentum of the car.",
+    "A 2 kg mass is moving at 4 m/s on a circle on the surface of a planet of radius 6.4e6 m. Find the centripetal force.",
   ],
 };
 
@@ -249,4 +258,9 @@ export const REVIEW_CORRECT: readonly string[] = [
   "A car has an initial velocity equal to 10 m/s and accelerates at 2 m/s^2 for 5 s. Find its final velocity.",
   "A body with initial velocity equal to 5 m/s accelerates uniformly at 1 m/s^2. Find the distance covered in 4 s.",
   "The final velocity of a car is equal to 30 m/s after it accelerates at 2 m/s^2 for 5 s. Find its initial velocity.",
+  // Fourth P1-M8 review: correct answers that eie-04/10 refuted on "surface gravity" wording.
+  "Find the surface gravity of a planet of mass 6e24 kg and radius 6.4e6 m.",
+  "What is the surface gravity of a planet whose mass is 6e24 kg and radius 6.4e6 m?",
+  "Find the pull of gravity on the surface of a planet of mass 6e24 kg and radius 6.4e6 m.",
+  "Find the surface gravity of the moon of mass 7.35e22 kg and radius 1.74e6 m.",
 ];

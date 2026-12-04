@@ -29,10 +29,10 @@
   "mutants": {
     "n": 1372,
     "verified": 0,
-    "unverified": 100,
-    "refuted": 1272,
+    "unverified": 105,
+    "refuted": 1267,
     "caughtRate": 1,
-    "refutedRate": 0.9271,
+    "refutedRate": 0.9235,
     "byKind": {
       "given_value_scaled": {
         "n": 196,
@@ -133,10 +133,10 @@
       "answer_wrong_node": {
         "n": 213,
         "verified": 0,
-        "unverified": 0,
-        "refuted": 213,
+        "unverified": 4,
+        "refuted": 209,
         "caughtRate": 1,
-        "refutedRate": 1
+        "refutedRate": 0.9812
       },
       "answer_unit_relabelled": {
         "n": 83,
@@ -149,10 +149,10 @@
       "compute_inserted": {
         "n": 68,
         "verified": 0,
-        "unverified": 0,
-        "refuted": 68,
+        "unverified": 1,
+        "refuted": 67,
         "caughtRate": 1,
-        "refutedRate": 1
+        "refutedRate": 0.9853
       },
       "foreign_formula": {
         "n": 32,

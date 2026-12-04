@@ -349,6 +349,16 @@ function askedTags(desc: string): Set<string> {
   return h.size ? h : tags(strip);
 }
 
+/** True when the head names no kind, so askedTags fell back to the whole description. */
+function askedFromWholeDescription(desc: string): boolean {
+  const strip = desc.replace(/^(?:at |what |which |the |find |how much )+/, "");
+  const head =
+    strip.split(
+      /\s(?:of|on|across|after|at|from|in|to|for|with|needed|required|through|by|given)\s|\(|\d/,
+    )[0] ?? "";
+  return !Object.values(KINDS).some(([q]) => q.test(head));
+}
+
 function meaningTags(meaning: string): Set<string> {
   const m = meaning.toLowerCase();
   return new Set(
@@ -830,6 +840,9 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       .toLowerCase()
       .replace(/\bhalf[\s-]+life\b/g, "halflife");
     const asked = askedTags(desc);
+    // Kinds read from the whole description ("surface gravity of a planet of mass …") may
+    // name a given, not what is asked: a rival then makes the match inconclusive, not failed.
+    const loose = askedFromWholeDescription(desc);
     const answerNode = byId.get(graph.nodes.find((n) => n.id === graph.answer)?.inputs[0] ?? "");
     const overlap = (id: string) => {
       const tags = new Set((meanings.get(id) ?? []).flatMap((m) => [...meaningTags(m)]));
@@ -910,6 +923,15 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
           !/\ba\s*\*?\s*x\s*(?:\^\s*2|²)\s*\+\s*b\s*\*?\s*x\s*\+\s*c\b/.test(stem)));
     const contextual =
       (uses("phy.grav.escape") && /\babove\b|\borbit\w*/i.test(stem)) ||
+      // G M / R: allowlist, the mass must be the planet's ("a 2 kg mass on a planet" is not).
+      ((uses("phy.grav.surface_g") || uses("phy.grav.escape")) &&
+        !/\b(?:planet|moon|earth|star|body)\s+(?:of|has|having|with|whose)\s+(?:a\s+)?mass\b|\bmass\s+of\s+the\s+(?:planet|moon|earth|star|body)\b|\bits\s+mass\b/i.test(
+          stem,
+        )) ||
+      // A carried mass is not the carrier's mass.
+      (/\bcarr(?:y|ies|ied|ying)\b/i.test(stem) &&
+        /\bmass\b|\bkg\b/i.test(stem) &&
+        !/\bcurrent\b/i.test(stem)) ||
       (uses("che.mole.amount_from_mass") && /\bsolution\b/i.test(stem)) ||
       (uses("che.sol.") && /\bwater\b/i.test(stem)) ||
       // Molality divides by the solvent's mass; "500 g of solution" includes the solute.
@@ -937,7 +959,11 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
             return !!d && !!m && sameDimension(d, m) && Math.abs(q.si) > 3.2e4;
           }))) ||
       // Circular motion needs the radius; a circumference, diameter or "3 m across" is not it.
-      (uses("phy.circ.") && !/\bradius\b|\br\s*=/i.test(stem)) ||
+      // Allowlist: the radius must be the circle's or the path's, not a planet's.
+      (uses("phy.circ.") &&
+        !/\bcircle\s+of\s+radius\b|\bradius\s+of\s+(?:the\s+)?(?:circle|path|track|orbit)\b|\bcircular\s+\w+\s+of\s+radius\b|\br\s*=/i.test(
+          stem,
+        )) ||
       // Surface gravity: a height, depth or altitude means g somewhere else.
       (uses("phy.grav.surface_g") &&
         /\babove\b|\bheight\b|\baltitude\b|\bdepth\b|\bbelow\b|\borbit\w*|\bsatellite\w*/i.test(
@@ -1021,7 +1047,10 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         (/\b(?:final|after)\b/.test(desc) &&
           /\binitial\b/.test(meaningText) &&
           !/\bfinal\b/.test(meaningText));
-      if (rival || endWrong) {
+      if (rival && loose && !endWrong) {
+        outcome = "inconclusive";
+        detail = `EIE-04 reads what "${desc.slice(0, 60)}" asks for only loosely`;
+      } else if (rival || endWrong) {
         outcome = "fail";
         detail = rival
           ? `asked "${desc.slice(0, 60)}"; ${rival.id} fits better than the answer ${answerNode.id}`
