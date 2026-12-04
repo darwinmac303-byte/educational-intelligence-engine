@@ -953,7 +953,11 @@ clearing them.
 pre-P1-M8 level (69 graphs). The words these formulas need are plain only
 in graphs that use them, so the verifier's vocabulary for older formulas is
 the same as before; a final review found that widening it everywhere let
-wrong answers with older formulas through. Clearing needs the reviewers the owner is
+wrong answers with older formulas through. The same holds for the
+quantity kinds. A ninth review ran 2,940 stems through `main` and this
+change; after its one finding was fixed, no answer with an older formula
+is verified that `main` did not verify, except one correct answer the
+solver newly reaches. Clearing needs the reviewers the owner is
 recruiting. The earlier formulas went through six review rounds in P1-M4
 and also lack human-reviewed evidence; this ADR does not change their
 status.

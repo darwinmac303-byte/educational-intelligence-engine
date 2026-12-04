@@ -264,6 +264,12 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "18 g of glucose is dissolved in solvent. Find the moles of solvent. Molar mass of glucose is 180 g/mol.",
     "A capacitor and a resistance of 5 ohm are connected to a battery of 10 V. Find the current.",
     "An electron starts from rest and accelerates at 1e16 m/s^2 for 3.1e-8 s. Find the final velocity.",
+    // Ninth review: "energy" alone is not kinetic energy for the older formulas.
+    "A 2 kg ball moving at 3 m/s has potential energy. Find its energy.",
+    "A 2 kg ball moving at 3 m/s has potential energy. Find the energy.",
+    "A 2 kg ball moves at 3 m/s at the maximum height. Find its energy.",
+    "A 2 kg ball is at a maximum height. It moves at 3 m/s. Find its energy at the maximum height.",
+    "An electron of mass 9.1e-31 kg moving at 2e6 m/s has potential energy. Find its energy.",
   ],
 };
 

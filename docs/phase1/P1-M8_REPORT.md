@@ -14,7 +14,7 @@ no human reviewers are appointed (`knowledge/reviewers.yaml` is empty).
 | Solver `eie-03/7`: Planck and Avogadro constants, locality pruning of readings | `src/server/engine/solver/solver.ts` |
 | Verifier `eie-04/10`: never verifies a graph that uses a new formula (not yet cleared); vocabulary, kinds and rules ready for when they are | `src/server/engine/verifier/verify.ts` |
 | New development set, 30 items (24 answerable, 6 that must abstain) | `eval/engine/solver-dev-v2.yaml` |
-| Tests: new formulas, constants, pruning label, the new formulas' values (unverified, no false alarm), 70 review probes that must never verify and 5 correct ones that must not be refuted | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
+| Tests: new formulas, constants, pruning label, the new formulas' values (unverified, no false alarm), 75 review probes that must never verify and 5 correct ones that must not be refuted | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
 | Results | `eval/engine/results/*-eie-03-7.json`, `verifier-dev-eie-04-10.json`, `*-p1m8.json` |
 
 Every new formula and fact card is a draft by `agent:claude` under the
@@ -84,7 +84,11 @@ change:
   read as T, an arc read as a displacement on a circle, the current in an RC
   circuit, molarity over a solvent's volume). For older formulas the
   vocabulary is now the same as on `main`;
-- the quantity kinds the new formulas produce;
+- the quantity kinds the new formulas produce, read only in a graph that
+  uses a new formula. A ninth review found that reading "energy" everywhere
+  let a kinetic-energy-only answer verify for "find its energy" when the
+  body also has potential energy; for older formulas the kinds are now the
+  same as on `main`;
 - the rules the reviews led to, which only make a verdict more cautious: molality only with "<mass> of solvent"; work only for a force
   "in the direction of motion" and never with braking, uniform motion,
   "net" or "by the <body>"; m g h never for a body moving down or at
@@ -99,7 +103,7 @@ change:
   thing's mass. This one also closes a wrong "verified" answer on `main`
   with the older kinetic-energy formula.
 
-70 stems from the reviews are regression probes that must never verify, and
+75 stems from the reviews are regression probes that must never verify, and
 5 correct answers must never be refuted.
 
 A body's speed at or above c is refuted, as on `main`; only a wave speed
@@ -139,6 +143,18 @@ On solver-dev-v2:
   (latent, since the solver cannot reach those targets yet); and the
   kinematics formulas assume uniform acceleration when a stem does not say
   so (a limitation from earlier milestones).
+- Found by the ninth review (head against `main` on 2,940 stems; none of
+  these is verified, but the solver now answers where `main` abstained):
+  a braking force ("comes to rest in 50 m") answered as 0 N through the
+  centripetal-force formula; the acceleration at the earth's surface
+  answered with standard g while the stated radius and mass go unused;
+  and e28 above. Escape speed for "a planet has a radius … and a mass …"
+  and a worded initial speed placed by formula fit are now unverified where
+  `main` verified them (correct answers, more caution). The same review
+  found that the new "energy" kind let a kinetic-energy-only answer verify
+  for "find its energy" when the body also has potential energy; the new
+  kinds are now read only in graphs that use a new formula, and those stems
+  are probes.
 
 ### Verifier (EIE-04)
 

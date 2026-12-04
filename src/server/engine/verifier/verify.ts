@@ -332,7 +332,8 @@ type Outcome = Check["outcome"];
  * verifier and deliberately coarse; it shares nothing with the solver's
  * target binding. [pattern in the question's target, pattern in a variable's meaning]
  */
-const KINDS: Readonly<Record<string, readonly [RegExp, RegExp]>> = {
+type Kinds = Readonly<Record<string, readonly [RegExp, RegExp]>>;
+const OLDER_KINDS: Kinds = {
   time: [/\btime\b|how long|\btakes?\b/, /\btime\b/],
   displacement: [
     /distance|how far|\bfar\b|\bfalls?\b|\bruns?\b|\bcover|displacement|travel/,
@@ -358,7 +359,13 @@ const KINDS: Readonly<Record<string, readonly [RegExp, RegExp]>> = {
   root: [/\broot\b/, /\broot\b/],
   angle: [/\bangle\b/, /\bangle\b/],
   escape: [/escape/, /escape/],
-  // P1-M8 formulas. Each kind names one quantity; meanings are the formula variables'.
+};
+/**
+ * Kinds for the P1-M8 formulas. Each kind names one quantity; meanings are the formula
+ * variables'. Used only when the graph uses a P1-M8 formula, so that graphs built from
+ * older formulas are read exactly as before ("energy" must not match "kinetic energy").
+ */
+const P1M8_KINDS: Kinds = {
   energy: [/\benergy\b/, /\benergy\b/],
   work: [/\bwork\b/, /\bwork done\b/],
   power: [/\bpower\b/, /\bpower\b/],
@@ -371,9 +378,10 @@ const KINDS: Readonly<Record<string, readonly [RegExp, RegExp]>> = {
   molality: [/molality/, /molality/],
   particles: [/particlecount/, /number of molecules/],
 };
+const ALL_KINDS: Kinds = { ...OLDER_KINDS, ...P1M8_KINDS };
 
 /** Kinds named in the head of the target ("kinetic energy of a 2 kg ball …" → kinetic). */
-function askedTags(desc: string): Set<string> {
+function askedTags(desc: string, kinds: Kinds): Set<string> {
   const strip = desc.replace(/^(?:at |what |which |the |find |how much )+/, "");
   const head =
     strip.split(
@@ -381,7 +389,7 @@ function askedTags(desc: string): Set<string> {
     )[0] ?? "";
   const tags = (s: string) =>
     new Set(
-      Object.entries(KINDS)
+      Object.entries(kinds)
         .filter(([, [q]]) => q.test(s))
         .map(([k]) => k),
     );
@@ -390,19 +398,19 @@ function askedTags(desc: string): Set<string> {
 }
 
 /** True when the head names no kind, so askedTags fell back to the whole description. */
-function askedFromWholeDescription(desc: string): boolean {
+function askedFromWholeDescription(desc: string, kinds: Kinds): boolean {
   const strip = desc.replace(/^(?:at |what |which |the |find |how much )+/, "");
   const head =
     strip.split(
       /\s(?:of|on|across|after|at|from|in|to|for|with|needed|required|through|by|given)\s|\(|\d/,
     )[0] ?? "";
-  return !Object.values(KINDS).some(([q]) => q.test(head));
+  return !Object.values(kinds).some(([q]) => q.test(head));
 }
 
-function meaningTags(meaning: string): Set<string> {
+function meaningTags(meaning: string, kinds: Kinds): Set<string> {
   const m = meaning.toLowerCase();
   return new Set(
-    Object.entries(KINDS)
+    Object.entries(kinds)
       .filter(([, [, v]]) => v.test(m))
       .map(([k]) => k),
   );
@@ -884,22 +892,26 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       // One quantity: "number of molecules" must not be split at "of".
       .replace(/\bnumber\s+of\s+(?:molecules|atoms|ions|particles)\b/g, "particlecount")
       .replace(/\bnumber\s+of\s+moles\b/g, "moleamount");
-    const asked = askedTags(desc);
+    const usesP1M8 = graph.nodes.some(
+      (n) => n.kind === "formula" && !!n.ref && NOT_YET_CLEARED.has(n.ref),
+    );
+    const kinds = usesP1M8 ? ALL_KINDS : OLDER_KINDS;
+    const asked = askedTags(desc, kinds);
     // Detail text quotes the question's own words, not the internal tokens above.
     const rawDesc = input.target?.description ?? "";
     // Kinds read from the whole description ("surface gravity of a planet of mass …") may
     // name a given, not what is asked: a rival then makes the match inconclusive, not failed.
-    const loose = askedFromWholeDescription(desc);
+    const loose = askedFromWholeDescription(desc, kinds);
     const answerNode = byId.get(graph.nodes.find((n) => n.id === graph.answer)?.inputs[0] ?? "");
     const overlap = (id: string) => {
-      const tags = new Set((meanings.get(id) ?? []).flatMap((m) => [...meaningTags(m)]));
+      const tags = new Set((meanings.get(id) ?? []).flatMap((m) => [...meaningTags(m, kinds)]));
       return [...asked].filter((t) => tags.has(t)).length;
     };
     // Wording a single formula chain may not have dealt with: never verified.
     const stem = input.stem;
     const cue = SCOPE_CUES.find(([re]) => re.test(stem));
     const hasForce = graph.nodes.some((n) =>
-      (meanings.get(n.id) ?? []).some((m) => meaningTags(m).has("force")),
+      (meanings.get(n.id) ?? []).some((m) => meaningTags(m, kinds).has("force")),
     );
     const asks = stem.match(ASK_WORD)?.length ?? 0;
     const answerValue = graph.nodes.find((n) => n.id === graph.answer)?.value;
@@ -917,9 +929,6 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         graph.nodes.find((n) => n.id === graph.answer)?.unit === input.target.unit
         ? [...(input.target.unit.toLowerCase().match(/[a-z]+/g) ?? []), "measured", "expressed"]
         : [],
-    );
-    const usesP1M8 = graph.nodes.some(
-      (n) => n.kind === "formula" && !!n.ref && NOT_YET_CLEARED.has(n.ref),
     );
     let rest = stem;
     for (const q of [...input.quantities].sort((x, y) => y.span[0] - x.span[0]))
