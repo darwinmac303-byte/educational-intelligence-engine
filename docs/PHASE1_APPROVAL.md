@@ -209,6 +209,11 @@ blind numbers per track; ₹0; no models; nothing deployed.
   chapters. Partial: 35 formulas and 17 fact cards, all drafts; most
   chapters still have none (coverage table in the P1-M8 report).
 
+- [x] **Phase 1 engineering closure** (2026-12-04): closure report,
+  decision document, reviewer kit and next-stage proposal
+  (`docs/phase1/PHASE1_CLOSURE.md`, `docs/reviewers/`). Engineering
+  complete; **no release gate met**; educational validation not done.
+
 ## 8. Remaining blockers and owners
 
 | Blocker | Blocks | Owner |
