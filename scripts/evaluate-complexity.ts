@@ -154,10 +154,14 @@ if (rankingsPath) {
   // profile tuned on committed judgements would be scored against them. Measure on a
   // checkout whose code matches the plan commit; a set whose engine has moved on is spent
   // for this engine (design: "Keeping the measurement honest").
+  // reviewers.yaml is excluded: reviewers are appointed after the plan, and it is read from HEAD.
   const FROZEN = [
     "src/server/engine",
     "src/server/knowledge",
+    "src/server/content",
     "knowledge",
+    ":!knowledge/reviewers.yaml",
+    "content/registry",
     "scripts/evaluate-complexity.ts",
   ];
   try {

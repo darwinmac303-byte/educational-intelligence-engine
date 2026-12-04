@@ -148,7 +148,10 @@ way, and that whole pairs could be left out. Now:
 - after an eighth pass, the profile is frozen with the plan: the engine,
   the Knowledge Layer and the evaluation script must be unchanged between
   the plan commit and the commit measured, so the profile cannot be tuned
-  on committed judgements.
+  on committed judgements (reviewers.yaml is excluded, so reviewers can be
+  appointed after the plan; the content registry the Knowledge Layer loads
+  is included). A final pass found no high-severity issue: with no
+  appointed reviewers, `--rankings` cannot produce a passing gate.
 
 The profile is now `eie-06/2`, because its output changed during review:
 degrees are no longer counted as a conversion, and mL is. Its tolerance is

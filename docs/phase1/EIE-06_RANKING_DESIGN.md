@@ -146,7 +146,9 @@ interval over items of [0.80, 0.95] and an interval over judgements of
 - The profile weights in `src/server/engine/complexity/profile.ts` are
   hand-set and frozen **before** any judgements are read. The script
   enforces this: the engine (`src/server/engine`), the Knowledge Layer
-  (`knowledge/`, `src/server/knowledge`) and the evaluation script must be
+  (`knowledge/` except `reviewers.yaml`, `src/server/knowledge`, and the
+  content registry it loads: `src/server/content`, `content/registry`) and
+  the evaluation script must be
   unchanged between the plan commit (the one that adds `pairSeed`) and the
   commit measured. A set is measured on a checkout whose code matches the
   plan commit; after the engine has moved on, the set is spent for it. If the weights
