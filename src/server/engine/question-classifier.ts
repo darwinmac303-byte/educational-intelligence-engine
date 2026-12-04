@@ -65,7 +65,8 @@ export function mergeEvidence(
       e ? { ...e, score: round(e.score + c.score), evidence: [...e.evidence, ...c.evidence] } : c,
     );
   }
-  return [...by.values()].sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
+  // Stable sort by score only, like extractConcepts, so tied text concepts keep v3's order.
+  return [...by.values()].sort((a, b) => b.score - a.score);
 }
 
 /** Tuned on development data only (see file header). */

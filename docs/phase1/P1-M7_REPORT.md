@@ -41,9 +41,12 @@ tags are given.
 
 ### 3. Concept graph
 
-The result lists the prerequisites of the question's concepts, taken from
-the `prerequisite` edges in `knowledge/concept-graph.yaml`. Concepts the
-question already shows are left out. Weakness detection can use this list
+For a confident placement, the result lists prerequisites from the
+`prerequisite` edges in `knowledge/concept-graph.yaml`. It starts only from
+concepts and sub-concepts that the chosen chapter teaches. It keeps only
+prerequisites that this track teaches somewhere, so a NEET result never
+lists a mathematics concept. Concepts the question already shows are left
+out. Weakness detection can use this list
 later. The edges are drafts by the agent and have not been reviewed by a
 person.
 
@@ -90,10 +93,18 @@ Off-syllabus items placed with confidence: 0 for both v3 and v4. There were
   force on it." is classified as mathematics in JEE Main. The question is
   ill-posed: its solver key is "should abstain". v3 gets it wrong too.
 - Topic tags were given on 42 of 82 numerical items, and prerequisites on
-  35. The tags are the sub-concepts the Knowledge Layer has: equations of
+  36 (after the review fix, which also counts sub-concept edges). The tags are the sub-concepts the Knowledge Layer has: equations of
   motion (20), projectile range, time of flight and maximum height (9),
   molar mass (6), molarity (4), and quadratic roots (3). How useful the tags
   are has not been measured.
+
+Topic tags can also match on stem terms alone. For example, "thrown
+vertically upward … maximum height" is tagged `phy.projectile.max_height` in
+JEE Main and NEET, where one chapter teaches both kinematics and projectiles.
+In CBSE, kinematics is its own chapter, so the same question gets no tag.
+Tags are suggestions, like the placement.
+
+The engine is not yet called by the platform pipeline.
 
 ## Blind set v4: blocked on reviewers
 
@@ -107,7 +118,9 @@ author nor any agent can certify it. Until reviewers are appointed:
 
 The design for v4 follows the blind-set rules of v2 and v3, with two
 additions for the solution path:
-- a quota of numerical items that the solver can and cannot solve;
+- a quota of numerical items that the solver can and cannot solve,
+  including items the solver may solve and verify wrongly (for example a
+  misread stem), so a false accept that pushes a wrong placement is counted;
 - items whose formula sits in a chapter that teaches it in one track but
   not in another.
 
@@ -127,9 +140,16 @@ no measurement showing that embeddings would fix them. Running local
 embeddings over EIE content would also need G-2, which is still pending.
 ADR-028 stays deferred.
 
+## Review
+
+An independent review found that prerequisites were not filtered by track
+or by the classification status. For example, a NEET question could list a
+mathematics prerequisite. This is fixed, and a test covers it. The review
+could not make an unverified or wrong solution push a confident placement.
+
 ## Checks
 
 - `npx vitest run src/server/engine/integrate src/server/engine/question-classifier`: 17/17 pass.
-- `npm run check:quick`: see the PR.
+- `npm run check:quick`: passes (2026-12-04).
 - The development benchmark above was run against the local Supabase stack
   (`npx supabase db reset`).

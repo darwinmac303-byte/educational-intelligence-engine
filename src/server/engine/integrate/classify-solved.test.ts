@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadKnowledge } from "../../knowledge/load";
 import { buildIndex, type SyllabusEntry } from "../classify";
-import { classifyQuestion } from "../question-classifier";
+import { classifyQuestion, mergeEvidence } from "../question-classifier";
 import { classifyWithEngine, SOLUTION_EVIDENCE_WEIGHT } from "./classify-solved";
 
 const loaded = loadKnowledge();
@@ -75,5 +75,67 @@ describe("EIE-02 v4: classifier with solution feedback", () => {
     expect(r.classification.candidates[0]?.chapterCode).toBe("cbse-phy-11-c03");
     expect(r.prerequisites).toContain("phy.vectors_phy");
     expect(r.prerequisites).not.toContain("phy.projectile");
+  });
+
+  it("adds nothing when the solver solves but EIE-04 does not verify", () => {
+    // A dev stem the solver solves and the verifier leaves unverified (mL/L reading).
+    const stem = "0.5 mol of NaCl is dissolved to make 2 L of solution. Find the molarity.";
+    const r = classifyWithEngine(cbse, "CBSE", stem, kb);
+    expect(r.solution).toBeUndefined();
+    expect(r.classification).toEqual(classifyQuestion(cbse, "CBSE", stem));
+  });
+
+  it("keeps prerequisites inside the track and the chosen chapter", () => {
+    const neet = buildIndex([
+      E("physics", "neet-phy-u02-c1", "Kinematics", "motion in a straight line, projectile motion"),
+      E("physics", "neet-phy-u03-c1", "Laws of Motion", "Newton's laws"),
+      E("biology", "neet-bio-u05-c1", "Human Physiology", "breathing"),
+    ]);
+    const up =
+      "A ball is thrown vertically upward at 20 m/s. Find the maximum height reached. Take g = 10 m/s^2.";
+    const r = classifyWithEngine(neet, "NEET_UG", up, kb);
+    for (const p of r.prerequisites) expect(p.startsWith("mat."), p).toBe(false);
+    // An abstention lists no tags and no prerequisites.
+    const off = classifyWithEngine(
+      neet,
+      "NEET_UG",
+      "A body of mass 4 kg moving at 6 m/s. Find the force on it.",
+      kb,
+    );
+    if (off.classification.status !== "classified") {
+      expect(off.topics).toEqual([]);
+      expect(off.prerequisites).toEqual([]);
+    }
+    // The same projectile stem is tagged under NEET's own chapter.
+    const range = classifyWithEngine(
+      neet,
+      "NEET_UG",
+      "A ball is projected at 20 m/s at 30° above the horizontal. Find the range. Take g = 10 m/s^2.",
+      kb,
+    );
+    expect(range.classification.candidates[0]?.chapterCode).toBe("neet-phy-u02-c1");
+    expect(range.topics).toContain("phy.projectile.range");
+  });
+});
+
+describe("mergeEvidence", () => {
+  const ev = (id: string, score: number, e = id) => ({
+    id,
+    subject: "physics" as const,
+    score,
+    evidence: [e],
+  });
+  it("returns the text evidence unchanged without extra evidence", () => {
+    const text = [ev("a", 2), ev("b", 1), ev("c", 1)];
+    expect(mergeEvidence(text)).toEqual(text);
+    expect(mergeEvidence(text, [])).toEqual(text);
+  });
+  it("sums by id, keeps both evidence strings and a stable order for ties", () => {
+    const out = mergeEvidence(
+      [ev("a", 2), ev("c", 1), ev("b", 1)],
+      [ev("c", 1, "solution"), ev("d", 1)],
+    );
+    expect(out.map((x) => x.id)).toEqual(["a", "c", "b", "d"]);
+    expect(out[1]).toEqual({ id: "c", subject: "physics", score: 2, evidence: ["c", "solution"] });
   });
 });

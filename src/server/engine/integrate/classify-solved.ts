@@ -10,8 +10,11 @@
  *      the solution used, or whose terms appear in the stem, are reported as
  *      tags, but only under a parent concept the chosen chapter teaches in
  *      this track (concept cards), so a tag never crosses tracks or chapters.
- *   3. Concept graph. The prerequisite concepts of the question's concepts
- *      (knowledge/concept-graph.yaml) are reported for weakness detection.
+ *   3. Concept graph. For a confident placement, the prerequisites
+ *      (knowledge/concept-graph.yaml) of the concepts and sub-concepts the
+ *      chosen chapter teaches are reported, if this track teaches them.
+ *
+ * Not yet called by the platform pipeline: P1-M7 builds and benchmarks it.
  *
  * The weight of solution evidence is hand-set before any measurement and not
  * tuned (docs/phase1/P1-M7_REPORT.md). Like v3, the result is a suggestion:
@@ -126,11 +129,33 @@ export function classifyWithEngine(
     .map((s) => s.id)
     .sort();
 
-  const present = new Set([...classification.concepts.map((c) => c.id), ...solutionConcepts]);
+  // Prerequisites: only for a confident placement, only from the concepts (and their
+  // sub-concepts) that the chosen chapter teaches, and only prerequisites this track
+  // teaches somewhere (concept cards), so another track's or subject's concept never
+  // appears (CLAUDE.md §5.4).
+  const inTrack = new Set(
+    Object.values(CONCEPT_CARDS[track] as Record<string, readonly string[]>).flat(),
+  );
+  const parentOf = new Map(kb.subConcepts.map((s) => [s.id, s.parent]));
+  const taughtInTrack = (id: string) => inTrack.has(parentOf.get(id) ?? id);
+  const present = new Set(
+    [
+      ...classification.concepts.map((c) => c.id),
+      ...solutionConcepts,
+      ...solutionSubs,
+      ...topics,
+    ].filter((id) => taught.has(parentOf.get(id) ?? id)),
+  );
   const prerequisites = [
     ...new Set(
       kb.edges
-        .filter((e) => e.kind === "prerequisite" && present.has(e.to) && !present.has(e.from))
+        .filter(
+          (e) =>
+            e.kind === "prerequisite" &&
+            present.has(e.to) &&
+            !present.has(e.from) &&
+            taughtInTrack(e.from),
+        )
         .map((e) => e.from),
     ),
   ].sort();

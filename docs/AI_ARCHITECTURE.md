@@ -504,8 +504,11 @@ classified exactly as by v3.
 The result also lists:
 - **Topic tags:** Knowledge Layer sub-concepts, given only under a concept
   that the chosen chapter of this track teaches.
-- **Prerequisites:** concepts that the question's concepts need first,
-  taken from the concept graph.
+- **Prerequisites:** for a confident placement, the concepts that the
+  chosen chapter's concepts need first, taken from the concept graph and
+  limited to concepts this track teaches.
+
+It is not yet called by the platform pipeline.
 
 On development data, v4 changes nothing on the fixtures or the M7 set. It
 lifts the numerical development set, but that set was written by the same

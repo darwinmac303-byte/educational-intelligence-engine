@@ -100,6 +100,10 @@ const items: Item[] = [
     const chapters = Object.entries(cards)
       .filter(([, ids]) => ids.some((id) => i.concepts.includes(id)))
       .map(([ch]) => ch);
+    if (!chapters.length)
+      console.error(
+        `warning: ${i.stem.slice(0, 60)}: no ${i.track} chapter teaches ${i.concepts.join(", ")}`,
+      );
     return {
       set: "numeric-dev",
       text: i.stem,
