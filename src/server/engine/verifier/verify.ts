@@ -261,8 +261,18 @@ const PLAIN_WORDS = new Set(
   δg δh δs process reaction
   de broglie wavelength electron
   needed required many drives run runs after radians
-  cotwo methane glucose urea nacl naoh hcl
-  momentum power raised potential gravityaccel surface circle centripetal oscillation length
+  cotwo methane glucose urea nacl naoh hcl`.split(/\s+/),
+);
+
+/**
+ * Words the P1-M8 formulas need. They are plain only in a graph that uses a
+ * P1-M8 formula, and such a graph is not verified until the formula is cleared
+ * (ADR-032). Plain everywhere, they let wrong answers with older formulas
+ * through ("raised by 300 K" read as T, an arc read as a displacement on a
+ * circle, current in an RC circuit): the final P1-M8 review.
+ */
+const P1M8_WORDS: ReadonlySet<string> = new Set(
+  `momentum power raised potential gravityaccel surface circle centripetal oscillation length
   springconstant simplependulum wave sound frequency photon capacitor capacitance charged charge
   firstorder rateconstant halflife molality alongmotion solvent`.split(/\s+/),
 );
@@ -707,9 +717,11 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         u && n.value !== undefined && sameDimension(u.dim, [1, 0, -1, 0, 0, 0, 0])
           ? Math.abs(n.value * u.scale)
           : 0;
-      // Textbooks round c to 3e8 m/s and data to two figures, so light's speed can come
-      // out a little above c: within 5 % it is inconclusive, beyond that a failure.
-      if (speed > SPEED_OF_LIGHT * 1.05) {
+      // A body never reaches c: a failure. Only a wave speed (f λ for light, with c and
+      // data rounded to two figures) may come out a little above c: within 5 % it is
+      // inconclusive.
+      const waveSpeed = graph.nodes.some((g) => g.ref === "phy.wave.speed");
+      if (speed >= SPEED_OF_LIGHT && (!waveSpeed || speed > SPEED_OF_LIGHT * 1.05)) {
         outs.push("fail");
         notes.push(`${n.id}: speed ${n.value} m/s is not below c`);
       } else if (speed >= SPEED_OF_LIGHT) {
@@ -906,6 +918,9 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         ? [...(input.target.unit.toLowerCase().match(/[a-z]+/g) ?? []), "measured", "expressed"]
         : [],
     );
+    const usesP1M8 = graph.nodes.some(
+      (n) => n.kind === "formula" && !!n.ref && NOT_YET_CLEARED.has(n.ref),
+    );
     let rest = stem;
     for (const q of [...input.quantities].sort((x, y) => y.span[0] - x.span[0]))
       rest = rest.slice(0, q.span[0]) + " " + rest.slice(q.span[1]);
@@ -928,7 +943,12 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
     const unknown = [
       ...new Set(
         (rest.toLowerCase().match(/[a-zδ]+/g) ?? []).filter(
-          (w) => !PLAIN_WORDS.has(w) && !rootWords?.test(w) && !symbols.has(w) && !askedUnit.has(w),
+          (w) =>
+            !PLAIN_WORDS.has(w) &&
+            !(usesP1M8 && P1M8_WORDS.has(w)) &&
+            !rootWords?.test(w) &&
+            !symbols.has(w) &&
+            !askedUnit.has(w),
         ),
       ),
     ];

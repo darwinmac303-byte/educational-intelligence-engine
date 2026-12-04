@@ -787,14 +787,21 @@ export function solveQuestion(input: SolveInput, kb: SolverKnowledge): SolveOutc
         .filter((r) => r.vars.includes(key))
         .map((r) => r.vars.filter((k) => k !== key && anchor.has(k)).length),
     );
-  const unpruned = slots.reduce((n, s) => n * s.options.length, 1) * targets.length;
-  for (const [i, slot] of slots.entries()) {
-    // Prune only where every reading could not be tried; otherwise all readings must agree.
-    if (unpruned <= MAX_READINGS || slot.options.length < 2) continue;
-    const top = Math.max(...slot.options.map((o) => locality(o.key)));
-    if (top === 0) continue;
-    const kept = slot.options.filter((o) => locality(o.key) === top);
-    slots[i] = { ...slot, options: kept, byFit: !slot.worded && kept.length < slot.options.length };
+  const count = () => slots.reduce((n, s) => n * s.options.length, 1) * targets.length;
+  // Prune only where every reading could not be tried; otherwise all readings must agree.
+  // Values no word placed go first; a slot that words narrowed to a tie ("force": F or
+  // F_cp) is pruned only if the readings still exceed the limit, so its tie can still
+  // decide the answer or make the readings disagree.
+  for (const worded of [false, true]) {
+    for (const [i, slot] of slots.entries()) {
+      if (count() <= MAX_READINGS) break;
+      if (slot.worded !== worded || slot.options.length < 2) continue;
+      const top = Math.max(...slot.options.map((o) => locality(o.key)));
+      if (top === 0) continue;
+      const kept = slot.options.filter((o) => locality(o.key) === top);
+      // Any value whose options pruning narrowed is labelled; EIE-04 never verifies it.
+      slots[i] = { ...slot, options: kept, byFit: kept.length < slot.options.length };
+    }
   }
   const readings = product(slots.map((s) => s.options));
   if (readings.length * targets.length > MAX_READINGS)

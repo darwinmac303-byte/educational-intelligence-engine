@@ -254,6 +254,16 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "A planet of mass 6e24 kg. Find the acceleration due to gravity 1e7 m from its surface.",
     "A force of 10 N moves a box 5 m in the direction of motion. What work does the box do?",
     "A 2 kg mass is kept in a car moving at 10 m/s. Find the kinetic energy of the car.",
+    // Final P1-M8 review: older formulas let through by the P1-M8 vocabulary.
+    "A particle starts from rest and moves along a circle with a uniform acceleration of 2 m/s^2. Find the displacement in 3 s.",
+    "A 1000 kg car on a circle accelerates from rest to 20 m/s in 10 s. Find the net force.",
+    "2 mol of an ideal gas in a volume of 0.05 m^3 has its temperature raised by 300 K. Find the pressure. (R = 8.314 J/(mol K))",
+    "The current through a resistor of 5 ohm is raised by 2 A. Find the potential difference.",
+    "A ball is launched at 20 m/s at 45° above the horizontal from a raised surface. Find the range.",
+    "0.5 mol of urea is dissolved in 500 mL of solvent. Find the molarity.",
+    "18 g of glucose is dissolved in solvent. Find the moles of solvent. Molar mass of glucose is 180 g/mol.",
+    "A capacitor and a resistance of 5 ohm are connected to a battery of 10 V. Find the current.",
+    "An electron starts from rest and accelerates at 1e16 m/s^2 for 3.1e-8 s. Find the final velocity.",
   ],
 };
 

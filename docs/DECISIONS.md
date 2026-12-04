@@ -950,7 +950,10 @@ rounds. Remove the formulas: loses solver coverage and the work towards
 clearing them.
 
 **Consequences.** Verified coverage on the development sets stays at the
-pre-P1-M8 level (69 graphs). Clearing needs the reviewers the owner is
+pre-P1-M8 level (69 graphs). The words these formulas need are plain only
+in graphs that use them, so the verifier's vocabulary for older formulas is
+the same as before; a final review found that widening it everywhere let
+wrong answers with older formulas through. Clearing needs the reviewers the owner is
 recruiting. The earlier formulas went through six review rounds in P1-M4
 and also lack human-reviewed evidence; this ADR does not change their
 status.

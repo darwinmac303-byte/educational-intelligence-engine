@@ -284,8 +284,9 @@ the lexicon expansion; they remain suggestions only.
   seven independent reviews each found new wrong answers it had verified,
   so the new formulas wait for a human-reviewed held-out evaluation. Verified
   graphs on the development sets stay at the 69 verified before this PR, 0
-  false alarms, 0 of 1185 planted errors verified. 61 review stems are
-  regression probes. Coverage partial. No gate met: no appointed
+  false alarms, 0 of 1185 planted errors verified. The new words are plain
+  only in graphs using a new formula, so older formulas see the same
+  vocabulary as before. 70 review stems are regression probes. Coverage partial. No gate met: no appointed
   reviewers. Report: `docs/phase1/P1-M8_REPORT.md`.
 - P1-M7 (EIE-02 integration) **Implemented, tested** (2026-12-04):
   classifier `eie-02/4` adds evidence from verified solutions, topic tags

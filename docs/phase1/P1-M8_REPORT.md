@@ -14,7 +14,7 @@ no human reviewers are appointed (`knowledge/reviewers.yaml` is empty).
 | Solver `eie-03/7`: Planck and Avogadro constants, locality pruning of readings | `src/server/engine/solver/solver.ts` |
 | Verifier `eie-04/10`: never verifies a graph that uses a new formula (not yet cleared); vocabulary, kinds and rules ready for when they are | `src/server/engine/verifier/verify.ts` |
 | New development set, 30 items (24 answerable, 6 that must abstain) | `eval/engine/solver-dev-v2.yaml` |
-| Tests: new formulas, constants, pruning label, the new formulas' values (unverified, no false alarm), 61 review probes that must never verify and 5 correct ones that must not be refuted | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
+| Tests: new formulas, constants, pruning label, the new formulas' values (unverified, no false alarm), 70 review probes that must never verify and 5 correct ones that must not be refuted | `src/server/engine/solver/solver.test.ts`, `src/server/engine/verifier/verify.test.ts`, `src/server/engine/verifier/review-probes.ts` |
 | Results | `eval/engine/results/*-eie-03-7.json`, `verifier-dev-eie-04-10.json`, `*-p1m8.json` |
 
 Every new formula and fact card is a draft by `agent:claude` under the
@@ -42,14 +42,20 @@ stated number fills). One test question exceeded the 64-reading limit and
 abstained. `eie-03/7` prunes readings, but only when the full set would
 exceed that limit; below it, nothing changes from `eie-03/6`. For each
 ambiguous number it keeps the options that share a formula with the most
-other stated quantities or the target.
+other stated quantities or the target. Values that no word placed are
+pruned first; a tie that words left ("force": Newton's F or the centripetal
+F) is pruned only if the readings still exceed the limit.
 
 Pruning is a guess, not a reading. The independent review showed that a
 length with no role in the problem ("held 3 m above") gets bound to the
 only length left, a circle's radius. So when no word near a value chose its
 options and pruning narrowed them, its given step is labelled "role not
 stated; chosen by fit with one formula", and EIE-04 never verifies a graph
-with such a step. Such an answer is never shown as correct.
+with such a step. Such an answer is never shown as correct. This costs some
+coverage with older formulas: "A force of 10 N acts on a 2 kg ball moving at
+4 m/s for 2 s. Find the final velocity." is answered correctly (14 m/s) but
+is now unverified, where `main` verified it, because the larger library
+pushes it past the reading limit.
 
 ### Verifier: the new formulas are not yet cleared for verification
 
@@ -72,9 +78,14 @@ formulas also carry no human-reviewed evidence.
 
 What `eie-04/10` still adds, so that clearing a formula later is a one-line
 change:
-- the words and quantity kinds the new formulas need;
-- the rules the reviews led to (all of them only make a verdict more
-  cautious): molality only with "<mass> of solvent"; work only for a force
+- the words the new formulas need, plain only in a graph that uses a new
+  formula. The final review showed that making them plain everywhere let
+  wrong answers with older formulas through ("temperature raised by 300 K"
+  read as T, an arc read as a displacement on a circle, the current in an RC
+  circuit, molarity over a solvent's volume). For older formulas the
+  vocabulary is now the same as on `main`;
+- the quantity kinds the new formulas produce;
+- the rules the reviews led to, which only make a verdict more cautious: molality only with "<mass> of solvent"; work only for a force
   "in the direction of motion" and never with braking, uniform motion,
   "net" or "by the <body>"; m g h never for a body moving down or at
   heights over 32 km; surface gravity and escape speed only when the mass
@@ -84,14 +95,16 @@ change:
 - target matching: "number of molecules" and "number of moles" read as one
   quantity each, and a target read only loosely (kinds found in the whole
   description, not its head) never passes and never fails;
-- a computed speed up to 5 % above c is inconclusive, not refuted (c and
-  data rounded to two figures);
 - a mass "kept in", "held by" or "placed on" something is never that
   thing's mass. This one also closes a wrong "verified" answer on `main`
   with the older kinetic-energy formula.
 
-61 stems from the reviews are regression probes that must never verify, and
+70 stems from the reviews are regression probes that must never verify, and
 5 correct answers must never be refuted.
+
+A body's speed at or above c is refuted, as on `main`; only a wave speed
+from f λ may land within 5 % above c without being refuted. Speeds are now
+compared in SI, so a correct speed given in km/h is no longer refuted.
 
 ## End-to-end evaluation (development data only)
 
