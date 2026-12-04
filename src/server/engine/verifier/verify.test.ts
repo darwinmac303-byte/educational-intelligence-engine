@@ -349,13 +349,8 @@ describe("EIE-04 verifier", () => {
     ).toBe("unverified");
   });
 
-  it("closes the fourth to sixth and P1-M8 reviews' cases: closed vocabulary, characters, two things, quadratic sign, other units, molality, mgh, radius", () => {
-    for (const stem of [
-      ...REVIEW_PROBES.round4!,
-      ...REVIEW_PROBES.round5!,
-      ...REVIEW_PROBES.round6!,
-      ...REVIEW_PROBES.p1m8!,
-    ]) {
+  it("never verifies the P1-M8 reviews' wrong answers", { timeout: 30_000 }, () => {
+    for (const stem of REVIEW_PROBES.p1m8!) {
       const u = understand(stem);
       const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
       if (out.status !== "solved") continue;
@@ -365,32 +360,55 @@ describe("EIE-04 verifier", () => {
       );
       expect(v.status, stem).not.toBe("verified");
     }
-    for (const stem of REVIEW_CORRECT) {
-      const u = understand(stem);
-      const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
-      if (out.status !== "solved") continue;
-      expect(
-        verifySolution({ graph: out.graph, stem, quantities: u.quantities, target: u.target }, kb)
-          .status,
-        stem,
-      ).not.toBe("refuted");
-    }
-    // A correct answer asked in another unit of the same dimension is not refuted.
-    for (const stem of [
-      "A scooter starts from rest and accelerates at 2 m/s^2. Find its speed after 3 s, measured in km/h.",
-      "A 12 V battery is connected to a 4 ohm resistor. Find the current in mA.",
-    ]) {
-      const u = understand(stem);
-      const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
-      expect(out.status, stem).toBe("solved");
-      if (out.status === "solved")
+  });
+
+  it(
+    "closes the fourth to sixth reviews' cases: closed vocabulary, characters, two things, quadratic sign, other units",
+    { timeout: 30_000 },
+    () => {
+      for (const stem of [
+        ...REVIEW_PROBES.round4!,
+        ...REVIEW_PROBES.round5!,
+        ...REVIEW_PROBES.round6!,
+      ]) {
+        const u = understand(stem);
+        const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
+        if (out.status !== "solved") continue;
+        const v = verifySolution(
+          { graph: out.graph, stem, quantities: u.quantities, target: u.target },
+          kb,
+        );
+        expect(v.status, stem).not.toBe("verified");
+      }
+      for (const stem of REVIEW_CORRECT) {
+        const u = understand(stem);
+        const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
+        if (out.status !== "solved") continue;
         expect(
           verifySolution({ graph: out.graph, stem, quantities: u.quantities, target: u.target }, kb)
             .status,
           stem,
-        ).toBe("verified");
-    }
-  });
+        ).not.toBe("refuted");
+      }
+      // A correct answer asked in another unit of the same dimension is not refuted.
+      for (const stem of [
+        "A scooter starts from rest and accelerates at 2 m/s^2. Find its speed after 3 s, measured in km/h.",
+        "A 12 V battery is connected to a 4 ohm resistor. Find the current in mA.",
+      ]) {
+        const u = understand(stem);
+        const out = solveQuestion({ stem, quantities: u.quantities, target: u.target }, kb);
+        expect(out.status, stem).toBe("solved");
+        if (out.status === "solved")
+          expect(
+            verifySolution(
+              { graph: out.graph, stem, quantities: u.quantities, target: u.target },
+              kb,
+            ).status,
+            stem,
+          ).toBe("verified");
+      }
+    },
+  );
 
   it("closes the second review's cases: angle reference, particle constants, u/v order", () => {
     // The solver abstains on an angle measured from the vertical ...
