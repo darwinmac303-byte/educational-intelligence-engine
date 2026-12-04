@@ -151,18 +151,27 @@ export function writeSet(dir: string, set: ReviewSet, actor: string, date: strin
   const parsed = setSchema.parse(set);
   checkSetId(parsed.id);
   requireRecorded(dir, parsed.id);
-  const stored = existsSync(join(dir, "sets", `${parsed.id}.yaml`))
-    ? readSet(dir, parsed.id)
-    : null;
+  // Every item hash ever saved for this set, from the audit log, so an item
+  // dropped and re-added cannot come back changed at the same version.
+  const seen = new Map<string, string>();
+  const highest = new Map<string, number>();
+  for (const l of readAudit(dir))
+    if (l.action === "set.saved" && l.set === parsed.id)
+      for (const [k, v] of Object.entries(l.detail ?? {}))
+        if (k.startsWith("item:")) {
+          const [id, ver] = k.slice(5).split("@") as [string, string];
+          seen.set(`${id}@${ver}`, String(v));
+          highest.set(id, Math.max(highest.get(id) ?? 0, Number(ver)));
+        }
   for (const item of parsed.items) {
-    const old = stored?.items.find((i) => i.id === item.id);
-    if (old && old.version === item.version && itemHash(old) !== itemHash(item))
+    const before = seen.get(`${item.id}@${item.version}`);
+    if (before !== undefined && before !== itemHash(item))
       throw new Error(
         `${item.id}: content, key or solution changed but the version is still ${item.version}; a changed item needs a new version and two fresh reviews`,
       );
-    if (old && item.version < old.version)
+    if (before === undefined && item.version <= (highest.get(item.id) ?? 0))
       throw new Error(
-        `${item.id}: version ${item.version} is older than the stored ${old.version}`,
+        `${item.id}: version ${item.version} is not newer than version ${highest.get(item.id)} saved before`,
       );
   }
   writeFileSync(join(dir, "sets", `${set.id}.yaml`), stringify(parsed));
@@ -171,7 +180,10 @@ export function writeSet(dir: string, set: ReviewSet, actor: string, date: strin
     actor,
     at: date,
     set: set.id,
-    detail: { items: set.items.length },
+    detail: {
+      items: set.items.length,
+      ...Object.fromEntries(parsed.items.map((i) => [`item:${i.id}@${i.version}`, itemHash(i)])),
+    },
   });
 }
 

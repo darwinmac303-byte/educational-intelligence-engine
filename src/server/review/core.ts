@@ -226,6 +226,10 @@ export function assign(
         why: `only ${chosen.length} eligible reviewer(s) for ${item.subject}${item.track ? `, ${item.track}` : ""} with capacity`,
       });
   }
+  // Keep assignments for older versions as history: they no longer count,
+  // but the people in them may not adjudicate later versions (involvedIn).
+  const currentHashes = new Set(set.items.map((i) => itemHash(i)));
+  out.push(...existing.filter((a) => !currentHashes.has(a.itemHash)));
   return { assignments: out, unassigned, dropped };
 }
 
@@ -503,6 +507,8 @@ export function nextSteps(
   assignments: readonly Assignment[],
   forms: readonly Form[],
   rulings: readonly Ruling[],
+  /** Every returned form, counted or not, so anyone who responded is kept from adjudicating. */
+  allForms: readonly Form[] = forms,
 ): ItemStatus[] {
   return set.items.map((item) => {
     const { counted: reviewers, dropped } = countedReviewers(item, registry, assignments);
@@ -510,7 +516,7 @@ export function nextSteps(
     const done = responsesFor(item, forms, "reviewer", set).filter(
       ({ by, r }) => reviewers.includes(by) && incomplete(set, r).length === 0,
     );
-    const involved = involvedIn(item, assignments, forms);
+    const involved = involvedIn(item, assignments, allForms);
     const base = { item: item.id, reviewers, involved, complete: done.length };
     if (reviewers.length < REVIEWS_PER_ITEM)
       return {

@@ -155,6 +155,11 @@ function validForms(id: string): Form[] {
   );
 }
 
+/** Every parsed form, collected or not: used only to keep responders from adjudicating. */
+function allForms(id: string): Form[] {
+  return readForms(store, id).forms;
+}
+
 function warnUnrecorded(id?: string): void {
   const changed = unrecorded(store, id);
   if (changed.length)
@@ -201,7 +206,14 @@ switch (command) {
           problems.push(...errors.map((e) => `set ${id}, form of ${f.reviewer}: ${e}`));
           warnings.push(...w.map((e) => `set ${id}, form of ${f.reviewer}: ${e}`));
         }
-        for (const st of nextSteps(set, registry, as, validForms(id), readRulings(store, id)))
+        for (const st of nextSteps(
+          set,
+          registry,
+          as,
+          validForms(id),
+          readRulings(store, id),
+          allForms(id),
+        ))
           for (const w of st.why.filter(
             (x) => x.includes("no longer eligible") || x.includes("conflict"),
           ))
@@ -227,7 +239,7 @@ switch (command) {
     const changed = unrecorded(store, id);
     if (id && changed.includes(`sets/${id}.yaml`))
       fail(
-        `sets/${id}.yaml was edited by hand. Sets change only through add-set, which refuses a changed item without a new version; restore the file or re-add it with add-set.`,
+        `sets/${id}.yaml was edited by hand. Sets change only through add-set, which refuses a changed item without a new version (checked against every version ever saved); restore the file or re-add it with add-set.`,
       );
     audit(store, {
       action: "files.recorded",
@@ -412,9 +424,12 @@ switch (command) {
     }[] = [];
     for (const f of forms) {
       const { errors, warnings } = checkForm(f, set, as, registry);
-      if ((sameDay.get(`${f.reviewer} ${f.role} ${f.submittedOn}`) ?? 0) > 1)
+      if (
+        !logged.has(formDigest(f)) &&
+        (sameDay.get(`${f.reviewer} ${f.role} ${f.submittedOn}`) ?? 0) > 1
+      )
         errors.push(
-          "two forms from this person and role carry the same submission date; the order is ambiguous, so give the later one a later date",
+          "another form from this person and role carries the same submission date; the order would be ambiguous, so this one is refused (give it a later date)",
         );
       out.push({
         reviewer: f.reviewer,
@@ -454,6 +469,7 @@ switch (command) {
         readAssignments(store, id),
         validForms(id),
         readRulings(store, id),
+        allForms(id),
       ),
     );
     break;
@@ -469,6 +485,7 @@ switch (command) {
       readAssignments(store, id),
       validForms(id),
       readRulings(store, id),
+      allForms(id),
     );
     print(adjudicationQueue(set, registry, st));
     break;
@@ -484,6 +501,7 @@ switch (command) {
         readAssignments(store, id),
         validForms(id),
         readRulings(store, id),
+        allForms(id),
       );
     });
     for (const r of reports)
@@ -520,6 +538,7 @@ switch (command) {
       readAssignments(store, id),
       validForms(id),
       readRulings(store, id),
+      allForms(id),
     );
     const ready = new Set(st.filter((s) => s.state === "ready_to_freeze").map((s) => s.item));
     const frozen = { ...set, items: set.items.filter((i) => ready.has(i.id)) };
@@ -569,6 +588,7 @@ switch (command) {
       forms,
       readRulings(store, id),
       (r) => dates.get(r) ?? date,
+      allForms(id),
     );
     // Knowledge Layer records count only from people in knowledge/reviewers.yaml (or the owner).
     const known = knowledgeContext().reviewers;

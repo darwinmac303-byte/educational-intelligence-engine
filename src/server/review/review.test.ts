@@ -647,6 +647,29 @@ describe("store", () => {
     expect(readSet(dir, set.id).items[0]!.version).toBe(2);
   });
 
+  it("an item dropped and re-added cannot come back changed at the same version", () => {
+    const dir = fresh();
+    const set = solveSet(2);
+    writeSet(dir, set, "owner", D);
+    writeSet(dir, { ...set, items: [set.items[1]!] }, "owner", D);
+    const changed = { ...set.items[0]!, key: { ...set.items[0]!.key, solution: "changed" } };
+    expect(() => writeSet(dir, { ...set, items: [changed, set.items[1]!] }, "owner", D)).toThrow(
+      /needs a new version/,
+    );
+    expect(() =>
+      writeSet(dir, { ...set, items: [{ ...changed, version: 0 + 1 }] }, "owner", D),
+    ).toThrow(/needs a new version/);
+    writeSet(dir, { ...set, items: [{ ...changed, version: 2 }, set.items[1]!] }, "owner", D);
+    expect(() =>
+      writeSet(
+        dir,
+        { ...set, items: [{ ...set.items[0]!, version: 1 }, set.items[1]!] },
+        "owner",
+        D,
+      ),
+    ).not.toThrow(); // the unchanged version 1 is the same content saved before
+  });
+
   it("notices hand edits of tracked files until they are recorded", () => {
     const dir = fresh();
     const set = solveSet(1);

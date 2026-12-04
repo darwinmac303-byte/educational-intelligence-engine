@@ -111,6 +111,7 @@ export function reviewRecords(
   forms: readonly Form[],
   rulings: readonly Ruling[],
   dateOf: (reviewer: string) => string,
+  allForms: readonly Form[] = forms,
 ): ReviewRecord[] {
   if (set.setKind !== "knowledge_entry") return [];
   const out: ReviewRecord[] = [];
@@ -135,7 +136,7 @@ export function reviewRecords(
       registry,
       item,
       rulings,
-      involvedIn(item, assignments, forms),
+      involvedIn(item, assignments, allForms),
     );
     if (ruling)
       out.push({

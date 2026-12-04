@@ -86,7 +86,8 @@ Within that, the code applies these rules:
 - **Version binding.** Assignments and rulings carry the item's version and
   full SHA-256; responses carry the version and the shown hash. A set
   changes only through `add-set`, which refuses an item whose content, key
-  or solution changed while its version did not; a new version invalidates
+  or solution differs from any earlier save of the same version (the audit
+  log records every saved item hash), even after the item was dropped; a new version invalidates
   earlier responses and needs two fresh reviews. A hand edit of a set file
   cannot be recorded.
 - **Only collected forms count.** A form counts only once `collect` has

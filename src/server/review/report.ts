@@ -99,8 +99,9 @@ export function setReport(
   assignments: readonly Assignment[],
   forms: readonly Form[],
   rulings: readonly Ruling[],
+  allForms: readonly Form[] = forms,
 ): SetReport {
-  const statuses: ItemStatus[] = nextSteps(set, registry, assignments, forms, rulings);
+  const statuses: ItemStatus[] = nextSteps(set, registry, assignments, forms, rulings, allForms);
   const states: Record<string, number> = {};
   for (const s of statuses) states[s.state] = (states[s.state] ?? 0) + 1;
   const reviewed = statuses.filter((s) => s.complete >= 2).length;
