@@ -1,0 +1,335 @@
+# Classifier development set for numerical questions (P1-M7). DEVELOPMENT data, not evidence:
+# the stems are the solver and verifier dev sets (agent-written), and the labels are concept ids
+# chosen by the same agent that wrote the classifier. Scoring maps each concept to the chapters
+# that teach it in the item's track (concept cards). JEE Advanced items are left out (no syllabus).
+set: classifier-numeric-dev-v1
+author: 'agent:claude (also the classifier''s author)'
+items:
+  - id: d01
+    track: CBSE
+    stem: A scooter speeds up uniformly from 5 m/s to 25 m/s in 4 s. Find its acceleration.
+    concepts: [phy.kinematics_1d]
+  - id: d02
+    track: CBSE
+    stem: A bus starting from rest attains an acceleration of 1.5 m/s^2. Find the distance it covers in 10 s.
+    concepts: [phy.kinematics_1d]
+  - id: d03
+    track: CBSE
+    stem: A cyclist moving at 8 m/s applies brakes and comes to rest in 4 s. Find the retardation.
+    concepts: [phy.kinematics_1d]
+  - id: d04
+    track: CBSE
+    stem: Calculate the force needed to give a 5 kg trolley an acceleration of 3 m/s^2.
+    concepts: [phy.newton_laws]
+  - id: d05
+    track: CBSE
+    stem: Find the kinetic energy of a 0.5 kg ball moving at 12 m/s.
+    concepts: [phy.work_energy]
+  - id: d06
+    track: CBSE
+    stem: A current of 2 A flows through a resistor of 6 ohm. What is the potential difference across it?
+    concepts: [phy.current_electricity]
+  - id: d07
+    track: CBSE
+    stem: How many moles are present in 36 g of water? (Molar mass of water = 18 g/mol)
+    concepts: [che.mole]
+  - id: d08
+    track: CBSE
+    stem: 0.25 mol of NaOH is dissolved to make 500 mL of solution. Calculate the molarity of the solution.
+    concepts: [che.solutions]
+  - id: d09
+    track: CBSE
+    stem: A stone is dropped from a cliff. Find its speed after 3 s. Take g = 9.8 m/s^2.
+    concepts: [phy.kinematics_1d]
+  - id: d10
+    track: CBSE
+    stem: A body moving in a circle of radius 2 m at 4 m/s. Find its centripetal acceleration.
+    concepts: [phy.circular_motion]
+  - id: d11
+    track: CBSE
+    stem: A potential difference of 9 V drives a current of 0.5 A through a wire. Find its resistance.
+    concepts: [phy.current_electricity]
+  - id: d12
+    track: CBSE
+    stem: Find the work done by a force of 10 N moving a box 3 m along its direction.
+    concepts: [phy.work_energy]
+  - id: d13
+    track: JEE_MAIN
+    stem: "A particle is projected with a speed of 30 m/s at an angle of 60\xB0 to the horizontal. Find its maximum height. Take g = 10 m/s^2."
+    concepts: [phy.projectile]
+  - id: d14
+    track: JEE_MAIN
+    stem: "A projectile is launched at 25 m/s at 45\xB0 above the horizontal. Find its time of flight (g = 10 m/s^2)."
+    concepts: [phy.projectile]
+  - id: d15
+    track: JEE_MAIN
+    stem: "A ball is thrown with an initial velocity of 40 m/s at 30\xB0 to the horizontal. Find the horizontal range. Take g = 9.8 m/s^2."
+    concepts: [phy.projectile]
+  - id: d16
+    track: JEE_MAIN
+    stem: A car has an initial velocity of 10 m/s and a uniform acceleration of 2 m/s^2. Find its velocity after it has travelled 24 m.
+    concepts: [phy.kinematics_1d]
+  - id: d17
+    track: JEE_MAIN
+    stem: A body starts from rest with a uniform acceleration of 4 m/s^2. How long does it take to cover 50 m?
+    concepts: [phy.kinematics_1d]
+  - id: d18
+    track: JEE_MAIN
+    stem: 2 mol of an ideal gas is held at 300 K in a volume of 0.05 m^3. Find its pressure. (R = 8.314 J/(mol K))
+    concepts: [phy.kinetic_theory, che.states_of_matter]
+  - id: d19
+    track: JEE_MAIN
+    stem: Find the escape speed from a planet of mass 6e24 kg and radius 6.4e6 m. Take G = 6.67e-11 N m^2/kg^2.
+    concepts: [phy.gravitation]
+  - id: d20
+    track: JEE_MAIN
+    stem: "For a reaction, \u0394H = -40 kJ/mol and \u0394S = -100 J/(mol K). Find \u0394G at 300 K."
+    concepts: [che.chem_thermo]
+  - id: d21
+    track: JEE_MAIN
+    stem: Find the positive root of the quadratic with a = 1, b = -5, c = 6 taking the + sign in the quadratic formula.
+    concepts: [mat.quadratic]
+  - id: d22
+    track: JEE_MAIN
+    stem: "A block slides down a rough incline of angle 30\xB0 with coefficient of friction 0.2. Find its acceleration."
+    concepts: [phy.friction, phy.newton_laws]
+  - id: d23
+    track: JEE_MAIN
+    stem: An electron accelerates from rest through a potential of 100 V. Find its de Broglie wavelength.
+    concepts: [phy.dual_nature]
+  - id: d24
+    track: JEE_MAIN
+    stem: A body of mass 4 kg moving at 6 m/s. Find the force on it.
+    concepts: [phy.newton_laws]
+  - id: d25
+    track: NEET_UG
+    stem: A truck moving at 72 km/h is brought to rest in 10 s by uniform braking. Find the acceleration.
+    concepts: [phy.kinematics_1d]
+  - id: d26
+    track: NEET_UG
+    stem: A trolley of mass 20 kg experiences a net force of 50 N. What is its acceleration?
+    concepts: [phy.newton_laws]
+  - id: d27
+    track: NEET_UG
+    stem: Find the kinetic energy of a 1500 kg car travelling at 20 m/s.
+    concepts: [phy.work_energy]
+  - id: d28
+    track: NEET_UG
+    stem: How many moles of carbon dioxide are there in 88 g of CO2? Take molar mass 44 g/mol.
+    concepts: [che.mole]
+  - id: d29
+    track: NEET_UG
+    stem: Calculate the molarity of a solution containing 0.1 mol of glucose in 250 mL of solution.
+    concepts: [che.solutions]
+  - id: d30
+    track: NEET_UG
+    stem: "Find \u0394G for a process at 400 K with \u0394H = 20 kJ/mol and \u0394S = 80 J/(mol K)."
+    concepts: [che.chem_thermo]
+  - id: d31
+    track: NEET_UG
+    stem: A wire carries 3 A when connected to a 12 V battery. Find its resistance.
+    concepts: [phy.current_electricity]
+  - id: d32
+    track: NEET_UG
+    stem: Find the pH of a 0.01 M HCl solution.
+    concepts: [che.equilibrium]
+  - id: d33
+    track: NEET_UG
+    stem: "A ball is projected at 20 m/s at 30\xB0 to the horizontal. What is its range? Take g = 10 m/s^2."
+    concepts: [phy.projectile]
+  - id: d34
+    track: NEET_UG
+    stem: An object starting from rest falls freely for 2 s. How far does it fall? Take g = 9.8 m/s^2.
+    concepts: [phy.kinematics_1d]
+  - id: d35
+    track: NEET_UG
+    stem: Find the number of molecules in 2 mol of oxygen gas.
+    concepts: [che.mole]
+  - id: d36
+    track: NEET_UG
+    stem: A car accelerates from 36 km/h to 54 km/h in 5 s. Find its acceleration.
+    concepts: [phy.kinematics_1d]
+  - id: v01
+    track: CBSE
+    stem: A cyclist speeds up uniformly from 4 m/s to 10 m/s in 3 s. Find the acceleration.
+    concepts: [phy.kinematics_1d]
+  - id: v02
+    track: JEE_MAIN
+    stem: A car moving at 15 m/s accelerates at 1.5 m/s^2 for 6 s. Find its final velocity.
+    concepts: [phy.kinematics_1d]
+  - id: v03
+    track: NEET_UG
+    stem: A train starting from rest accelerates at 0.5 m/s^2. Find its velocity after 40 s.
+    concepts: [phy.kinematics_1d]
+  - id: v04
+    track: CBSE
+    stem: A bike accelerates from 18 km/h to 54 km/h in 8 s. Find its acceleration.
+    concepts: [phy.kinematics_1d]
+  - id: v05
+    track: JEE_MAIN
+    stem: A runner accelerates from rest to 9 m/s at 1.5 m/s^2. How long does it take?
+    concepts: [phy.kinematics_1d]
+  - id: v06
+    track: CBSE
+    stem: A bus moving at 12 m/s comes to rest in 6 s. Find its acceleration.
+    concepts: [phy.kinematics_1d]
+  - id: v07
+    track: NEET_UG
+    stem: A ball starts from rest and accelerates at 3 m/s^2 for 5 s. Find its final velocity.
+    concepts: [phy.kinematics_1d]
+  - id: v08
+    track: CBSE
+    stem: A car starting from rest accelerates at 2 m/s^2. Find the distance it covers in 7 s.
+    concepts: [phy.kinematics_1d]
+  - id: v09
+    track: JEE_MAIN
+    stem: A body has initial velocity 5 m/s and acceleration 2 m/s^2. Find its displacement in 4 s.
+    concepts: [phy.kinematics_1d]
+  - id: v10
+    track: NEET_UG
+    stem: A sprinter starts from rest and accelerates at 2.5 m/s^2. How far does she run in 4 s?
+    concepts: [phy.kinematics_1d]
+  - id: v11
+    track: CBSE
+    stem: A body starts from rest with an acceleration of 2 m/s^2. How long does it take to cover 100 m?
+    concepts: [phy.kinematics_1d]
+  - id: v12
+    track: JEE_MAIN
+    stem: A body starting from rest covers 64 m in 8 s with uniform acceleration. Find its acceleration.
+    concepts: [phy.kinematics_1d]
+  - id: v13
+    track: CBSE
+    stem: A stone is dropped from rest. How far does it fall in 3 s? Take g = 10 m/s^2.
+    concepts: [phy.kinematics_1d]
+  - id: v14
+    track: JEE_MAIN
+    stem: A car starting from rest accelerates at 4 m/s^2. Find its speed after it has travelled 50 m.
+    concepts: [phy.kinematics_1d]
+  - id: v15
+    track: NEET_UG
+    stem: A body with initial velocity 3 m/s accelerates at 2 m/s^2. Find its velocity after travelling 4 m.
+    concepts: [phy.kinematics_1d]
+  - id: v16
+    track: CBSE
+    stem: A body starts from rest and accelerates at 8 m/s^2. Find its speed after covering 25 m.
+    concepts: [phy.kinematics_1d]
+  - id: v17
+    track: JEE_MAIN
+    stem: "A ball is projected at 40 m/s at 30\xB0 to the horizontal. Find its horizontal range. Take g = 10 m/s^2."
+    concepts: [phy.projectile]
+  - id: v19
+    track: NEET_UG
+    stem: "A ball is thrown at 15 m/s at 60\xB0 above the horizontal. Find its time of flight. Take g = 10 m/s^2."
+    concepts: [phy.projectile]
+  - id: v20
+    track: CBSE
+    stem: "A particle is projected with a speed of 20 m/s at 30\xB0 to the horizontal. Find its maximum height. Take g = 10 m/s^2."
+    concepts: [phy.projectile]
+  - id: v21
+    track: JEE_MAIN
+    stem: "A stone is thrown at 30 m/s at an angle of 45\xB0 to the horizontal. Find the time of flight (g = 9.8 m/s^2)."
+    concepts: [phy.projectile]
+  - id: v23
+    track: NEET_UG
+    stem: "A ball is projected at 25 m/s at 30\xB0 to the horizontal. Find its range."
+    concepts: [phy.projectile]
+  - id: v24
+    track: CBSE
+    stem: Find the force needed to accelerate a 1200 kg car at 2.5 m/s^2.
+    concepts: [phy.newton_laws]
+  - id: v25
+    track: NEET_UG
+    stem: A net force of 60 N acts on a 15 kg box. Find its acceleration.
+    concepts: [phy.newton_laws]
+  - id: v26
+    track: JEE_MAIN
+    stem: A force of 24 N gives a body an acceleration of 3 m/s^2. Find the mass of the body.
+    concepts: [phy.newton_laws]
+  - id: v27
+    track: CBSE
+    stem: A 500 g ball is given an acceleration of 4 m/s^2. Find the net force on it.
+    concepts: [phy.newton_laws]
+  - id: v28
+    track: CBSE
+    stem: Find the kinetic energy of a 2 kg ball moving at 5 m/s.
+    concepts: [phy.work_energy]
+  - id: v29
+    track: NEET_UG
+    stem: A 60 kg runner moves at 36 km/h. Find the runner's kinetic energy.
+    concepts: [phy.work_energy]
+  - id: v30
+    track: JEE_MAIN
+    stem: A body of mass 4 kg has kinetic energy 200 J. Find its speed.
+    concepts: [phy.work_energy]
+  - id: v31
+    track: CBSE
+    stem: A ball moving at 6 m/s has kinetic energy 9 J. Find its mass.
+    concepts: [phy.work_energy]
+  - id: v33
+    track: JEE_MAIN
+    stem: A moon has mass 7.35e22 kg and radius 1.74e6 m. Find the escape speed from it. Take G = 6.67e-11 N m^2/kg^2.
+    concepts: [phy.gravitation]
+  - id: v34
+    track: CBSE
+    stem: A current of 0.4 A flows through a 30 ohm resistor. Find the potential difference across it.
+    concepts: [phy.current_electricity]
+  - id: v35
+    track: CBSE
+    stem: A 9 V battery drives a current through a 45 ohm resistor. Find the current.
+    concepts: [phy.current_electricity]
+  - id: v36
+    track: NEET_UG
+    stem: A potential difference of 6 V across a wire gives a current of 1.5 A. Find the resistance of the wire.
+    concepts: [phy.current_electricity]
+  - id: v37
+    track: JEE_MAIN
+    stem: A current of 250 mA flows through a resistor of 40 ohm. Find the potential difference across it.
+    concepts: [phy.current_electricity]
+  - id: v38
+    track: JEE_MAIN
+    stem: 3 mol of an ideal gas occupies 0.06 m^3 at 400 K. Find its pressure. (R = 8.314 J/(mol K))
+    concepts: [phy.kinetic_theory, che.states_of_matter]
+  - id: v39
+    track: NEET_UG
+    stem: 1 mol of an ideal gas at 300 K exerts a pressure of 100000 Pa. Find its volume. Take R = 8.314 J/(mol K).
+    concepts: [phy.kinetic_theory, che.states_of_matter]
+  - id: v41
+    track: CBSE
+    stem: How many moles are there in 90 g of water? (Molar mass of water = 18 g/mol)
+    concepts: [che.mole]
+  - id: v42
+    track: NEET_UG
+    stem: Find the number of moles in 11 g of carbon dioxide. Take molar mass 44 g/mol.
+    concepts: [che.mole]
+  - id: v43
+    track: JEE_MAIN
+    stem: 0.5 mol of a substance has a mass of 29.25 g. Find its molar mass.
+    concepts: [che.mole]
+  - id: v44
+    track: CBSE
+    stem: Find the mass of 3 mol of methane. (Molar mass of methane = 16 g/mol)
+    concepts: [che.mole]
+  - id: v45
+    track: CBSE
+    stem: 0.5 mol of NaCl is dissolved to make 2 L of solution. Find the molarity.
+    concepts: [che.solutions]
+  - id: v46
+    track: NEET_UG
+    stem: Calculate the molarity of a solution containing 0.2 mol of urea in 400 mL of solution.
+    concepts: [che.solutions]
+  - id: v47
+    track: JEE_MAIN
+    stem: "For a reaction, \u0394H = -50 kJ/mol and \u0394S = -120 J/(mol K). Find \u0394G at 298 K."
+    concepts: [che.chem_thermo]
+  - id: v48
+    track: NEET_UG
+    stem: "Find \u0394G at 500 K for a process with \u0394H = 30 kJ/mol and \u0394S = 100 J/(mol K)."
+    concepts: [che.chem_thermo]
+  - id: v50
+    track: JEE_MAIN
+    stem: Find the root of the quadratic with a = 1, b = -7, c = 10 given by the + sign of the quadratic formula.
+    concepts: [mat.quadratic]
+  - id: v51
+    track: CBSE
+    stem: For a quadratic with coefficients a = 1, b = 2, c = -8, find the root given by the + sign of the quadratic formula.
+    concepts: [mat.quadratic]

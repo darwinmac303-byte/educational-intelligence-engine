@@ -106,6 +106,15 @@ otherwise). Sets whose path contains "blind" or "heldout", or that declare
 `blind: true`, print aggregates only. The held-out set is run once per
 frozen solver commit and never read by the solver's author.
 
+### Classifier integration (EIE-02 v4, P1-M7)
+
+`node scripts/dev/classifier-dev-eval.ts [--set=fixtures|m7-heldout|numeric-dev] [--errors [--v4]]`
+compares v2, v3 and v4 (`eie-02/4`) on the development data, using the local
+Supabase syllabus. The numerical set (`eval/engine/classifier-numeric-dev-v1.yaml`)
+labels concepts, and scoring maps each to its track's chapters through the
+concept cards. All of it is development data written by the classifier's
+author. The blind sets are not read.
+
 ### Complexity evaluation (EIE-06, P1-M6)
 
 Running `npm run eval:complexity` profiles every development item the

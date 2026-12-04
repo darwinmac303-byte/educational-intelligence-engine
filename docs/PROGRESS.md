@@ -4,7 +4,7 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-12-03 (P1-M6 EIE-06 complexity profile implemented and tested, gate not measured; P1-M5 EIE-05 explanations implemented and tested, no human ratings; P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; P1-M1 to P1-M5 merged)
+Last updated: 2026-12-04 (P1-M7 EIE-02 integration implemented and tested, blind v4 blocked on reviewers; P1-M6 EIE-06 complexity profile implemented and tested, gate not measured; P1-M5 EIE-05 explanations implemented and tested, no human ratings; P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; P1-M1 to P1-M6 merged)
 
 ## 2026-12-02 — build-first directive and new Phase 1
 
@@ -275,6 +275,14 @@ the lexicon expansion; they remain suggestions only.
   `docs/phase1/P1-M1_REPORT.md`. Every entry is a draft; nothing is
   displayable until the owner decides the engineering-knowledge licence and
   two reviewers accept an entry.
+- P1-M7 (EIE-02 integration) **Implemented, tested** (2026-12-04):
+  classifier `eie-02/4` adds evidence from verified solutions, topic tags
+  (Knowledge Layer sub-concepts under the chosen chapter's concepts) and
+  prerequisites from the concept graph. On development data: no change on
+  the fixtures and the M7 set; numerical dev set chapter top-1 rises in all
+  three tracks (same author, not evidence). Blind set v4 blocked: no
+  appointed reviewers. Embeddings not proposed. Report:
+  `docs/phase1/P1-M7_REPORT.md`.
 - P1-M6 (EIE-06 complexity profile) **Implemented, tested** (2026-12-03):
   profile `eie-06/2` (steps, formulas, concepts, algebraic depth, unit
   conversions, provisional score) and the expert-ranking evaluation

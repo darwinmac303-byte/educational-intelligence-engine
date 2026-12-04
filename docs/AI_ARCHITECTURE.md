@@ -492,6 +492,31 @@ touched. Design: `docs/phase1/EIE-06_RANKING_DESIGN.md`.
 No judgements exist yet. Today every solved development item is one formula,
 so the profile mostly ranks formulas. Report: `docs/phase1/P1-M6_REPORT.md`.
 
+### 5.7 EIE-02 integration (P1-M7, implemented)
+
+`src/server/engine/integrate/classify-solved.ts` (`eie-02/4`) wraps the v3
+classifier. When EIE-03 solves a question and EIE-04 verifies the solution,
+the concepts of the Knowledge Layer formulas it used become concept
+evidence, with a hand-set weight of 1.0 each. The evidence is labelled
+"solution uses <formula>". An unverified or unsolved question is
+classified exactly as by v3.
+
+The result also lists:
+- **Topic tags:** Knowledge Layer sub-concepts, given only under a concept
+  that the chosen chapter of this track teaches.
+- **Prerequisites:** for a confident placement, the concepts that the
+  chosen chapter's concepts need first, taken from the concept graph and
+  limited to concepts this track teaches.
+
+It is not yet called by the platform pipeline.
+
+On development data, v4 changes nothing on the fixtures or the M7 set. It
+lifts the numerical development set, but that set was written by the same
+agent, so it is not evidence. The release gate is unchanged:
+`CLASSIFIER_RELEASE_GATE.met` stays false until a human-reviewed blind set
+(v4) meets the targets. Embeddings are not proposed (ADR-028 stays
+deferred). Report: `docs/phase1/P1-M7_REPORT.md`.
+
 ## 6. Question generation (Phase 6+)
 
 Pipeline: spec (track, concept, type, difficulty) → generate → **validate**
