@@ -1,7 +1,9 @@
 /**
- * Classifier development loop: DEVELOPMENT data only — the 36 seed fixtures
- * and the M7 held-out set (eval/engine/classifier-heldout.yaml, already seen,
- * so development data). The blind sets eval/engine/classifier-v2.yaml and
+ * Classifier development loop: DEVELOPMENT data only — the 36 seed fixtures,
+ * the M7 held-out set (eval/engine/classifier-heldout.yaml, already seen,
+ * so development data) and, from P1-M7, the numerical dev set
+ * (eval/engine/classifier-numeric-dev-v1.yaml, concept labels mapped to
+ * chapters through each track's concept cards). The blind sets eval/engine/classifier-v2.yaml and
  * classifier-v3.yaml are deliberately NOT read here; they are evaluated once
  * per frozen classifier by scripts/evaluate-engine.ts with EIE_BLIND_EVAL=1.
  *
@@ -21,7 +23,10 @@ import {
   type SyllabusIndex,
 } from "../../src/server/engine/classify.ts";
 import type { TrackCode } from "../../src/server/engine/concepts/cards.ts";
+import { CONCEPT_CARDS } from "../../src/server/engine/concepts/cards.ts";
+import { classifyWithEngine } from "../../src/server/engine/integrate/classify-solved.ts";
 import { classifyQuestion } from "../../src/server/engine/question-classifier.ts";
+import { loadKnowledge } from "../../src/server/knowledge/load.ts";
 import { fixtureFileSchema } from "../../src/server/questions/schemas.ts";
 
 const status = execFileSync("npx", ["supabase", "status", "-o", "json"], { encoding: "utf8" });
@@ -86,7 +91,31 @@ const items: Item[] = [
       items: { stem: string; labels: Record<string, string | string[]> }[];
     }
   ).items.map((i) => ({ set: "m7-heldout", text: i.stem, labels: i.labels })),
+  ...(
+    parseYaml(readFileSync("eval/engine/classifier-numeric-dev-v1.yaml", "utf8")) as {
+      items: { track: string; stem: string; concepts: string[] }[];
+    }
+  ).items.map((i) => {
+    const cards = CONCEPT_CARDS[i.track as TrackCode] as Record<string, readonly string[]>;
+    const chapters = Object.entries(cards)
+      .filter(([, ids]) => ids.some((id) => i.concepts.includes(id)))
+      .map(([ch]) => ch);
+    return {
+      set: "numeric-dev",
+      text: i.stem,
+      labels: { [i.track]: chapters.length ? chapters : "none" } as Record<
+        string,
+        string | string[]
+      >,
+    };
+  }),
 ];
+const only = process.argv.find((a) => a.startsWith("--set="))?.slice(6);
+const scored = only ? items.filter((i) => i.set === only) : items;
+
+const loaded = loadKnowledge();
+if (!loaded.ok) throw new Error(loaded.problems.join("\n"));
+const kb = { ...loaded.base, version: loaded.version };
 
 const subjectOf = (chapter: string) =>
   ({ phy: "physics", che: "chemistry", mat: "mathematics", bio: "biology" })[
@@ -95,7 +124,7 @@ const subjectOf = (chapter: string) =>
 
 const showErrors = process.argv.includes("--errors");
 const report: Record<string, Record<string, Record<string, number | string>>> = {};
-for (const name of ["v2_no_lexicon", "v3"] as const) {
+for (const name of ["v2_no_lexicon", "v3", "v4"] as const) {
   report[name] = {};
   for (const t of tracks) {
     const r = {
@@ -107,18 +136,20 @@ for (const name of ["v2_no_lexicon", "v3"] as const) {
       none_items: 0,
       none_confident: 0,
     };
-    for (const it of items) {
+    for (const it of scored) {
       const label = it.labels[t];
       if (label === undefined) continue;
       const c =
-        name === "v3"
-          ? classifyQuestion(indexes[t], t, it.text)
-          : classifyHierarchical(indexes[t], it.text);
+        name === "v4"
+          ? classifyWithEngine(indexes[t], t, it.text, kb).classification
+          : name === "v3"
+            ? classifyQuestion(indexes[t], t, it.text)
+            : classifyHierarchical(indexes[t], it.text);
       if (label === "none") {
         r.none_items++;
         if (c.status === "classified") {
           r.none_confident++;
-          if (showErrors && name === "v3")
+          if (showErrors && name === (process.argv.includes("--v4") ? "v4" : "v3"))
             console.error(
               `${t} NONE-PLACED ${c.candidates[0]?.chapterCode} :: ${it.text.slice(0, 90)}`,
             );
@@ -135,7 +166,11 @@ for (const name of ["v2_no_lexicon", "v3"] as const) {
         r.confident++;
         if (right) r.confident_correct++;
       }
-      if (showErrors && name === "v3" && (!right || c.status !== "classified")) {
+      if (
+        showErrors &&
+        name === (process.argv.includes("--v4") ? "v4" : "v3") &&
+        (!right || c.status !== "classified")
+      ) {
         const why = "reason" in c ? (c as { reason?: string }).reason : "";
         console.error(
           `${t} ${right ? "right-but-" + c.status : "WRONG"} ${top ?? "-"} want ${ok.join("|")} [${c.status} ${why ?? ""}] :: ${it.text.slice(0, 90)}`,

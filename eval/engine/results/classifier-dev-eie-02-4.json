@@ -1,0 +1,134 @@
+{
+  "v2_no_lexicon": {
+    "CBSE": {
+      "n": 112,
+      "subject_top1": 99,
+      "chapter_top1": 70,
+      "confident": 61,
+      "confident_correct": 52,
+      "none_items": 3,
+      "none_confident": 0,
+      "subject_top1_pct": "88.4%",
+      "chapter_top1_pct": "62.5%",
+      "precision_when_confident": "85.2%",
+      "coverage": "54.5%",
+      "none_confident_pct": "0%"
+    },
+    "JEE_MAIN": {
+      "n": 94,
+      "subject_top1": 87,
+      "chapter_top1": 62,
+      "confident": 57,
+      "confident_correct": 44,
+      "none_items": 12,
+      "none_confident": 1,
+      "subject_top1_pct": "92.6%",
+      "chapter_top1_pct": "66%",
+      "precision_when_confident": "77.2%",
+      "coverage": "60.6%",
+      "none_confident_pct": "8.3%"
+    },
+    "NEET_UG": {
+      "n": 88,
+      "subject_top1": 82,
+      "chapter_top1": 56,
+      "confident": 49,
+      "confident_correct": 40,
+      "none_items": 13,
+      "none_confident": 1,
+      "subject_top1_pct": "93.2%",
+      "chapter_top1_pct": "63.6%",
+      "precision_when_confident": "81.6%",
+      "coverage": "55.7%",
+      "none_confident_pct": "7.7%"
+    }
+  },
+  "v3": {
+    "CBSE": {
+      "n": 112,
+      "subject_top1": 104,
+      "chapter_top1": 100,
+      "confident": 98,
+      "confident_correct": 93,
+      "none_items": 3,
+      "none_confident": 0,
+      "subject_top1_pct": "92.9%",
+      "chapter_top1_pct": "89.3%",
+      "precision_when_confident": "94.9%",
+      "coverage": "87.5%",
+      "none_confident_pct": "0%"
+    },
+    "JEE_MAIN": {
+      "n": 94,
+      "subject_top1": 90,
+      "chapter_top1": 86,
+      "confident": 80,
+      "confident_correct": 76,
+      "none_items": 12,
+      "none_confident": 0,
+      "subject_top1_pct": "95.7%",
+      "chapter_top1_pct": "91.5%",
+      "precision_when_confident": "95%",
+      "coverage": "85.1%",
+      "none_confident_pct": "0%"
+    },
+    "NEET_UG": {
+      "n": 88,
+      "subject_top1": 80,
+      "chapter_top1": 79,
+      "confident": 74,
+      "confident_correct": 72,
+      "none_items": 13,
+      "none_confident": 0,
+      "subject_top1_pct": "90.9%",
+      "chapter_top1_pct": "89.8%",
+      "precision_when_confident": "97.3%",
+      "coverage": "84.1%",
+      "none_confident_pct": "0%"
+    }
+  },
+  "v4": {
+    "CBSE": {
+      "n": 112,
+      "subject_top1": 107,
+      "chapter_top1": 104,
+      "confident": 101,
+      "confident_correct": 99,
+      "none_items": 3,
+      "none_confident": 0,
+      "subject_top1_pct": "95.5%",
+      "chapter_top1_pct": "92.9%",
+      "precision_when_confident": "98%",
+      "coverage": "90.2%",
+      "none_confident_pct": "0%"
+    },
+    "JEE_MAIN": {
+      "n": 94,
+      "subject_top1": 90,
+      "chapter_top1": 87,
+      "confident": 85,
+      "confident_correct": 81,
+      "none_items": 12,
+      "none_confident": 0,
+      "subject_top1_pct": "95.7%",
+      "chapter_top1_pct": "92.6%",
+      "precision_when_confident": "95.3%",
+      "coverage": "90.4%",
+      "none_confident_pct": "0%"
+    },
+    "NEET_UG": {
+      "n": 88,
+      "subject_top1": 83,
+      "chapter_top1": 82,
+      "confident": 78,
+      "confident_correct": 76,
+      "none_items": 13,
+      "none_confident": 0,
+      "subject_top1_pct": "94.3%",
+      "chapter_top1_pct": "93.2%",
+      "precision_when_confident": "97.4%",
+      "coverage": "88.6%",
+      "none_confident_pct": "0%"
+    }
+  }
+}

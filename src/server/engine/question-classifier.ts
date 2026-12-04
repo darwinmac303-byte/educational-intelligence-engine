@@ -43,7 +43,30 @@ export type QuestionClassification = Classification & {
 export type QuestionClassifyOptions = {
   /** Restrict to one subject (e.g. the source names it). */
   readonly subjectCode?: string;
+  /**
+   * Concept evidence from outside the text (EIE-02 v4: the concepts of the formulas a
+   * verified solution used). Merged with the text evidence by concept id; absent, the
+   * classifier behaves exactly as v3.
+   */
+  readonly extraEvidence?: readonly ConceptEvidence[];
 };
+
+/** Text evidence plus extra evidence, summed by concept id, strongest first. */
+export function mergeEvidence(
+  text: readonly ConceptEvidence[],
+  extra: readonly ConceptEvidence[] = [],
+): ConceptEvidence[] {
+  if (extra.length === 0) return [...text];
+  const by = new Map<string, ConceptEvidence>();
+  for (const c of [...text, ...extra]) {
+    const e = by.get(c.id);
+    by.set(
+      c.id,
+      e ? { ...e, score: round(e.score + c.score), evidence: [...e.evidence, ...c.evidence] } : c,
+    );
+  }
+  return [...by.values()].sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
+}
 
 /** Tuned on development data only (see file header). */
 export const V3_PARAMS = {
@@ -114,7 +137,7 @@ export function classifyQuestion(
   opts: QuestionClassifyOptions = {},
 ): QuestionClassification {
   const P = V3_PARAMS;
-  const concepts = extractConcepts(text);
+  const concepts = mergeEvidence(extractConcepts(text), opts.extraEvidence);
   const trackSubjects = new Set(index.docs.map((d) => d.entry.subjectCode));
   const hasCards = Object.keys(CONCEPT_CARDS[track]).length > 0;
   const top5 = concepts.slice(0, 5);

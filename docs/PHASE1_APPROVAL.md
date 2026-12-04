@@ -197,9 +197,11 @@ blind numbers per track; ₹0; no models; nothing deployed.
 - [x] **P1-M6 EIE-06 complexity profile** with the expert-ranking set
   design. Exit: profile computed; ranking evaluation once reviewers exist.
   (Profile computed; ranking design and evaluation code ready; no judgements yet.)
-- [ ] **P1-M7 EIE-02 integration.** Feedback from solutions, topic tags,
+- [x] **P1-M7 EIE-02 integration.** Feedback from solutions, topic tags,
   concept graph; benchmark of the non-embedding improvements; blind set v4
   (human-reviewed). Embeddings only if the evidence justifies proposing them.
+  (Integration built and benchmarked on development data; blind set v4
+  blocked on reviewers; embeddings not proposed.)
 - [ ] **P1-M8 Coverage and checkpoint.** Extend formulas and fact cards to
   remaining chapters; end-to-end evaluation; report to the owner.
 
