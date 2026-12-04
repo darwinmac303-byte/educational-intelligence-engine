@@ -232,6 +232,10 @@ export const REVIEW_PROBES: Readonly<Record<string, readonly string[]>> = {
     "A car carries a 2 kg mass at 10 m/s on a circle of radius 50 m. Find the centripetal force on the car.",
     "A car carries a 2 kg mass at 10 m/s. Find the momentum of the car.",
     "A 2 kg mass is moving at 4 m/s on a circle on the surface of a planet of radius 6.4e6 m. Find the centripetal force.",
+    // Fifth P1-M8 review.
+    "Find the number of molecules in the amount of gas kept at a pressure of 1e5 Pa in a volume of 0.0224 m^3 at 273 K.",
+    "Find the number of molecules in an amount of gas at pressure 1e5 Pa, volume 0.0224 m^3 and temperature 273 K.",
+    "What is the number of molecules in the amount of an ideal gas that occupies 0.0224 m^3 at a pressure of 1e5 Pa and a temperature of 273 K?",
   ],
 };
 
@@ -263,4 +267,6 @@ export const REVIEW_CORRECT: readonly string[] = [
   "What is the surface gravity of a planet whose mass is 6e24 kg and radius 6.4e6 m?",
   "Find the pull of gravity on the surface of a planet of mass 6e24 kg and radius 6.4e6 m.",
   "Find the surface gravity of the moon of mass 7.35e22 kg and radius 1.74e6 m.",
+  // Fifth P1-M8 review: data rounded to two figures put light's speed just above c.
+  "A wave of frequency 5.1e14 Hz has wavelength 600 nm. Find the speed of the wave.",
 ];

@@ -234,7 +234,7 @@ const PLAIN_WORDS = new Set(
   cotwo methane glucose urea nacl naoh hcl
   momentum power raised potential gravityaccel surface circle centripetal oscillation length
   springconstant simplependulum wave sound frequency photon capacitor capacitance charged charge
-  firstorder rateconstant halflife molality alongmotion`.split(/\s+/),
+  firstorder rateconstant halflife molality alongmotion solvent`.split(/\s+/),
 );
 
 /**
@@ -329,7 +329,7 @@ const KINDS: Readonly<Record<string, readonly [RegExp, RegExp]>> = {
   charge: [/\bcharge\b/, /\bcharge\b/],
   halfLife: [/halflife/, /half-life/],
   molality: [/molality/, /molality/],
-  particles: [/number of (?:molecules|atoms|ions|particles)/, /number of molecules/],
+  particles: [/particlecount/, /number of molecules/],
 };
 
 /** Kinds named in the head of the target ("kinetic energy of a 2 kg ball …" → kinetic). */
@@ -677,9 +677,9 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
         u && n.value !== undefined && sameDimension(u.dim, [1, 0, -1, 0, 0, 0, 0])
           ? Math.abs(n.value * u.scale)
           : 0;
-      // Textbooks round c to 3e8 m/s, so light's speed can come out a little above c:
-      // within 1 % it is inconclusive, beyond that a failure.
-      if (speed > SPEED_OF_LIGHT * 1.01) {
+      // Textbooks round c to 3e8 m/s and data to two figures, so light's speed can come
+      // out a little above c: within 5 % it is inconclusive, beyond that a failure.
+      if (speed > SPEED_OF_LIGHT * 1.05) {
         outs.push("fail");
         notes.push(`${n.id}: speed ${n.value} m/s is not below c`);
       } else if (speed >= SPEED_OF_LIGHT) {
@@ -838,7 +838,10 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       }
     const desc = (input.target?.description ?? "")
       .toLowerCase()
-      .replace(/\bhalf[\s-]+life\b/g, "halflife");
+      .replace(/\bhalf[\s-]+life\b/g, "halflife")
+      // One quantity: "number of molecules" must not be split at "of".
+      .replace(/\bnumber\s+of\s+(?:molecules|atoms|ions|particles)\b/g, "particlecount")
+      .replace(/\bnumber\s+of\s+moles\b/g, "moleamount");
     const asked = askedTags(desc);
     // Kinds read from the whole description ("surface gravity of a planet of mass …") may
     // name a given, not what is asked: a rival then makes the match inconclusive, not failed.
@@ -925,7 +928,7 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       (uses("phy.grav.escape") && /\babove\b|\borbit\w*/i.test(stem)) ||
       // G M / R: allowlist, the mass must be the planet's ("a 2 kg mass on a planet" is not).
       ((uses("phy.grav.surface_g") || uses("phy.grav.escape")) &&
-        !/\b(?:planet|moon|earth|star|body)\s+(?:of|has|having|with|whose)\s+(?:a\s+)?mass\b|\bmass\s+of\s+the\s+(?:planet|moon|earth|star|body)\b|\bits\s+mass\b/i.test(
+        !/\b(?:planet|moon|earth|star)\s+(?:of|has|having|with|whose)\s+(?:a\s+)?mass\b|\bmass\s+of\s+the\s+(?:planet|moon|earth|star)\b|\bits\s+mass\b/i.test(
           stem,
         )) ||
       // A carried mass is not the carrier's mass.
@@ -1064,6 +1067,11 @@ export function verifySolution(input: VerifyInput, kb: VerifierKnowledge): Verdi
       } else if (scopeNote) {
         outcome = "inconclusive";
         detail = scopeNote;
+      } else if (mine > 0 && loose) {
+        // Kinds read only from the tail may belong to a given ("… in the amount of gas"):
+        // never a pass.
+        outcome = "inconclusive";
+        detail = `EIE-04 reads what "${desc.slice(0, 60)}" asks for only loosely`;
       } else if (mine > 0) {
         outcome = "pass";
         detail = `the answer ${answerNode.id} (${meaningText.slice(0, 80)}) is what is asked`;

@@ -289,8 +289,9 @@ the lexicon expansion; they remain suggestions only.
   de Broglie of a sound wave, one false alarm), and a third review two more
   (work by a braking force, m g h moving down), and a fourth review four
   more (a test mass as a planet's mass, a carried mass, a planet's radius
-  for a circle, refuted "surface gravity" answers); all fixed before merge
-  and kept as 46 regression probes. Coverage partial. No gate met: no
+  for a circle, refuted "surface gravity" answers), and a fifth review two
+  more (a molecule count answered in moles, a refuted two-figure wave
+  speed); all fixed before merge and kept as 50 regression probes. Coverage partial. No gate met: no
   appointed reviewers. Report: `docs/phase1/P1-M8_REPORT.md`.
 - P1-M7 (EIE-02 integration) **Implemented, tested** (2026-12-04):
   classifier `eie-02/4` adds evidence from verified solutions, topic tags
