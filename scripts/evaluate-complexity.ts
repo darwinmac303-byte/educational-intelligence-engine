@@ -97,6 +97,25 @@ if (rankingsPath) {
   const raw = git(["show", `HEAD:${rel}`]);
   refuseProtected(rankingsPath, raw);
   const set = rankingSetSchema.parse(parse(raw));
+  // The plan is frozen: the file's first commit holds the items, seed and planned pairs
+  // with no judgements, and they are unchanged at HEAD. Pairs or items cannot be dropped
+  // or chosen once judging has started.
+  const first = git(["log", "--reverse", "--format=%H", "--", rel]).split("\n")[0]!.trim();
+  const plan = rankingSetSchema.safeParse(parse(git(["show", `${first}:${rel}`])));
+  const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
+  if (
+    !plan.success ||
+    plan.data.judgements.length > 0 ||
+    !same(plan.data.items, set.items) ||
+    plan.data.pairSeed !== set.pairSeed ||
+    !same(plan.data.pairs, set.pairs)
+  ) {
+    console.error(
+      `${rel}: the first commit must hold the plan (items, pairSeed, pairs) with no judgements, ` +
+        "unchanged since; this set's plan was changed or committed with judgements",
+    );
+    process.exit(1);
+  }
   // Everything the measurement depends on comes from HEAD, with no local changes: the
   // reviewer list, the engine, the scripts and the Knowledge Layer. skip-worktree and
   // assume-unchanged flags are refused, since they hide local edits from git status.

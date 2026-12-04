@@ -65,11 +65,16 @@ calibrated measure (Rasch, `docs/AI_ARCHITECTURE.md` §8.3).
   report).
 - **Items.** Original or owner-approved items only, under the content
   decisions CA-1 to CA-5. No copyrighted commercial preparation books.
-- **Planned pairs.** The pair list (`pairs`) and its seed (`pairSeed`) are
-  committed in the set file **before any judgement**. A judgement on a
-  pair that is not planned is refused. A planned pair with no judgement
-  counts against the 5 % cap, so pairs cannot be chosen or dropped
-  afterwards.
+- **Planned pairs.** The set file's **first commit** holds the plan: the
+  items, the pair list (`pairs`) and its seed (`pairSeed`), with
+  `judgements: []`. The evaluation script refuses a set whose first commit
+  has judgements, or whose items, seed or pairs differ at HEAD from that
+  first commit. A judgement on a pair that is not planned is refused. A
+  planned pair with no judgement counts against the 5 % cap. So neither
+  pairs nor items can be chosen or dropped once judging has started.
+  (The seed is recorded, but the script does not regenerate the pairs from
+  it. The freeze rests on git history and on the owner's review of the plan
+  commit.)
 - **Pairs.** Each item appears in about 8 pairs, so about 4n pairs per set
   (about 200 for 50 items). The pairs are drawn at random with a fixed,
   recorded seed. Each pair is judged by both reviewers. The order of the

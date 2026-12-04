@@ -131,7 +131,10 @@ way, and that whole pairs could be left out. Now:
   HEAD;
 - a result records its commit;
 - the set must list its planned pairs before judging, and unjudged planned
-  pairs count against the cap.
+  pairs count against the cap;
+- after a fifth pass, the plan is frozen: the file's first commit must hold
+  the items, seed and pairs with no judgements, and they must be unchanged
+  at HEAD.
 
 The profile is now `eie-06/2`, because its output changed during review:
 degrees are no longer counted as a conversion, and mL is. Its tolerance is
