@@ -7,6 +7,9 @@ export {
   MATERIAL_TYPES,
   MAX_UPLOAD_BYTES,
   PROVENANCE_CLASSES,
+  type ExtractionRun,
+  type IntakeSource,
+  type MaterialSegment,
   type MaterialUpload,
   type MaterialUploadDetail,
 } from "./schemas";

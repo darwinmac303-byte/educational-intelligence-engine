@@ -867,6 +867,60 @@ export type Database = {
           },
         ];
       };
+      material_extraction_runs: {
+        Row: {
+          created_at: string;
+          error: string | null;
+          exact_duplicate_count: number;
+          extractor: NonNullable<Json>;
+          id: string;
+          needs_ocr_pages: number[];
+          page_count: number;
+          run_by: string | null;
+          run_number: number;
+          segment_count: number;
+          status: Database["public"]["Enums"]["extraction_status"];
+          upload_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          error?: string | null;
+          exact_duplicate_count?: number;
+          extractor: NonNullable<Json>;
+          id?: string;
+          needs_ocr_pages?: number[];
+          page_count: number;
+          run_by?: string | null;
+          run_number: number;
+          segment_count?: number;
+          status: Database["public"]["Enums"]["extraction_status"];
+          upload_id: string;
+        };
+        Update: {
+          created_at?: string;
+          error?: string | null;
+          exact_duplicate_count?: number;
+          extractor?: NonNullable<Json>;
+          id?: string;
+          needs_ocr_pages?: number[];
+          page_count?: number;
+          run_by?: string | null;
+          run_number?: number;
+          segment_count?: number;
+          status?: Database["public"]["Enums"]["extraction_status"];
+          upload_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "material_extraction_runs_upload_id_fkey";
+            columns: ["upload_id"];
+            isOneToOne: false;
+            referencedRelation: "material_uploads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       material_upload_classifications: {
         Row: {
           class_levels: string[];
@@ -932,13 +986,17 @@ export type Database = {
           claimed_licence: string | null;
           claimed_source: string;
           created_at: string;
+          document_id: string | null;
           id: string;
           intake_status: Database["public"]["Enums"]["intake_status"];
           mime_type: string;
           original_filename: string;
           publication_date: string | null;
+          rights_recorded_at: string | null;
+          rights_recorded_by: string | null;
           sha256: string;
           size_bytes: number;
+          source_id: string | null;
           status_reason: string | null;
           storage_path: string;
           supersedes_id: string | null;
@@ -950,13 +1008,17 @@ export type Database = {
           claimed_licence?: string | null;
           claimed_source: string;
           created_at?: string;
+          document_id?: string | null;
           id?: string;
           intake_status?: Database["public"]["Enums"]["intake_status"];
           mime_type: string;
           original_filename: string;
           publication_date?: string | null;
+          rights_recorded_at?: string | null;
+          rights_recorded_by?: string | null;
           sha256: string;
           size_bytes: number;
+          source_id?: string | null;
           status_reason?: string | null;
           storage_path: string;
           supersedes_id?: string | null;
@@ -967,13 +1029,17 @@ export type Database = {
           claimed_licence?: string | null;
           claimed_source?: string;
           created_at?: string;
+          document_id?: string | null;
           id?: string;
           intake_status?: Database["public"]["Enums"]["intake_status"];
           mime_type?: string;
           original_filename?: string;
           publication_date?: string | null;
+          rights_recorded_at?: string | null;
+          rights_recorded_by?: string | null;
           sha256?: string;
           size_bytes?: number;
+          source_id?: string | null;
           status_reason?: string | null;
           storage_path?: string;
           supersedes_id?: string | null;
@@ -981,6 +1047,20 @@ export type Database = {
           uploaded_by?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "material_uploads_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: true;
+            referencedRelation: "source_documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "material_uploads_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "sources";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "material_uploads_supersedes_id_fkey";
             columns: ["supersedes_id"];
@@ -1925,7 +2005,12 @@ export type Database = {
       };
       admin_exam_configurations: { Args: { p_track: string }; Returns: Json };
       admin_exam_tracks: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_intake_sources: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_knowledge_coverage: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_material_segments: {
+        Args: { p_after?: number; p_limit?: number; p_upload: string };
+        Returns: Json;
+      };
       admin_material_upload: { Args: { p_upload: string }; Returns: Json };
       admin_material_uploads: { Args: { p_before?: string; p_limit?: number }; Returns: Json };
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -1999,6 +2084,19 @@ export type Database = {
         }[];
       };
       publish_exam_configuration: { Args: { p_id: string }; Returns: undefined };
+      record_material_extraction: {
+        Args: {
+          p_error?: string;
+          p_extractor: Json;
+          p_needs_ocr_pages: number[];
+          p_page_count: number;
+          p_segments: Json;
+          p_status: Database["public"]["Enums"]["extraction_status"];
+          p_upload: string;
+        };
+        Returns: Json;
+      };
+      record_material_rights: { Args: { p_source: string; p_upload: string }; Returns: undefined };
       register_material_upload: {
         Args: {
           p_claimed_licence?: string;

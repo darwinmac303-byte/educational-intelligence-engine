@@ -403,3 +403,40 @@ is available.
 3. `npm run content:ingest -- --source <code> --file <path> --tracks ...`.
 4. Review the manifest; load it with `loadManifest` (content admin).
 5. Derive or import questions through the normal review workflow (§2).
+
+### 6.6 Manually uploaded material (PF-4)
+
+Staff upload files in Admin › Library (`docs/architecture/PLATFORM_ARCHITECTURE.md`
+§5). The intake path reuses the gates above and adds none of its own
+permissions:
+
+1. Upload and classify (provenance class, kind, tracks, classes). Nothing is
+   approved by uploading.
+2. **Rights.** A rights manager links the upload to a registered source.
+   The database accepts the link only when an active, in-date licence row on
+   that source lists `store`; a synthetic-tier source does not count, because
+   uploaded material is real material. Otherwise the upload stays
+   `awaiting_rights`. No licence is created by this step.
+3. **Extraction** (content admins only; rights managers do not record
+   extractions). `segmentPages()` (the same pipeline as §6.4, without the
+   registry rights check, which the database does instead) runs in the app
+   with Poppler and **without OCR**; pages without a text layer are listed as
+   needing OCR. Every attempt is an append-only `material_extraction_runs`
+   row, including attempts the database refuses (for example more than 5000
+   segments, or a file already stored by another route), which are recorded
+   as failed with the reason. A host without Poppler records PDF runs as
+   failed. A document is extracted once: a partly scanned PDF is stored
+   without its scanned pages, and re-extraction with OCR needs the
+   versioning that comes with review. Segment hashes are computed by the
+   database. Trust assumption: the segment text is produced by the app
+   server from the stored file; the database cannot check it against the
+   file, so review (next slice) must compare segments with the stored file.
+4. **Duplicates.** Exact duplicates (same content hash in another stored
+   document) are counted and listed. Near duplicates are not checked yet.
+5. Segments of an uploaded document are fixed (text, structure, chapter
+   label and extracted metadata such as options and answers; only the
+   chapter mapping can change) and are excluded from `segments_for_use()`
+   and from deriving questions until the upload is `reviewed`. No function
+   sets `reviewed` yet: two independent approvals of the exact content hash
+   come in the next slice. Nothing in this path writes to the Knowledge
+   Layer.

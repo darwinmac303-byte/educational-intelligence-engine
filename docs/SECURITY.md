@@ -84,6 +84,17 @@ still planned; a policy below that is not in §11 is not implemented yet.
   (`intake.orphaned_object`) but not deleted: clients have no delete path,
   and cleaning them up needs a later service-role job. Rate limiting
   (security review §1) is still missing.
+  Rights are recorded only by `rights.manage` and only against a
+  non-synthetic source with an active licence row listing `store`.
+  Extraction is recorded only by content admins. It runs in the app
+  process on a temporary copy (deleted afterwards), with Poppler invoked by
+  `execFileSync` (no shell) and no OCR; the synchronous call can block the
+  server process for up to 120 s on a large PDF, which is acceptable only
+  while staff are synthetic and few (moving extraction to a worker is a
+  follow-up). The database computes segment hashes but cannot check the
+  text against the file, so it trusts the app server for that. Segments of
+  an uploaded document are fixed and cannot be used or derived from until
+  review.
 - **Registration is closed (owner decision, 2026-12-05).** Supabase Auth
   refuses sign-ups (`enable_signup: false` in `supabase/config.jsonc`, which
   also stops new accounts through Google), `signUpWithPassword` refuses in

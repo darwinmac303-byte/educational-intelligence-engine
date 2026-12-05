@@ -10,10 +10,14 @@ import {
 import {
   classifyMaterialUpload,
   closeMaterialUpload,
+  extractMaterialUpload,
   finishUpload,
   getMaterialUpload,
+  listIntakeSources,
+  listMaterialSegments,
   listMaterialUploads,
   materialDownloadUrl,
+  recordMaterialRights,
   startUpload,
 } from "./index";
 
@@ -24,7 +28,10 @@ describe.skipIf(!integrationEnabled)("material intake against local Supabase", (
   let contributor: TestUser;
   let reviewer: TestUser;
   let student: TestUser;
+  let rights: TestUser;
   beforeAll(async () => {
+    rights = await createSignedInUser("PF4 Rights");
+    await grantRole(rights.id, "rights_manager");
     content = await createSignedInUser("PF4 Content");
     contributor = await createSignedInUser("PF4 Contributor");
     reviewer = await createSignedInUser("PF4 Reviewer");
@@ -34,7 +41,7 @@ describe.skipIf(!integrationEnabled)("material intake against local Supabase", (
     await grantRole(reviewer.id, "reviewer");
   });
   afterAll(async () => {
-    for (const u of [content, contributor, reviewer, student]) await deleteUser(u.id);
+    for (const u of [content, contributor, reviewer, student, rights]) await deleteUser(u.id);
   });
 
   const meta = {
@@ -51,13 +58,14 @@ describe.skipIf(!integrationEnabled)("material intake against local Supabase", (
     bytes: Uint8Array,
     name = "../../synthetic.pdf",
     claimed = sha(bytes),
+    contentType = "application/pdf",
   ) {
     const client = user.client;
     const start = await startUpload(client, claimed, bytes.byteLength);
     if (!start.ok || start.value.kind === "duplicate") return start;
     const put = await fetch(start.value.signedUrl, {
       method: "PUT",
-      headers: { "content-type": "application/pdf" },
+      headers: { "content-type": contentType },
       body: Buffer.from(bytes),
     });
     expect(put.status).toBe(200);
@@ -142,5 +150,125 @@ describe.skipIf(!integrationEnabled)("material intake against local Supabase", (
     // A closed record does not block a corrected re-upload of the same bytes.
     const reupload = await startUpload(content.client, sha(bytes), bytes.byteLength);
     expect(reupload.ok && reupload.value.kind).toBe("upload");
+  });
+
+  function idOf(r: Awaited<ReturnType<typeof upload>>): string {
+    if (!r.ok) throw new Error(r.error.message);
+    if (!("id" in r.value)) throw new Error("expected a new upload");
+    return r.value.id;
+  }
+
+  const classification = {
+    provenance: "owner_supplied_pending",
+    curriculumKind: "iit_foundation",
+    materialType: "notes",
+    trackCodes: [],
+    classLevels: ["8"],
+    subjectCodes: [],
+    verificationEvidence: "",
+    verifiedAgainst: "",
+    notes: "",
+  };
+
+  it("records rights only against a licence that permits storing, then extracts once", async () => {
+    // A synthetic source and licence, recorded by the rights manager.
+    const code = `pf4-${randomUUID().slice(0, 8)}`;
+    const src = await rights.client
+      .from("sources")
+      .insert({
+        code,
+        kind: "textbook",
+        title: "Synthetic notes",
+        publisher: "Synthetic",
+        tier: "open",
+      })
+      .select("id")
+      .single();
+    if (src.error) throw new Error(src.error.message);
+    const bare = await rights.client
+      .from("sources")
+      .insert({
+        code: `${code}-x`,
+        kind: "textbook",
+        title: "No licence",
+        publisher: "Synthetic",
+        tier: "restricted",
+      })
+      .select("id")
+      .single();
+    if (bare.error) throw new Error(bare.error.message);
+    const lic = await rights.client.from("licences").insert({
+      code: `${code}-l`,
+      source_id: src.data.id,
+      basis: "open_licence",
+      status: "active",
+      licence_name: "CC BY 4.0",
+      licence_url: "https://creativecommons.org/licenses/by/4.0/",
+      licensor: "Synthetic",
+      permitted_uses: ["store"],
+      decided_on: new Date().toISOString().slice(0, 10),
+    });
+    if (lic.error) throw new Error(lic.error.message);
+
+    const text = new TextEncoder().encode(
+      `Chapter 1 Motion\n\nSynthetic paragraph ${randomUUID()} about speed and distance.\n`,
+    );
+    const id = idOf(await upload(contributor, text, "notes.txt", sha(text), "text/plain"));
+    expect((await classifyMaterialUpload(content.client, id, classification)).ok).toBe(true);
+
+    const notRights = await recordMaterialRights(content.client, id, src.data.id);
+    expect(notRights.ok ? "ok" : notRights.error.code).toBe("forbidden");
+    const sources = await listIntakeSources(rights.client);
+    expect(sources.ok && sources.value.find((s) => s.id === bare.data.id)?.permits_store).toBe(
+      false,
+    );
+    const unlicensed = await recordMaterialRights(rights.client, id, bare.data.id);
+    expect(unlicensed.ok ? "ok" : unlicensed.error.message).toContain("stays awaiting rights");
+    expect((await recordMaterialRights(rights.client, id, src.data.id)).ok).toBe(true);
+
+    const byContributor = await extractMaterialUpload(contributor.client, id);
+    expect(byContributor.ok ? "ok" : byContributor.error.code).toBe("forbidden");
+    const byRights = await extractMaterialUpload(rights.client, id);
+    expect(byRights.ok ? "ok" : byRights.error.code).toBe("forbidden");
+    const run = await extractMaterialUpload(content.client, id);
+    if (!run.ok) throw new Error(run.error.message);
+    expect(run.value.status).toBe("extracted");
+    expect(run.value.segments).toBeGreaterThan(0);
+    const detail = await getMaterialUpload(content.client, id);
+    expect(detail.ok && detail.value.intake_status).toBe("extracted");
+    expect(detail.ok && detail.value.runs[0]?.extractor.name).toBe("eie-content-extract");
+    const segs = await listMaterialSegments(reviewer.client, id);
+    expect(segs.ok && segs.value.some((s) => s.content.includes("Synthetic paragraph"))).toBe(true);
+    const again = await extractMaterialUpload(content.client, id);
+    expect(again.ok ? "ok" : again.error.code).toBe("invalid_input");
+
+    // A file the tools cannot read is recorded as a failed run and can be retried.
+    const junk = pdfBytes();
+    const junkId = idOf(await upload(contributor, junk, "broken.pdf"));
+    expect((await classifyMaterialUpload(content.client, junkId, classification)).ok).toBe(true);
+    expect((await recordMaterialRights(rights.client, junkId, src.data.id)).ok).toBe(true);
+    const failed = await extractMaterialUpload(content.client, junkId);
+    expect(failed.ok && failed.value.status).not.toBe("extracted");
+    const after = await getMaterialUpload(content.client, junkId);
+    expect(after.ok && after.value.intake_status).toBe("rights_recorded");
+    expect(after.ok && after.value.runs).toHaveLength(1);
+
+    // A text file with no text is a failed run, not "needs OCR".
+    const blank = new TextEncoder().encode(
+      `   \n\n  ${" ".repeat(Math.floor(Math.random() * 50))}\n`,
+    );
+    const blankId = idOf(await upload(contributor, blank, "blank.txt", sha(blank), "text/plain"));
+    expect((await classifyMaterialUpload(content.client, blankId, classification)).ok).toBe(true);
+    expect((await recordMaterialRights(rights.client, blankId, src.data.id)).ok).toBe(true);
+    const none = await extractMaterialUpload(content.client, blankId);
+    expect(none.ok && none.value.status).toBe("failed");
+    const blankDetail = await getMaterialUpload(content.client, blankId);
+    expect(blankDetail.ok && blankDetail.value.runs[0]?.error).toContain("No text");
+    // Withdrawn, so the same whitespace bytes can be uploaded on a later run.
+    const withdrawn = await closeMaterialUpload(content.client, blankId, {
+      status: "withdrawn",
+      reason: "synthetic test cleanup",
+    });
+    expect(withdrawn.ok).toBe(true);
   });
 });

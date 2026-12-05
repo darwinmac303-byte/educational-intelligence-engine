@@ -85,6 +85,21 @@ const classificationSchema = z.object({
   created_at: z.string(),
 });
 
+export const EXTRACTION_STATUSES = ["pending", "extracted", "needs_ocr", "failed"] as const;
+
+const extractionRunSchema = z.object({
+  run_number: z.number().int(),
+  status: z.enum(EXTRACTION_STATUSES),
+  extractor: z.record(z.string(), z.unknown()),
+  page_count: z.number().int(),
+  needs_ocr_pages: z.array(z.number().int()),
+  segment_count: z.number().int(),
+  exact_duplicate_count: z.number().int(),
+  error: z.string().nullable(),
+  created_at: z.string(),
+});
+export type ExtractionRun = z.infer<typeof extractionRunSchema>;
+
 export const materialUploadSchema = z.object({
   id: z.string(),
   original_filename: z.string(),
@@ -100,6 +115,12 @@ export const materialUploadSchema = z.object({
   created_at: z.string(),
   uploaded_by_me: z.boolean().nullable(),
   classification: classificationSchema.nullable(),
+  source: z
+    .object({ id: z.string(), code: z.string(), title: z.string(), tier: z.string() })
+    .nullable(),
+  rights_recorded_at: z.string().nullable(),
+  document_id: z.string().nullable(),
+  runs: z.array(extractionRunSchema),
 });
 export type MaterialUpload = z.infer<typeof materialUploadSchema>;
 
@@ -108,3 +129,28 @@ export const materialUploadDetailSchema = materialUploadSchema.extend({
   history: z.array(classificationSchema),
 });
 export type MaterialUploadDetail = z.infer<typeof materialUploadDetailSchema>;
+
+export const intakeSourceSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  title: z.string(),
+  publisher: z.string(),
+  tier: z.string(),
+  permits_store: z.boolean(),
+});
+export type IntakeSource = z.infer<typeof intakeSourceSchema>;
+
+export const materialSegmentSchema = z.object({
+  ordinal: z.number().int(),
+  kind: z.string(),
+  content: z.string(),
+  truncated: z.boolean(),
+  content_hash: z.string(),
+  page_start: z.number().int().nullable(),
+  page_end: z.number().int().nullable(),
+  chapter_label: z.string().nullable(),
+  duplicates: z.array(
+    z.object({ source_code: z.string(), document_id: z.string(), ordinal: z.number().int() }),
+  ),
+});
+export type MaterialSegment = z.infer<typeof materialSegmentSchema>;
