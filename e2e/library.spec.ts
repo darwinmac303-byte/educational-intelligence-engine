@@ -148,6 +148,9 @@ test("library: record rights, extract, and see segments for review", async ({ pa
     await expect(
       page.getByText("cannot be used until two independent people approve them"),
     ).toBeVisible();
+    // Review needs two other people with the reviewer permission.
+    await expect(page.getByText("0 of 2")).toBeVisible();
+    await expect(page.getByRole("form", { name: "Review this version" })).toHaveCount(0);
   } finally {
     await deleteUser(staff.id);
     await deleteUser(setup.id);

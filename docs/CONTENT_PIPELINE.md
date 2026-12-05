@@ -436,7 +436,23 @@ permissions:
 5. Segments of an uploaded document are fixed (text, structure, chapter
    label and extracted metadata such as options and answers; only the
    chapter mapping can change) and are excluded from `segments_for_use()`
-   and from deriving questions until the upload is `reviewed`. No function
-   sets `reviewed` yet: two independent approvals of the exact content hash
-   come in the next slice. Nothing in this path writes to the Knowledge
-   Layer.
+   and from deriving questions until the upload is `reviewed`.
+6. **Review.** Reviewers (`uploads.review`) record approve or reject, with
+   what they checked, against the **version hash** of the extracted
+   document (every segment's order, kind, text hash and metadata); the
+   Library shows each segment's full text, 100 per page. A decision can only
+   be written by the signed-in reviewer through checks that apply to every
+   writer (the service role has no insert path). Two approvals of the
+   current version mark the upload `reviewed`; they count only from people
+   other than the uploader, the person who recorded the extraction and the
+   project owner's accounts (`private.owner_accounts`), and only while the
+   reviewer still holds `uploads.review`. A rejection closes the upload. A
+   trigger refuses `reviewed` (and any new upload not starting as
+   `uploaded`) without them. Once review starts the chapter mapping is
+   frozen too. Decisions are append-only and audited. **Caveat:** the owner
+   exclusion works only once the owner's accounts are listed in
+   `private.owner_accounts` (service role); none is listed yet, and the
+   Library says so. `reviewed` makes segments available only for the uses
+   their licence permits. It is **not** Knowledge Layer approval: nothing in
+   this path writes to `knowledge_entries`, and promotion stays blocked on
+   the owner's Knowledge Layer licence decision.

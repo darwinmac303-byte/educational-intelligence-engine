@@ -94,7 +94,14 @@ still planned; a policy below that is not in §11 is not implemented yet.
   follow-up). The database computes segment hashes but cannot check the
   text against the file, so it trusts the app server for that. Segments of
   an uploaded document are fixed and cannot be used or derived from until
-  review.
+  review. Review needs two approvals of the exact version hash from current
+  `uploads.review` holders other than the uploader, the extractor and the
+  owner's accounts. Decisions can only be inserted by the signed-in
+  reviewer (a trigger sets the reviewer and re-checks everything; the
+  service role has no grant), and `reviewed` is refused without two
+  counting approvals for every writer. The owner's accounts must be listed
+  in `private.owner_accounts` (service role) once they exist; until then
+  the owner exclusion has nobody to exclude (tracked in PROGRESS).
 - **Registration is closed (owner decision, 2026-12-05).** Supabase Auth
   refuses sign-ups (`enable_signup: false` in `supabase/config.jsonc`, which
   also stops new accounts through Google), `signUpWithPassword` refuses in

@@ -981,6 +981,45 @@ export type Database = {
           },
         ];
       };
+      material_upload_reviews: {
+        Row: {
+          created_at: string;
+          decision: Database["public"]["Enums"]["review_decision"];
+          id: string;
+          notes: string;
+          reviewer: string | null;
+          upload_id: string;
+          version_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decision: Database["public"]["Enums"]["review_decision"];
+          id?: string;
+          notes: string;
+          reviewer?: string | null;
+          upload_id: string;
+          version_hash: string;
+        };
+        Update: {
+          created_at?: string;
+          decision?: Database["public"]["Enums"]["review_decision"];
+          id?: string;
+          notes?: string;
+          reviewer?: string | null;
+          upload_id?: string;
+          version_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "material_upload_reviews_upload_id_fkey";
+            columns: ["upload_id"];
+            isOneToOne: false;
+            referencedRelation: "material_uploads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       material_uploads: {
         Row: {
           claimed_licence: string | null;
@@ -2114,6 +2153,15 @@ export type Database = {
       };
       retire_exam_configuration: { Args: { p_id: string }; Returns: undefined };
       retire_questions_without_rights: { Args: { on_date?: string }; Returns: number };
+      review_material_upload: {
+        Args: {
+          p_decision: Database["public"]["Enums"]["review_decision"];
+          p_notes: string;
+          p_upload: string;
+          p_version_hash: string;
+        };
+        Returns: Json;
+      };
       save_response: {
         Args: {
           p_answered_at?: string;

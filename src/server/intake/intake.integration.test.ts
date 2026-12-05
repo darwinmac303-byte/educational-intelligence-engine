@@ -18,6 +18,7 @@ import {
   listMaterialUploads,
   materialDownloadUrl,
   recordMaterialRights,
+  reviewMaterialUpload,
   startUpload,
 } from "./index";
 
@@ -29,7 +30,10 @@ describe.skipIf(!integrationEnabled)("material intake against local Supabase", (
   let reviewer: TestUser;
   let student: TestUser;
   let rights: TestUser;
+  let reviewer2: TestUser;
   beforeAll(async () => {
+    reviewer2 = await createSignedInUser("PF4 Reviewer 2");
+    await grantRole(reviewer2.id, "senior_reviewer");
     rights = await createSignedInUser("PF4 Rights");
     await grantRole(rights.id, "rights_manager");
     content = await createSignedInUser("PF4 Content");
@@ -41,7 +45,8 @@ describe.skipIf(!integrationEnabled)("material intake against local Supabase", (
     await grantRole(reviewer.id, "reviewer");
   });
   afterAll(async () => {
-    for (const u of [content, contributor, reviewer, student, rights]) await deleteUser(u.id);
+    for (const u of [content, contributor, reviewer, student, rights, reviewer2])
+      await deleteUser(u.id);
   });
 
   const meta = {
@@ -241,6 +246,42 @@ describe.skipIf(!integrationEnabled)("material intake against local Supabase", (
     expect(segs.ok && segs.value.some((s) => s.content.includes("Synthetic paragraph"))).toBe(true);
     const again = await extractMaterialUpload(content.client, id);
     expect(again.ok ? "ok" : again.error.code).toBe("invalid_input");
+
+    // Two independent approvals of the exact version mark it reviewed.
+    const extracted = await getMaterialUpload(reviewer.client, id);
+    if (!extracted.ok) throw new Error(extracted.error.message);
+    const versionHash = extracted.value.review.version_hash ?? "";
+    expect(versionHash).toMatch(/^[0-9a-f]{64}$/);
+    const stale = await reviewMaterialUpload(reviewer.client, id, {
+      versionHash: "0".repeat(64),
+      decision: "approve",
+      notes: "Checked against the stored file.",
+    });
+    expect(stale.ok ? "ok" : stale.error.code).toBe("invalid_input");
+    const byContent = await reviewMaterialUpload(content.client, id, {
+      versionHash,
+      decision: "approve",
+      notes: "Checked against the stored file.",
+    });
+    expect(byContent.ok ? "ok" : byContent.error.code).toBe("forbidden");
+    const first = await reviewMaterialUpload(reviewer.client, id, {
+      versionHash,
+      decision: "approve",
+      notes: "Checked every segment against the stored file.",
+    });
+    expect(first.ok && first.value).toEqual({ status: "in_review", approvals: 1 });
+    const twice = await reviewMaterialUpload(reviewer.client, id, {
+      versionHash,
+      decision: "approve",
+      notes: "Approving a second time.",
+    });
+    expect(twice.ok ? "ok" : twice.error.message).toContain("already recorded");
+    const second = await reviewMaterialUpload(reviewer2.client, id, {
+      versionHash,
+      decision: "approve",
+      notes: "Read the segments against the stored file.",
+    });
+    expect(second.ok && second.value).toEqual({ status: "reviewed", approvals: 2 });
 
     // A file the tools cannot read is recorded as a failed run and can be retried.
     const junk = pdfBytes();
