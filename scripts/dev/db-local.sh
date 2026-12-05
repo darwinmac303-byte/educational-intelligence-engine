@@ -15,7 +15,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-SERVICES_OFF="studio,imgproxy,vector,logflare,realtime,storage-api,edge-runtime,supavisor,postgres-meta"
+SERVICES_OFF="studio,imgproxy,vector,logflare,realtime,edge-runtime,supavisor,postgres-meta"
 
 die() { echo "db-local: $*" >&2; exit 1; }
 

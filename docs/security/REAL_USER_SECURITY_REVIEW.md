@@ -138,8 +138,10 @@ ADR-034 residual risk), and PF-9's audited individual view with tests.
 
 ## 5. File upload security
 
-**Today**: not built. No Storage bucket exists; students cannot upload
-anything.
+**Today** (PF-4 first slice, 2026-12-05): staff-only uploads into the
+private `intake` bucket are built and tested (see SECURITY.md §3 "Material
+intake"); students cannot upload anything. Still missing from the list
+below: virus scanning and audit rows for download links.
 
 **Design** (PLATFORM_ARCHITECTURE §5, PF-4): staff-only upload into a
 private intake bucket; type and size allow-list checked server-side and by

@@ -1,7 +1,11 @@
 import type { NavGroup, NavItem } from "@/components/shell/nav";
 import type { Permission } from "@/server/authz";
 
-type AdminNavItem = NavItem & { readonly permission: Permission };
+type AdminNavItem = NavItem & {
+  readonly permission: Permission;
+  /** Also shown to holders of any of these. */
+  readonly orPermissions?: readonly Permission[];
+};
 
 const planned = (milestone: string) => ({
   kind: "planned" as const,
@@ -27,7 +31,7 @@ const ADMIN_NAV: readonly { label?: string; items: readonly AdminNavItem[] }[] =
         label: "Library",
         icon: "upload",
         permission: "uploads.create",
-        unavailable: planned("PF-4"),
+        orPermissions: ["uploads.classify", "uploads.review", "rights.manage"],
       },
       {
         href: "/admin/curriculum",
@@ -122,7 +126,10 @@ const ADMIN_NAV: readonly { label?: string; items: readonly AdminNavItem[] }[] =
 export function adminNavFor(permissions: ReadonlySet<Permission>): NavGroup[] {
   return ADMIN_NAV.map((g) => ({
     label: g.label,
-    items: g.items.filter((i) => permissions.has(i.permission)),
+    items: g.items.filter(
+      (i) =>
+        permissions.has(i.permission) || (i.orPermissions ?? []).some((p) => permissions.has(p)),
+    ),
   })).filter((g) => g.items.length > 0);
 }
 

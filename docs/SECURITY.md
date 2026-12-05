@@ -67,6 +67,23 @@ still planned; a policy below that is not in §11 is not implemented yet.
   only through `exams.configure` functions, are validated, and are audited
   even when the service role writes. No call activates a track as a side
   effect.
+- **Material intake (PF-4).** Uploads go to the private `intake` bucket:
+  insert only for `uploads.create` and only at a name of the form
+  `<sha256>/<uuid>`, read only for intake staff, no update or delete policy,
+  no public URL (60-second signed links). The browser hashes the file, the
+  server checks the permission and issues a one-time signed upload URL, and
+  the browser sends the bytes straight to Storage, so no large body passes
+  through Next (no raised body limit). The server then downloads the object,
+  re-hashes it, decides the type from the bytes (`%PDF-` or valid UTF-8
+  text) and refuses if the hash differs from the name. The register
+  function also requires the name to start with the claimed hash and the
+  object to belong to the caller with the claimed size. A duplicate is
+  recognised only after the existing record's stored bytes are re-hashed.
+  The display filename is stripped of paths, control and bidi characters and
+  never used as a storage path. Objects whose registration fails are logged
+  (`intake.orphaned_object`) but not deleted: clients have no delete path,
+  and cleaning them up needs a later service-role job. Rate limiting
+  (security review §1) is still missing.
 - **Registration is closed (owner decision, 2026-12-05).** Supabase Auth
   refuses sign-ups (`enable_signup: false` in `supabase/config.jsonc`, which
   also stops new accounts through Google), `signUpWithPassword` refuses in
