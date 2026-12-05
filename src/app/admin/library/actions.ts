@@ -5,8 +5,10 @@ import { redirect } from "next/navigation";
 import {
   classifyMaterialUpload,
   closeMaterialUpload,
+  extractMaterialUpload,
   finishUpload,
   materialDownloadUrl,
+  recordMaterialRights,
   startUpload,
   type UploadStart,
 } from "@/server/intake";
@@ -84,4 +86,37 @@ export async function downloadAction(_p: ActionState, fd: FormData): Promise<Act
   const result = await materialDownloadUrl(client, text(fd, "id"));
   if (!result.ok) return { tone: "error", message: result.error.message };
   redirect(result.value);
+}
+
+export async function rightsAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const id = text(fd, "id");
+  const client = await createUserClient();
+  const result = await recordMaterialRights(client, id, text(fd, "sourceId"));
+  if (!result.ok) return { tone: "error", message: result.error.message };
+  revalidatePath(`/admin/library/${id}`);
+  revalidatePath("/admin/library");
+  return { tone: "info", message: "Rights recorded." };
+}
+
+const RUN_TEXT = {
+  extracted: "Extracted",
+  needs_ocr: "No text layer found; the pages need OCR",
+  failed: "Extraction failed on this server",
+} as const;
+
+export async function extractAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const id = text(fd, "id");
+  const client = await createUserClient();
+  const result = await extractMaterialUpload(client, id);
+  if (!result.ok) return { tone: "error", message: result.error.message };
+  revalidatePath(`/admin/library/${id}`);
+  revalidatePath("/admin/library");
+  const r = result.value;
+  return {
+    tone: r.status === "extracted" ? "info" : "error",
+    message:
+      r.status === "extracted"
+        ? `${RUN_TEXT.extracted}: ${r.segments} segments, ${r.exactDuplicates} exact duplicates elsewhere.`
+        : `${RUN_TEXT[r.status]}. The run is recorded.`,
+  };
 }

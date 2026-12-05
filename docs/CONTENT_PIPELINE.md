@@ -403,3 +403,30 @@ is available.
 3. `npm run content:ingest -- --source <code> --file <path> --tracks ...`.
 4. Review the manifest; load it with `loadManifest` (content admin).
 5. Derive or import questions through the normal review workflow (§2).
+
+### 6.6 Manually uploaded material (PF-4)
+
+Staff upload files in Admin › Library (`docs/architecture/PLATFORM_ARCHITECTURE.md`
+§5). The intake path reuses the gates above and adds none of its own
+permissions:
+
+1. Upload and classify (provenance class, kind, tracks, classes). Nothing is
+   approved by uploading.
+2. **Rights.** A rights manager links the upload to a registered source.
+   The database accepts the link only when an active licence on that source
+   permits `store`; otherwise the upload stays `awaiting_rights`. No licence
+   is created by this step.
+3. **Extraction.** `segmentPages()` (the same pipeline as §6.4, without the
+   registry rights check, which the database does instead) runs in the app
+   with Poppler and **without OCR**; pages without a text layer are recorded
+   as needing OCR. Every attempt is an append-only `material_extraction_runs`
+   row. A host without Poppler records PDF runs as failed. Segment hashes are
+   computed by the database.
+4. **Duplicates.** Exact duplicates (same content hash in another stored
+   document) are counted and listed. Near duplicates are not checked yet.
+5. Segments of an uploaded document are fixed and are excluded from
+   `segments_for_use()` and from deriving questions until the upload is
+   `reviewed`. No function sets `reviewed` yet: two independent approvals of
+   the exact content hash come in the next slice. Nothing in this path writes
+   to the Knowledge Layer.
+

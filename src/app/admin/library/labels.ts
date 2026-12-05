@@ -34,3 +34,20 @@ export const formatBytes = (n: number) =>
     : n >= 1024
       ? `${Math.round(n / 1024)} KB`
       : `${n} B`;
+
+export const RUN_STATUS_LABEL: Record<string, string> = {
+  extracted: "Extracted",
+  needs_ocr: "Needs OCR",
+  failed: "Failed",
+  pending: "Pending",
+};
+
+export const SEGMENT_KIND_LABEL: Record<string, string> = {
+  chapter_heading: "Chapter heading",
+  section_heading: "Section heading",
+  text: "Text",
+  question: "Question",
+  solution: "Solution",
+  answer_key: "Answer key",
+  formula: "Formula",
+};

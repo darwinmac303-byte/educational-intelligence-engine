@@ -14,6 +14,8 @@ import {
   CURRICULUM_KINDS,
   getMaterialUpload,
   INTAKE_CLASS_LEVELS,
+  listIntakeSources,
+  listMaterialSegments,
   MATERIAL_TYPES,
   PROVENANCE_CLASSES,
 } from "@/server/intake";
@@ -21,8 +23,21 @@ import { createUserClient } from "@/server/supabase/server";
 import { ActionForm } from "../../ActionForm";
 import { statusLabel } from "../../format";
 import { guardAdminPage } from "../../guard";
-import { classifyAction, closeAction, downloadAction } from "../actions";
-import { CURRICULUM_KIND_LABEL, formatBytes, PROVENANCE_LABEL, STATUS_TEXT } from "../labels";
+import {
+  classifyAction,
+  closeAction,
+  downloadAction,
+  extractAction,
+  rightsAction,
+} from "../actions";
+import {
+  CURRICULUM_KIND_LABEL,
+  formatBytes,
+  PROVENANCE_LABEL,
+  RUN_STATUS_LABEL,
+  SEGMENT_KIND_LABEL,
+  STATUS_TEXT,
+} from "../labels";
 
 export const metadata: Metadata = { title: "Library document" };
 
@@ -53,6 +68,12 @@ export default async function LibraryDocumentPage({
     ? await Promise.all([getAdminExamTracks(client), listSubjects(client)])
     : [null, null];
   const status = STATUS_TEXT[u.intake_status];
+  const recordRights = can(staff.access, "rights.manage") && u.intake_status === "awaiting_rights";
+  const extract = can(staff.access, "uploads.classify") && u.intake_status === "rights_recorded";
+  const [sources, segments] = await Promise.all([
+    recordRights ? listIntakeSources(client) : null,
+    u.document_id ? listMaterialSegments(client, u.id) : null,
+  ]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -195,6 +216,120 @@ export default async function LibraryDocumentPage({
           ))}
         </Table>
       </Panel>
+
+      <Panel
+        title="Rights"
+        description="Nothing is extracted until a rights manager links this file to a registered source whose active licence permits storing it. Publicly available is not the same as reusable; without such a licence the file stays awaiting rights."
+      >
+        {u.source ? (
+          <dl className="grid gap-4 text-sm sm:grid-cols-2">
+            <Fact label="Source">
+              {u.source.title} <span className="font-mono text-xs">({u.source.code})</span>
+            </Fact>
+            <Fact label="Rights recorded">
+              {u.rights_recorded_at ? `${istDate(u.rights_recorded_at)} IST` : "—"}
+            </Fact>
+          </dl>
+        ) : (
+          <p className="text-sm text-ink-muted">No source linked yet.</p>
+        )}
+        {recordRights && sources?.ok ? (
+          sources.value.some((s) => s.permits_store) ? (
+            <div className="mt-4">
+              <ActionForm action={rightsAction} label="Record rights" submit="Record rights">
+                <input type="hidden" name="id" value={u.id} />
+                <Select
+                  id="sourceId"
+                  label="Registered source with a licence that permits storing"
+                  value={undefined}
+                  options={sources.value
+                    .filter((s) => s.permits_store)
+                    .map((s) => [s.id, `${s.title} (${s.code})`])}
+                />
+              </ActionForm>
+            </div>
+          ) : (
+            <p className="mt-4 text-sm text-ink-muted">
+              No registered source has an active licence that permits storing material. Record the
+              licence first; this upload waits here until then.
+            </p>
+          )
+        ) : null}
+      </Panel>
+
+      <Panel
+        title="Extraction"
+        description="Text is extracted with the open-source pipeline (Poppler for PDFs; no OCR here). Every attempt is recorded. Extracted segments are for review only and cannot be used until two independent people approve them."
+      >
+        {u.runs.length ? (
+          <Table
+            caption="Extraction runs"
+            head={["Run", "Result", "Pages", "Segments", "Exact duplicates", "Extractor", "When"]}
+          >
+            {u.runs.map((r) => (
+              <tr key={r.run_number}>
+                <Th>{r.run_number}</Th>
+                <Td>
+                  {RUN_STATUS_LABEL[r.status] ?? r.status}
+                  {r.needs_ocr_pages.length
+                    ? ` (pages needing OCR: ${r.needs_ocr_pages.slice(0, 10).join(", ")}${r.needs_ocr_pages.length > 10 ? "…" : ""})`
+                    : ""}
+                  {r.error ? ` — ${r.error}` : ""}
+                </Td>
+                <Td>{r.page_count}</Td>
+                <Td>{r.segment_count}</Td>
+                <Td>{r.exact_duplicate_count}</Td>
+                <Td>
+                  {String(r.extractor.name ?? "")} {String(r.extractor.version ?? "")}
+                </Td>
+                <Td>{istDate(r.created_at)}</Td>
+              </tr>
+            ))}
+          </Table>
+        ) : (
+          <p className="text-sm text-ink-muted">Not extracted yet.</p>
+        )}
+        {extract ? (
+          <div className="mt-4">
+            <ActionForm action={extractAction} label="Extract text" submit="Extract text">
+              <input type="hidden" name="id" value={u.id} />
+            </ActionForm>
+          </div>
+        ) : null}
+      </Panel>
+
+      {segments ? (
+        <Panel
+          title="Segments"
+          description="The first 100 segments in document order. Text is fixed; a correction will be a new version. Exact duplicates are segments with the same SHA-256 in another stored document; near duplicates are not checked yet."
+        >
+          {!segments.ok ? (
+            <Notice tone="error">{segments.error.message}</Notice>
+          ) : (
+            <Table caption="Segments" head={["#", "Kind", "Pages", "Text", "Exact duplicates"]}>
+              {segments.value.map((s) => (
+                <tr key={s.ordinal}>
+                  <Th>{s.ordinal}</Th>
+                  <Td>{SEGMENT_KIND_LABEL[s.kind] ?? s.kind}</Td>
+                  <Td>
+                    {s.page_start ?? "—"}
+                    {s.page_end && s.page_end !== s.page_start ? `–${s.page_end}` : ""}
+                  </Td>
+                  <Td>
+                    <span className="line-clamp-4 whitespace-pre-wrap">{s.content}</span>
+                    {s.truncated ? " …" : ""}
+                  </Td>
+                  <Td>
+                    {s.duplicates.length
+                      ? s.duplicates.map((d) => `${d.source_code} #${d.ordinal}`).join(", ")
+                      : "None"}
+                  </Td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Panel>
+      ) : null}
 
       {!closed ? (
         <Panel

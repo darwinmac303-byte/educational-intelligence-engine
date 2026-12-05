@@ -355,9 +355,10 @@ upload ─► hash + duplicate check ─► classify (provenance class, track, c
        ─► available for the uses its licence permits ─► (KL promotion: BLOCKED)
 ```
 
-1. **Upload** (admin › Library). The browser uploads to the private `intake`
-   bucket through a server action that checks permission, size and MIME
-   (magic bytes, not the extension) and computes sha256 server-side. An
+1. **Upload** (admin › Library). The browser sends the file straight to the
+   private `intake` bucket on a one-time signed URL issued after a
+   permission check; the server then re-hashes the stored bytes and checks
+   the type from magic bytes, not the extension (built, PR 39). An
    identical file (same sha256) is refused and links to the existing
    record. Status `uploaded`.
 2. **Classify.** The uploader records provenance class, claimed source,
@@ -370,7 +371,8 @@ upload ─► hash + duplicate check ─► classify (provenance class, track, c
    never implies reusable; third-party material without a licence stays
    `awaiting_rights`, and that is a valid resting state.
 4. **Extract.** The existing open-source extraction pipeline
-   (`src/server/content/extract/`) runs as a recorded `extraction_run`;
+   (`src/server/content/extract/`) runs as a recorded extraction run
+   (`material_extraction_runs`, built in the second slice; no OCR in the app);
    segments land in `source_segments` with content hashes. Text-only
    (owner decision B1); scanned PDFs are marked `needs_ocr`.
 5. **Duplicates.** Exact duplicates by hash; near duplicates by shingle

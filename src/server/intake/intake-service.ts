@@ -1,21 +1,31 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { err, ok, type Result } from "@/lib/result";
 import { can, requireStaff, type Access } from "@/server/authz";
 import { log } from "@/server/log";
+import type { Json } from "@/lib/database.types";
 import type { UserClient } from "@/server/supabase/types";
 import {
   classifySchema,
   closeSchema,
+  intakeSourceSchema,
+  materialSegmentSchema,
   materialUploadDetailSchema,
   materialUploadSchema,
   MAX_UPLOAD_BYTES,
   uploadIdSchema,
   uploadMetaSchema,
+  type IntakeSource,
+  type MaterialSegment,
   type MaterialUpload,
   type MaterialUploadDetail,
 } from "./schemas";
 import { EXTENSION, safeFilename, sniffIntakeMime } from "./sniff";
+import { EXTRACTOR, segmentPages } from "@/server/content/pipeline";
+import { extractPdf, extractText, type RawExtraction } from "@/server/content/extract/tools";
 
 /**
  * Manual material intake (PF-4, first slice). Uploading records a file and
@@ -32,6 +42,8 @@ const OWN_MESSAGES = new Set([
   "Only the uploader or a classifier can withdraw an upload",
   "Only a reviewer can reject an upload",
   "A withdrawn or rejected upload stays closed",
+  "That source has no active licence that permits storing material; the upload stays awaiting rights",
+  "That source no longer permits storing material",
 ]);
 
 function mapError(fn: string, error: RpcError): Result<never> {
@@ -287,4 +299,187 @@ export async function closeMaterialUpload(
   });
   if (error) return mapError("close_material_upload", error);
   return ok(null);
+}
+
+// ---------------------------------------------------------------------------
+// Rights (PF-4 step 3) and extraction (steps 4–5)
+// ---------------------------------------------------------------------------
+
+/** Sources a rights manager can link an upload to. */
+export async function listIntakeSources(client: UserClient): Promise<Result<IntakeSource[]>> {
+  const staff = await requireStaff(client, "rights.manage");
+  if (!staff.ok) return staff;
+  const { data, error } = await client.rpc("admin_intake_sources");
+  if (error) return mapError("admin_intake_sources", error);
+  const parsed = intakeSourceSchema.array().safeParse(data);
+  if (!parsed.success) {
+    log("error", "intake.shape", { fn: "admin_intake_sources" });
+    return err("internal", "Could not load the sources.");
+  }
+  return ok(parsed.data);
+}
+
+/**
+ * Links a classified upload to a registered source. The database accepts it
+ * only when an active licence on that source permits storing material;
+ * otherwise the upload stays awaiting rights. No licence is created here.
+ */
+export async function recordMaterialRights(
+  client: UserClient,
+  id: string,
+  sourceId: string,
+): Promise<Result<null>> {
+  if (!uploadIdSchema.safeParse(id).success) return err("not_found", "Unknown upload.");
+  if (!uploadIdSchema.safeParse(sourceId).success) return err("invalid_input", "Choose a source.");
+  const staff = await requireStaff(client, "rights.manage");
+  if (!staff.ok) return staff;
+  const { error } = await client.rpc("record_material_rights", {
+    p_upload: id,
+    p_source: sourceId,
+  });
+  if (error) return mapError("record_material_rights", error);
+  return ok(null);
+}
+
+/** Plain data for a jsonb parameter (drops undefined, keeps only JSON values). */
+const toJson = (v: unknown): Json => JSON.parse(JSON.stringify(v)) as Json;
+
+export type ExtractionOutcome = {
+  readonly status: "extracted" | "needs_ocr" | "failed";
+  readonly segments: number;
+  readonly exactDuplicates: number;
+};
+
+/** What an extraction produced, ready for record_material_extraction. */
+export function extractionRecord(
+  raw: RawExtraction,
+  subjects: readonly string[],
+): {
+  status: "extracted" | "needs_ocr";
+  pageCount: number;
+  needsOcr: number[];
+  segments: {
+    ordinal: number;
+    kind: string;
+    content: string;
+    page_start: number;
+    page_end: number;
+    chapter_label: string | null;
+    metadata: Record<string, unknown>;
+  }[];
+} {
+  const { segments } = segmentPages(raw, { subjects });
+  return {
+    status: segments.length > 0 ? "extracted" : "needs_ocr",
+    pageCount: raw.pages.length,
+    needsOcr: [...raw.needsOcr],
+    segments: segments.map((s) => ({
+      ordinal: s.ordinal,
+      kind: s.kind,
+      content: s.content,
+      page_start: s.pageStart,
+      page_end: s.pageEnd,
+      chapter_label: s.chapterLabel,
+      metadata: s.sectionLabel ? { ...s.metadata, sectionLabel: s.sectionLabel } : s.metadata,
+    })),
+  };
+}
+
+/**
+ * Extracts the text of an upload whose rights are recorded, with the
+ * existing open-source pipeline (Poppler for PDFs; no OCR in the app: pages
+ * without a text layer are recorded as needing OCR). Every attempt is
+ * recorded as a run, including failures. Segments are text for review only:
+ * they are not approved and cannot be used until the upload is reviewed.
+ */
+export async function extractMaterialUpload(
+  client: UserClient,
+  id: string,
+): Promise<Result<ExtractionOutcome>> {
+  const upload = await getMaterialUpload(client, id);
+  if (!upload.ok) return upload;
+  const staff = await requireStaff(client, "uploads.classify");
+  if (!staff.ok) return staff;
+  const u = upload.value;
+  if (u.intake_status !== "rights_recorded") {
+    return err("invalid_input", "Record the rights first. An upload is extracted once.");
+  }
+  const stored = await client.storage.from("intake").download(u.storage_path);
+  if (stored.error) return err("internal", "Could not read the stored file. Try again.");
+  const bytes = new Uint8Array(await stored.data.arrayBuffer());
+  if ((await sha256Of(bytes)) !== u.sha256) {
+    log("warn", "intake.hash_mismatch", { upload: id });
+    return err(
+      "conflict",
+      "The stored file does not match its record. Ask a reviewer to reject it.",
+    );
+  }
+
+  const extractor = { ...EXTRACTOR, ocr: false };
+  const dir = mkdtempSync(join(tmpdir(), "eie-intake-"));
+  let record: ReturnType<typeof extractionRecord> | null = null;
+  let tools: RawExtraction["tools"] = [];
+  try {
+    const ext = EXTENSION[u.mime_type as keyof typeof EXTENSION] ?? "bin";
+    const path = join(dir, `file.${ext}`);
+    writeFileSync(path, bytes);
+    const raw =
+      u.mime_type === "application/pdf" ? extractPdf(path, { ocr: false }) : extractText(path);
+    tools = raw.tools;
+    record = extractionRecord(raw, u.classification?.subject_codes ?? []);
+  } catch (e) {
+    log("warn", "intake.extract_failed", { upload: id, name: e instanceof Error ? e.name : "" });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  const params = record
+    ? {
+        p_upload: id,
+        p_status: record.status,
+        p_extractor: toJson({ ...extractor, tools }),
+        p_page_count: record.pageCount,
+        p_needs_ocr_pages: record.needsOcr,
+        p_segments: toJson(record.status === "extracted" ? record.segments : []),
+      }
+    : {
+        p_upload: id,
+        p_status: "failed" as const,
+        p_extractor: extractor,
+        p_page_count: 0,
+        p_needs_ocr_pages: [],
+        p_segments: [],
+        p_error:
+          "The text could not be extracted on this server (extraction tools missing or the file is unreadable).",
+      };
+  const { data, error } = await client.rpc("record_material_extraction", params);
+  if (error) return mapError("record_material_extraction", error);
+  const result = data as { segments?: number; exact_duplicates?: number } | null;
+  return ok({
+    status: params.p_status,
+    segments: result?.segments ?? 0,
+    exactDuplicates: result?.exact_duplicates ?? 0,
+  });
+}
+
+export async function listMaterialSegments(
+  client: UserClient,
+  id: string,
+  after = -1,
+): Promise<Result<MaterialSegment[]>> {
+  if (!uploadIdSchema.safeParse(id).success) return err("not_found", "Unknown upload.");
+  const staff = await requireIntakeStaff(client);
+  if (!staff.ok) return staff;
+  const { data, error } = await client.rpc("admin_material_segments", {
+    p_upload: id,
+    p_after: Math.max(-1, Math.trunc(after)),
+    p_limit: 100,
+  });
+  if (error) return mapError("admin_material_segments", error);
+  const parsed = materialSegmentSchema.array().safeParse(data);
+  if (!parsed.success) {
+    log("error", "intake.shape", { fn: "admin_material_segments" });
+    return err("internal", "Could not load the segments.");
+  }
+  return ok(parsed.data);
 }

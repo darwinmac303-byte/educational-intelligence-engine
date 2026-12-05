@@ -84,6 +84,11 @@ still planned; a policy below that is not in §11 is not implemented yet.
   (`intake.orphaned_object`) but not deleted: clients have no delete path,
   and cleaning them up needs a later service-role job. Rate limiting
   (security review §1) is still missing.
+  Rights are recorded only by `rights.manage` and only against a source
+  whose active licence permits `store`. Extraction runs in the app process
+  on a temporary copy (deleted afterwards), with Poppler invoked by
+  `execFile` and no OCR; segments of an uploaded document are fixed and
+  cannot be used or derived from until review.
 - **Registration is closed (owner decision, 2026-12-05).** Supabase Auth
   refuses sign-ups (`enable_signup: false` in `supabase/config.jsonc`, which
   also stops new accounts through Google), `signUpWithPassword` refuses in

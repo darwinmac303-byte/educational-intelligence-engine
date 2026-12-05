@@ -10,7 +10,7 @@ import {
 } from "./extract/classify-segment.ts";
 import { extractFormulas, type FormulaSpan } from "./extract/formula.ts";
 import { normaliseText, stripRunningLines } from "./extract/normalise.ts";
-import { detectStructure, type SegmentKind } from "./extract/structure.ts";
+import { detectStructure, type SegmentKind, type TocEntry } from "./extract/structure.ts";
 import {
   extractPdf,
   extractText,
@@ -106,25 +106,26 @@ function mimeFor(path: string): Manifest["document"]["mimeType"] {
   throw new Error(`Unsupported file type ${ext}; supported: .pdf, .txt, .md`);
 }
 
-/** Runs the pipeline on pages that were already extracted (also used by tests). */
-export function buildManifest(
-  source: SourceEntry,
-  doc: Manifest["document"],
-  raw: RawExtraction,
-  opts: PipelineOptions = {},
-): Manifest {
-  const onDate = opts.onDate ?? today();
-  const rights = toSourceRights(source);
-  if (!permits(rights, "store", onDate)) {
-    throw new RightsError(
-      `${source.code}: no active licence permits storing or extracting this source (tier ${source.tier}). ` +
-        "Record a rights decision in content/registry/sources.yaml first.",
-    );
-  }
+export type SegmentContext = {
+  /** Table of contents, when the source has one. */
+  readonly chapters?: readonly TocEntry[];
+  readonly subjects: readonly string[];
+  readonly syllabi?: Readonly<Record<string, SyllabusIndex>>;
+};
 
+/**
+ * Turns extracted pages into segments (normalise, strip running lines,
+ * structure, formulas, question type, chapter suggestions). Does no rights
+ * check: callers check rights first (buildManifest here, the database for
+ * uploaded material).
+ */
+export function segmentPages(
+  raw: RawExtraction,
+  ctx: SegmentContext,
+): { segments: ManifestSegment[]; stats: Record<string, number> } {
   const cleaned = stripRunningLines(raw.pages.map((p) => normaliseText(p.text)));
   const pages = raw.pages.map((p, i) => ({ page: p.page, text: cleaned[i] ?? "" }));
-  const structure = detectStructure(pages, source.chapters);
+  const structure = detectStructure(pages, ctx.chapters ?? []);
 
   const segments: ManifestSegment[] = [];
   const stats: Record<string, number> = {};
@@ -158,14 +159,14 @@ export function buildManifest(
       const type = classifyQuestionType(content, options, answer);
       metadata.questionType = type;
       metadata.difficulty = heuristicDifficulty(type.type, content);
-      if (opts.syllabi) {
+      if (ctx.syllabi) {
         const suggestions: Record<string, ChapterSuggestion> = {};
         const text = `${content} ${Object.values(options ?? {}).join(" ")}`;
-        for (const [track, index] of Object.entries(opts.syllabi)) {
+        for (const [track, index] of Object.entries(ctx.syllabi)) {
           suggestions[track] = suggestChapter(
             index,
             text,
-            source.subjects.length === 1 ? source.subjects[0] : undefined,
+            ctx.subjects.length === 1 ? ctx.subjects[0] : undefined,
           );
         }
         metadata.chapterSuggestions = suggestions;
@@ -187,21 +188,46 @@ export function buildManifest(
 
   // Chapter-level suggestions use the whole chapter's text, which is far
   // more reliable than a single question.
-  if (opts.syllabi) {
+  if (ctx.syllabi) {
     for (const seg of segments) {
       if (seg.kind !== "chapter_heading" || !seg.chapterLabel) continue;
       const text = (chapterText.get(seg.chapterLabel) ?? []).join(" ").slice(0, 20000);
       const suggestions: Record<string, ChapterSuggestion> = {};
-      for (const [track, index] of Object.entries(opts.syllabi)) {
+      for (const [track, index] of Object.entries(ctx.syllabi)) {
         suggestions[track] = suggestChapter(
           index,
           text,
-          source.subjects.length === 1 ? source.subjects[0] : undefined,
+          ctx.subjects.length === 1 ? ctx.subjects[0] : undefined,
         );
       }
       seg.metadata.chapterSuggestions = suggestions;
     }
   }
+
+  return { segments, stats };
+}
+
+/** Runs the pipeline on pages that were already extracted (also used by tests). */
+export function buildManifest(
+  source: SourceEntry,
+  doc: Manifest["document"],
+  raw: RawExtraction,
+  opts: PipelineOptions = {},
+): Manifest {
+  const onDate = opts.onDate ?? today();
+  const rights = toSourceRights(source);
+  if (!permits(rights, "store", onDate)) {
+    throw new RightsError(
+      `${source.code}: no active licence permits storing or extracting this source (tier ${source.tier}). ` +
+        "Record a rights decision in content/registry/sources.yaml first.",
+    );
+  }
+
+  const { segments, stats } = segmentPages(raw, {
+    chapters: source.chapters,
+    subjects: source.subjects,
+    ...(opts.syllabi ? { syllabi: opts.syllabi } : {}),
+  });
 
   return {
     manifestVersion: 1,
