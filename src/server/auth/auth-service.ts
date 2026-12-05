@@ -50,11 +50,23 @@ export async function signInWithPassword(
 
 export type SignUpOutcome = { readonly needsEmailConfirmation: boolean };
 
+/**
+ * Public registration is closed (owner decision, 2026-12-05). Supabase Auth
+ * refuses sign-ups too (`enable_signup: false`); this is the service-layer
+ * check. Opening registration needs the owner's approval of the security
+ * review and the real-user plan (docs/architecture/PLATFORM_ARCHITECTURE.md
+ * §6.2), not a code change alone.
+ */
+export const REGISTRATION_OPEN = false;
+
 export async function signUpWithPassword(
   client: UserClient,
   raw: unknown,
   origin: string,
 ): Promise<Result<SignUpOutcome>> {
+  if (!REGISTRATION_OPEN) {
+    return err("forbidden", "Registration is closed.");
+  }
   const parsed = emailPasswordSchema.safeParse(raw);
   if (!parsed.success) {
     return err("invalid_input", "Check the highlighted fields.", fieldErrors(parsed.error));
@@ -64,6 +76,9 @@ export async function signUpWithPassword(
     options: { emailRedirectTo: callbackUrl(origin, "/dashboard") },
   });
   if (error) {
+    if (error.code === "signup_disabled") {
+      return err("forbidden", "Registration is closed.");
+    }
     if (error.code === "weak_password") {
       return err("invalid_input", "Choose a stronger password.", { password: error.message });
     }

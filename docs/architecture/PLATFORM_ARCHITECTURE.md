@@ -19,7 +19,7 @@ ADR-033 and ADR-034 in `docs/DECISIONS.md`.
 | Area | Where | Status |
 |---|---|---|
 | App shell | `src/app/layout.tsx`: one top bar, `max-w-3xl` column, four links | Implemented; a development shell, not a product design |
-| Auth | Supabase Auth via `@supabase/ssr`; `src/server/auth/` (email + password, Google callback), `src/proxy.ts` refreshes the session and refuses cross-site writes | Implemented and tested locally. **Sign-up is open** (`enable_signup: true` locally, `signUpWithPassword` has no gate) |
+| Auth | Supabase Auth via `@supabase/ssr`; `src/server/auth/` (email + password, Google callback), `src/proxy.ts` refreshes the session and refuses cross-site writes | Implemented and tested locally. **Sign-up is closed** (owner decision 2026-12-05): `enable_signup: false`, `signUpWithPassword` refuses before calling Auth, no sign-up form; synthetic accounts are created with the service role on the local stack |
 | Roles | `app_role` enum: student, contributor, reviewer, senior_reviewer, rights_manager, content_admin, super_admin; `user_roles` with subject/track scopes; `private.has_role()`; every role change audited | Implemented and tested (pgTAP 02, 03). No admin UI; roles granted only by the service role |
 | Students | `profiles` (display name, class 9–12/dropper, DOB, language), `student_track_enrollments` (one primary track) | Implemented and tested. No consent records, no synthetic-account marker |
 | Reference data | `education_boards`, `exam_tracks` (CBSE, JEE_MAIN, JEE_ADV, NEET_UG, all `is_active = true`), `classes` (9, 10, 11, 12, dropper) | Implemented. **No class 8.** Tracks have no configuration beyond name |
@@ -52,8 +52,9 @@ engine capability has met its gate.
    role or SQL.
 2. **No admin read path** to the audit log, aggregates or student overviews,
    and no audited access pattern for student data.
-3. **Registration is not gated.** Harmless while nothing is deployed, but it
-   must be closed before any hosted environment exists.
+3. **Registration was not gated.** Closed on 2026-12-05 at the owner's
+   request (see §1 Auth row); reopening needs the security review and the
+   owner's approval.
 4. **Tracks are rows with a name.** No status (planned / internal / active),
    no versioned configuration, so "do not activate all tracks prematurely"
    cannot be expressed. All four rows are `is_active = true`.

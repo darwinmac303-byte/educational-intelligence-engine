@@ -100,7 +100,7 @@ immutable
 set search_path = ''
 as $$
 declare
-  result integer[] := '{}';
+  result integer[] := '{}'::integer[];
   hidden integer := 0;
   smallest integer;
   smallest_at integer;

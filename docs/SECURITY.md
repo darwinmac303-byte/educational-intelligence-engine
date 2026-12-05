@@ -56,6 +56,14 @@ still planned; a policy below that is not in §11 is not implemented yet.
   `exams.configure` and `roles.manage` belong to `super_admin` only. The
   Overview page needs `admin.access`; its figures come from
   `public.admin_overview()` and need `overview.read`.
+- **Registration is closed (owner decision, 2026-12-05).** Supabase Auth
+  refuses sign-ups (`enable_signup: false` in `supabase/config.jsonc`, which
+  also stops new accounts through Google), `signUpWithPassword` refuses in
+  the service layer, and the login page has no sign-up form. Development
+  accounts are synthetic and created with the service role on the local
+  stack. An E2E test checks that a direct anonymous `auth.signUp` call is
+  refused. Reopening needs the security review and the owner's approval;
+  any hosted project must be configured the same way.
 - **Student data in admin views (PF-2).** Admin functions return
   aggregates only, and real-student figures count students, never
   attempts. Cells of 1–4 real students are hidden ("Hidden"), with
