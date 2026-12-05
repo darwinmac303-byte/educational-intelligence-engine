@@ -8,6 +8,7 @@ import {
   type ExamDocument,
   type ExamSourceRegistry,
   type UnverifiedCopy,
+  type ArchivedOfficial,
 } from "./examSources";
 
 const doc = (o: Partial<ExamDocument> = {}): ExamDocument => ({
@@ -53,6 +54,43 @@ const reg = (
   discrepancies: [],
   third_party: [],
   unverified_copies: [],
+  archived_official: [],
+  ...o,
+});
+const arc = (o: Partial<ArchivedOfficial> = {}): ArchivedOfficial => ({
+  id: "arc-test",
+  exam: "JEE_ADV",
+  authority: "IIT Roorkee",
+  official_status: "archived_official_no_longer_served",
+  document_type: "syllabus",
+  title: "Syllabus",
+  version_label: "only version",
+  subjects: ["physics"],
+  academic_year: null,
+  exam_year: 2026,
+  original_url: "https://jeeadv.ac.in/documents/x.pdf",
+  live_status_on_retrieval: 404,
+  archive_url: "https://web.archive.org/web/20251215085933id_/https://jeeadv.ac.in/documents/x.pdf",
+  archive_capture: "2025-12-15T08:59:33Z",
+  archive_digest_sha1_base32: "C3B4AV43L5K3YDK3A7G5VWR5SKQ3RRZJ",
+  digest_matches_retrieved_bytes: true,
+  complete_file: true,
+  original_publication_date: null,
+  original_publication_date_basis: "not stated in the document",
+  original_server_last_modified: null,
+  pdf_creation_date: null,
+  pdf_modification_date: null,
+  retrieved_on: "2026-12-05",
+  bytes: 10,
+  sha256: "c".repeat(64),
+  stored_copy: null,
+  version_status: "last_known",
+  authenticity: "attributable_to_authority",
+  authenticity_basis: ["archive digest matches the bytes"],
+  licence: { status: "all_rights_reserved", basis: "Notice in the document. [LEGAL REVIEW]" },
+  legal_review: true,
+  knowledge_layer: "excluded",
+  notes: null,
   ...o,
 });
 const copy = (o: Partial<UnverifiedCopy> = {}): UnverifiedCopy => ({
@@ -183,6 +221,41 @@ describe("examination source registry rules", () => {
     ).toEqual(["an unavailable copy cannot have a hash or stored copy"]);
   });
 
+  it("keeps archived official copies distinct and attributable only on evidence", () => {
+    expect(errors(reg([], { archived_official: [arc()] }))).toEqual([]);
+    expect(
+      errors(
+        reg([], {
+          archived_official: [
+            arc({
+              original_url: "https://example.com/documents/x.pdf",
+              archive_url:
+                "https://web.archive.org/web/20251215085933id_/https://example.com/documents/x.pdf",
+            }),
+          ],
+        }),
+      ),
+    ).toEqual(["original_url host example.com is not an authority host"]);
+    expect(
+      errors(reg([], { archived_official: [arc({ live_status_on_retrieval: 200 })] })),
+    ).toEqual(["the authority still serves this URL: register the live file under documents"]);
+    expect(
+      errors(reg([], { archived_official: [arc({ digest_matches_retrieved_bytes: false })] })),
+    ).toEqual(["attribution needs the archive digest to match the retrieved bytes"]);
+    expect(
+      errors(reg([], { archived_official: [arc({ archive_capture: "2025-12-16T08:59:33Z" })] })),
+    ).toEqual(["archive_capture does not match the archive_url timestamp"]);
+    expect(
+      errors(
+        reg([], {
+          archived_official: [
+            arc({ complete_file: false, authenticity: "unverified", stored_copy: "EIEARC__x.pdf" }),
+          ],
+        }),
+      ),
+    ).toEqual(["an incomplete capture is not stored"]);
+  });
+
   it("keeps stored copies out of the repository", () => {
     expect(() =>
       examSourceRegistrySchema.parse(reg([doc({ stored_copy: "content/official/x.pdf" })])),
@@ -202,6 +275,9 @@ describe("content/registry/exam_sources.yaml", () => {
   it("keeps every document out of the Knowledge Layer and flagged for legal review", () => {
     expect(r.documents.every((d) => d.knowledge_layer === "excluded")).toBe(true);
     expect(r.documents.filter((d) => d.official).every((d) => d.legal_review)).toBe(true);
+    expect(
+      r.archived_official.every((a) => a.knowledge_layer === "excluded" && a.legal_review),
+    ).toBe(true);
     expect(r.unverified_copies.every((u) => !u.official && u.knowledge_layer === "excluded")).toBe(
       true,
     );

@@ -278,6 +278,24 @@ the lexicon expansion; they remain suggestions only.
   (integration tests needing the local database). `check:full` not run;
   integration last run in P1-M2 (307/307), E2E last run on 2026-12-02.
 
+## 2026-12-05 — Archived JEE (Advanced) 2026 brochure and Class VIII check (owner permission)
+
+**Implemented and tested** (inventory only; nothing in the Knowledge Layer).
+
+- New `archived_official:` list in `content/registry/exam_sources.yaml`
+  with its own schema and checks (archive digest must match, original host
+  must be the authority's, URL must no longer be live, capture complete).
+  Three versions of the IIT Roorkee 2026 brochure and the 2025 syllabus.
+- **Correction:** the official 2026 syllabus and AAT syllabus are still
+  served by jeeadv.ac.in at unlinked URLs (now in `documents`); the
+  2026-12-04 statement that no official syllabus was online was wrong.
+- All third-party copies match the official syllabus in all three
+  subjects; 2025 and 2026 differ only in spelling.
+- Class VIII: CBSE sets no Mathematics or Science syllabus; NCERT textbook
+  front matter registered (`ncert.nic.in` added as an authority host);
+  Delhi DoE and AEES chapter lists match NCERT but remain institutional.
+- Report: `docs/EXAM_SOURCE_REGISTRY.md` §7b-§7c. 14 registry tests.
+
 ## 2026-12-04 — Third-party copies of missing syllabi (owner request)
 
 **Implemented and tested** (inventory only; nothing official, nothing in the
