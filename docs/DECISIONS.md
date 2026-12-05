@@ -47,6 +47,8 @@ explicit go-ahead.
 | ADR-030 | **Accepted** | 2026-12-03 | Owner, explicit acceptance by number (Phase 1 integrated architecture and build order P1-M1..P1-M8; docs/PHASE1_APPROVAL.md). P1-M3 adds an optional `equation` field to solution nodes (a formula solved for one of its inputs), within the accepted contract. P1-M4 adds two non-value check methods, `given_provenance` and `target_match`; the verified rule is unchanged |
 | ADR-031 | Proposed | 2026-12-03 | Knowledge Layer format: canonical YAML in git, database mirror built by a checked generator; not accepted |
 | ADR-032 | Proposed | 2026-12-04 | Formulas added to the library are not verified by EIE-04 until a human-reviewed held-out evaluation clears them (P1-M8: 19 formulas); conservative engineering default, owner may revise |
+| ADR-033 | Proposed | 2026-12-05 | Exam configuration model; needs the owner's acceptance by number before any migration |
+| ADR-034 | Proposed | 2026-12-05 | Platform surfaces, admin permissions and student-data access; engineering default under the owner's 2026-12-05 authorisation of admin, student and permission foundations |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
 ---
@@ -967,3 +969,79 @@ answer-verification architecture the owner asked for (symbolic, numerical
 and dimensional verification, independent methods, disagreement handling,
 uncertainty, failure cases, formula clearance options) is in
 `docs/decisions/VERIFICATION_ARCHITECTURE.md`. Still Proposed.
+
+
+## ADR-033 — Exam configuration model: tracks as versioned data
+
+**Status.** Proposed (2026-12-05). Needs the owner's acceptance by number.
+Nothing in this ADR is migrated or built until then.
+
+**Context.** The owner wants one shared engine with separate examination
+configurations, CBSE 8–12, JEE Main, JEE Advanced, NEET and future exams,
+and no premature activation of tracks. Today a track is a row in
+`exam_tracks` with a name and `is_active` (all four true); everything that
+differs by exam is spread over syllabus versions, marking schemes and
+code. `docs/architecture/ENGINE_INTEGRATION.md` §4 and
+`docs/phase1/PHASE1_CLOSURE.md` D.4 proposed this ADR.
+
+**Decision (proposed).**
+1. `exam_tracks.status`: `planned`, `internal`, `beta`, `active`,
+   `retired`, replacing `is_active`. Only `active` tracks are offered to
+   students; `internal` is visible to staff and synthetic accounts only.
+   Changing status is an audited `super_admin` action.
+2. `exam_configurations`: one row per track per version (immutable once
+   published; a change is a new version). Fields: syllabus version, class
+   levels offered, allowed question formats, answer rules (integer,
+   decimals, rounding), marking scheme reference with its cited source,
+   stated-value conventions (empty until a reviewer confirms one),
+   difficulty calibration reference, per-capability engine release flags
+   (all off), ads policy flags (dashboard and curriculum browsing only).
+3. The engine service receives the configuration version as input and
+   records it in the QR; a test runs the same question under two
+   configurations and asserts the outputs differ only where the
+   configurations differ.
+4. CBSE stays one track with class levels; classes 8–10 are offered only
+   when the owner widens the scope (approved scope today: 11–12).
+5. Initial state after migration: CBSE, JEE_MAIN, NEET_UG `internal`;
+   JEE_ADV `planned`. No track is `active` until the owner says so.
+
+**Consequences.** Adding an exam becomes data plus review, not code. The
+admin Examinations page becomes editable. The migration changes how
+students see tracks (only `active` ones), which is a product decision for
+the owner. Until accepted, the admin page is read-only and the current
+`is_active` rows are left as they are.
+
+## ADR-034 — Platform surfaces, admin permissions and student-data access
+
+**Status.** Proposed (2026-12-05). Engineering default under the owner's
+2026-12-05 authorisation of admin dashboard, student UI, navigation, role
+and permission architecture; the owner may revise it.
+
+**Context.** The owner asked for an admin control centre and a student
+experience that feel like one product, with role-based access, secure
+admin privileges and student data isolation.
+
+**Decision.**
+1. One Next.js app with three route groups: public, student (`/learn`) and
+   admin (`/admin`), each with its own layout and guard
+   (`docs/architecture/PLATFORM_ARCHITECTURE.md` §2).
+2. Pages and services check named permissions, mapped from roles in one
+   code module and mirrored by `private.has_permission()` in SQL, with a
+   test that the two agree. Two roles are added: `support` and `analyst`.
+3. Every admin write is checked three times: layout guard, service
+   function, RLS.
+4. Staff never select student tables directly. Student views go through
+   `security definer` RPCs that check the permission, return minimal
+   columns and audit every individual-student read. Aggregates suppress
+   cells with fewer than 5 real students.
+5. Synthetic accounts are marked (`profiles.is_synthetic`, reserved
+   `.invalid` email domain) and excluded from aggregates unless explicitly
+   included and labelled.
+6. Registration defaults to closed; only invite-only sign-up exists. Open
+   public registration is not implemented.
+7. The owner (`super_admin`) never counts as one of two independent
+   reviewers.
+
+**Consequences.** A little more SQL per admin read, in exchange for an
+audited, testable boundary around minors' data. No new dependency or
+service.
