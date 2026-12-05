@@ -295,6 +295,30 @@ the lexicon expansion; they remain suggestions only.
   (integration tests needing the local database). `check:full` not run;
   integration last run in P1-M2 (307/307), E2E last run on 2026-12-02.
 
+## 2026-12-05 — Coaching-institute sources and four source classes (owner request)
+
+**Implemented and tested** (inventory only; nothing in the Knowledge Layer;
+no content approved; no ADR or licence changed).
+
+- Four source classes in `content/registry/exam_sources.yaml`, enforced by
+  `src/server/content/examSources.ts`: official, verified third-party,
+  unverified third-party, owner-supplied awaiting review. New lists
+  `third_party_catalogue` (15 sources surveyed) and `owner_supplied` (the
+  7 educational uploads of 2026-12-01). "Verified" requires a recorded
+  item-by-item comparison with an official file, every item agreeing, and
+  a stated scope; solutions and explanations are never covered. A gated
+  source (form, OTP login, paywall) can have no stored copies.
+- **Correction:** the official JEE (Advanced) 2026 papers (English, Hindi)
+  and provisional keys are still served at unlinked URLs; now registered.
+  Final keys not found.
+- Coaching keys against official keys: Sri Chaitanya JEE Adv 2026 48/48
+  and 52/54; Aakash NEET re-exam code 60 176/180 (vs NTA final key);
+  Aakash NEET 3 May code 13 178/180. ALLEN, PW, Narayana and Resonance
+  (JEE Adv) keep their material behind phone/OTP forms; not retrieved.
+- Class VIII pages: Extramarks matches NCERT; Vedantu partly; PW outdated.
+- Report: `docs/EXAM_SOURCE_REGISTRY.md` §7d (survey) and §8
+  (missing-material report). 18 registry tests.
+
 ## 2026-12-05 — Archived JEE (Advanced) 2026 brochure and Class VIII check (owner permission)
 
 **Implemented and tested** (inventory only; nothing in the Knowledge Layer).

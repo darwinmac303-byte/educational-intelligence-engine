@@ -9,6 +9,9 @@ import {
   type ExamSourceRegistry,
   type UnverifiedCopy,
   type ArchivedOfficial,
+  type ThirdPartyCatalogueEntry,
+  type OwnerSupplied,
+  countBySourceClass,
 } from "./examSources";
 
 const doc = (o: Partial<ExamDocument> = {}): ExamDocument => ({
@@ -55,6 +58,8 @@ const reg = (
   third_party: [],
   unverified_copies: [],
   archived_official: [],
+  third_party_catalogue: [],
+  owner_supplied: [],
   ...o,
 });
 const arc = (o: Partial<ArchivedOfficial> = {}): ArchivedOfficial => ({
@@ -114,7 +119,55 @@ const copy = (o: Partial<UnverifiedCopy> = {}): UnverifiedCopy => ({
   relation: "extract_of_official",
   cross_checks: ["compared word by word with another copy"],
   assessment: "consistent_with_cross_check",
+  source_class: "unverified_third_party",
+  verification: null,
   licence: { status: "no_terms_found", basis: "None found. [LEGAL REVIEW]" },
+  legal_review: true,
+  knowledge_layer: "excluded",
+  notes: null,
+  ...o,
+});
+const check = (o: Partial<NonNullable<UnverifiedCopy["verification"]>> = {}) => ({
+  against: ["cbse-test-doc"],
+  scope: "answer_key" as const,
+  compared_on: "2026-12-05",
+  method: "question by question against the official key",
+  items_compared: 3,
+  items_agreeing: 3,
+  differences: [],
+  not_covered: "worked solutions and explanations",
+  ...o,
+});
+const cat = (o: Partial<ThirdPartyCatalogueEntry> = {}): ThirdPartyCatalogueEntry => ({
+  id: "cat-test",
+  provider: "Example Coaching",
+  provider_kind: "coaching_institute",
+  exams: ["JEE_ADV"],
+  url: "https://example.com/answer-key",
+  materials: ["answer_keys", "solutions"],
+  access: "free_direct_download",
+  checked_on: "2026-12-05",
+  copyright_notice: "All rights reserved",
+  publication_date: null,
+  copies: [],
+  findings: ["direct PDF links on the page"],
+  source_class: "unverified_third_party",
+  licence: { status: "all_rights_reserved", basis: "Site footer. [LEGAL REVIEW]" },
+  legal_review: true,
+  knowledge_layer: "excluded",
+  ...o,
+});
+const own = (o: Partial<OwnerSupplied> = {}): OwnerSupplied => ({
+  id: "own-test",
+  received_on: "2026-12-01",
+  received_via: "owner upload in the project chat",
+  file_ref: "uploads/hearth/x",
+  description: "A syllabus PDF",
+  bytes: 10,
+  sha256: "a".repeat(64),
+  identical_to: "cbse-test-doc",
+  source_class: "owner_supplied_awaiting_review",
+  review_status: "awaiting_review",
   legal_review: true,
   knowledge_layer: "excluded",
   notes: null,
@@ -256,6 +309,107 @@ describe("examination source registry rules", () => {
     ).toEqual(["an incomplete capture is not stored"]);
   });
 
+  it("calls a third-party copy verified only when every compared item agrees", () => {
+    const v = (o: Partial<UnverifiedCopy>) =>
+      errors(reg([doc()], { unverified_copies: [copy(o)] }));
+    expect(v({ source_class: "verified_third_party", verification: check() })).toEqual([]);
+    expect(v({ source_class: "verified_third_party" })).toEqual([
+      "verified_third_party needs a recorded verification",
+    ]);
+    expect(
+      v({
+        source_class: "verified_third_party",
+        verification: check({
+          items_agreeing: 2,
+          differences: [{ item: "Q2", third_party: "A", official: "B", note: null }],
+        }),
+      }),
+    ).toEqual(["verified_third_party needs every compared item to agree"]);
+    expect(
+      v({
+        verification: check({
+          items_agreeing: 2,
+          differences: [{ item: "Q2", third_party: "A", official: "B", note: null }],
+        }),
+      }),
+    ).toEqual([]);
+    expect(v({ verification: check({ items_agreeing: 2 }) })).toEqual([
+      "items_agreeing plus recorded differences must equal items_compared",
+    ]);
+    expect(v({ verification: check({ against: ["tp-other"] }) })).toEqual([
+      "verification against tp-other, which is not an official document here",
+    ]);
+    expect(
+      v({
+        source_class: "verified_third_party",
+        verification: check(),
+        assessment: "unconfirmed",
+      }),
+    ).toEqual(["verified_third_party needs a consistent_with_cross_check assessment"]);
+  });
+
+  it("never retrieves from a gated source and keeps the catalogue unverified", () => {
+    expect(errors(reg([], { third_party_catalogue: [cat()] }))).toEqual([]);
+    expect(errors(reg([], { third_party_catalogue: [cat({ copies: ["tp-missing"] })] }))).toEqual([
+      "unknown copy tp-missing: hashed files go in unverified_copies",
+    ]);
+    expect(
+      errors(
+        reg([], {
+          unverified_copies: [copy()],
+          third_party_catalogue: [cat({ access: "login_otp_required", copies: ["tp-test-copy"] })],
+        }),
+      ),
+    ).toEqual([
+      "nothing behind a form, login or paywall is retrieved: a gated source has no copies",
+    ]);
+    expect(
+      errors(reg([], { third_party_catalogue: [cat({ url: "https://neet.nta.nic.in/x" })] })),
+    ).toEqual(["neet.nta.nic.in is an examining-authority host: register it under documents"]);
+    expect(() =>
+      examSourceRegistrySchema.parse(
+        reg([], {
+          third_party_catalogue: [
+            { ...cat(), source_class: "verified_third_party" as "unverified_third_party" },
+          ],
+        }),
+      ),
+    ).toThrow();
+  });
+
+  it("keeps owner uploads awaiting review even when they equal an official file", () => {
+    expect(errors(reg([doc()], { owner_supplied: [own()] }))).toEqual([]);
+    expect(errors(reg([doc()], { owner_supplied: [own({ identical_to: null })] }))).toEqual([
+      "bytes equal official document cbse-test-doc: set identical_to",
+    ]);
+    expect(errors(reg([doc()], { owner_supplied: [own({ sha256: "f".repeat(64) })] }))).toEqual([
+      "identical_to names a document whose bytes differ",
+    ]);
+    expect(() =>
+      examSourceRegistrySchema.parse(
+        reg([doc()], { owner_supplied: [{ ...own(), review_status: "approved" as never }] }),
+      ),
+    ).toThrow();
+    expect(() =>
+      examSourceRegistrySchema.parse(
+        reg([doc()], { owner_supplied: [{ ...own(), knowledge_layer: "included" as never }] }),
+      ),
+    ).toThrow();
+    const counts = countBySourceClass(
+      reg([doc()], {
+        owner_supplied: [own()],
+        unverified_copies: [copy({ source_class: "verified_third_party", verification: check() })],
+        third_party_catalogue: [cat()],
+      }),
+    );
+    expect(counts).toEqual({
+      official: 1,
+      verified_third_party: 1,
+      unverified_third_party: 1,
+      owner_supplied_awaiting_review: 1,
+    });
+  });
+
   it("keeps stored copies out of the repository", () => {
     expect(() =>
       examSourceRegistrySchema.parse(reg([doc({ stored_copy: "content/official/x.pdf" })])),
@@ -295,5 +449,15 @@ describe("content/registry/exam_sources.yaml", () => {
       "8b16375b6143",
     ])
       expect(byPrefix(p), p).toBeDefined();
+    expect(r.owner_supplied.length).toBeGreaterThanOrEqual(7);
+    expect(r.owner_supplied.every((o) => o.review_status === "awaiting_review")).toBe(true);
+  });
+
+  it("calls a third-party copy verified only with a full, agreeing comparison", () => {
+    for (const u of r.unverified_copies.filter((x) => x.source_class === "verified_third_party")) {
+      expect(u.verification, u.id).not.toBeNull();
+      expect(u.verification?.differences, u.id).toEqual([]);
+    }
+    expect(r.third_party_catalogue.every((c) => c.knowledge_layer === "excluded")).toBe(true);
   });
 });

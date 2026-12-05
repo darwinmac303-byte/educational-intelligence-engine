@@ -16,6 +16,7 @@ import {
 } from "../src/server/content/registry.ts";
 import {
   checkExamSourceRegistry,
+  countBySourceClass,
   examSourceRegistrySchema,
 } from "../src/server/content/examSources.ts";
 
@@ -75,9 +76,16 @@ if (!exam.success) {
   console.log(
     `${EXAM_SOURCES}: ${d.length} documents (${d.filter((x) => x.retrieval === "hashed").length} hashed), ` +
       `${exam.data.gaps.length} gaps, ${exam.data.discrepancies.filter((x) => x.status === "open").length} open discrepancies, ` +
-      `${exam.data.unverified_copies.length} unverified third-party copies (never official), ` +
+      `${exam.data.unverified_copies.length} third-party copies (never official), ` +
       `${exam.data.archived_official.length} archived official copies (no longer served), ` +
+      `${exam.data.third_party_catalogue.length} third-party sources surveyed, ` +
+      `${exam.data.owner_supplied.length} owner uploads awaiting review, ` +
       "none in the Knowledge Layer",
+  );
+  const c = countBySourceClass(exam.data);
+  console.log(
+    `${EXAM_SOURCES}: by source class: official ${c.official}, verified third-party ${c.verified_third_party}, ` +
+      `unverified third-party ${c.unverified_third_party}, owner-supplied awaiting review ${c.owner_supplied_awaiting_review}`,
   );
 }
 process.exit(failed ? 1 : 0);
