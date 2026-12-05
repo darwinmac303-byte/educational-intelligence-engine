@@ -231,7 +231,7 @@ questions.publish       exams.read               exams.configure*
 engine.read             settings.manage          roles.manage
 ```
 
-\* `exams.configure` writes nothing until ADR-033 is accepted.
+\* `exams.configure` (ADR-033, accepted with conditions 2026-12-05) drafts, validates and publishes configuration versions and disables tracks; it can never make a track `active` by itself (activation is a separate owner action).
 
 Three layers check every admin read and write: the page guard
 (`guardAdminPage`, before any data is read), the service function (typed
@@ -304,13 +304,17 @@ All with RLS in the same migration, explicit grants, pgTAP tests, and
 → in_review → reviewed` (or `rejected`, `withdrawn`). **There is no status
 that means "in the Knowledge Layer".**
 
-**C. Exam configuration (BLOCKED on ADR-033)**
+**C. Exam configuration (ADR-033, accepted with conditions 2026-12-05)**
 
 `exam_track_status` (`planned`, `internal`, `beta`, `active`, `retired`) on
 `exam_tracks`, and versioned `exam_configurations` (formats, answer rules,
-marking scheme reference, release flags). Designed in ADR-033; nothing is
-migrated until the owner accepts it. Until then the admin Examinations page
-is read-only.
+marking scheme reference, release flags). The owner's seven conditions
+(ADR-033) apply: versions immutable once published, every change audited,
+`exams.configure` only, validation before save, configuration is data the
+engine reads and cannot alter its reasoning, tracks can be disabled, and no
+configuration or track is activated automatically. CBSE 8–10 may be
+configured but not activated; CBSE requirements, NCERT materials and IIT
+Foundation programmes stay distinct source kinds.
 
 ### 3.5 Scalability notes
 
@@ -415,8 +419,8 @@ PF-8 → PF-9.
 
 | Feature | Blocked by | What unblocks it |
 |---|---|---|
-| Editing exam configurations; activating or deactivating tracks; per-track release flags | Exam-configuration ADR (**ADR-033, Proposed here**) | Owner accepts ADR-033 |
-| Offering CBSE classes 8–10 to students | Scope decision: approved scope is CBSE 11–12 (0.5-B); no class 8–10 syllabus maps | Owner widens scope and confirms the class 8–10 sources |
+| Making a track or class level `active` for students | ADR-033 condition 7: no automatic activation | Owner activates each track explicitly |
+| Offering CBSE classes 8–10 to students | Long-term scope approved 2026-12-05, configuration only; no verified class 8–10 content | Verified content and the owner's activation |
 | JEE Advanced track for students | No confirmed syllabus map (documents now registered, map not built) | Owner confirms the map |
 | Promoting uploaded or approved material into the Knowledge Layer; showing KL content to students | Knowledge Layer licence decision | Owner accepts the licence |
 | Showing "verified" to anyone outside the internal reviewer view | ADR-032 / verification architecture, EIE-04 gate | Owner decision + gate met |

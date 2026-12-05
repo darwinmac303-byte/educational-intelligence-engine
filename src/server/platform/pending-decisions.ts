@@ -13,16 +13,11 @@ export type PendingDecision = {
 
 export const PENDING_DECISIONS: readonly PendingDecision[] = [
   {
-    id: "ADR-033",
-    title: "Exam configuration model",
-    blocks: "Editing exam configurations and switching tracks on or off",
+    id: "TRACK-ACTIVATION",
+    title: "Activating an exam track for students",
+    blocks:
+      "Making any track or class level (including CBSE 8–10) active; ADR-033 forbids automatic activation",
     reference: "docs/DECISIONS.md ADR-033",
-  },
-  {
-    id: "SCOPE-CBSE-8-10",
-    title: "CBSE classes 8–10 in scope",
-    blocks: "Offering classes 8–10 to students (approved scope is 11–12)",
-    reference: "docs/architecture/PLATFORM_ARCHITECTURE.md §6.2",
   },
   {
     id: "KL-LICENCE",
