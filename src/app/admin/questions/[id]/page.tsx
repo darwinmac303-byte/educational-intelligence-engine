@@ -139,7 +139,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ id: s
 
       <Panel
         title="Review record"
-        description="Approvals from someone other than the author count; any rejection voids them. Reviewer names are kept in the audit log."
+        description="Approvals from someone other than the author count; any rejection voids them. Reviewer names are not shown here."
       >
         <p className="mb-4 text-sm">Independent approvals: {q.independent_approvals}</p>
         {q.reviews.length === 0 ? (
@@ -151,10 +151,12 @@ export default async function QuestionPage({ params }: { params: Promise<{ id: s
                 <Th>{statusLabel(r.decision)}</Th>
                 <Td>{r.notes ?? "—"}</Td>
                 <Td>
-                  {r.by_me
-                    ? "You"
-                    : r.by_author
-                      ? "The author (does not count)"
+                  {r.by_author
+                    ? r.by_me
+                      ? "You, the author (does not count)"
+                      : "The author (does not count)"
+                    : r.by_me
+                      ? "You"
                       : "Another reviewer"}
                 </Td>
                 <Td>{istDate(r.created_at)}</Td>

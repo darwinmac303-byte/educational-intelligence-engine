@@ -1,28 +1,19 @@
 -- PF-5, first slice: a read-only question bank for staff
 -- (docs/architecture/PLATFORM_ARCHITECTURE.md §6, PF-5).
 --
--- Two functions, both security definer and both checking a question
--- permission (questions.edit, questions.review or questions.publish):
+-- Two functions, both security definer and both checking that the caller
+-- is content staff:
 --   admin_questions  list with filters and keyset paging
 --   admin_question   one question with options, key, explanations,
 --                    placements, source and review decisions
--- Nothing is written. Review decisions are shown without reviewer
--- identities (only "by me"); the audit log holds who did what.
--- Visibility matches the existing question RLS: content staff (content
--- admins, reviewers, super admins) see every question and its key; a
--- contributor (questions.edit only) sees only the questions they wrote.
-
-create or replace function private.may_see_question(q_created_by uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select private.is_content_staff()
-      or (q_created_by is not null and q_created_by = (select auth.uid()));
-$$;
-revoke all on function private.may_see_question(uuid) from public;
+-- Nothing is written. Review decisions come back without reviewer ids
+-- (only "by me" and "by the author"); this keeps names off the screen, but
+-- content staff can already read question_reviews.reviewer under the
+-- existing RLS, so it is presentation, not protection.
+-- Who may read: exactly the existing content staff (private.is_content_staff:
+-- content admins, reviewers, senior reviewers, super admins), who can
+-- already read every question, key, explanation and review under RLS.
+-- Contributors are not included: RLS gives them no draft or key access.
 
 create or replace function private.can_see_questions()
 returns boolean
@@ -31,12 +22,9 @@ stable
 security definer
 set search_path = ''
 as $$
-  select private.has_permission('questions.edit')
-      or private.has_permission('questions.review')
-      or private.has_permission('questions.publish');
+  select private.is_content_staff();
 $$;
 revoke all on function private.can_see_questions() from public;
-grant execute on function private.can_see_questions() to authenticated;
 
 create or replace function public.admin_questions(
   p_state public.workflow_state default null,
@@ -76,14 +64,14 @@ begin
       order by q.created_at desc, q.id desc)
     from (
       select * from public.questions q
-      where private.may_see_question(q.created_by)
-        and (p_state is null or q.workflow_state = p_state)
+      where (p_state is null or q.workflow_state = p_state)
         and (p_origin is null or q.origin = p_origin)
         and (p_track is null or exists (
               select 1 from public.question_track_map m join public.exam_tracks t on t.id = m.track_id
               where m.question_id = q.id and t.code = p_track))
         and (term is null or q.code ilike '%' || replace(replace(replace(term, '\', '\\'), '%', '\%'), '_', '\_') || '%'
              or q.stem ilike '%' || replace(replace(replace(term, '\', '\\'), '%', '\%'), '_', '\_') || '%')
+        -- Keyset paging: the service always sends both cursor values.
         and (p_before is null or (q.created_at, q.id) < (p_before, coalesce(p_before_id, 'ffffffff-ffff-ffff-ffff-ffffffffffff'::uuid)))
       order by q.created_at desc, q.id desc
       limit greatest(1, least(coalesce(p_limit, 50), 100))
@@ -106,7 +94,7 @@ begin
     raise exception 'questions permission required' using errcode = '42501';
   end if;
   select * into q from public.questions where id = p_question;
-  if not found or not private.may_see_question(q.created_by) then
+  if not found then
     raise exception 'Unknown question' using errcode = 'P0002';
   end if;
   return jsonb_build_object(

@@ -7,8 +7,8 @@ import type { UserClient } from "@/server/supabase/types";
 
 /**
  * Read-only question bank for staff (PF-5, first slice). Both calls are
- * security-definer functions that check a question permission again. Review
- * decisions come back without reviewer identities. A question shown here is
+ * security-definer functions that check the caller is content staff again.
+ * Review decisions come back without reviewer ids (names stay off screen). A question shown here is
  * not evidence that it is educationally correct: its workflow state and
  * verification say what has been checked.
  */
@@ -35,10 +35,13 @@ export const CONTENT_ORIGINS = [
   "synthetic_fixture",
 ] as const;
 
-const QUESTION_PERMISSIONS = ["questions.edit", "questions.review", "questions.publish"] as const;
-
+/**
+ * Content staff only (reviewers and content admins), mirroring
+ * private.is_content_staff(): they can already read every question, key and
+ * review under RLS. Contributors (questions.edit alone) are not included.
+ */
 export function canSeeQuestions(access: Access): boolean {
-  return QUESTION_PERMISSIONS.some((p) => can(access, p));
+  return can(access, "questions.review") || can(access, "questions.publish");
 }
 
 export const questionFiltersSchema = z.strictObject({

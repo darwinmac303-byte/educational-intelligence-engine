@@ -28,9 +28,9 @@ describe.skipIf(!integrationEnabled)("question bank against local Supabase", () 
     const refused = await listQuestions(student.client, {});
     expect(refused.ok ? "ok" : refused.error.code).toBe("forbidden");
 
-    // A contributor sees only their own questions; the seeded fixtures have no author.
-    const own = await listQuestions(contributor.client, { origin: "synthetic_fixture" });
-    expect(own.ok && own.value).toEqual([]);
+    // Contributors have no draft or key access, as under RLS.
+    const contrib = await listQuestions(contributor.client, {});
+    expect(contrib.ok ? "ok" : contrib.error.code).toBe("forbidden");
 
     const fixtures = await listQuestions(reviewer.client, { origin: "synthetic_fixture" });
     if (!fixtures.ok) throw new Error(fixtures.error.message);
@@ -52,8 +52,8 @@ describe.skipIf(!integrationEnabled)("question bank against local Supabase", () 
     expect(detail.value.code).toBe(first.code);
     expect(detail.value.content_hash).toMatch(/^[0-9a-f]{64}$/);
 
-    const notMine = await getQuestion(contributor.client, first.id);
-    expect(notMine.ok ? "ok" : notMine.error.code).toBe("not_found");
+    const notStaff = await getQuestion(contributor.client, first.id);
+    expect(notStaff.ok ? "ok" : notStaff.error.code).toBe("forbidden");
     const missing = await getQuestion(reviewer.client, "00000000-0000-4000-8000-000000000000");
     expect(missing.ok ? "ok" : missing.error.code).toBe("not_found");
   });
