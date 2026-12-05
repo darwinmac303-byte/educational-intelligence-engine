@@ -1,6 +1,8 @@
 /**
- * Loads a track's current syllabus from the LOCAL Supabase stack (anon key,
- * curriculum is public) and builds the classifier index. Scripts only.
+ * Loads a track's current syllabus from the LOCAL Supabase stack and builds
+ * the classifier index. Scripts only. Uses the local stack's demo
+ * service-role key (loopback URL enforced below): since ADR-033 visitors see
+ * no exam track until one is active, so the anon key would find nothing.
  */
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
@@ -12,13 +14,13 @@ import {
 
 function localDb() {
   const status = execFileSync("npx", ["supabase", "status", "-o", "json"], { encoding: "utf8" });
-  const { API_URL, ANON_KEY } = JSON.parse(status.slice(status.indexOf("{"))) as {
+  const { API_URL, SERVICE_ROLE_KEY } = JSON.parse(status.slice(status.indexOf("{"))) as {
     API_URL: string;
-    ANON_KEY: string;
+    SERVICE_ROLE_KEY: string;
   };
   if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(API_URL))
     throw new Error("Only the local Supabase stack is supported");
-  return createClient(API_URL, ANON_KEY, { auth: { persistSession: false } });
+  return createClient(API_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 }
 
 export async function localTrackIndexes(

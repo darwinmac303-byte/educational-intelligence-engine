@@ -22,13 +22,15 @@ import {
 } from "../../src/server/engine/classify.ts";
 import { fixtureFileSchema } from "../../src/server/questions/schemas.ts";
 
+// Local stack only; the demo service-role key, because visitors see no exam
+// track until one is active (ADR-033).
 const status = execFileSync("npx", ["supabase", "status", "-o", "json"], { encoding: "utf8" });
-const { API_URL, ANON_KEY } = JSON.parse(status.slice(status.indexOf("{"))) as {
+const { API_URL, SERVICE_ROLE_KEY } = JSON.parse(status.slice(status.indexOf("{"))) as {
   API_URL: string;
-  ANON_KEY: string;
+  SERVICE_ROLE_KEY: string;
 };
 if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(API_URL)) throw new Error("local stack only");
-const db = createClient(API_URL, ANON_KEY, { auth: { persistSession: false } });
+const db = createClient(API_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
 async function entriesFor(track: string): Promise<SyllabusEntry[]> {
   const { data: v } = await db

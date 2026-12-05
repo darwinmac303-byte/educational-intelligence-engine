@@ -1,22 +1,36 @@
-import { describe, expect, it } from "vitest";
-import { anonClient, integrationEnabled } from "@/test/local-supabase";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  getChapter,
-  getTrackSyllabus,
-  listSubjects,
-  listTrackSyllabi,
-  NO_SYLLABUS_GAP,
-} from "./index";
+  anonClient,
+  createSignedInUser,
+  deleteUser,
+  integrationEnabled,
+  type TestUser,
+} from "@/test/local-supabase";
+import { getChapter, getTrackSyllabus, listSubjects, listTrackSyllabi } from "./index";
 
+// ADR-033: no track is active, so these read as a synthetic account, which
+// sees the internal tracks; visitors see none and JEE Advanced is planned.
 describe.skipIf(!integrationEnabled)("curriculum services against local Supabase (seeded)", () => {
-  it("lists every track with its versions and flags JEE Advanced as not collected", async () => {
+  let user: TestUser;
+  const client = () => user.client;
+  beforeAll(async () => {
+    user = await createSignedInUser("Curriculum reader");
+  });
+  afterAll(async () => {
+    await deleteUser(user.id);
+  });
+
+  it("shows visitors no track while none is active", async () => {
     const result = await listTrackSyllabi(anonClient());
+    expect(result.ok && result.value).toEqual([]);
+  });
+
+  it("lists the internal tracks with their versions to a synthetic account", async () => {
+    const result = await listTrackSyllabi(client());
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const byCode = Object.fromEntries(result.value.map((t) => [t.code, t]));
-    expect(Object.keys(byCode)).toEqual(["CBSE", "JEE_MAIN", "JEE_ADV", "NEET_UG"]);
-    expect(byCode.JEE_ADV?.versions).toEqual([]);
-    expect(byCode.JEE_ADV?.trackGaps).toEqual([NO_SYLLABUS_GAP]);
+    expect(Object.keys(byCode)).toEqual(["CBSE", "JEE_MAIN", "NEET_UG"]);
     expect(byCode.CBSE?.versions[0]).toMatchObject({
       code: "cbse-2026-27",
       status: "draft",
@@ -25,7 +39,7 @@ describe.skipIf(!integrationEnabled)("curriculum services against local Supabase
   });
 
   it("returns the CBSE tree grouped by class with source references", async () => {
-    const result = await getTrackSyllabus(anonClient(), "CBSE");
+    const result = await getTrackSyllabus(client(), "CBSE");
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const s = result.value;
@@ -52,8 +66,8 @@ describe.skipIf(!integrationEnabled)("curriculum services against local Supabase
   });
 
   it("keeps JEE Main and NEET separate, with units not assigned to a class", async () => {
-    const jee = await getTrackSyllabus(anonClient(), "JEE_MAIN");
-    const neet = await getTrackSyllabus(anonClient(), "NEET_UG");
+    const jee = await getTrackSyllabus(client(), "JEE_MAIN");
+    const neet = await getTrackSyllabus(client(), "NEET_UG");
     expect(jee.ok && jee.value.counts).toEqual({ units: 54, chapters: 54, topics: 148 });
     expect(neet.ok && neet.value.counts).toEqual({ units: 50, chapters: 50, topics: 165 });
     expect(jee.ok && jee.value.subjects.flatMap((s) => s.classes.map((c) => c.classLevel))).toEqual(
@@ -61,22 +75,21 @@ describe.skipIf(!integrationEnabled)("curriculum services against local Supabase
     );
   });
 
-  it("returns not_found for unknown tracks and versions, and explains a missing syllabus", async () => {
-    const adv = await getTrackSyllabus(anonClient(), "JEE_ADV");
-    expect(adv.ok ? null : adv.error).toEqual({ code: "not_found", message: NO_SYLLABUS_GAP });
+  it("returns not_found for unknown and planned tracks and unknown versions", async () => {
     for (const [track, version] of [
+      ["JEE_ADV", null],
       ["NOPE", null],
       ["cbse", null],
       ["CBSE", "cbse-1999"],
       ["CBSE", "../etc"],
     ] as const) {
-      const r = await getTrackSyllabus(anonClient(), track, version);
+      const r = await getTrackSyllabus(client(), track, version);
       expect(r.ok ? "ok" : r.error.code).toBe("not_found");
     }
   });
 
   it("lists each shared subject once with the tracks that use it", async () => {
-    const result = await listSubjects(anonClient());
+    const result = await listSubjects(client());
     expect(result.ok && result.value).toEqual([
       { code: "physics", name: "Physics", trackCodes: ["CBSE", "JEE_MAIN", "NEET_UG"] },
       { code: "chemistry", name: "Chemistry", trackCodes: ["CBSE", "JEE_MAIN", "NEET_UG"] },
@@ -86,7 +99,7 @@ describe.skipIf(!integrationEnabled)("curriculum services against local Supabase
   });
 
   it("shows a chapter with its topics and the syllabus that maps it", async () => {
-    const result = await getChapter(anonClient(), "jm-mat-u01-c1");
+    const result = await getChapter(client(), "jm-mat-u01-c1");
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.value.subject.code).toBe("mathematics");
@@ -100,7 +113,7 @@ describe.skipIf(!integrationEnabled)("curriculum services against local Supabase
         classLevel: null,
       },
     ]);
-    const missing = await getChapter(anonClient(), "no-such-chapter");
+    const missing = await getChapter(client(), "no-such-chapter");
     expect(missing.ok ? "ok" : missing.error.code).toBe("not_found");
   });
 });

@@ -20,6 +20,11 @@ export default async function CurriculumPage() {
       </p>
       {!tracks.ok ? (
         <Notice tone="error">{tracks.error.message}</Notice>
+      ) : tracks.value.length === 0 ? (
+        <Notice tone="info">
+          No exam track is open yet. Tracks open one at a time, once their syllabus has been checked
+          against the official documents.
+        </Notice>
       ) : (
         tracks.value.map((track) => (
           <Card key={track.code} title={track.name}>

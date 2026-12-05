@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -8,6 +9,7 @@ import { getAdminExamTracks } from "@/server/admin";
 import { createUserClient } from "@/server/supabase/server";
 import { statusLabel } from "../format";
 import { guardAdminPage } from "../guard";
+import { TRACK_STATUS_TEXT } from "./track-status";
 
 export const metadata: Metadata = { title: "Examinations" };
 
@@ -25,13 +27,12 @@ export default async function AdminExamsPage() {
         title="Examinations"
         description={
           <>
-            Each track keeps its own syllabus, pattern and marking. This page is read-only until
-            versioned configuration management is built (ADR-033, accepted with your conditions). No
-            track is activated automatically. CBSE classes 8–10 are in long-term scope but not
-            offered.
+            Each track keeps its own syllabus, pattern and marking, and its own versioned
+            configuration (ADR-033). No track is active until you open it: internal tracks are
+            visible to staff and synthetic accounts only. CBSE classes 8–10 can be configured but
+            are not offered.
           </>
         }
-        actions={<Badge tone="warning">Read-only · configuration editing next</Badge>}
       />
       {!tracks.ok ? (
         <Notice tone="error">{tracks.error.message}</Notice>
@@ -44,9 +45,18 @@ export default async function AdminExamsPage() {
               title={t.name}
               description={`${t.board} · track code ${t.code}`}
               action={
-                <Badge tone={t.is_active ? "success" : "neutral"}>
-                  {t.is_active ? "Listed for students" : "Not listed"}
-                </Badge>
+                <span className="flex flex-wrap items-center gap-2">
+                  <Badge tone={TRACK_STATUS_TEXT[t.status].tone}>
+                    {TRACK_STATUS_TEXT[t.status].label}
+                  </Badge>
+                  <Link
+                    href={`/admin/exams/${t.code}`}
+                    className="text-sm font-medium text-brand hover:underline"
+                  >
+                    Configuration
+                    {t.current_configuration ? ` (v${t.current_configuration} in use)` : ""}
+                  </Link>
+                </span>
               }
             >
               <div className="flex flex-col gap-5">

@@ -101,10 +101,9 @@ set local role anon;
 select set_config('request.jwt.claims', '{"role": "anon"}', true);
 select throws_ok($$ select 1 from public.profiles $$, '42501', null,
   'anonymous visitors cannot read profiles');
-select results_eq(
-  $$ select code from public.exam_tracks order by sort_order $$,
-  array['CBSE', 'JEE_MAIN', 'JEE_ADV', 'NEET_UG'],
-  'anonymous visitors can list the four separate exam tracks');
+select is_empty(
+  $$ select code from public.exam_tracks $$,
+  'anonymous visitors see no exam track while none is active (ADR-033)');
 
 reset role;
 select is(

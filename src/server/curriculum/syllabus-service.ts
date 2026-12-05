@@ -76,7 +76,7 @@ function toVersion(v: {
   };
 }
 
-/** Every active track with its syllabus versions, current first. */
+/** Every track open to the caller (RLS, ADR-033) with its syllabus versions, current first. */
 export async function listTrackSyllabi(
   client: UserClient,
 ): Promise<Result<TrackSyllabusSummary[]>> {
@@ -85,7 +85,6 @@ export async function listTrackSyllabi(
     .select(
       `code, name, sort_order, education_boards!inner(name), syllabus_versions(${VERSION_COLUMNS})`,
     )
-    .eq("is_active", true)
     .order("sort_order");
   if (error) {
     log("error", "curriculum.track_syllabi_failed", { code: error.code });

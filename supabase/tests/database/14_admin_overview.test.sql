@@ -68,7 +68,7 @@ select ok(not exists (select 1 from ov where t ? 'real_attempts_7d'),
   'no real attempt count is published');
 select ok((public.admin_overview() -> 'accounts' ->> 'synthetic_students')::int >= 1,
   'synthetic students are counted separately');
-select is((select count(*) from ov)::int, (select count(*) from public.exam_tracks)::int,
+select is((select count(*) from ov)::int, 4,
   'every track appears in the overview');
 select ok(not exists (select 1 from ov where t ? 'user_id'), 'no per-student field is returned');
 select ok(jsonb_array_length(public.admin_exam_tracks()) >= 4, 'the owner reads every exam track');

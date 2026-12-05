@@ -40,7 +40,8 @@ export const examTracksSchema = z.array(
     code: z.string(),
     name: z.string(),
     board: z.string(),
-    is_active: z.boolean(),
+    status: z.enum(["planned", "internal", "beta", "active", "retired"]),
+    current_configuration: z.number().int().nullable(),
     syllabus_versions: z.array(
       z.object({
         code: z.string(),

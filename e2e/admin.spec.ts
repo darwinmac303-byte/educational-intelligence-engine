@@ -113,7 +113,7 @@ test("PF-2 read-only pages: the owner sees each one, support is refused", async 
     await page.goto("/admin/exams");
     await expect(page.getByRole("heading", { level: 1, name: "Examinations" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "JEE Main" })).toBeVisible();
-    await expect(page.getByText("Read-only · configuration editing next")).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Configuration/ }).first()).toBeVisible();
 
     await page.goto("/admin/knowledge");
     await expect(page.getByRole("heading", { level: 1, name: "Knowledge Layer" })).toBeVisible();
@@ -152,5 +152,77 @@ test("PF-2 read-only pages: the owner sees each one, support is refused", async 
     }
   } finally {
     await deleteUser(support.id);
+  }
+});
+
+test("exam configuration: versioned, validated, and never activated automatically", async ({
+  page,
+}, testInfo) => {
+  // One track per browser project so parallel runs do not share a draft.
+  const [code, name] =
+    testInfo.project.name === "mobile" ? ["NEET_UG", "NEET (UG)"] : ["JEE_MAIN", "JEE Main"];
+  const owner = await createConfirmedUser();
+  await grantRole(owner.id, "super_admin");
+  try {
+    await signIn(page, owner.email, owner.password, `/admin/exams/${code}`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: `${name} configuration` }),
+    ).toBeVisible();
+    const status = page.getByRole("form", { name: "Change track status" });
+    await expect(page.getByText("Internal", { exact: true }).first()).toBeVisible();
+
+    // A draft left by an interrupted earlier run is discarded first.
+    const leftover = page.getByRole("form", { name: /^Discard draft/ });
+    if (await leftover.count()) {
+      await leftover.getByRole("button").click();
+      await expect(leftover).toHaveCount(0);
+    }
+
+    // Each successful action re-renders the page, so the next state is checked.
+    await page.getByRole("form", { name: "Start an empty draft" }).getByRole("button").click();
+    const editor = page.getByRole("form", { name: /^Edit draft v\d+$/ });
+    await expect(editor).toBeVisible();
+    await editor.getByLabel("Class 12").check();
+    await editor.getByLabel("Single-correct MCQ").check();
+    // Validation before save: the database refuses an inverted integer range.
+    await editor.getByLabel("Smallest integer answer").fill("10");
+    await editor.getByLabel("Largest integer answer").fill("1");
+    await editor.getByRole("button", { name: "Save draft" }).click();
+    await expect(editor.getByRole("alert")).toContainText(
+      "integer_min is greater than integer_max",
+    );
+    await editor.getByLabel("Smallest integer answer").fill("0");
+    await editor.getByLabel("Largest integer answer").fill("99");
+    await editor.getByLabel("Syllabus version").selectOption({ index: 1 });
+    await editor.getByRole("button", { name: "Save draft" }).click();
+    await expect(editor.getByRole("status")).toContainText("Draft saved.");
+
+    await page
+      .getByRole("form", { name: /^Publish draft/ })
+      .getByRole("button")
+      .click();
+    await expect(editor).toHaveCount(0);
+
+    // Publishing did not put the version into use or open the track.
+    const versions = page.getByRole("region", { name: `Configuration versions for ${name}` });
+    await expect(versions.getByText("Published").first()).toBeVisible();
+    await expect(page.getByText("Internal", { exact: true }).first()).toBeVisible();
+
+    const adopt = page.getByRole("form", { name: /^Put v\d+ into use$/ }).first();
+    const adopted = (await adopt.getAttribute("aria-label"))?.match(/v\d+/)?.[0] ?? "";
+    await adopt.getByRole("button").click();
+    await expect(versions.getByRole("row", { name: new RegExp(`^${adopted}`) })).toContainText(
+      "In use",
+    );
+
+    // Opening the track needs a syllabus confirmed by a person; the seeded one is a draft.
+    await status.getByLabel("New status").selectOption("active");
+    await status.getByLabel("Reason (recorded in the audit log)").fill("end-to-end test attempt");
+    await status.getByRole("button", { name: "Change status" }).click();
+    await expect(status.getByRole("alert")).toContainText("confirmed by a person");
+    await page.reload();
+    await expect(page.getByText("Internal", { exact: true }).first()).toBeVisible();
+  } finally {
+    await deleteUser(owner.id);
   }
 });
