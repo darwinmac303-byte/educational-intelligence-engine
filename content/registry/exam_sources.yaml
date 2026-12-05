@@ -3111,7 +3111,7 @@ documents:
     pdf_modification_date: null
     stored_copy: EIESRC__JEEMAIN__2026__btech-02apr-s1.pdf
     version_status: current
-    licence:
+    licence: &a1
       status: permission_required
       basis: "NTA site copyright policy (jeemain.nta.nic.in and neet.nta.nic.in /copyright-policy/, read 2026-12-04): material may be reproduced free of charge only after taking permission from NTA, accurately and not misleadingly, with the source acknowledged; material identified as NTA or third-party copyright needs separate authorisation. [LEGAL REVIEW]"
     legal_review: true
@@ -3389,6 +3389,134 @@ documents:
     legal_review: true
     knowledge_layer: excluded
     notes: Session 2 (April) paper as published on the JEE Main home page (uploaded 2026-04-09). Answer keys are not linked beside it.
+  - id: jeemain-2026-s1-paper1-final-key
+    exam: JEE_MAIN
+    authority: National Testing Agency (NTA)
+    official: true
+    document_type: answer_key
+    title: JEE (Main) 2026 Session 1 Paper 1 (B.E./B.Tech) final answer key, as on 16.02.2026
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2026
+    source_url: https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/02/20260216459398513.pdf
+    source_page: https://jeemain.nta.nic.in/document-category/2026-public-notices/
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 25169
+    sha256: 51a9b929ea4577ddfaaefa59640b70f072ff476f9a50eaf1259599b3cfc617e0
+    server_last_modified: 2026-02-16
+    pdf_creation_date: 2026-02-16
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEMAIN__2026__s1-paper1-final-answer-key.pdf
+    version_status: current
+    licence: *a1
+    legal_review: true
+    knowledge_layer: excluded
+    notes: "10 pages, one per shift: 21, 22, 23, 24 and 28 January 2026, Shifts I and II. For each question: domestic and international question IDs and the correct answer as an option number or value. Linked from the 2026 public-notices archive (page 2), not from the home page."
+  - id: jeemain-2026-s1-paper1-final-key-option-ids
+    exam: JEE_MAIN
+    authority: National Testing Agency (NTA)
+    official: true
+    document_type: answer_key
+    title: JEE (Main) 2026 Session 1 Paper 1 final answer key by question ID and correct option ID (centres in India)
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2026
+    source_url: https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/02/202602161216637872.pdf
+    source_page: https://jeemain.nta.nic.in/document-category/2026-public-notices/
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 35822
+    sha256: 06b0bb57d4cf2a52dc6210a7cc98b1b8bd112bc916cbb5e8a518d580f195077a
+    server_last_modified: 2026-02-16
+    pdf_creation_date: 2026-02-16
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEMAIN__2026__s1-paper1-final-answer-key-option-ids.pdf
+    version_status: current
+    licence: *a1
+    legal_review: true
+    knowledge_layer: excluded
+    notes: 20 pages. Same key as jeemain-2026-s1-paper1-final-key, expressed as question ID to correct option ID; usable only with the candidate's own question paper, which NTA showed behind the candidate login.
+  - id: jeemain-2026-s2-paper1-final-key
+    exam: JEE_MAIN
+    authority: National Testing Agency (NTA)
+    official: true
+    document_type: answer_key
+    title: JEE (Main) 2026 Session 2 Paper 1 (B.E./B.Tech) final answer key on which the result was compiled (centres in India)
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2026
+    source_url: https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/04/20260420409057044.pdf
+    source_page: https://jeemain.nta.nic.in/document-category/2026-public-notices/
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 33395
+    sha256: 07c89e20741c17f14a000501d6f79055d09834692de0dcb792bf237b77e1c7f9
+    server_last_modified: 2026-04-20
+    pdf_creation_date: 2026-04-19
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEMAIN__2026__s2-paper1-final-answer-key.pdf
+    version_status: current
+    licence: *a1
+    legal_review: true
+    knowledge_layer: excluded
+    notes: "18 pages, by question ID and correct option ID, April 2026 shifts. Matched to the official 2 April Shift 1 paper (jeemain-2026-paper1-02apr-s1) on 2026-12-05: all 60 question IDs parsed from that shift's key occur in the paper, so the April papers can be keyed question by question."
+  - id: jeemain-2026-s1-provisional-key-display-notice
+    exam: JEE_MAIN
+    authority: National Testing Agency (NTA)
+    official: true
+    document_type: notice
+    title: Display of provisional answer keys and recorded response sheets for answer-key challenge, JEE (Main) 2026 Session 1
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2026
+    source_url: https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/02/202602041670681672.pdf
+    source_page: https://jeemain.nta.nic.in/document-category/2026-public-notices/
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 907646
+    sha256: 8779a6fa280bddc8405799fcf96578610afc89bc09362572278892de2a563abb
+    server_last_modified: 2026-02-04
+    pdf_creation_date: 2026-02-03
+    pdf_modification_date: null
+    stored_copy: null
+    version_status: current
+    licence: *a1
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Hashed in place, not stored. Evidence that the Session 1 question papers were shown only to candidates, behind their login, with their own responses; NTA did not publish them.
   - id: jeemain-2025-paper1-28jan-s1
     exam: JEE_MAIN
     authority: National Testing Agency (NTA)
@@ -4562,7 +4690,7 @@ documents:
     pdf_modification_date: 2026-05-17
     stored_copy: EIESRC__JEEADV__2026__paper1_english.pdf
     version_status: current
-    licence: &a1
+    licence: &a2
       status: all_rights_reserved
       basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
     legal_review: true
@@ -4596,7 +4724,7 @@ documents:
     pdf_modification_date: 2026-05-17
     stored_copy: EIESRC__JEEADV__2026__paper2_english.pdf
     version_status: current
-    licence: *a1
+    licence: *a2
     legal_review: true
     knowledge_layer: excluded
     notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Question Paper 2 English". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date.'
@@ -4628,7 +4756,7 @@ documents:
     pdf_modification_date: 2026-05-17
     stored_copy: null
     version_status: current
-    licence: *a1
+    licence: *a2
     legal_review: true
     knowledge_layer: excluded
     notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Question Paper 1 Hindi". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Hashed in place; not stored (the English paper is stored).'
@@ -4660,7 +4788,7 @@ documents:
     pdf_modification_date: 2026-05-17
     stored_copy: null
     version_status: current
-    licence: *a1
+    licence: *a2
     legal_review: true
     knowledge_layer: excluded
     notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Question Paper 2 Hindi". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Hashed in place; not stored (the English paper is stored).'
@@ -4692,7 +4820,7 @@ documents:
     pdf_modification_date: 2026-05-25
     stored_copy: EIESRC__JEEADV__2026__paper1_provisional_key.pdf
     version_status: current
-    licence: *a1
+    licence: *a2
     legal_review: true
     knowledge_layer: excluded
     notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Provisional Key Paper 1". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. PROVISIONAL: the final key was not found (p1_final_keys.pdf and other probed names return 404). 48 questions, 16 per subject in the order Mathematics, Physics, Chemistry; Physics Q4 accepts A or B.'
@@ -4724,7 +4852,7 @@ documents:
     pdf_modification_date: 2026-05-25
     stored_copy: EIESRC__JEEADV__2026__paper2_provisional_key.pdf
     version_status: current
-    licence: *a1
+    licence: *a2
     legal_review: true
     knowledge_layer: excluded
     notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Provisional Key Paper 2". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. PROVISIONAL: the final key was not found. 54 questions, 18 per subject in the order Mathematics, Physics, Chemistry.'
@@ -5515,9 +5643,9 @@ gaps:
   - id: gap-jeemain-2026-session1-papers
     exam: JEE_MAIN
     item: JEE (Main) 2026 Session 1 (January) Paper 1 question papers; 2026 shifts other than the nine April shifts listed
-    status: not_found
-    checked_url: https://jeemain.nta.nic.in/
-    notes: Home page lists nine April 2026 B.Tech shifts only; "See more" points to the 2025 page. No 2026 session 1 papers were found on the official site.
+    status: not_published_officially
+    checked_url: https://jeemain.nta.nic.in/document-category/2026-public-notices/
+    notes: "Re-checked 2026-12-05 (home page, 2026 archive, all three pages of 2026 public notices). NTA never published the January 2026 papers: they were shown only to candidates behind their login, with the provisional key (jeemain-2026-s1-provisional-key-display-notice). The final key for all 10 January shifts is registered (jeemain-2026-s1-paper1-final-key). Public copies are of two kinds, both third-party: memory-based reconstructions (Aakash, Matrix Academy, Resonance), which carry no NTA question IDs and cannot be matched to the key; and candidates' own response sheets reposted by aggregators (Collegedunia), which are the real paper but carry the candidate's name and roll number and are therefore not stored."
   - id: gap-jeemain-2025-papers-incomplete
     exam: JEE_MAIN
     item: "JEE (Main) 2025 Paper 1: only 11 B.Tech shifts are listed"
@@ -5527,15 +5655,15 @@ gaps:
   - id: gap-jeemain-answer-keys
     exam: JEE_MAIN
     item: JEE (Main) final answer keys matched to the published papers
-    status: not_collected
-    checked_url: https://jeemain.nta.nic.in/
-    notes: Not linked beside the papers. Keys are normally released as public notices; not searched exhaustively in this pass.
+    status: partial
+    checked_url: https://jeemain.nta.nic.in/document-category/2026-public-notices/
+    notes: "2026-12-05: Session 1 and Session 2 final keys for Paper 1 are registered. The April papers carry NTA question IDs that match the Session 2 key (checked for 2 April Shift 1). January papers are not published, so the Session 1 key has no official paper to pair with. 2025 keys not collected."
   - id: gap-neet-question-papers
     exam: NEET_UG
     item: NEET (UG) question papers (any year)
     status: not_published_officially
     checked_url: https://neet.nta.nic.in/archive/
-    notes: "The NEET site publishes answer keys by booklet code but no question papers. Coaching institutes (e.g. Aakash) publish full 'Questions & Answers' PDFs per booklet code, since candidates keep the test booklet; those are third-party copies (third_party_catalogue: cat-aakash-neet-2026) and are NOT official. Note the 3 May 2026 paper was cancelled after a reported leak."
+    notes: "NTA publishes answer keys by booklet code but no question papers. Candidates keep the test booklet, and Aakash publishes 'Questions & Answers' PDFs that present themselves as the booklet (code, series name, official instructions; not labelled memory-based): re-exam codes 50, 60 and 80 and 3 May codes 11-14 were hashed on 2026-12-05 (code 70 returned 403). Code 60 is stored (tp-neet-2026-reexam-aakash-code60-questions). There is no official paper to compare their text with; the only check possible is that Aakash's answers by question number agree with NTA's final key on 176 of 180 questions, which supports the numbering. They stay third-party. The 3 May 2026 paper was cancelled after a reported leak."
   - id: gap-neet-2027
     exam: NEET_UG
     item: NEET (UG) 2027 syllabus and information bulletin
@@ -5584,6 +5712,12 @@ gaps:
     status: no_official_authority
     checked_url: null
     notes: '"IIT Foundation" is a coaching-industry label, not an examination with an authority or syllabus. Authoritative references for future expansion are: CBSE Secondary Curriculum Part 1 (IX-X, obtained); the CBSE "Mathematics at Advanced Level" and "Science at Advanced Level" Class IX curricula (obtained); NCERT textbooks for Classes 6-10 under NCF-SE 2023 (restricted); and the NSEJS syllabus statement (HBCSE: broadly CBSE up to Class 10).'
+  - id: gap-neet-2025-final-key
+    exam: NEET_UG
+    item: NEET (UG) 2025 final answer key
+    status: not_found
+    checked_url: https://neet.nta.nic.in/archive/
+    notes: The NEET site's archive page lists final keys for 2021 and 2022 only; the 2025 key, reported by the press as released in June 2025, is not linked there now. Not searched further.
 discrepancies:
   - id: disc-neet-2025-syllabus-link
     exams:
@@ -6051,7 +6185,7 @@ unverified_copies:
           official: "1"
           note: null
       not_covered: Aakash's worked solutions and its reproduction of the question text; neither was checked. Q124 agrees (2) but Aakash flags a 'conceptual errata'.
-    licence: &a2
+    licence: &a3
       status: all_rights_reserved
       basis: 'Aakash page footer: "© Aakash Educational Services Limited 2025". No reuse terms found. [LEGAL REVIEW]'
     legal_review: true
@@ -6097,7 +6231,7 @@ unverified_copies:
           official: "2"
           note: null
       not_covered: "Aakash's worked solutions and question text. NTA's key is provisional: the exam was cancelled before a final key. Q26 agrees (2) but Aakash flags it."
-    licence: *a2
+    licence: *a3
     legal_review: true
     knowledge_layer: excluded
     notes: null
@@ -6133,7 +6267,7 @@ unverified_copies:
       items_agreeing: 48
       differences: []
       not_covered: The worked solutions and Sri Chaitanya's reproduction of the questions; and the official key is PROVISIONAL (no final key was found), so agreement is with the provisional key only.
-    licence: &a3
+    licence: &a4
       status: all_rights_reserved
       basis: 'srichaitanya.net footer: "© Copyright 2026. Sri Chaitanya Group. All Rights Reserved." [LEGAL REVIEW]'
     legal_review: true
@@ -6179,7 +6313,94 @@ unverified_copies:
           official: 33.00 to 33.33
           note: The ranges overlap; the stated range reaches 0.01 beyond the official one.
       not_covered: The worked solutions and question text; the official key is PROVISIONAL.
-    licence: *a3
+    licence: *a4
+    legal_review: true
+    knowledge_layer: excluded
+    notes: null
+  - id: tp-jeemain-2026-01-21-s1-aakash-memory
+    exam: JEE_MAIN
+    claims_to_be: Aakash 'Memory Based Answers & Solutions', JEE (Main) 2026 Phase-1, 21 January 2026 morning shift
+    claimed_authority: null
+    url: https://dcx0p3on5z8dw.cloudfront.net/Aakash/s3fs-public/pdf_management_files/target_solutions/Answers%26Solutions_JEE%28Main%29-2026_Ph-1_%2821-01-2026%29_Mor.pdf
+    found_via: Direct PDF link on https://www.aakash.ac.in/jee-main-2026-january-22-shift-1-shift-2-question-paper-solutions-download-pdf
+    publisher: Aakash Educational Services Limited
+    publisher_kind: coaching_institute
+    official: false
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    bytes: 1954742
+    sha256: 1f7302db492f8234dcdd9a170c73dc14a945ae4c37a3c4b082f2fec18da01baa
+    server_last_modified: Wed, 21 Jan 2026 10:04:56 GMT
+    pdf_metadata: PDF 1.7
+    stored_copy: EIETP__AAKASH__JEEMAIN__2026-01-21-s1__answers-solutions.pdf
+    relation: third_party_compilation
+    cross_checks:
+      - "Its own cover says 'Memory Based': questions were reconstructed from candidates' recollection. The file was uploaded at 10:04 GMT on the exam day, a few hours after the shift ended, before NTA showed any paper."
+      - It carries no NTA question IDs and its question and option order is its own, so it cannot be matched to the official final key question by question. Not compared.
+    assessment: unconfirmed
+    source_class: unverified_third_party
+    verification: null
+    licence: &a5
+      status: all_rights_reserved
+      basis: 'Aakash page footer: "© Aakash Educational Services Limited 2025". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: null
+  - id: tp-jeemain-2026-01-21-s1-collegedunia-response-sheet
+    exam: JEE_MAIN
+    claims_to_be: JEE (Main) 2026 question paper, 21 January Shift 1
+    claimed_authority: null
+    url: https://image-static.collegedunia.com/public/image/jee-main-2026-jan-21-shift-1-question-paper-1770195950.pdf
+    found_via: web search for a question ID from the official final key
+    publisher: Collegedunia
+    publisher_kind: coaching_or_news_site
+    official: false
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    bytes: 2686620
+    sha256: f831ea8f85fc85177e09aa908e1293204b168479d335444d0b6aa939ece6ee94
+    server_last_modified: Wed, 04 Feb 2026 09:05:51 GMT
+    pdf_metadata: PDF 1.4, created 2026-02-04; title is a cdn3.digialm.com response-sheet URL
+    stored_copy: null
+    relation: extract_of_official
+    cross_checks:
+      - It is a print of one candidate's response sheet from NTA's exam-delivery site (cdn3.digialm.com), posted on the day NTA displayed Session 1 papers to candidates (4 Feb 2026). Its first question IDs (8606541132, 8606541129) are in NTA's final key for 21 January Shift 1 (jeemain-2026-s1-paper1-final-key), so the questions are the official paper's.
+    assessment: unconfirmed
+    source_class: unverified_third_party
+    verification: null
+    licence:
+      status: no_terms_found
+      basis: A repost of material NTA showed to one candidate; NTA requires permission to reproduce its material. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+    notes: "NOT STORED and never to be stored: the file shows the candidate's name, roll number, application number and recorded answers. Hashed in the browser only; one copy that reached the owner's Downloads folder was moved to Downloads/_to_delete/ for the owner to delete."
+  - id: tp-neet-2026-reexam-aakash-code60-questions
+    exam: NEET_UG
+    claims_to_be: Aakash 'Questions & Answers', NEET (UG) 2026 re-examination of 21 June 2026, test booklet code 60 (series SUSHRUT)
+    claimed_authority: null
+    url: https://dcx0p3on5z8dw.cloudfront.net/Aakash/s3fs-public/pdf_management_files/target_solutions/Questions%26Answers_ReNEET-2026_%28Code-60%29.pdf
+    found_via: Direct PDF link on https://www.aakash.ac.in/re-neet-2026-question-paper-solutions-pdf-download-now
+    publisher: Aakash Educational Services Limited
+    publisher_kind: coaching_institute
+    official: false
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    bytes: 2061314
+    sha256: 921d1c331e089eea8db290d8949e36b7b54c1b2ebd192a577b9db6d5e55276ba
+    server_last_modified: Sun, 21 Jun 2026 21:53:45 GMT
+    pdf_metadata: PDF 1.7
+    stored_copy: EIETP__AAKASH__NEET__2026-reexam__code60_questions-answers.pdf
+    relation: third_party_compilation
+    cross_checks:
+      - Presents itself as booklet code 60 with the official instructions; not labelled memory-based. NTA publishes no NEET papers, so its text cannot be checked against an official copy.
+      - Its question numbering is the one used in Aakash's code-60 answers file (177 of 179 parsed question openings identical), whose answers agree with NTA's final key on 176 of 180 questions (tp-neet-2026-reexam-aakash-code60). That supports the numbering, not the wording.
+    assessment: unconfirmed
+    source_class: unverified_third_party
+    verification: null
+    licence: *a5
     legal_review: true
     knowledge_layer: excluded
     notes: null
@@ -6373,9 +6594,11 @@ third_party_catalogue:
     copies:
       - tp-neet-2026-reexam-aakash-code60
       - tp-neet-2026-may3-aakash-code13
+      - tp-neet-2026-reexam-aakash-code60-questions
     findings:
       - Direct PDF links (CloudFront) for 'Questions & Answers' and 'Answers & Solutions' per booklet code, for the cancelled 3 May exam (codes 11-14) and the 21 June re-examination (codes 50-80), in English and Hindi; lead forms are on the page but the PDF links work without them.
       - "Two keys checked against NTA: re-exam code 60, 176 of 180 agree; 3 May code 13, 178 of 180 agree (see unverified_copies)."
+      - "'Questions & Answers' files hashed 2026-12-05 (not stored): re-exam code 50 956389c2fe3e..., code 80 aa175bb3b47c...; 3 May code 11 063bc4709ecd..., code 12 (revised) 58df6d9f7b43..., code 13 2b9e8bd9a3a4..., code 14 2b6a462d6966.... Code 70 returned HTTP 403."
     source_class: unverified_third_party
     licence:
       status: all_rights_reserved
@@ -6706,6 +6929,75 @@ third_party_catalogue:
     source_class: unverified_third_party
     licence:
       status: all_rights_reserved
+      basis: No reuse terms found. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-aakash-jeemain-2026
+    provider: Aakash Educational Services Limited
+    provider_kind: coaching_institute
+    exams:
+      - JEE_MAIN
+    url: https://www.aakash.ac.in/jee-main-2026-january-21-shift-1-shift-2-question-paper-solutions-download-pdf
+    materials:
+      - past_papers
+      - solutions
+      - answer_keys
+    access: free_direct_download
+    checked_on: 2026-12-05
+    copyright_notice: © Aakash Educational Services Limited 2025
+    publication_date: null
+    copies:
+      - tp-jeemain-2026-01-21-s1-aakash-memory
+    findings:
+      - January 2026 files are 'Memory Based' reconstructions, posted on the exam day. Pages found for 21 and 22 January; the same URL pattern returns 404 for 23, 24 and 28 January.
+      - April 2026 'Answers & Solutions' files are on https://www.aakash.ac.in/jee-main-answers-key-solutions; the April papers themselves are official (NTA) and already registered.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "© Aakash Educational Services Limited 2025". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-matrix-jeemain-2026-jan
+    provider: Matrix Academy
+    provider_kind: coaching_institute
+    exams:
+      - JEE_MAIN
+    url: https://www.matrixedu.in/blog/jee-main-2026-jan-session-1-question-papers/
+    materials:
+      - past_papers
+      - solutions
+    access: free_direct_download
+    checked_on: 2026-12-05
+    copyright_notice: © 2026 Matrix Academy. All rights reserved.
+    publication_date: files uploaded February 2026
+    copies: []
+    findings:
+      - "Subject-wise solution PDFs for all 10 January shifts, which the page itself describes as 'memory-based questions'. Not retrieved: reconstructions, not the paper."
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "© 2026 Matrix Academy. All rights reserved.". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-collegedunia-jeemain-2026-jan
+    provider: Collegedunia
+    provider_kind: news_or_aggregator
+    exams:
+      - JEE_MAIN
+    url: https://image-static.collegedunia.com/public/image/jee-main-2026-jan-21-shift-1-question-paper-1770195950.pdf
+    materials:
+      - past_papers
+    access: free_direct_download
+    checked_on: 2026-12-05
+    copyright_notice: null
+    publication_date: null
+    copies:
+      - tp-jeemain-2026-01-21-s1-collegedunia-response-sheet
+    findings:
+      - Reposts candidates' own response sheets as 'question papers'. These are the official paper (question IDs match NTA's final key) but include the candidate's personal details, so EIE does not store them.
+    source_class: unverified_third_party
+    licence:
+      status: no_terms_found
       basis: No reuse terms found. [LEGAL REVIEW]
     legal_review: true
     knowledge_layer: excluded

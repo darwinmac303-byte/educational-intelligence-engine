@@ -295,6 +295,26 @@ the lexicon expansion; they remain suggestions only.
   (integration tests needing the local database). `check:full` not run;
   integration last run in P1-M2 (307/307), E2E last run on 2026-12-02.
 
+## 2026-12-05 — JEE Main January 2026 and NEET paper provenance (owner request)
+
+Owner message 2026-12-05, point 6: keep searching public material for the
+JEE Main January 2026 and NEET paper gaps and report provenance; official
+documents stay the reference. Status: **Implemented** (registry entries and
+report; inventory only, nothing in the Knowledge Layer).
+
+- NTA never published the January 2026 papers (shown to candidates behind
+  login). Registered NTA's Session 1 final key for all 10 January shifts,
+  its option-ID form, the Session 2 final key and the provisional-key
+  display notice. The Session 2 key matches the April papers by question ID.
+- Public January copies are memory-based (Aakash, Matrix) or a candidate's
+  response sheet with personal data (Collegedunia, hashed only, never
+  stored). Aakash NEET "Questions & Answers" booklets hashed by code; code
+  60 stored; unverified (no official paper to compare text with).
+- Rule written into `docs/EXAM_SOURCE_REGISTRY.md` §7e: coaching keys never
+  override official keys without a documented investigation.
+- Registry: 174 documents, 16 third-party copies, 18 catalogue entries,
+  17 gaps. `content-check` passes.
+
 ## 2026-12-05 — Coaching-institute sources and four source classes (owner request)
 
 **Implemented and tested** (inventory only; nothing in the Knowledge Layer;
