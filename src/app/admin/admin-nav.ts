@@ -63,7 +63,7 @@ const ADMIN_NAV: readonly { label?: string; items: readonly AdminNavItem[] }[] =
         label: "Question bank",
         icon: "list",
         permission: "questions.edit",
-        unavailable: planned("PF-5"),
+        orPermissions: ["questions.review", "questions.publish"],
       },
       {
         href: "/admin/review",
