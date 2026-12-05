@@ -223,7 +223,7 @@ Permissions, not roles, are what pages and services check:
 ```
 admin.access            overview.read            audit.read
 students.read_summary   students.read_detail     students.manage_access
-curriculum.manage       knowledge.read           knowledge.manage
+curriculum.manage       knowledge.read
 uploads.create          uploads.classify         uploads.review
 rights.manage           questions.edit           questions.review
 questions.publish       exams.read               exams.configure*
@@ -232,9 +232,13 @@ engine.read             settings.manage          roles.manage
 
 \* `exams.configure` writes nothing until ADR-033 is accepted.
 
-Three layers check every admin write: the layout guard (redirect), the
-service function (typed `forbidden` result), and RLS (the database refuses).
-The UI hiding a button is never the control.
+Three layers check every admin read and write: the page guard
+(`guardAdminPage`, before any data is read), the service function (typed
+`forbidden` result), and RLS or a permission-checking function in the
+database. The UI hiding a button is never the control. There is no
+`knowledge.manage`: the app never writes Knowledge Layer entries
+(ADR-031). Audit rows about people (role grants, student records) are
+returned only to `roles.manage` holders.
 
 ### 3.3 Student data isolation
 

@@ -11,7 +11,7 @@ export const COLORS = {
   "surface-muted": "#f5f6fa",
   canvas: "#f1f3f9",
   line: "#e2e8f0",
-  "line-strong": "#94a3b8",
+  "line-strong": "#8391a7",
   brand: "#4338ca",
   "brand-strong": "#3730a3",
   "brand-soft": "#eef2ff",
@@ -58,7 +58,7 @@ export const CONTRAST_PAIRS: readonly {
   { fg: "nav-ink", bg: "nav-raised", min: 4.5 },
   { fg: "nav-muted", bg: "nav-raised", min: 4.5 },
   // Non-text: input borders and focus rings against their background.
-  { fg: "line-strong", bg: "surface", min: 2.5 },
+  { fg: "line-strong", bg: "surface", min: 3 },
   { fg: "brand", bg: "canvas", min: 3 },
 ];
 

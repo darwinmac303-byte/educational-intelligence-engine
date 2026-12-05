@@ -34,7 +34,6 @@ export function SideNav({
                 return (
                   <li key={item.href}>
                     <span
-                      aria-disabled="true"
                       title={item.unavailable.note}
                       className={`flex min-h-9 items-center gap-3 rounded-lg px-3 text-sm ${dark ? "text-nav-muted" : "text-ink-muted"}`}
                     >

@@ -23,7 +23,6 @@ export default async function StudentLayout({ children }: { children: ReactNode 
     ]);
     shellUser = {
       name: (profile.ok ? profile.value.displayName : null) ?? "Your account",
-      detail: "Student",
     };
     if (access.ok && can(access.value, "admin.access")) {
       groups = [

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { MobileMenu } from "./MobileMenu";
 import type { NavGroup } from "./nav";
 import { SideNav } from "./SideNav";
 
@@ -90,28 +90,14 @@ export function AppShell({
           className={`relative flex min-h-14 items-center justify-between border-b px-4 lg:hidden ${dark ? "surface-dark border-nav-raised bg-nav-bg" : "border-line bg-surface"}`}
         >
           {brand}
-          <details className="group">
-            <summary
-              className={`flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm font-medium [&::-webkit-details-marker]:hidden ${dark ? "text-nav-ink" : "text-ink"}`}
-            >
-              <Icon name="menu" />
-              Menu
-            </summary>
-            <div
-              className={`absolute inset-x-0 top-full z-30 flex max-h-[80vh] flex-col gap-6 overflow-y-auto border-b px-3 pt-3 pb-5 shadow-lg ${dark ? "border-nav-raised bg-nav-bg" : "border-line bg-surface"}`}
-            >
-              <SideNav
-                groups={groups}
-                tone={dark ? "dark" : "light"}
-                label={`${navLabel} (menu)`}
-              />
-              {account ? (
-                <div className={`border-t px-2 pt-4 ${dark ? "border-nav-raised" : "border-line"}`}>
-                  {account}
-                </div>
-              ) : null}
-            </div>
-          </details>
+          <MobileMenu dark={dark}>
+            <SideNav groups={groups} tone={dark ? "dark" : "light"} label={`${navLabel} (menu)`} />
+            {account ? (
+              <div className={`border-t px-2 pt-4 ${dark ? "border-nav-raised" : "border-line"}`}>
+                {account}
+              </div>
+            ) : null}
+          </MobileMenu>
         </div>
 
         <main

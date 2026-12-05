@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
-import { getOwnProfile, getSessionUser } from "@/server/auth";
-import { can, getMyAccess } from "@/server/authz";
+import { getOwnProfile } from "@/server/auth";
 import { createUserClient } from "@/server/supabase/server";
 import { adminNavFor } from "./admin-nav";
+import { guardAdminPage } from "./guard";
 
 export const metadata: Metadata = {
   title: { default: "Control centre", template: "%s · Control centre · EIE" },
@@ -24,25 +23,21 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 /**
- * Admin guard, first of three checks (ADR-034): signed-out visitors go to
- * sign-in; signed-in users without admin.access get a 404, so the control
- * centre does not reveal itself. Every admin service call and the database
- * check the specific permission again.
+ * Control-centre shell. The layout checks admin.access to decide whether to
+ * render the shell at all, but it is not the guard: layouts do not re-run on
+ * client navigation, so every admin page calls guardAdminPage() itself, and
+ * the database checks again in the admin functions (ADR-034).
  */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const client = await createUserClient();
-  const user = await getSessionUser(client);
-  if (!user.ok) redirect("/login?next=/admin");
-  const access = await getMyAccess(client);
-  if (!access.ok || !can(access.value, "admin.access")) notFound();
-
-  const profile = await getOwnProfile(client, user.value.id);
-  const staffRoles = access.value.roles.filter((r) => r !== "student");
+  const { user, access } = await guardAdminPage(client, "admin.access", "/admin");
+  const profile = await getOwnProfile(client, user.id);
+  const staffRoles = access.roles.filter((r) => r !== "student");
   return (
     <AppShell
       surface="admin"
       homeHref="/admin"
-      groups={adminNavFor(access.value.permissions)}
+      groups={adminNavFor(access.permissions)}
       navLabel="Control centre"
       user={{
         name: (profile.ok ? profile.value.displayName : null) ?? "Staff account",

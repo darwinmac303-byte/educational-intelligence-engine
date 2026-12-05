@@ -81,6 +81,10 @@ grant execute on function public.my_access() to authenticated;
 -- Audit log: staff holding audit.read read it through this function, newest
 -- first, with keyset pagination. The table itself stays closed to every
 -- client role (pgTAP 02 checks that a student is refused outright).
+-- Rows about people (role grants, which include every student sign-up, and
+-- student records or views of them) are returned only to holders of
+-- roles.manage, so content staff with audit.read cannot list student accounts
+-- through the log (data minimisation, PLATFORM_ARCHITECTURE §3.3).
 create or replace function public.admin_audit_log(
   p_limit integer default 50,
   p_before_id bigint default null,
@@ -101,6 +105,10 @@ begin
     from public.audit_log a
     where (p_before_id is null or a.id < p_before_id)
       and (p_entity is null or a.entity = p_entity)
+      and (
+        a.entity not in ('user_roles', 'profiles', 'student_track_enrollments', 'students')
+        or private.has_permission('roles.manage')
+      )
     order by a.id desc
     limit least(greatest(coalesce(p_limit, 50), 1), 200);
 end;

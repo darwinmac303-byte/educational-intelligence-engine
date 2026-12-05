@@ -5,26 +5,30 @@ import { Icon } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel } from "@/components/ui/Panel";
-import { getMyAccess } from "@/server/authz";
 import { listFeatureFlags, PENDING_DECISIONS } from "@/server/platform";
 import { createUserClient } from "@/server/supabase/server";
 import { ADMIN_MODULES } from "./admin-nav";
+import { guardAdminPage } from "./guard";
 
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function AdminOverviewPage() {
   const client = await createUserClient();
-  const [access, flags] = await Promise.all([getMyAccess(client), listFeatureFlags(client)]);
-  const permissions = access.ok ? access.value.permissions : new Set();
-  const modules = ADMIN_MODULES.filter((m) => permissions.has(m.permission) && m.href !== "/admin");
-  const ads = flags.ok ? flags.value.find((f) => f.key === "ads.enabled") : undefined;
+  const { access } = await guardAdminPage(client, "admin.access", "/admin");
+  const flags = await listFeatureFlags(client);
+  const modules = ADMIN_MODULES.filter(
+    (m) => access.permissions.has(m.permission) && m.href !== "/admin",
+  );
+  const flag = (key: string) => (flags.ok ? flags.value.find((f) => f.key === key) : undefined);
+  const ads = flag("ads.enabled");
+  const fixtures = flag("content.fixtures_visible");
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
         eyebrow="Control centre"
         title="Overview"
-        description="Platform statistics, student activity, exam usage, content coverage and engine status arrive here as each module is built. Figures always come from the database or committed evaluation results; where there is no data, this page says so."
+        description="Platform statistics, student activity, exam usage, content coverage and engine status arrive here in milestone PF-2, for staff holding overview.read. Figures will come from the database or committed evaluation results; where there is no data, this page will say so."
       />
 
       <section aria-labelledby="safety-heading" className="grid gap-4 sm:grid-cols-3">
@@ -32,23 +36,27 @@ export default async function AdminOverviewPage() {
           Safety status
         </h2>
         <SafetyTile
-          icon="lock"
-          label="Environment"
-          value="Development build"
-          detail="Not deployed. Synthetic accounts and data only."
-        />
-        <SafetyTile
           icon="cpu"
           label="External AI models"
-          value="Off"
-          detail="No hosted model is called (decision G-2 pending)."
+          value="None in this build"
+          detail="Fixed in code: no model gateway exists until decision G-2."
         />
         <SafetyTile
           icon="spark"
           label="Ads"
           value={ads ? (ads.enabled ? "On" : "Off") : "Unknown"}
           detail={
-            ads ? "Global kill switch (feature flag ads.enabled)." : "Could not read the ads flag."
+            ads ? "Feature flag ads.enabled (global kill switch)." : "Could not read the flag."
+          }
+        />
+        <SafetyTile
+          icon="lock"
+          label="Synthetic fixture questions"
+          value={fixtures ? (fixtures.enabled ? "Visible" : "Hidden") : "Unknown"}
+          detail={
+            fixtures
+              ? "Feature flag content.fixtures_visible (non-production only)."
+              : "Could not read the flag."
           }
         />
       </section>

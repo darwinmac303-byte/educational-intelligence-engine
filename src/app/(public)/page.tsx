@@ -16,8 +16,8 @@ const PILLARS: { icon: IconName; title: string; body: string }[] = [
   },
   {
     icon: "target",
-    title: "Practise with reviewed answers",
-    body: "Questions are graded against answer keys that people have reviewed, never by a model's guess.",
+    title: "Practise with server-side grading",
+    body: "Your answers are graded on the server against a stored answer key, never by a model's guess, and the key is never sent to your device during a test.",
   },
   {
     icon: "chart",
@@ -46,7 +46,7 @@ export default function HomePage() {
             href="/login"
             className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-strong"
           >
-            Sign in or create an account
+            Sign in
             <Icon name="arrow" className="h-4 w-4" />
           </Link>
           <Link

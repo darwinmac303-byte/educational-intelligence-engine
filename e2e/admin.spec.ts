@@ -79,3 +79,25 @@ test("support staff do not see the audit log or content modules", async ({ page 
     await deleteUser(support.id);
   }
 });
+
+test("the narrow-screen menu closes after navigation and on Escape", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "the menu exists only on narrow screens");
+  const student = await createConfirmedUser();
+  try {
+    await signIn(page, student.email, student.password, "/dashboard");
+    await expect(page).toHaveURL(/\/dashboard$/);
+    const menu = page.locator("details", { has: page.locator("summary", { hasText: "Menu" }) });
+    await menu.locator("summary").click();
+    await expect(menu).toHaveAttribute("open", "");
+    await page.keyboard.press("Escape");
+    await expect(menu).not.toHaveAttribute("open", "");
+    await expect(menu.locator("summary")).toBeFocused();
+
+    await menu.locator("summary").click();
+    await menu.getByRole("link", { name: "Practice" }).click();
+    await expect(page).toHaveURL(/\/practice$/);
+    await expect(menu).not.toHaveAttribute("open", "");
+  } finally {
+    await deleteUser(student.id);
+  }
+});
