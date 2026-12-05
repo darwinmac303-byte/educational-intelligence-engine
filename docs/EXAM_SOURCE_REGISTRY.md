@@ -325,6 +325,56 @@ upload never becomes approved content on its own. (Two other uploads, an
 EIE plan PDF and an unidentified data file, are not educational material
 and are not registered.)
 
+## 7e. JEE Main January 2026 and NEET papers: provenance pass (owner request, 2026-12-05)
+
+Owner instruction: keep searching public sources for the JEE Main January
+2026 and NEET paper gaps and report provenance; no OTP-restricted material,
+no access workarounds, no purchases; official documents stay the reference.
+
+**Rule recorded here: a coaching answer key never overrides an official
+key.** The registry has no override field. Where a coaching key differs from
+NTA's or the IITs' key, the difference is recorded under `verification` or
+`cross_checks` and the official key stands, unless a documented
+investigation (cited source plus computation) is written up as a
+discrepancy for the owner.
+
+**JEE Main January 2026 papers.** NTA never published them. Its notice of
+4 February 2026 (`jeemain-2026-s1-provisional-key-display-notice`, hashed)
+shows that the papers were displayed only to candidates, behind their
+login, with their own responses. What NTA did publish, in the 2026
+public-notices archive (page 2, not the home page), is the **final key for
+all 10 January shifts** (`jeemain-2026-s1-paper1-final-key`, plus the
+option-ID form) and the **Session 2 final key** (`jeemain-2026-s2-paper1-final-key`).
+The Session 2 key matches the official April papers by NTA question ID
+(2 April Shift 1: all 60 IDs parsed from the key occur in the paper), so
+the April papers can now be keyed question by question.
+
+Public copies of the January papers fall into two kinds:
+
+| Source | What it is | Provenance | Registered as |
+|---|---|---|---|
+| Aakash | "Memory Based" answers and solutions, 21 and 22 Jan only (other dates 404) | Uploaded 21 Jan 2026 10:04 GMT, hours after the shift; no NTA question IDs | `tp-jeemain-2026-01-21-s1-aakash-memory` (stored), `cat-aakash-jeemain-2026` |
+| Matrix Academy | Memory-based subject PDFs, all 10 shifts | Uploaded Feb 2026; page says memory-based | `cat-matrix-jeemain-2026-jan` (not retrieved) |
+| Resonance | Memory-based | Not retrieved | (noted only) |
+| Collegedunia | A candidate's printed response sheet from NTA's exam site | Posted 4 Feb 2026; question IDs match NTA's final key, so it is the real paper | `tp-jeemain-2026-01-21-s1-collegedunia-response-sheet`, **hash only, never stored**: it shows the candidate's name, roll number and answers |
+
+Memory-based copies cannot be checked against the official key because
+they carry no question IDs. The only public copies that are the real paper
+carry a candidate's personal data, so EIE does not keep them. The gap
+`gap-jeemain-2026-session1-papers` is now `not_published_officially`.
+
+**NEET.** NTA publishes keys by booklet code, never papers. Aakash's
+"Questions & Answers" files present themselves as the booklet (code,
+series, official instructions; not labelled memory-based). Re-exam codes
+50, 60 and 80 and 3 May codes 11 to 14 were hashed; code 70 returned 403.
+Code 60 is stored (`tp-neet-2026-reexam-aakash-code60-questions`). Its
+numbering is the same as Aakash's code-60 answers file, whose answers
+agree with NTA's final key on 176 of 180 questions. That supports the
+numbering, not the wording: with no official paper there is nothing to
+compare the text with, so these stay unverified. The NEET 2025 final key is
+not linked from the NEET archive (only 2021 and 2022): new gap
+`gap-neet-2025-final-key`.
+
 ## 8. Missing-material report (2026-12-05)
 
 What is still missing after the official, archived and third-party passes,
@@ -337,8 +387,10 @@ wait for review.
 | JEE Advanced 2027 syllabus and brochure | Not published ("coming soon") | Monthly re-check of jeeadv.ac.in |
 | JEE Advanced 2026 final answer keys | Not found on jeeadv.ac.in (22 file names probed) | The owner could supply a saved copy; until then use the provisional keys, labelled provisional |
 | JEE Advanced 2026 brochure, final version (May 2026) | Only a truncated 5 MiB capture exists in the Wayback Machine | Owner-supplied copy, if anyone saved it |
-| JEE Main 2026 January papers; most 2025 shifts | Not on jeemain.nta.nic.in | NTA notices archive (not yet searched); coaching copies are memory-based or rehosted and stay unverified |
-| JEE Main final answer keys matched to papers | Not collected | Search NTA public notices (next pass) |
+| JEE Main 2026 January papers | Never published: shown only to candidates behind login (§7e) | Nothing public closes it. Coaching copies are memory-based; real copies carry a candidate's personal data. The owner could supply a clean copy |
+| JEE Main 2025 papers (most shifts) | Not on jeemain.nta.nic.in | NTA notices archive for 2025 (not yet searched) |
+| JEE Main answer keys | 2026 Session 1 and 2 final keys registered (§7e); Paper 2 keys and 2025 keys not collected | Next pass of the NTA notices archive |
+| NEET (UG) 2025 final answer key | Not linked from neet.nta.nic.in/archive | Search NTA notices; owner-supplied copy |
 | NEET question papers (any year) | NTA publishes keys only | Aakash publishes papers per booklet code (third-party, unverified); the owner could supply a candidate's test booklet |
 | NEET (UG) 2027 syllabus and bulletin | Not published | Re-check neet.nta.nic.in |
 | CBSE 2026 Class X Maths Basic question paper | Not in the official list | Owner-supplied copy |
