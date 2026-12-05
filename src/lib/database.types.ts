@@ -881,6 +881,7 @@ export type Database = {
           track_codes: string[];
           upload_id: string;
           verification_evidence: string | null;
+          verified_against: string | null;
           version: number;
         };
         ComputedFields: never;
@@ -897,6 +898,7 @@ export type Database = {
           track_codes?: string[];
           upload_id: string;
           verification_evidence?: string | null;
+          verified_against?: string | null;
           version: number;
         };
         Update: {
@@ -912,6 +914,7 @@ export type Database = {
           track_codes?: string[];
           upload_id?: string;
           verification_evidence?: string | null;
+          verified_against?: string | null;
           version?: number;
         };
         Relationships: [
@@ -1946,6 +1949,7 @@ export type Database = {
           p_track_codes: string[];
           p_upload: string;
           p_verification_evidence: string;
+          p_verified_against: string;
         };
         Returns: number;
       };

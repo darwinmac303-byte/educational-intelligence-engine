@@ -36,6 +36,15 @@ test("library: upload, duplicate refusal, classify, and nothing approved", async
     await classify.getByLabel("Provenance").selectOption("third_party_verified");
     await classify.getByRole("button", { name: "Save classification" }).click();
     await expect(classify.getByRole("alert")).toContainText("item-by-item comparison");
+    // Even with a comparison written out, the uploader cannot verify their own file.
+    await classify.getByLabel(/Official document it was compared with/).fill("EIESRC__synthetic");
+    await classify
+      .getByLabel(/Item-by-item comparison/)
+      .fill("Synthetic comparison: every one of the items agrees with the official document.");
+    await classify.getByRole("button", { name: "Save classification" }).click();
+    await expect(classify.getByRole("alert")).toContainText("Someone other than the uploader");
+    await classify.getByLabel(/Official document it was compared with/).fill("");
+    await classify.getByLabel(/Item-by-item comparison/).fill("");
     await classify.getByLabel("Provenance").selectOption("owner_supplied_pending");
     await classify.getByRole("button", { name: "Save classification" }).click();
     await expect(classify.getByRole("status")).toContainText("classification version 2");

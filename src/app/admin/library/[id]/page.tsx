@@ -10,6 +10,7 @@ import { getAdminExamTracks } from "@/server/admin";
 import { can } from "@/server/authz";
 import { listSubjects } from "@/server/curriculum";
 import {
+  canSeeIntake,
   CURRICULUM_KINDS,
   getMaterialUpload,
   INTAKE_CLASS_LEVELS,
@@ -39,7 +40,8 @@ export default async function LibraryDocumentPage({
   const { id } = await params;
   const { duplicate } = await searchParams;
   const client = await createUserClient();
-  const staff = await guardAdminPage(client, "uploads.create", `/admin/library/${id}`);
+  const staff = await guardAdminPage(client, "admin.access", `/admin/library/${id}`);
+  if (!canSeeIntake(staff.access)) notFound();
   const upload = await getMaterialUpload(client, id);
   if (!upload.ok && upload.error.code === "not_found") notFound();
   if (!upload.ok) return <Notice tone="error">{upload.error.message}</Notice>;
@@ -155,6 +157,12 @@ export default async function LibraryDocumentPage({
               />
             ) : null}
             <TextArea
+              id="verifiedAgainst"
+              label="Official document it was compared with (registry id or upload) — verified third-party only"
+              value={c?.verified_against ?? ""}
+              max={200}
+            />
+            <TextArea
               id="verificationEvidence"
               label="Item-by-item comparison (required for verified third-party)"
               value={c?.verification_evidence ?? ""}
@@ -168,7 +176,7 @@ export default async function LibraryDocumentPage({
       <Panel title="Classification history">
         <Table
           caption="Classification history"
-          head={["Version", "Provenance", "Kind", "Tracks", "Classes", "Saved"]}
+          head={["Version", "Provenance", "Kind", "Tracks", "Classes", "Comparison", "Saved"]}
         >
           {u.history.map((h) => (
             <tr key={h.version}>
@@ -177,6 +185,11 @@ export default async function LibraryDocumentPage({
               <Td>{CURRICULUM_KIND_LABEL[h.curriculum_kind]}</Td>
               <Td>{h.track_codes.join(", ") || "—"}</Td>
               <Td>{h.class_levels.join(", ") || "—"}</Td>
+              <Td>
+                {h.verification_evidence
+                  ? `${h.verified_against ?? ""}: ${h.verification_evidence}`
+                  : "—"}
+              </Td>
               <Td>{istDate(h.created_at)}</Td>
             </tr>
           ))}

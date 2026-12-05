@@ -68,15 +68,22 @@ still planned; a policy below that is not in §11 is not implemented yet.
   even when the service role writes. No call activates a track as a side
   effect.
 - **Material intake (PF-4).** Uploads go to the private `intake` bucket:
-  insert only for `uploads.create`, read only for intake staff, no update or
-  delete policy, no public URL (60-second signed links). The type is decided
-  from the bytes (`%PDF-` or valid UTF-8 text), the SHA-256 is computed on
-  the server, the display filename is stripped of paths and control
-  characters and never used as a storage path. Server actions accept bodies
-  up to 51 MB for this (`next.config.ts`); Next parses the body before the
-  permission check, so rate limiting (security review §1) matters more now.
-  The register function trusts the hash the server computed; a staff member
-  calling it directly could record a wrong hash for their own file.
+  insert only for `uploads.create` and only at a name of the form
+  `<sha256>/<uuid>`, read only for intake staff, no update or delete policy,
+  no public URL (60-second signed links). The browser hashes the file, the
+  server checks the permission and issues a one-time signed upload URL, and
+  the browser sends the bytes straight to Storage, so no large body passes
+  through Next (no raised body limit). The server then downloads the object,
+  re-hashes it, decides the type from the bytes (`%PDF-` or valid UTF-8
+  text) and refuses if the hash differs from the name. The register
+  function also requires the name to start with the claimed hash and the
+  object to belong to the caller with the claimed size. A duplicate is
+  recognised only after the existing record's stored bytes are re-hashed.
+  The display filename is stripped of paths, control and bidi characters and
+  never used as a storage path. Objects whose registration fails are logged
+  (`intake.orphaned_object`) but not deleted: clients have no delete path,
+  and cleaning them up needs a later service-role job. Rate limiting
+  (security review §1) is still missing.
 - **Registration is closed (owner decision, 2026-12-05).** Supabase Auth
   refuses sign-ups (`enable_signup: false` in `supabase/config.jsonc`, which
   also stops new accounts through Google), `signUpWithPassword` refuses in

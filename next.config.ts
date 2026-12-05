@@ -10,15 +10,6 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  experimental: {
-    // Staff upload files of up to 50 MB into the private intake bucket (PF-4).
-    // Next parses the body before any action runs, so this limit applies to
-    // every server action; the upload action then checks the session and
-    // uploads.create before it stores anything, and the proxy refuses
-    // cross-site posts. Rate limiting is still missing (security review §1).
-    serverActions: { bodySizeLimit: "51mb" },
-    proxyClientMaxBodySize: "51mb",
-  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

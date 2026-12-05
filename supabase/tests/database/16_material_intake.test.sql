@@ -3,7 +3,7 @@
 -- into the Knowledge Layer.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(28);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_user_meta_data, created_at, updated_at)
 values
@@ -22,7 +22,7 @@ insert into public.user_roles (user_id, role) values
 
 -- Stand-in for a file the storage API stored for the contributor.
 insert into storage.objects (bucket_id, name, owner_id, metadata)
-values ('intake', repeat('a', 64) || '/00000000-0000-4000-8000-000000000001.pdf',
+values ('intake', repeat('a', 64) || '/00000000-0000-4000-8000-000000000001',
         'c2222222-2222-4222-8222-222222222222', '{"size": 1234}');
 create temp table kl_before on commit drop as select count(*) as n from public.knowledge_entries;
 create temp table ids (name text primary key, id uuid) on commit drop;
@@ -37,7 +37,7 @@ select set_config('request.jwt.claims',
 select is_empty($$ select 1 from storage.objects where bucket_id = 'intake' $$,
   'students cannot see intake files');
 select throws_ok($$ insert into storage.objects (bucket_id, name, owner_id)
-  values ('intake', 'x/y.pdf', 'c1111111-1111-4111-8111-111111111111') $$, '42501', null,
+  values ('intake', repeat('d', 64) || '/00000000-0000-4000-8000-000000000009', 'c1111111-1111-4111-8111-111111111111') $$, '42501', null,
   'students cannot add intake files');
 select throws_ok($$ select public.admin_material_uploads() $$, '42501', null,
   'students cannot list uploads');
@@ -47,22 +47,26 @@ select throws_ok($$ select * from public.material_uploads $$, '42501', null,
 -- Contributor: uploads ---------------------------------------------------------
 select set_config('request.jwt.claims',
   '{"sub": "c2222222-2222-4222-8222-222222222222", "role": "authenticated"}', true);
-select is((select count(*) from storage.objects where bucket_id = 'intake')::int, 1,
+select is((select count(*) from storage.objects where bucket_id = 'intake' and name like repeat('a', 64) || '/%')::int, 1,
   'intake staff can see intake files');
 select throws_ok($$ select public.register_material_upload(
-  repeat('a', 64) || '/00000000-0000-4000-8000-000000000001.pdf', repeat('a', 64), 1234,
+  repeat('a', 64) || '/00000000-0000-4000-8000-000000000001', repeat('a', 64), 1234,
   'application/pdf', 'bulletin.pdf', 'third_party_verified', 'coaching site') $$,
   '22023', null, 'an upload cannot claim to be verified third-party');
 select throws_ok($$ select public.register_material_upload(
-  repeat('a', 64) || '/00000000-0000-4000-8000-000000000001.pdf', repeat('a', 64), 999,
+  repeat('a', 64) || '/00000000-0000-4000-8000-000000000001', repeat('e', 64), 1234,
+  'application/pdf', 'bulletin.pdf', 'official', 'nta.ac.in') $$,
+  '22023', 'The stored name does not match the file hash', 'the name must start with the claimed hash');
+select throws_ok($$ select public.register_material_upload(
+  repeat('a', 64) || '/00000000-0000-4000-8000-000000000001', repeat('a', 64), 999,
   'application/pdf', 'bulletin.pdf', 'official', 'nta.ac.in') $$,
   '22023', 'The uploaded file was not found in the intake store', 'the stored size must match');
 select throws_ok($$ select public.register_material_upload(
-  repeat('b', 64) || '/00000000-0000-4000-8000-000000000002.pdf', repeat('b', 64), 1234,
+  repeat('b', 64) || '/00000000-0000-4000-8000-000000000002', repeat('b', 64), 1234,
   'application/pdf', 'bulletin.pdf', 'official', 'nta.ac.in') $$,
   '22023', null, 'a file that is not in the store cannot be registered');
 insert into ids select 'u1', public.register_material_upload(
-  repeat('a', 64) || '/00000000-0000-4000-8000-000000000001.pdf', repeat('A', 64), 1234,
+  repeat('a', 64) || '/00000000-0000-4000-8000-000000000001', repeat('A', 64), 1234,
   'application/pdf', 'bulletin.pdf', 'official', 'nta.ac.in', '2026-11-01', 'All rights reserved');
 select is((public.admin_material_upload((select id from ids where name = 'u1')) ->> 'intake_status'),
   'uploaded', 'a new upload is only "uploaded"');
@@ -71,20 +75,24 @@ select is((public.admin_material_upload((select id from ids where name = 'u1')) 
 select is(public.material_upload_by_sha(repeat('a', 64)), (select id from ids where name = 'u1'),
   'a duplicate is found by its hash (case-insensitive)');
 select throws_ok($$ select public.classify_material_upload((select id from ids where name = 'u1'),
-  'official', 'exam_document', 'bulletin', array['JEE_MAIN'], '{}', '{}', null, null) $$,
+  'official', 'exam_document', 'bulletin', array['JEE_MAIN'], '{}', '{}', null, null, null) $$,
   '42501', null, 'a contributor cannot classify');
 
 -- Content admin: classification -------------------------------------------------
 select set_config('request.jwt.claims',
   '{"sub": "c3333333-3333-4333-8333-333333333333", "role": "authenticated"}', true);
 select throws_ok($$ select public.classify_material_upload((select id from ids where name = 'u1'),
-  'third_party_verified', 'coaching_material', 'solutions', '{}', '{}', '{}', 'looks fine', null) $$,
+  'third_party_verified', 'coaching_material', 'solutions', '{}', '{}', '{}', 'looks fine', null, null) $$,
   '22023', null, 'verified third-party needs a written comparison');
 select throws_ok($$ select public.classify_material_upload((select id from ids where name = 'u1'),
-  'official', 'exam_document', 'bulletin', array['NOPE'], '{}', '{}', null, null) $$,
+  'third_party_verified', 'coaching_material', 'solutions', '{}', '{}', '{}',
+  'Compared all forty items with the official key; every one agrees.', null, null) $$,
+  '22023', null, 'verified third-party also names the official document it was compared with');
+select throws_ok($$ select public.classify_material_upload((select id from ids where name = 'u1'),
+  'official', 'exam_document', 'bulletin', array['NOPE'], '{}', '{}', null, null, null) $$,
   '22023', 'Unknown exam tracks: NOPE', 'unknown tracks are refused');
 select is(public.classify_material_upload((select id from ids where name = 'u1'),
-  'official', 'exam_document', 'bulletin', array['JEE_MAIN'], array['11', '12'], array['physics'], null, 'bulletin'),
+  'official', 'exam_document', 'bulletin', array['JEE_MAIN'], array['11', '12'], array['physics'], null, null, 'bulletin'),
   2, 'a classification is a new version');
 select is((public.admin_material_upload((select id from ids where name = 'u1')) ->> 'intake_status'),
   'awaiting_rights', 'classifying moves an upload to awaiting rights, not to approved');
@@ -98,6 +106,18 @@ select throws_ok($$ update public.material_uploads set sha256 = repeat('c', 64) 
   'the stored file of an upload is fixed');
 
 -- Closing -------------------------------------------------------------------------
+reset role;
+insert into auth.users (id, aud, role, email, email_confirmed_at, raw_user_meta_data, created_at, updated_at)
+values ('c5555555-5555-4555-8555-555555555555', 'authenticated', 'authenticated',
+        'pf4.contributor2@example.test', now(), '{}', now(), now());
+insert into public.user_roles (user_id, role) values ('c5555555-5555-4555-8555-555555555555', 'contributor');
+delete from auth.users where id = 'c2222222-2222-4222-8222-222222222222';
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub": "c5555555-5555-4555-8555-555555555555", "role": "authenticated"}', true);
+select throws_ok($$ select public.close_material_upload((select id from ids where name = 'u1'), 'withdrawn', 'uploader is gone now') $$,
+  '42501', null, 'once the uploader account is deleted, another contributor still cannot withdraw');
+
 set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub": "c4444444-4444-4444-8444-444444444444", "role": "authenticated"}', true);

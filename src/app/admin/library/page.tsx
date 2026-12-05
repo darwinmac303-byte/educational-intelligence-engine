@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
-import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel } from "@/components/ui/Panel";
 import { Table, Td, Th } from "@/components/ui/Table";
-import { listMaterialUploads } from "@/server/intake";
+import { notFound } from "next/navigation";
+import { can } from "@/server/authz";
+import { canSeeIntake, listMaterialUploads } from "@/server/intake";
 import { createUserClient } from "@/server/supabase/server";
-import { ActionForm } from "../ActionForm";
 import { guardAdminPage } from "../guard";
-import { uploadAction } from "./actions";
 import { formatBytes, PROVENANCE_LABEL, STATUS_TEXT } from "./labels";
+import { UploadForm } from "./UploadForm";
 
 export const metadata: Metadata = { title: "Library" };
 
-const SELECT = "min-h-11 rounded-md border border-line bg-surface px-3 py-2 text-base";
-
 export default async function LibraryPage() {
   const client = await createUserClient();
-  await guardAdminPage(client, "uploads.create", "/admin/library");
+  const staff = await guardAdminPage(client, "admin.access", "/admin/library");
+  if (!canSeeIntake(staff.access)) notFound();
+  const mayUpload = can(staff.access, "uploads.create");
   const uploads = await listMaterialUploads(client);
 
   return (
@@ -36,68 +36,14 @@ export default async function LibraryPage() {
         }
       />
 
-      <Panel
-        title="Upload a document"
-        description="PDF, plain text or Markdown, up to 50 MB. The type is checked from the file's bytes."
-      >
-        <ActionForm action={uploadAction} label="Upload a document" submit="Upload">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="file" className="text-sm font-medium">
-              File
-            </label>
-            <input
-              id="file"
-              name="file"
-              type="file"
-              required
-              accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"
-              className="text-sm"
-            />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="provenance" className="text-sm font-medium">
-                Provenance
-              </label>
-              <select id="provenance" name="provenance" className={SELECT} defaultValue="">
-                <option value="" disabled>
-                  Choose one
-                </option>
-                <option value="official">{PROVENANCE_LABEL.official}</option>
-                <option value="third_party_unverified">
-                  {PROVENANCE_LABEL.third_party_unverified}
-                </option>
-                <option value="owner_supplied_pending">
-                  {PROVENANCE_LABEL.owner_supplied_pending}
-                </option>
-              </select>
-            </div>
-            <Field
-              label="Where it came from (publisher, URL or person)"
-              name="claimedSource"
-              id="claimedSource"
-              maxLength={500}
-              required
-            />
-            <Field
-              label="Publication date (optional)"
-              name="publicationDate"
-              id="publicationDate"
-              type="date"
-            />
-            <Field
-              label="Licence or terms as stated (optional)"
-              name="claimedLicence"
-              id="claimedLicence"
-              maxLength={2000}
-            />
-          </div>
-          <p className="text-sm text-ink-muted">
-            Verified third-party is set later, during classification, and only with an item-by-item
-            comparison against an official document. Publicly available does not mean free to reuse.
-          </p>
-        </ActionForm>
-      </Panel>
+      {mayUpload ? (
+        <Panel
+          title="Upload a document"
+          description="PDF, plain text or Markdown, up to 50 MB. The type is checked from the file's bytes."
+        >
+          <UploadForm />
+        </Panel>
+      ) : null}
 
       <Panel title="Uploaded documents">
         {!uploads.ok ? (

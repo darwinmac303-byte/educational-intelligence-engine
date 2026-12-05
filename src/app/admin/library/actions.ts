@@ -5,8 +5,10 @@ import { redirect } from "next/navigation";
 import {
   classifyMaterialUpload,
   closeMaterialUpload,
+  finishUpload,
   materialDownloadUrl,
-  uploadMaterial,
+  startUpload,
+  type UploadStart,
 } from "@/server/intake";
 import { createUserClient } from "@/server/supabase/server";
 import type { ActionState } from "../action-state";
@@ -17,19 +19,31 @@ import type { ActionState } from "../action-state";
 const text = (fd: FormData, key: string) => fd.get(key)?.toString() ?? "";
 const all = (fd: FormData, key: string) => fd.getAll(key).map((v) => v.toString());
 
-export async function uploadAction(_p: ActionState, fd: FormData): Promise<ActionState> {
-  const file = fd.get("file");
-  if (!(file instanceof File)) return { tone: "error", message: "Choose a file." };
+type Answer<T> = { ok: true; value: T } | { ok: false; message: string };
+
+/** Upload step 1: is this file already on record, and if not, where to send it. */
+export async function startUploadAction(
+  sha256: string,
+  size: number,
+): Promise<Answer<UploadStart>> {
   const client = await createUserClient();
-  const result = await uploadMaterial(client, file, {
-    provenance: text(fd, "provenance"),
-    claimedSource: text(fd, "claimedSource"),
-    publicationDate: text(fd, "publicationDate"),
-    claimedLicence: text(fd, "claimedLicence"),
-  });
-  if (!result.ok) return { tone: "error", message: result.error.message };
+  const result = await startUpload(client, String(sha256), Number(size));
+  return result.ok
+    ? { ok: true, value: result.value }
+    : { ok: false, message: result.error.message };
+}
+
+/** Upload step 2: verify the stored bytes and record the file. */
+export async function finishUploadAction(
+  path: string,
+  filename: string,
+  meta: Record<string, string>,
+): Promise<Answer<{ id: string; duplicate: boolean }>> {
+  const client = await createUserClient();
+  const result = await finishUpload(client, String(path), String(filename), meta);
+  if (!result.ok) return { ok: false, message: result.error.message };
   revalidatePath("/admin/library");
-  redirect(`/admin/library/${result.value.id}${result.value.duplicate ? "?duplicate=1" : ""}`);
+  return { ok: true, value: result.value };
 }
 
 export async function classifyAction(_p: ActionState, fd: FormData): Promise<ActionState> {
@@ -43,6 +57,7 @@ export async function classifyAction(_p: ActionState, fd: FormData): Promise<Act
     classLevels: all(fd, "classLevels"),
     subjectCodes: all(fd, "subjectCodes"),
     verificationEvidence: text(fd, "verificationEvidence"),
+    verifiedAgainst: text(fd, "verifiedAgainst"),
     notes: text(fd, "notes"),
   });
   if (!result.ok) return { tone: "error", message: result.error.message };

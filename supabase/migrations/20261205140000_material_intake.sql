@@ -36,9 +36,15 @@ grant execute on function private.can_see_intake() to authenticated, service_rol
 
 -- Files are added by uploaders and read (signed URLs) by intake staff. There
 -- is no update or delete policy: a file, once stored, is never replaced.
+-- Names are "<sha256>/<uuid>": the server checks that the prefix is the hash
+-- of the stored bytes before it records the file.
 create policy "Uploaders add intake files" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'intake' and private.has_permission('uploads.create'));
+  with check (
+    bucket_id = 'intake'
+    and name ~ '^[0-9a-f]{64}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    and private.has_permission('uploads.create')
+  );
 create policy "Intake staff read intake files" on storage.objects
   for select to authenticated
   using (bucket_id = 'intake' and private.can_see_intake());
@@ -65,8 +71,8 @@ create type public.curriculum_kind as enum (
 create table public.material_uploads (
   id uuid primary key default gen_random_uuid(),
   storage_path text not null unique
-    check (storage_path ~ '^[0-9a-f]{64}/[0-9a-f-]{36}\.(pdf|txt|md)$'),
-  sha256 text not null unique check (sha256 ~ '^[0-9a-f]{64}$'),
+    check (storage_path ~ '^[0-9a-f]{64}/[0-9a-f-]{36}$' and split_part(storage_path, '/', 1) = sha256),
+  sha256 text not null check (sha256 ~ '^[0-9a-f]{64}$'),
   size_bytes bigint not null check (size_bytes between 1 and 52428800),
   mime_type text not null check (mime_type in ('application/pdf', 'text/plain', 'text/markdown')),
   original_filename text not null
@@ -82,6 +88,10 @@ create table public.material_uploads (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- One open record per file; a withdrawn or rejected one does not block a
+-- corrected re-upload of the same bytes.
+create unique index material_uploads_open_sha_idx on public.material_uploads (sha256)
+  where intake_status not in ('withdrawn', 'rejected');
 create index material_uploads_status_idx on public.material_uploads (intake_status, created_at desc);
 create index material_uploads_supersedes_idx on public.material_uploads (supersedes_id);
 create index material_uploads_uploaded_by_idx on public.material_uploads (uploaded_by);
@@ -102,12 +112,16 @@ create table public.material_upload_classifications (
   -- Required for third_party_verified: what was compared, item by item, with
   -- which official registry file, and the scope it covers.
   verification_evidence text check (verification_evidence is null or char_length(verification_evidence) <= 4000),
+  -- The official document it was compared with: an exam source registry id
+  -- (content/registry/exam_sources.yaml) or another upload recorded as official.
+  verified_against text check (verified_against is null or char_length(verified_against) between 3 and 200),
   notes text check (notes is null or char_length(notes) <= 2000),
   classified_by uuid default auth.uid() references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
   unique (upload_id, version),
   constraint material_classification_verified_needs_evidence check (
-    provenance <> 'third_party_verified' or char_length(btrim(coalesce(verification_evidence, ''))) >= 40
+    provenance <> 'third_party_verified'
+    or (char_length(btrim(coalesce(verification_evidence, ''))) >= 40 and verified_against is not null)
   )
 );
 create index material_upload_classifications_by_idx on public.material_upload_classifications (classified_by);
@@ -182,7 +196,8 @@ set search_path = ''
 as $$
 begin
   perform private.require_permission('uploads.create');
-  return (select id from public.material_uploads where sha256 = lower(p_sha256));
+  return (select id from public.material_uploads
+          where sha256 = lower(p_sha256) and intake_status not in ('withdrawn', 'rejected'));
 end;
 $$;
 
@@ -212,6 +227,12 @@ begin
   if p_provenance = 'third_party_verified' then
     raise exception 'A file is classified as verified third-party only after an item-by-item comparison; register it as unverified'
       using errcode = '22023';
+  end if;
+  if p_publication_date > current_date + 1 then
+    raise exception 'The publication date is in the future' using errcode = '22023';
+  end if;
+  if split_part(p_storage_path, '/', 1) <> lower(p_sha256) then
+    raise exception 'The stored name does not match the file hash' using errcode = '22023';
   end if;
   if not exists (
     select 1 from storage.objects o
@@ -252,6 +273,7 @@ create or replace function public.classify_material_upload(
   p_class_levels text[],
   p_subject_codes text[],
   p_verification_evidence text,
+  p_verified_against text,
   p_notes text
 )
 returns integer
@@ -276,20 +298,27 @@ begin
   select string_agg(c, ', ') into bad from unnest(coalesce(p_subject_codes, '{}')) c
   where not exists (select 1 from public.subjects s where s.code = c);
   if bad is not null then raise exception 'Unknown subjects: %', bad using errcode = '22023'; end if;
-  if p_provenance = 'third_party_verified'
-     and char_length(btrim(coalesce(p_verification_evidence, ''))) < 40 then
-    raise exception 'Verified third-party needs the item-by-item comparison written out (at least 40 characters)'
-      using errcode = '22023';
+  if p_provenance = 'third_party_verified' then
+    if char_length(btrim(coalesce(p_verification_evidence, ''))) < 40
+       or char_length(btrim(coalesce(p_verified_against, ''))) < 3 then
+      raise exception 'Verified third-party needs the item-by-item comparison written out and the official document it was compared with'
+        using errcode = '22023';
+    end if;
+    if u.uploaded_by is not distinct from (select auth.uid()) then
+      raise exception 'Someone other than the uploader must record a verified third-party comparison'
+        using errcode = '42501';
+    end if;
   end if;
   select coalesce(max(version), 0) + 1 into next_version
   from public.material_upload_classifications where upload_id = p_upload;
   insert into public.material_upload_classifications
     (upload_id, version, provenance, curriculum_kind, material_type, track_codes, class_levels,
-     subject_codes, verification_evidence, notes)
+     subject_codes, verification_evidence, verified_against, notes)
   values
     (p_upload, next_version, p_provenance, p_curriculum_kind, p_material_type,
      coalesce(p_track_codes, '{}'), coalesce(p_class_levels, '{}'), coalesce(p_subject_codes, '{}'),
-     nullif(btrim(p_verification_evidence), ''), nullif(btrim(p_notes), ''));
+     nullif(btrim(p_verification_evidence), ''), nullif(btrim(p_verified_against), ''),
+     nullif(btrim(p_notes), ''));
   if u.intake_status = 'uploaded' then
     update public.material_uploads set intake_status = 'awaiting_rights' where id = p_upload;
   end if;
@@ -325,7 +354,7 @@ begin
   end if;
   select * into u from public.material_uploads where id = p_upload for update;
   if not found then raise exception 'Unknown upload' using errcode = 'P0002'; end if;
-  if p_status = 'withdrawn' and not (u.uploaded_by = (select auth.uid())
+  if p_status = 'withdrawn' and not (coalesce(u.uploaded_by = (select auth.uid()), false)
                                     or private.has_permission('uploads.classify')) then
     raise exception 'Only the uploader or a classifier can withdraw an upload' using errcode = '42501';
   end if;
@@ -357,8 +386,8 @@ as $$
         'version', c.version, 'provenance', c.provenance, 'curriculum_kind', c.curriculum_kind,
         'material_type', c.material_type, 'track_codes', to_jsonb(c.track_codes),
         'class_levels', to_jsonb(c.class_levels), 'subject_codes', to_jsonb(c.subject_codes),
-        'verification_evidence', c.verification_evidence, 'notes', c.notes,
-        'created_at', c.created_at)
+        'verification_evidence', c.verification_evidence, 'verified_against', c.verified_against,
+        'notes', c.notes, 'created_at', c.created_at)
       from public.material_upload_classifications c
       where c.upload_id = u.id order by c.version desc limit 1));
 $$;
@@ -407,6 +436,7 @@ begin
         'version', c.version, 'provenance', c.provenance, 'curriculum_kind', c.curriculum_kind,
         'material_type', c.material_type, 'track_codes', to_jsonb(c.track_codes),
         'class_levels', to_jsonb(c.class_levels), 'subject_codes', to_jsonb(c.subject_codes),
+        'verification_evidence', c.verification_evidence, 'verified_against', c.verified_against,
         'notes', c.notes, 'created_at', c.created_at) order by c.version desc)
       from public.material_upload_classifications c where c.upload_id = u.id), '[]'::jsonb));
 end;
@@ -419,7 +449,7 @@ begin
   foreach f in array array[
     'public.material_upload_by_sha(text)',
     'public.register_material_upload(text, text, bigint, text, text, public.provenance_class, text, date, text, uuid)',
-    'public.classify_material_upload(uuid, public.provenance_class, public.curriculum_kind, public.material_type, text[], text[], text[], text, text)',
+    'public.classify_material_upload(uuid, public.provenance_class, public.curriculum_kind, public.material_type, text[], text[], text[], text, text, text)',
     'public.close_material_upload(uuid, public.intake_status, text)',
     'public.admin_material_uploads(integer, timestamptz)',
     'public.admin_material_upload(uuid)'

@@ -43,7 +43,9 @@ export const INTAKE_CLASS_LEVELS = ["6", "7", "8", "9", "10", "11", "12", "dropp
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 export const uploadMetaSchema = z.object({
-  provenance: z.enum(["official", "third_party_unverified", "owner_supplied_pending"]),
+  provenance: z.enum(["official", "third_party_unverified", "owner_supplied_pending"], {
+    error: "Choose a provenance.",
+  }),
   claimedSource: z.string().trim().min(1, "Say where the file came from.").max(500),
   publicationDate: z.union([z.literal(""), z.iso.date()]).transform((v) => (v === "" ? null : v)),
   claimedLicence: z.string().max(2000),
@@ -58,6 +60,7 @@ export const classifySchema = z.object({
   classLevels: z.array(z.enum(INTAKE_CLASS_LEVELS)).max(8),
   subjectCodes: z.array(z.string().regex(/^[a-z][a-z0-9_]{1,63}$/)).max(10),
   verificationEvidence: z.string().max(4000),
+  verifiedAgainst: z.string().max(200),
   notes: z.string().max(2000),
 });
 
@@ -76,6 +79,8 @@ const classificationSchema = z.object({
   track_codes: z.array(z.string()),
   class_levels: z.array(z.string()),
   subject_codes: z.array(z.string()),
+  verification_evidence: z.string().nullable(),
+  verified_against: z.string().nullable(),
   notes: z.string().nullable(),
   created_at: z.string(),
 });
@@ -94,9 +99,7 @@ export const materialUploadSchema = z.object({
   status_reason: z.string().nullable(),
   created_at: z.string(),
   uploaded_by_me: z.boolean().nullable(),
-  classification: classificationSchema
-    .extend({ verification_evidence: z.string().nullable() })
-    .nullable(),
+  classification: classificationSchema.nullable(),
 });
 export type MaterialUpload = z.infer<typeof materialUploadSchema>;
 

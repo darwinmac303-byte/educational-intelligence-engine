@@ -26,9 +26,8 @@ export const EXTENSION: Record<IntakeMime, "pdf" | "txt" | "md"> = {
 /** Keeps the original name for display only: no path, no control characters. */
 export function safeFilename(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? "";
-  const clean = base
-    .replace(/[\x00-\x1f\x7f]/g, "")
-    .trim()
-    .slice(0, 255);
+  // Control characters and bidi overrides out; cut by code point, not UTF-16 unit.
+  const stripped = base.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, "").trim();
+  const clean = Array.from(stripped).slice(0, 255).join("");
   return clean || "unnamed";
 }

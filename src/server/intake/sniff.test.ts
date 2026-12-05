@@ -24,5 +24,7 @@ describe("safeFilename", () => {
     expect(safeFilename("C:\\docs\\bulletin.pdf")).toBe("bulletin.pdf");
     expect(safeFilename("a\u0000b\nc.pdf")).toBe("abc.pdf");
     expect(safeFilename("   ")).toBe("unnamed");
+    expect(safeFilename("invoice\u202Efdp.exe")).toBe("invoicefdp.exe");
+    expect(Array.from(safeFilename("😀".repeat(300))).length).toBe(255);
   });
 });
