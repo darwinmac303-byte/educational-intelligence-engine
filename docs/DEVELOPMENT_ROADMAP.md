@@ -41,6 +41,15 @@ Foundation, NIFT and Olympiads become new configuration records later), and
 coverage targeted at the first review round. It does not implement new
 tracks, adaptive learning or any model.
 
+### 0.3 Platform track (owner direction, 2026-12-05)
+
+The owner authorised admin dashboard foundations, student UI foundations,
+navigation, schema proposals, role and permission architecture, content
+ingestion interfaces and synthetic demonstration data, with no real
+students, no public registration, no deployment, no external AI and ₹0.
+Milestones PF-0 to PF-9, their dependencies and the features blocked by
+pending decisions are in `docs/architecture/PLATFORM_ARCHITECTURE.md` §6.
+
 ## 1. Dependency graph
 
 ```
