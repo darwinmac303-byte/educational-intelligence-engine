@@ -1032,6 +1032,32 @@ students see tracks (only `active` ones), which is a product decision for
 the owner. Until accepted, the admin page is read-only and the current
 `is_active` rows are left as they are.
 
+**Implementation (2026-12-05, `20261205130000_exam_configuration.sql`).**
+Built under the conditions above: status replaces `is_active`; versioned
+`exam_configurations` with a closed set of exam rules and no engine field;
+validation before every save and publish; immutable published versions;
+audit triggers that also record service-role writes; separate calls to
+publish, put into use and change status; beta/active refused unless the
+configuration in use has a person-confirmed syllabus. As item 1 says,
+visitors and real accounts now see no track (none is `active`); staff and
+synthetic accounts see the `internal` ones. Admin screens:
+`/admin/exams/[track]`. The validation, immutability, audit and opening
+rules are triggers, so they also hold for service-role writes; a published
+configuration's marking schemes and syllabus version cannot be changed
+under it.
+
+**Not built yet (stated plainly).** Item 3 (the engine receives the
+configuration version and records it in the QR, with a two-configuration
+test) is not implemented, and nothing reads `exam_configurations` at run
+time: practice and tests still use the track's marking schemes directly, so
+"put into use" records the configuration of record without changing
+behaviour. Item 2 fields not yet present: cited marking-scheme source on
+the configuration, stated-value conventions, difficulty calibration
+reference, per-capability engine release flags (engine release stays
+governed by the gates, not by configuration), ads flags. Existing
+enrolments in a track that is no longer visible to the account drop out of
+the student's list (acceptable while registration is closed).
+
 ## ADR-034 — Platform surfaces, admin permissions and student-data access
 
 **Status.** Proposed (2026-12-05). Engineering default under the owner's

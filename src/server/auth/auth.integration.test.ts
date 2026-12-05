@@ -72,14 +72,10 @@ describe.skipIf(!integrationEnabled)("auth services against local Supabase", () 
     expect(still.ok && still.value.displayName).toBe("Asha");
   });
 
-  it("lists the four separate tracks and enrols the caller", async () => {
+  it("lists the internal tracks to a synthetic account and enrols the caller", async () => {
+    // ADR-033: JEE Advanced is planned, so it is not offered.
     const tracks = await listActiveTracks(a.client);
-    expect(tracks.ok && tracks.value.map((t) => t.code)).toEqual([
-      "CBSE",
-      "JEE_MAIN",
-      "JEE_ADV",
-      "NEET_UG",
-    ]);
+    expect(tracks.ok && tracks.value.map((t) => t.code)).toEqual(["CBSE", "JEE_MAIN", "NEET_UG"]);
     if (!tracks.ok) return;
     const [cbse, jeeMain] = tracks.value;
     if (!cbse || !jeeMain) throw new Error("tracks missing");

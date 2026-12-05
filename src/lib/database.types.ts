@@ -428,15 +428,89 @@ export type Database = {
           },
         ];
       };
+      exam_configurations: {
+        Row: {
+          answer_rules: NonNullable<Json>;
+          class_levels: string[];
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          marking_scheme_codes: string[];
+          notes: string | null;
+          published_at: string | null;
+          published_by: string | null;
+          question_formats: Database["public"]["Enums"]["question_type"][];
+          retired_at: string | null;
+          state: Database["public"]["Enums"]["exam_configuration_state"];
+          syllabus_version_id: string | null;
+          track_id: string;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer_rules?: NonNullable<Json>;
+          class_levels?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          marking_scheme_codes?: string[];
+          notes?: string | null;
+          published_at?: string | null;
+          published_by?: string | null;
+          question_formats?: Database["public"]["Enums"]["question_type"][];
+          retired_at?: string | null;
+          state?: Database["public"]["Enums"]["exam_configuration_state"];
+          syllabus_version_id?: string | null;
+          track_id: string;
+          updated_at?: string;
+          version: number;
+        };
+        Update: {
+          answer_rules?: NonNullable<Json>;
+          class_levels?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          marking_scheme_codes?: string[];
+          notes?: string | null;
+          published_at?: string | null;
+          published_by?: string | null;
+          question_formats?: Database["public"]["Enums"]["question_type"][];
+          retired_at?: string | null;
+          state?: Database["public"]["Enums"]["exam_configuration_state"];
+          syllabus_version_id?: string | null;
+          track_id?: string;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exam_configurations_syllabus_version_id_fkey";
+            columns: ["syllabus_version_id"];
+            isOneToOne: false;
+            referencedRelation: "syllabus_versions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exam_configurations_track_id_fkey";
+            columns: ["track_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_tracks";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       exam_tracks: {
         Row: {
           board_id: string;
           code: string;
           created_at: string;
+          current_configuration_id: string | null;
           id: string;
-          is_active: boolean;
           name: string;
           sort_order: number;
+          status: Database["public"]["Enums"]["exam_track_status"];
           updated_at: string;
         };
         ComputedFields: never;
@@ -444,20 +518,22 @@ export type Database = {
           board_id: string;
           code: string;
           created_at?: string;
+          current_configuration_id?: string | null;
           id?: string;
-          is_active?: boolean;
           name: string;
           sort_order?: number;
+          status?: Database["public"]["Enums"]["exam_track_status"];
           updated_at?: string;
         };
         Update: {
           board_id?: string;
           code?: string;
           created_at?: string;
+          current_configuration_id?: string | null;
           id?: string;
-          is_active?: boolean;
           name?: string;
           sort_order?: number;
+          status?: Database["public"]["Enums"]["exam_track_status"];
           updated_at?: string;
         };
         Relationships: [
@@ -467,6 +543,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "education_boards";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exam_tracks_current_configuration_fk";
+            columns: ["current_configuration_id", "id"];
+            isOneToOne: false;
+            referencedRelation: "exam_configurations";
+            referencedColumns: ["id", "track_id"];
           },
         ];
       };
@@ -1717,9 +1800,11 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      admin_exam_configurations: { Args: { p_track: string }; Returns: Json };
       admin_exam_tracks: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_knowledge_coverage: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      adopt_exam_configuration: { Args: { p_id: string }; Returns: undefined };
       attempt_review: {
         Args: { p_attempt: string };
         Returns: {
@@ -1728,6 +1813,11 @@ export type Database = {
           key: Json;
         }[];
       };
+      create_exam_configuration_draft: {
+        Args: { p_from?: string; p_track: string };
+        Returns: string;
+      };
+      discard_exam_configuration_draft: { Args: { p_id: string }; Returns: undefined };
       ingest_question: { Args: { payload: Json }; Returns: string };
       my_access: {
         Args: Record<PropertyKey, never>;
@@ -1759,6 +1849,8 @@ export type Database = {
           subject_code: string;
         }[];
       };
+      publish_exam_configuration: { Args: { p_id: string }; Returns: undefined };
+      retire_exam_configuration: { Args: { p_id: string }; Returns: undefined };
       retire_questions_without_rights: { Args: { on_date?: string }; Returns: number };
       save_response: {
         Args: {
@@ -1790,6 +1882,14 @@ export type Database = {
           tier: Database["public"]["Enums"]["content_tier"];
         }[];
       };
+      set_exam_track_status: {
+        Args: {
+          p_reason: string;
+          p_status: Database["public"]["Enums"]["exam_track_status"];
+          p_track: string;
+        };
+        Returns: undefined;
+      };
       source_permits: {
         Args: { on_date?: string; sid: string; u: Database["public"]["Enums"]["content_use"] };
         Returns: boolean;
@@ -1812,6 +1912,18 @@ export type Database = {
           u: Database["public"]["Enums"]["content_use"];
         };
         Returns: boolean;
+      };
+      update_exam_configuration_draft: {
+        Args: {
+          p_answer_rules: Json;
+          p_class_levels: string[];
+          p_id: string;
+          p_marking_scheme_codes: string[];
+          p_notes: string;
+          p_question_formats: Database["public"]["Enums"]["question_type"][];
+          p_syllabus_version: string;
+        };
+        Returns: undefined;
       };
     };
     Enums: {
@@ -1842,6 +1954,8 @@ export type Database = {
         | "external_share"
         | "third_party_ai_processing";
       difficulty_source: "heuristic" | "authored" | "calibrated";
+      exam_configuration_state: "draft" | "published" | "retired";
+      exam_track_status: "planned" | "internal" | "beta" | "active" | "retired";
       extraction_status: "pending" | "extracted" | "needs_ocr" | "failed";
       knowledge_status:
         "draft" | "agent_prechecked" | "reviewed" | "adjudicated" | "approved" | "retired";
@@ -2055,6 +2169,8 @@ export const Constants = {
         "third_party_ai_processing",
       ],
       difficulty_source: ["heuristic", "authored", "calibrated"],
+      exam_configuration_state: ["draft", "published", "retired"],
+      exam_track_status: ["planned", "internal", "beta", "active", "retired"],
       extraction_status: ["pending", "extracted", "needs_ocr", "failed"],
       knowledge_status: [
         "draft",

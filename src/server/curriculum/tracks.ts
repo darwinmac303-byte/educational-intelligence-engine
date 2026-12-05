@@ -11,12 +11,15 @@ export type ExamTrack = {
   readonly boardName: string;
 };
 
-/** Active exam tracks. Each track is separate; nothing is shared implicitly. */
+/**
+ * Exam tracks open to the caller. RLS decides (ADR-033): everyone sees
+ * `active` tracks; `internal` and `beta` ones only staff and synthetic
+ * accounts. Each track is separate; nothing is shared implicitly.
+ */
 export async function listActiveTracks(client: UserClient): Promise<Result<ExamTrack[]>> {
   const { data, error } = await client
     .from("exam_tracks")
     .select("id, code, name, education_boards!inner(code, name)")
-    .eq("is_active", true)
     .order("sort_order");
   if (error) {
     log("error", "curriculum.tracks_failed", { code: error.code });

@@ -60,6 +60,13 @@ still planned; a policy below that is not in §11 is not implemented yet.
   `exams.configure` and `roles.manage` belong to `super_admin` only. The
   Overview page needs `admin.access`; its figures come from
   `public.admin_overview()` and need `overview.read`.
+- **Exam configuration (ADR-033, 2026-12-05).** Track visibility is
+  decided in the database (`private.track_open_to_me`): visitors and real
+  accounts see only `active` tracks (none today); staff and synthetic
+  accounts also see `internal` and `beta` ones. Configuration changes go
+  only through `exams.configure` functions, are validated, and are audited
+  even when the service role writes. No call activates a track as a side
+  effect.
 - **Registration is closed (owner decision, 2026-12-05).** Supabase Auth
   refuses sign-ups (`enable_signup: false` in `supabase/config.jsonc`, which
   also stops new accounts through Google), `signUpWithPassword` refuses in
