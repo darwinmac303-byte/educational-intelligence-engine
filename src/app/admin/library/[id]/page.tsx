@@ -10,6 +10,7 @@ import { getAdminExamTracks } from "@/server/admin";
 import { can } from "@/server/authz";
 import { listSubjects } from "@/server/curriculum";
 import {
+  canExtract,
   canSeeIntake,
   CURRICULUM_KINDS,
   getMaterialUpload,
@@ -69,7 +70,7 @@ export default async function LibraryDocumentPage({
     : [null, null];
   const status = STATUS_TEXT[u.intake_status];
   const recordRights = can(staff.access, "rights.manage") && u.intake_status === "awaiting_rights";
-  const extract = can(staff.access, "uploads.classify") && u.intake_status === "rights_recorded";
+  const extract = canExtract(staff.access) && u.intake_status === "rights_recorded";
   const [sources, segments] = await Promise.all([
     recordRights ? listIntakeSources(client) : null,
     u.document_id ? listMaterialSegments(client, u.id) : null,
@@ -301,7 +302,7 @@ export default async function LibraryDocumentPage({
       {segments ? (
         <Panel
           title="Segments"
-          description="The first 100 segments in document order. Text is fixed; a correction will be a new version. Exact duplicates are segments with the same SHA-256 in another stored document; near duplicates are not checked yet."
+          description="The first 100 segments in document order (paging comes later). Text and extracted details are fixed; only the chapter mapping can change, and a correction will be a new version. Exact duplicates are segments with the same SHA-256 in another stored document; near duplicates are not checked yet."
         >
           {!segments.ok ? (
             <Notice tone="error">{segments.error.message}</Notice>

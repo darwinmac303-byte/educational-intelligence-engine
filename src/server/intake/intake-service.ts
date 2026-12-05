@@ -44,6 +44,7 @@ const OWN_MESSAGES = new Set([
   "A withdrawn or rejected upload stays closed",
   "That source has no active licence that permits storing material; the upload stays awaiting rights",
   "That source no longer permits storing material",
+  "Only a content admin can record an extraction",
 ]);
 
 function mapError(fn: string, error: RpcError): Result<never> {
@@ -350,12 +351,17 @@ export type ExtractionOutcome = {
   readonly exactDuplicates: number;
 };
 
+/** Extraction writes stored source text: content admins only (mirrors the database). */
+export function canExtract(access: Access): boolean {
+  return can(access, "uploads.classify") && can(access, "curriculum.manage");
+}
+
 /** What an extraction produced, ready for record_material_extraction. */
 export function extractionRecord(
   raw: RawExtraction,
   subjects: readonly string[],
 ): {
-  status: "extracted" | "needs_ocr";
+  status: "extracted" | "needs_ocr" | "failed";
   pageCount: number;
   needsOcr: number[];
   segments: {
@@ -370,7 +376,8 @@ export function extractionRecord(
 } {
   const { segments } = segmentPages(raw, { subjects });
   return {
-    status: segments.length > 0 ? "extracted" : "needs_ocr",
+    // No segments: a scanned PDF needs OCR; a text file simply had no text.
+    status: segments.length > 0 ? "extracted" : raw.needsOcr.length > 0 ? "needs_ocr" : "failed",
     pageCount: raw.pages.length,
     needsOcr: [...raw.needsOcr],
     segments: segments.map((s) => ({
@@ -400,6 +407,7 @@ export async function extractMaterialUpload(
   if (!upload.ok) return upload;
   const staff = await requireStaff(client, "uploads.classify");
   if (!staff.ok) return staff;
+  if (!canExtract(staff.value.access)) return err("forbidden", "You do not have access to this.");
   const u = upload.value;
   if (u.intake_status !== "rights_recorded") {
     return err("invalid_input", "Record the rights first. An upload is extracted once.");
@@ -441,6 +449,7 @@ export async function extractMaterialUpload(
         p_page_count: record.pageCount,
         p_needs_ocr_pages: record.needsOcr,
         p_segments: toJson(record.status === "extracted" ? record.segments : []),
+        ...(record.status === "failed" ? { p_error: "No text was found in the file." } : {}),
       }
     : {
         p_upload: id,
@@ -453,6 +462,30 @@ export async function extractMaterialUpload(
           "The text could not be extracted on this server (extraction tools missing or the file is unreadable).",
       };
   const { data, error } = await client.rpc("record_material_extraction", params);
+  if (
+    error &&
+    params.p_status === "extracted" &&
+    (error.code === "22023" || error.code === "23505")
+  ) {
+    // The database refused what extraction produced (too many or too long
+    // segments, or the file is already stored). Record that as a failed run
+    // so every attempt is on record, and report the reason.
+    const reason =
+      error.code === "23505"
+        ? "This file is already stored as a document by another route."
+        : `The extraction was refused: ${error.message}`.slice(0, 480);
+    const failed = await client.rpc("record_material_extraction", {
+      p_upload: id,
+      p_status: "failed",
+      p_extractor: toJson({ ...extractor, tools }),
+      p_page_count: params.p_page_count,
+      p_needs_ocr_pages: params.p_needs_ocr_pages,
+      p_segments: [],
+      p_error: reason,
+    });
+    if (failed.error) return mapError("record_material_extraction", failed.error);
+    return ok({ status: "failed", segments: 0, exactDuplicates: 0 });
+  }
   if (error) return mapError("record_material_extraction", error);
   const result = data as { segments?: number; exact_duplicates?: number } | null;
   return ok({

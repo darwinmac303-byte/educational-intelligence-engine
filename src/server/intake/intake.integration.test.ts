@@ -228,6 +228,8 @@ describe.skipIf(!integrationEnabled)("material intake against local Supabase", (
 
     const byContributor = await extractMaterialUpload(contributor.client, id);
     expect(byContributor.ok ? "ok" : byContributor.error.code).toBe("forbidden");
+    const byRights = await extractMaterialUpload(rights.client, id);
+    expect(byRights.ok ? "ok" : byRights.error.code).toBe("forbidden");
     const run = await extractMaterialUpload(content.client, id);
     if (!run.ok) throw new Error(run.error.message);
     expect(run.value.status).toBe("extracted");
@@ -250,5 +252,23 @@ describe.skipIf(!integrationEnabled)("material intake against local Supabase", (
     const after = await getMaterialUpload(content.client, junkId);
     expect(after.ok && after.value.intake_status).toBe("rights_recorded");
     expect(after.ok && after.value.runs).toHaveLength(1);
+
+    // A text file with no text is a failed run, not "needs OCR".
+    const blank = new TextEncoder().encode(
+      `   \n\n  ${" ".repeat(Math.floor(Math.random() * 50))}\n`,
+    );
+    const blankId = idOf(await upload(contributor, blank, "blank.txt", sha(blank), "text/plain"));
+    expect((await classifyMaterialUpload(content.client, blankId, classification)).ok).toBe(true);
+    expect((await recordMaterialRights(rights.client, blankId, src.data.id)).ok).toBe(true);
+    const none = await extractMaterialUpload(content.client, blankId);
+    expect(none.ok && none.value.status).toBe("failed");
+    const blankDetail = await getMaterialUpload(content.client, blankId);
+    expect(blankDetail.ok && blankDetail.value.runs[0]?.error).toContain("No text");
+    // Withdrawn, so the same whitespace bytes can be uploaded on a later run.
+    const withdrawn = await closeMaterialUpload(content.client, blankId, {
+      status: "withdrawn",
+      reason: "synthetic test cleanup",
+    });
+    expect(withdrawn.ok).toBe(true);
   });
 });

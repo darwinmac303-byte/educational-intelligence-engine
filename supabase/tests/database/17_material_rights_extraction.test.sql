@@ -3,7 +3,7 @@
 -- until review. Nothing reaches the Knowledge Layer.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(33);
+select plan(39);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_user_meta_data, created_at, updated_at)
 values
@@ -21,7 +21,8 @@ insert into public.user_roles (user_id, role) values
 -- Two synthetic sources: one whose licence permits storing, one with none.
 insert into public.sources (code, kind, title, publisher, tier) values
   ('pf4-licensed', 'textbook', 'Synthetic licensed notes', 'Synthetic Press', 'open'),
-  ('pf4-norights', 'textbook', 'Synthetic unlicensed notes', 'Synthetic Press', 'restricted');
+  ('pf4-norights', 'textbook', 'Synthetic unlicensed notes', 'Synthetic Press', 'restricted'),
+  ('pf4-synthtier', 'textbook', 'Synthetic-tier source', 'Synthetic Press', 'synthetic');
 insert into public.licences (code, source_id, basis, status, licence_name, licence_url, licensor,
                              permitted_uses, decided_on) values
   ('pf4-l', (select id from public.sources where code = 'pf4-licensed'), 'open_licence', 'active',
@@ -42,6 +43,7 @@ create temp table ids (name text primary key, id uuid) on commit drop;
 grant all on ids to authenticated;
 insert into ids select 'licensed', id from public.sources where code = 'pf4-licensed';
 insert into ids select 'norights', id from public.sources where code = 'pf4-norights';
+insert into ids select 'synthtier', id from public.sources where code = 'pf4-synthtier';
 
 set local role authenticated;
 select set_config('request.jwt.claims',
@@ -80,6 +82,11 @@ select throws_ok($$ select public.record_material_rights((select id from ids whe
   'a source without a licence that permits storing is refused');
 select is(public.admin_material_upload((select id from ids where name = 'u')) ->> 'intake_status',
   'awaiting_rights', 'and the upload stays awaiting rights');
+select is((select (e ->> 'permits_store')::boolean from jsonb_array_elements(public.admin_intake_sources()) e
+           where e ->> 'code' = 'pf4-synthtier'), false, 'a synthetic-tier source without a licence is not offered');
+select throws_ok($$ select public.record_material_rights((select id from ids where name = 'u'),
+  (select id from ids where name = 'synthtier')) $$, '42501', null,
+  'a synthetic-tier source does not stand in for a licence');
 select lives_ok($$ select public.record_material_rights((select id from ids where name = 'u'),
   (select id from ids where name = 'licensed')) $$, 'a licensed source is recorded');
 select is(public.admin_material_upload((select id from ids where name = 'u')) ->> 'intake_status',
@@ -96,6 +103,12 @@ select set_config('request.jwt.claims',
 select throws_ok($$ select public.record_material_extraction((select id from ids where name = 'u'),
   'needs_ocr', '{"name": "t"}', 1, array[1], '[]') $$, '42501', null,
   'a contributor cannot record an extraction');
+
+select set_config('request.jwt.claims',
+  '{"sub": "d6666666-6666-4666-8666-666666666666", "role": "authenticated"}', true);
+select throws_ok($$ select public.record_material_extraction((select id from ids where name = 'u'),
+  'needs_ocr', '{"name": "t"}', 1, array[1], '[]') $$, '42501', 'Only a content admin can record an extraction',
+  'a rights manager records rights but not extractions');
 
 select set_config('request.jwt.claims',
   '{"sub": "d3333333-3333-4333-8333-333333333333", "role": "authenticated"}', true);
@@ -136,6 +149,12 @@ insert into ids select 'doc', (public.admin_material_upload((select id from ids 
 select throws_ok($$ update public.source_segments set content = 'edited'
   where document_id = (select id from ids where name = 'doc') and ordinal = 1 $$, '42501', null,
   'the text of an uploaded segment cannot be edited');
+select throws_ok($$ update public.source_segments set metadata = '{"answer": "B"}'
+  where document_id = (select id from ids where name = 'doc') and ordinal = 1 $$, '42501', null,
+  'extracted details (metadata) of an uploaded segment cannot be edited');
+select throws_ok($$ update public.source_segments set chapter_label = 'Other chapter'
+  where document_id = (select id from ids where name = 'doc') and ordinal = 1 $$, '42501', null,
+  'the chapter label of an uploaded segment cannot be edited');
 select throws_ok($$ delete from public.source_segments where document_id = (select id from ids where name = 'doc') $$,
   '42501', null, 'uploaded segments cannot be deleted');
 select throws_ok($$ insert into public.source_segments (document_id, ordinal, kind, content, content_hash)
@@ -160,6 +179,11 @@ select throws_ok($$ update public.questions set derived_from_segment_id = (
     select id from public.source_segments where document_id = (select id from ids where name = 'doc') and ordinal = 1)
   where id = (select id from public.questions order by code limit 1) $$, '42501', null,
   'a question cannot be derived from an unreviewed uploaded segment');
+update public.material_uploads set intake_status = 'rejected', status_reason = 'synthetic rejection'
+  where id = (select id from ids where name = 'u');
+select is((select count(*) from public.segments_for_use('display', 10000)
+           where content_hash = encode(sha256(convert_to('Chapter 1', 'UTF8')), 'hex'))::int, 0,
+  'segments of a rejected upload stay unusable');
 select ok((select count(*) from public.audit_log where entity = 'material_extraction_runs'
            and entity_id = (select r.id::text from public.material_extraction_runs r
                             where r.upload_id = (select id from ids where name = 'u') and r.run_number = 2)) = 1,

@@ -4,8 +4,9 @@
 --
 -- What this adds, and what it does not:
 --   * A rights manager links a classified upload to a registered source.
---     The link is accepted only when an active licence on that source
---     permits `store` (public.source_permits). Without one the upload stays
+--     The link is accepted only when an active, in-date licence row on that
+--     source lists `store` and the source is not synthetic-tier
+--     (private.intake_store_licensed). Without one the upload stays
 --     `awaiting_rights`, which is a valid resting state: publicly accessible
 --     never means reusable, and no licence row is created here.
 --   * Extraction is recorded as an append-only run. A successful run stores
@@ -136,9 +137,14 @@ begin
   if tg_op = 'DELETE' then
     raise exception 'Segments of an uploaded document cannot be deleted' using errcode = '42501';
   end if;
-  if (new.ordinal, new.kind, new.content, new.content_hash, new.page_start, new.page_end)
+  -- Text, structure and extracted metadata (options, answers, formulas) are
+  -- fixed. Only the chapter mapping (chapter_id, mapping) stays editable:
+  -- mapping review is a later step.
+  if (new.ordinal, new.kind, new.content, new.content_hash, new.page_start, new.page_end,
+      new.chapter_label, new.metadata)
      is distinct from
-     (old.ordinal, old.kind, old.content, old.content_hash, old.page_start, old.page_end) then
+     (old.ordinal, old.kind, old.content, old.content_hash, old.page_start, old.page_end,
+      old.chapter_label, old.metadata) then
     raise exception 'The text of an uploaded document''s segment is fixed; a correction is a new version'
       using errcode = '42501';
   end if;
@@ -224,6 +230,28 @@ create trigger questions_guard_intake_segment before insert or update of derived
 -- ---------------------------------------------------------------------------
 -- 4. Staff functions
 -- ---------------------------------------------------------------------------
+-- The rights test for uploaded material: an active, in-date licence row on
+-- the source that lists `store`. Unlike source_permits(), a synthetic tier
+-- is not enough: uploaded material is real material and needs a licence.
+create or replace function private.intake_store_licensed(p_source uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.sources s
+    join public.licences l on l.source_id = s.id
+    where s.id = p_source
+      and s.tier <> 'synthetic'
+      and l.status = 'active'
+      and 'store' = any (l.permitted_uses)
+      and (l.starts_on is null or l.starts_on <= current_date)
+      and (l.expires_on is null or l.expires_on >= current_date))
+    and public.source_permits(p_source, 'store');
+$$;
+revoke all on function private.intake_store_licensed(uuid) from public;
 -- Sources a rights manager can link an upload to, with whether each one
 -- currently permits storing material.
 create or replace function public.admin_intake_sources()
@@ -238,7 +266,7 @@ begin
   return coalesce((
     select jsonb_agg(jsonb_build_object(
       'id', s.id, 'code', s.code, 'title', s.title, 'publisher', s.publisher, 'tier', s.tier,
-      'permits_store', public.source_permits(s.id, 'store')) order by s.code)
+      'permits_store', private.intake_store_licensed(s.id)) order by s.code)
     from public.sources s), '[]'::jsonb);
 end;
 $$;
@@ -262,7 +290,7 @@ begin
   if not exists (select 1 from public.sources where id = p_source) then
     raise exception 'Unknown source' using errcode = 'P0002';
   end if;
-  if not public.source_permits(p_source, 'store') then
+  if not private.intake_store_licensed(p_source) then
     raise exception 'That source has no active licence that permits storing material; the upload stays awaiting rights'
       using errcode = '42501';
   end if;
@@ -297,14 +325,20 @@ declare
   n integer := 0;
   dups integer := 0;
 begin
+  -- Content admins only (uploads.classify and curriculum.manage): the
+  -- segments become stored source text, which RLS lets only content admins
+  -- write. Rights managers record rights but not extractions.
   perform private.require_permission('uploads.classify');
+  if not private.has_permission('curriculum.manage') then
+    raise exception 'Only a content admin can record an extraction' using errcode = '42501';
+  end if;
   select * into u from public.material_uploads where id = p_upload for update;
   if not found then raise exception 'Unknown upload' using errcode = 'P0002'; end if;
   if u.intake_status <> 'rights_recorded' or u.source_id is null then
     raise exception 'Only an upload with rights recorded and not yet extracted can be extracted'
       using errcode = '22023';
   end if;
-  if not public.source_permits(u.source_id, 'store') then
+  if not private.intake_store_licensed(u.source_id) then
     raise exception 'That source no longer permits storing material' using errcode = '42501';
   end if;
   if p_status = 'pending' or p_status is null then
