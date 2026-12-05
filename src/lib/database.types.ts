@@ -791,6 +791,7 @@ export type Database = {
           date_of_birth: string | null;
           display_name: string | null;
           id: string;
+          is_synthetic: boolean;
           onboarding_completed_at: string | null;
           preferred_language: string;
           updated_at: string;
@@ -802,6 +803,7 @@ export type Database = {
           date_of_birth?: string | null;
           display_name?: string | null;
           id: string;
+          is_synthetic?: boolean;
           onboarding_completed_at?: string | null;
           preferred_language?: string;
           updated_at?: string;
@@ -812,6 +814,7 @@ export type Database = {
           date_of_birth?: string | null;
           display_name?: string | null;
           id?: string;
+          is_synthetic?: boolean;
           onboarding_completed_at?: string | null;
           preferred_language?: string;
           updated_at?: string;
@@ -1714,6 +1717,9 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      admin_exam_tracks: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_knowledge_coverage: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       attempt_review: {
         Args: { p_attempt: string };
         Returns: {

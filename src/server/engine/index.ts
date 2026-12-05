@@ -80,3 +80,8 @@ export {
   type Roots,
   type SymbolicEngine,
 } from "./cas/index.ts";
+export { INTEGRATED_CLASSIFIER_VERSION } from "./integrate/classify-solved.ts";
+export { SOLVER_VERSION } from "./solver/solver.ts";
+export { VERIFIER_VERSION } from "./verifier/verify.ts";
+export { COMPOSER_VERSION } from "./explain/compose.ts";
+export { COMPLEXITY_VERSION } from "./complexity/profile.ts";

@@ -5,9 +5,14 @@ import { Icon } from "@/components/ui/Icon";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel } from "@/components/ui/Panel";
+import { StatTile } from "@/components/ui/StatTile";
+import { Table, Td, Th } from "@/components/ui/Table";
+import { getOverview, type Overview } from "@/server/admin";
+import { can } from "@/server/authz";
 import { listFeatureFlags, PENDING_DECISIONS } from "@/server/platform";
 import { createUserClient } from "@/server/supabase/server";
 import { ADMIN_MODULES } from "./admin-nav";
+import { shownCount } from "./format";
 import { guardAdminPage } from "./guard";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -15,7 +20,10 @@ export const metadata: Metadata = { title: "Overview" };
 export default async function AdminOverviewPage() {
   const client = await createUserClient();
   const { access } = await guardAdminPage(client, "admin.access", "/admin");
-  const flags = await listFeatureFlags(client);
+  const [flags, overview] = await Promise.all([
+    listFeatureFlags(client),
+    can(access, "overview.read") ? getOverview(client) : Promise.resolve(null),
+  ]);
   const modules = ADMIN_MODULES.filter(
     (m) => access.permissions.has(m.permission) && m.href !== "/admin",
   );
@@ -28,7 +36,7 @@ export default async function AdminOverviewPage() {
       <PageHeader
         eyebrow="Control centre"
         title="Overview"
-        description="Platform statistics, student activity, exam usage, content coverage and engine status arrive here in milestone PF-2, for staff holding overview.read. Figures will come from the database or committed evaluation results; where there is no data, this page will say so."
+        description="Figures come straight from the database. Synthetic (test and demo) accounts are always counted apart from real ones, and counts of fewer than five real students are not shown, so no figure can point at an individual."
       />
 
       <section aria-labelledby="safety-heading" className="grid gap-4 sm:grid-cols-3">
@@ -60,6 +68,12 @@ export default async function AdminOverviewPage() {
           }
         />
       </section>
+
+      {overview === null ? null : overview.ok ? (
+        <OverviewFigures data={overview.value} />
+      ) : (
+        <Notice tone="error">{overview.error.message}</Notice>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
         <Panel
@@ -137,5 +151,69 @@ function SafetyTile({
         <p className="text-xs text-ink-muted">{detail}</p>
       </div>
     </div>
+  );
+}
+
+function OverviewFigures({ data }: { data: Overview }) {
+  const published = data.questions.by_state.published ?? 0;
+  return (
+    <>
+      <section aria-labelledby="figures-heading" className="flex flex-col gap-4">
+        <h2 id="figures-heading" className="text-base font-semibold text-ink">
+          Platform figures
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatTile
+            label="Real students"
+            value={
+              data.accounts.real_students === null ? "Fewer than 5" : data.accounts.real_students
+            }
+            hint="No real student data is allowed in this build."
+          />
+          <StatTile
+            label="Synthetic students"
+            value={data.accounts.synthetic_students}
+            hint="Test and demo accounts on reserved domains."
+          />
+          <StatTile
+            label="Questions in the bank"
+            value={data.questions.total}
+            hint={`${published.toLocaleString("en-IN")} published`}
+          />
+          <StatTile
+            label="Knowledge Layer entries"
+            value={data.knowledge.total}
+            hint={`${data.knowledge.approved.toLocaleString("en-IN")} approved by human reviewers`}
+          />
+        </div>
+      </section>
+
+      <Panel
+        title="Exam-wise activity"
+        description="Enrolments, and attempts started in the last 7 days."
+      >
+        <Table
+          caption="Enrolments and recent attempts by exam track"
+          captionHidden
+          head={[
+            "Track",
+            "Real enrolled",
+            "Synthetic enrolled",
+            "Real attempts (7 days)",
+            "Synthetic attempts (7 days)",
+          ]}
+        >
+          {data.tracks.map((t) => (
+            <tr key={t.code}>
+              <Th>{t.name}</Th>
+              <Td numeric>{shownCount(t.real_enrolled)}</Td>
+              <Td numeric>{shownCount(t.synthetic_enrolled)}</Td>
+              <Td numeric>{shownCount(t.real_attempts_7d)}</Td>
+              <Td numeric>{shownCount(t.synthetic_attempts_7d)}</Td>
+            </tr>
+          ))}
+        </Table>
+      </Panel>
+    </>
   );
 }

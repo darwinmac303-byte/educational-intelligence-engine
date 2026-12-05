@@ -270,7 +270,7 @@ All with RLS in the same migration, explicit grants, pgTAP tests, and
 |---|---|
 | `app_role` + `support`, `analyst` | §3.1 |
 | `private.has_permission(text)`, `private.role_permissions` (static mapping) | §3.2 |
-| `profiles.is_synthetic` | §3.3 |
+| `profiles.is_synthetic` | §3.3 (built in PF-2: set at sign-up from the reserved domains `synthetic.eie.invalid` and `example.test`) |
 | `classes` + level `8` | Reference row only; offering CBSE class 8 to students is BLOCKED (§6) |
 | `platform_settings` (key, value jsonb, version, updated_by) with history table | Branding, navigation labels, contact text; validated by Zod per key; audited |
 | Audit read policy | `audit.read` may select `audit_log` |

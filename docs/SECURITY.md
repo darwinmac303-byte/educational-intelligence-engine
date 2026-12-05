@@ -53,10 +53,14 @@ still planned; a policy below that is not in §11 is not implemented yet.
   permission again (today: `public.admin_audit_log()`, which needs
   `audit.read` and returns rows about people only to `roles.manage`
   holders). The audit-log table stays closed to every client role.
-  `exams.configure` and `roles.manage` belong to `super_admin` only. As of
-  PF-1 the Overview page shows no statistics, only feature flags and static
-  status, and needs `admin.access`; statistics arrive in PF-2 behind
-  `overview.read`.
+  `exams.configure` and `roles.manage` belong to `super_admin` only. The
+  Overview page needs `admin.access`; its figures come from
+  `public.admin_overview()` and need `overview.read`.
+- **Student data in admin views (PF-2).** Admin functions return
+  aggregates only. Counts of real students from 1 to 4 are suppressed
+  (returned as null, shown as "Fewer than 5"). Synthetic accounts
+  (`profiles.is_synthetic`, set at sign-up from reserved test domains, never
+  client-writable) are always counted apart from real ones.
 
 ## 4. Secrets
 
