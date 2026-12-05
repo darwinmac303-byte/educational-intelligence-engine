@@ -9,6 +9,7 @@ import {
   finishUpload,
   materialDownloadUrl,
   recordMaterialRights,
+  reviewMaterialUpload,
   startUpload,
   type UploadStart,
 } from "@/server/intake";
@@ -118,5 +119,28 @@ export async function extractAction(_p: ActionState, fd: FormData): Promise<Acti
       r.status === "extracted"
         ? `${RUN_TEXT.extracted}: ${r.segments} segments, ${r.exactDuplicates} exact duplicates elsewhere.`
         : `${RUN_TEXT[r.status]}. The run is recorded.`,
+  };
+}
+
+export async function reviewAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const id = text(fd, "id");
+  const client = await createUserClient();
+  const result = await reviewMaterialUpload(client, id, {
+    versionHash: text(fd, "versionHash"),
+    decision: text(fd, "decision"),
+    notes: text(fd, "notes"),
+  });
+  if (!result.ok) return { tone: "error", message: result.error.message };
+  revalidatePath(`/admin/library/${id}`);
+  revalidatePath("/admin/library");
+  const r = result.value;
+  return {
+    tone: "info",
+    message:
+      r.status === "reviewed"
+        ? "Recorded. Two independent approvals: the upload is reviewed."
+        : r.status === "rejected"
+          ? "Recorded. The upload is rejected."
+          : `Recorded. ${r.approvals} of 2 independent approvals.`,
   };
 }

@@ -15,6 +15,7 @@ import {
   materialSegmentSchema,
   materialUploadDetailSchema,
   materialUploadSchema,
+  reviewSchema,
   MAX_UPLOAD_BYTES,
   uploadIdSchema,
   uploadMetaSchema,
@@ -45,6 +46,9 @@ const OWN_MESSAGES = new Set([
   "That source has no active licence that permits storing material; the upload stays awaiting rights",
   "That source no longer permits storing material",
   "Only a content admin can record an extraction",
+  "The uploader cannot review their own upload",
+  "The project owner is not one of the independent reviewers",
+  "You have already recorded a decision on this upload",
 ]);
 
 function mapError(fn: string, error: RpcError): Result<never> {
@@ -515,4 +519,43 @@ export async function listMaterialSegments(
     return err("internal", "Could not load the segments.");
   }
   return ok(parsed.data);
+}
+
+// ---------------------------------------------------------------------------
+// Review (PF-4 step 6): two independent approvals of the exact version
+// ---------------------------------------------------------------------------
+
+export type ReviewOutcome = {
+  readonly status: "in_review" | "reviewed" | "rejected";
+  readonly approvals: number;
+};
+
+/**
+ * Records one reviewer's decision on the extracted version they saw (its
+ * hash). Two approvals from people other than the uploader and the owner
+ * mark the upload reviewed, which makes its segments available only for the
+ * uses their licence permits. It never touches the Knowledge Layer.
+ */
+export async function reviewMaterialUpload(
+  client: UserClient,
+  id: string,
+  raw: unknown,
+): Promise<Result<ReviewOutcome>> {
+  if (!uploadIdSchema.safeParse(id).success) return err("not_found", "Unknown upload.");
+  const parsed = reviewSchema.safeParse(raw);
+  if (!parsed.success)
+    return err("invalid_input", parsed.error.issues[0]?.message ?? "Check the values.");
+  const staff = await requireStaff(client, "uploads.review");
+  if (!staff.ok) return staff;
+  const { data, error } = await client.rpc("review_material_upload", {
+    p_upload: id,
+    p_version_hash: parsed.data.versionHash,
+    p_decision: parsed.data.decision,
+    p_notes: parsed.data.notes,
+  });
+  if (error) return mapError("review_material_upload", error);
+  const out = data as { status?: string; approvals?: number } | null;
+  const status =
+    out?.status === "reviewed" || out?.status === "rejected" ? out.status : "in_review";
+  return ok({ status, approvals: out?.approvals ?? 0 });
 }

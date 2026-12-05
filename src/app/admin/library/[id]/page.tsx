@@ -29,6 +29,7 @@ import {
   closeAction,
   downloadAction,
   extractAction,
+  reviewAction,
   rightsAction,
 } from "../actions";
 import {
@@ -51,10 +52,11 @@ export default async function LibraryDocumentPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ duplicate?: string }>;
+  searchParams: Promise<{ duplicate?: string; after?: string }>;
 }) {
   const { id } = await params;
-  const { duplicate } = await searchParams;
+  const { duplicate, after: afterParam } = await searchParams;
+  const after = Number.isInteger(Number(afterParam)) ? Math.max(-1, Number(afterParam)) : -1;
   const client = await createUserClient();
   const staff = await guardAdminPage(client, "admin.access", `/admin/library/${id}`);
   if (!canSeeIntake(staff.access)) notFound();
@@ -71,9 +73,15 @@ export default async function LibraryDocumentPage({
   const status = STATUS_TEXT[u.intake_status];
   const recordRights = can(staff.access, "rights.manage") && u.intake_status === "awaiting_rights";
   const extract = canExtract(staff.access) && u.intake_status === "rights_recorded";
+  const review =
+    can(staff.access, "uploads.review") &&
+    (u.intake_status === "extracted" || u.intake_status === "in_review") &&
+    !u.review.decided_by_me &&
+    !u.uploaded_by_me &&
+    u.review.version_hash !== null;
   const [sources, segments] = await Promise.all([
     recordRights ? listIntakeSources(client) : null,
-    u.document_id ? listMaterialSegments(client, u.id) : null,
+    u.document_id ? listMaterialSegments(client, u.id, after) : null,
   ]);
 
   return (
@@ -302,7 +310,7 @@ export default async function LibraryDocumentPage({
       {segments ? (
         <Panel
           title="Segments"
-          description="The first 100 segments in document order (paging comes later). Text and extracted details are fixed; only the chapter mapping can change, and a correction will be a new version. Exact duplicates are segments with the same SHA-256 in another stored document; near duplicates are not checked yet."
+          description="100 segments at a time, in document order. Text and extracted details are fixed; only the chapter mapping can change, and a correction will be a new version. Exact duplicates are segments with the same SHA-256 in another stored document; near duplicates are not checked yet."
         >
           {!segments.ok ? (
             <Notice tone="error">{segments.error.message}</Notice>
@@ -329,6 +337,88 @@ export default async function LibraryDocumentPage({
               ))}
             </Table>
           )}
+          {segments.ok ? (
+            <nav aria-label="Segment pages" className="mt-4 flex gap-4 text-sm">
+              {after >= 0 ? (
+                <Link
+                  href={`/admin/library/${u.id}`}
+                  className="font-medium text-brand hover:underline"
+                >
+                  First segments
+                </Link>
+              ) : null}
+              {segments.value.length === 100 ? (
+                <Link
+                  href={`/admin/library/${u.id}?after=${segments.value[segments.value.length - 1]?.ordinal ?? -1}`}
+                  className="font-medium text-brand hover:underline"
+                >
+                  Next 100 segments
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
+        </Panel>
+      ) : null}
+
+      {u.document_id ? (
+        <Panel
+          title="Review"
+          description="Two people other than the uploader and the project owner must each approve this exact version (its hash covers every segment's text and extracted details). Approval makes the segments available only for the uses their licence permits. It is not Knowledge Layer approval: that stays blocked until the Knowledge Layer licence is decided."
+        >
+          <dl className="grid gap-4 text-sm sm:grid-cols-3">
+            <Fact label="Version hash">
+              <span className="font-mono text-xs break-all">{u.review.version_hash ?? "—"}</span>
+            </Fact>
+            <Fact label="Segments">{u.review.segment_count}</Fact>
+            <Fact label="Independent approvals">{u.review.counting_approvals} of 2</Fact>
+          </dl>
+          {u.review.decisions.length ? (
+            <div className="mt-4">
+              <Table
+                caption="Review decisions"
+                head={["Decision", "What was checked", "Version", "When"]}
+              >
+                {u.review.decisions.map((d, i) => (
+                  <tr key={i}>
+                    <Th>
+                      {d.decision === "approve" ? "Approved" : "Rejected"}
+                      {d.by_me ? " (you)" : ""}
+                    </Th>
+                    <Td>{d.notes}</Td>
+                    <Td>{d.current_version ? "Current" : "Earlier version"}</Td>
+                    <Td>{istDate(d.created_at)}</Td>
+                  </tr>
+                ))}
+              </Table>
+            </div>
+          ) : null}
+          {review ? (
+            <div className="mt-4">
+              <ActionForm
+                action={reviewAction}
+                label="Review this version"
+                submit="Record decision"
+              >
+                <input type="hidden" name="id" value={u.id} />
+                <input type="hidden" name="versionHash" value={u.review.version_hash ?? ""} />
+                <Select
+                  id="decision"
+                  label="Decision"
+                  value="approve"
+                  options={[
+                    ["approve", "Approve this version"],
+                    ["reject", "Reject (closes the upload)"],
+                  ]}
+                />
+                <TextArea
+                  id="notes"
+                  label="What you checked (for example: every segment against the stored file)"
+                  value=""
+                  max={4000}
+                />
+              </ActionForm>
+            </div>
+          ) : null}
         </Panel>
       ) : null}
 
