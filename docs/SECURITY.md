@@ -1,5 +1,9 @@
 # Security & Privacy
 
+**Before any real student account:** read
+`docs/security/REAL_USER_SECURITY_REVIEW.md` (2026-12-05), which lists the
+gaps that block real users in ten areas.
+
 Status: policies written in Phase 0; partly **Implemented** in M1–M7 and the
 2026-12-02 stabilisation. §11 lists what is implemented and tested versus
 still planned; a policy below that is not in §11 is not implemented yet.
