@@ -1,16 +1,37 @@
 @import "tailwindcss";
 
-/* Design tokens. Colours meet WCAG AA contrast on their paired backgrounds. */
+/*
+ * Design tokens. Values mirror src/lib/design/tokens.ts; a unit test checks
+ * that they agree and that every text/background pair meets WCAG AA.
+ */
 @theme {
-  --color-ink: #111827;
-  --color-ink-muted: #4b5563;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
   --color-surface: #ffffff;
-  --color-surface-muted: #f3f4f6;
-  --color-line: #d1d5db;
-  --color-brand: #1d4ed8;
-  --color-brand-strong: #1e3a8a;
+  --color-surface-muted: #f5f6fa;
+  --color-canvas: #f1f3f9;
+  --color-line: #e2e8f0;
+  --color-line-strong: #94a3b8;
+  --color-brand: #4338ca;
+  --color-brand-strong: #3730a3;
+  --color-brand-soft: #eef2ff;
+  --color-accent: #0f766e;
+  --color-accent-soft: #e6f4f1;
+  --color-success: #137033;
+  --color-success-soft: #e8f5ec;
+  --color-warning: #a35200;
+  --color-warning-soft: #fdf3e6;
   --color-danger: #b91c1c;
-  --color-success: #15803d;
+  --color-danger-soft: #fdecec;
+  --color-nav-bg: #0b1020;
+  --color-nav-raised: #1a2140;
+  --color-nav-ink: #e8ecf6;
+  --color-nav-muted: #9aa5c0;
+
+  /* System font stack: no web-font download, no external request. */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
 }
 
 html {
@@ -18,11 +39,28 @@ html {
 }
 
 body {
-  background: var(--color-surface-muted);
+  background: var(--color-canvas);
   color: var(--color-ink);
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Figures in tables and stat tiles line up. */
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 :focus-visible {
   outline: 3px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+.surface-dark :focus-visible {
+  outline-color: var(--color-nav-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

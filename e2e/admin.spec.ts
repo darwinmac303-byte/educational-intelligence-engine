@@ -1,0 +1,81 @@
+import { expect, test, type Page } from "@playwright/test";
+import { createConfirmedUser, deleteUser, grantRole } from "../src/test/local-supabase";
+
+// PF-1: the control centre is reachable only with admin.access, does not
+// reveal itself to students, and both shells are navigable. Synthetic users only.
+
+async function signIn(page: Page, email: string, password: string, next: string) {
+  await page.goto(`/login?next=${encodeURIComponent(next)}`);
+  const form = page.getByRole("form", { name: "Sign in with email" });
+  await form.getByLabel("Email").fill(email);
+  await form.getByLabel("Password").fill(password);
+  await form.getByRole("button", { name: "Sign in" }).click();
+}
+
+/** On narrow screens the navigation sits behind the Menu disclosure. */
+async function openMenuIfCollapsed(page: Page) {
+  const menu = page.locator("summary", { hasText: "Menu" });
+  if (await menu.isVisible()) await menu.click();
+}
+
+test("signed-out visitors are sent to sign in", async ({ page }) => {
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/login\?next=(%2F|\/)admin$/);
+});
+
+test("a student gets a 404 at /admin and no staff link", async ({ page }) => {
+  const student = await createConfirmedUser();
+  try {
+    await signIn(page, student.email, student.password, "/dashboard");
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await openMenuIfCollapsed(page);
+    await expect(page.getByRole("navigation", { name: /Student/ }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Control centre" })).toHaveCount(0);
+    const res = await page.goto("/admin");
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Overview" })).toHaveCount(0);
+  } finally {
+    await deleteUser(student.id);
+  }
+});
+
+test("the owner sees the control centre with honest module status", async ({ page }) => {
+  const owner = await createConfirmedUser();
+  await grantRole(owner.id, "super_admin");
+  try {
+    await signIn(page, owner.email, owner.password, "/admin");
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Decisions waiting for you" })).toBeVisible();
+    await expect(page.getByText("Exam configuration model")).toBeVisible();
+    await expect(page.getByText("Off", { exact: true }).first()).toBeVisible();
+
+    await openMenuIfCollapsed(page);
+    const nav = page.getByRole("navigation", { name: /Control centre/ }).first();
+    await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    // Planned modules are listed but are not links.
+    await expect(nav.getByText("Question bank")).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Question bank" })).toHaveCount(0);
+  } finally {
+    await deleteUser(owner.id);
+  }
+});
+
+test("support staff do not see the audit log or content modules", async ({ page }) => {
+  const support = await createConfirmedUser();
+  await grantRole(support.id, "support");
+  try {
+    await signIn(page, support.email, support.password, "/admin");
+    await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+    await openMenuIfCollapsed(page);
+    const nav = page.getByRole("navigation", { name: /Control centre/ }).first();
+    await expect(nav.getByText("Students")).toBeVisible();
+    await expect(nav.getByText("Audit log")).toHaveCount(0);
+    await expect(nav.getByText("Question bank")).toHaveCount(0);
+  } finally {
+    await deleteUser(support.id);
+  }
+});

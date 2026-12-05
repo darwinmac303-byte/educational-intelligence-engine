@@ -1,0 +1,37 @@
+import "server-only";
+import { err, ok, type Result } from "@/lib/result";
+import { log } from "@/server/log";
+import type { UserClient } from "@/server/supabase/types";
+import { isPermission, isRole, type Permission, type Role } from "./permissions";
+
+export type Access = {
+  readonly roles: readonly Role[];
+  readonly permissions: ReadonlySet<Permission>;
+};
+
+/**
+ * The signed-in caller's roles and permissions, as the database computes
+ * them (public.my_access). The database stays the authority: RLS and the
+ * admin functions check the same permissions again on every read and write.
+ */
+export async function getMyAccess(client: UserClient): Promise<Result<Access>> {
+  const { data, error } = await client.rpc("my_access");
+  if (error) {
+    log("error", "authz.my_access_failed", { code: error.code });
+    return err("internal", "Could not check your access.");
+  }
+  const row = data?.[0];
+  return ok({
+    roles: (row?.roles ?? []).filter(isRole),
+    permissions: new Set((row?.permissions ?? []).filter(isPermission)),
+  });
+}
+
+export function can(access: Access, permission: Permission): boolean {
+  return access.permissions.has(permission);
+}
+
+/** `forbidden` unless the caller holds the permission. */
+export function requirePermission(access: Access, permission: Permission): Result<true> {
+  return can(access, permission) ? ok(true) : err("forbidden", "You do not have access to this.");
+}

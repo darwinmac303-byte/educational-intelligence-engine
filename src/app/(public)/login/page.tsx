@@ -22,8 +22,11 @@ export default async function LoginPage({
   const error = params.error ? ERRORS[params.error] : undefined;
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold">Sign in to EIE</h1>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-8">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Sign in to EIE</h1>
+        <p className="text-sm text-ink-muted">Development build: synthetic accounts only.</p>
+      </div>
       {error ? <Notice tone="error">{error}</Notice> : null}
       <form action={googleSignInAction}>
         <input type="hidden" name="next" value={next} />
