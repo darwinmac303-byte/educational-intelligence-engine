@@ -132,9 +132,11 @@ export const materialUploadDetailSchema = materialUploadSchema.extend({
     segment_count: z.number().int(),
     counting_approvals: z.number().int(),
     decided_by_me: z.boolean(),
+    may_review: z.boolean(),
+    owner_accounts_listed: z.boolean(),
     decisions: z.array(
       z.object({
-        decision: z.enum(["approve", "request_changes", "reject"]),
+        decision: z.enum(["approve", "reject"]),
         notes: z.string(),
         created_at: z.string(),
         current_version: z.boolean(),
@@ -144,7 +146,7 @@ export const materialUploadDetailSchema = materialUploadSchema.extend({
   }),
 });
 
-export const reviewSchema = z.object({
+export const reviewSchema = z.strictObject({
   versionHash: z.string().regex(/^[0-9a-f]{64}$/, "Reload the page and try again."),
   decision: z.enum(["approve", "reject"], { error: "Choose approve or reject." }),
   notes: z.string().trim().min(10, "Say what you checked, in at least 10 characters.").max(4000),

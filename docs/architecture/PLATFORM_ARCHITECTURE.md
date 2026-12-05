@@ -381,7 +381,8 @@ upload ─► hash + duplicate check ─► classify (provenance class, track, c
 6. **Review.** Segments and chapter mappings enter the review queue.
    Where an approval is required, two independent people approve **the
    exact content hash**; editing a segment creates a new version and voids
-   earlier approvals. The uploader and the owner do not count. (Built
+   earlier approvals. The uploader, the extractor and the owner do not count
+   (the owner's accounts must be listed in `private.owner_accounts`). (Built
    2026-12-05 as `material_upload_reviews` per upload, bound to a version
    hash over all segments; segment editing and versions come later.)
 7. **Uses.** An approved segment is available only for the uses its

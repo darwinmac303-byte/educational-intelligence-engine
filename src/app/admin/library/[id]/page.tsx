@@ -77,7 +77,7 @@ export default async function LibraryDocumentPage({
     can(staff.access, "uploads.review") &&
     (u.intake_status === "extracted" || u.intake_status === "in_review") &&
     !u.review.decided_by_me &&
-    !u.uploaded_by_me &&
+    u.review.may_review &&
     u.review.version_hash !== null;
   const [sources, segments] = await Promise.all([
     recordRights ? listIntakeSources(client) : null,
@@ -325,8 +325,16 @@ export default async function LibraryDocumentPage({
                     {s.page_end && s.page_end !== s.page_start ? `–${s.page_end}` : ""}
                   </Td>
                   <Td>
-                    <span className="line-clamp-4 whitespace-pre-wrap">{s.content}</span>
-                    {s.truncated ? " …" : ""}
+                    {s.content.length > 600 ? (
+                      <details>
+                        <summary className="cursor-pointer whitespace-pre-wrap">
+                          {s.content.slice(0, 600)} … (show all {s.content.length} characters)
+                        </summary>
+                        <span className="whitespace-pre-wrap">{s.content}</span>
+                      </details>
+                    ) : (
+                      <span className="whitespace-pre-wrap">{s.content}</span>
+                    )}
                   </Td>
                   <Td>
                     {s.duplicates.length
@@ -363,7 +371,7 @@ export default async function LibraryDocumentPage({
       {u.document_id ? (
         <Panel
           title="Review"
-          description="Two people other than the uploader and the project owner must each approve this exact version (its hash covers every segment's text and extracted details). Approval makes the segments available only for the uses their licence permits. It is not Knowledge Layer approval: that stays blocked until the Knowledge Layer licence is decided."
+          description="Two people other than the uploader, the person who extracted it and the project owner must each approve this exact version (its hash covers every segment's text and extracted details; the chapter mapping is frozen once review starts). Compare every segment page with the stored file before approving. Approval makes the segments available only for the uses their licence permits. It is not Knowledge Layer approval: that stays blocked until the Knowledge Layer licence is decided."
         >
           <dl className="grid gap-4 text-sm sm:grid-cols-3">
             <Fact label="Version hash">
@@ -372,6 +380,12 @@ export default async function LibraryDocumentPage({
             <Fact label="Segments">{u.review.segment_count}</Fact>
             <Fact label="Independent approvals">{u.review.counting_approvals} of 2</Fact>
           </dl>
+          {!u.review.owner_accounts_listed ? (
+            <p className="mt-4 text-sm text-ink-muted">
+              No account is recorded as the project owner&apos;s yet, so the owner exclusion cannot
+              be checked on this build.
+            </p>
+          ) : null}
           {u.review.decisions.length ? (
             <div className="mt-4">
               <Table

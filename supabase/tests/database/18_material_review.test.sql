@@ -4,7 +4,7 @@
 -- writes.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(31);
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_user_meta_data, created_at, updated_at)
 values
@@ -16,7 +16,7 @@ values
   ('e9999999-9999-4999-8999-999999999999', 'authenticated', 'authenticated', 'pf4c.owner@example.test', now(), '{}', now(), now());
 insert into public.user_roles (user_id, role) values
   ('e2222222-2222-4222-8222-222222222222', 'super_admin'),
-  ('e3333333-3333-4333-8333-333333333333', 'content_admin'),
+  ('e3333333-3333-4333-8333-333333333333', 'super_admin'),
   ('e6666666-6666-4666-8666-666666666666', 'rights_manager'),
   ('e7777777-7777-4777-8777-777777777777', 'reviewer'),
   ('e8888888-8888-4888-8888-888888888888', 'senior_reviewer'),
@@ -66,8 +66,12 @@ select ok((select h from ids where name = 'u') ~ '^[0-9a-f]{64}$', 'the extracte
 select is((public.admin_material_upload((select id from ids where name = 'u')) -> 'review' ->> 'segment_count')::int, 2,
   'the review state counts the segments');
 select throws_ok($$ select public.review_material_upload((select id from ids where name = 'u'),
+  (select h from ids where name = 'u'), 'approve', 'Checked every segment.') $$, '42501',
+  'The person who recorded the extraction cannot review it', 'whoever recorded the extraction cannot review it');
+select set_config('request.jwt.claims', '{"sub": "e6666666-6666-4666-8666-666666666666", "role": "authenticated"}', true);
+select throws_ok($$ select public.review_material_upload((select id from ids where name = 'u'),
   (select h from ids where name = 'u'), 'approve', 'Checked every segment.') $$, '42501', null,
-  'a content admin without uploads.review cannot review');
+  'a rights manager without uploads.review cannot review');
 
 -- Uploader and owner do not count ---------------------------------------------------
 select set_config('request.jwt.claims', '{"sub": "e2222222-2222-4222-8222-222222222222", "role": "authenticated"}', true);
@@ -98,6 +102,29 @@ select throws_ok($$ select public.review_material_upload((select id from ids whe
   'one decision per person');
 select is((select count(*) from public.segments_for_use('display', 10000) where source_code = 'pf4c-src')::int, 0,
   'segments are not usable with one approval');
+
+-- An approval stops counting when the reviewer loses the permission.
+reset role;
+delete from public.user_roles where user_id = 'e7777777-7777-4777-8777-777777777777';
+select is(private.counting_approvals((select id from ids where name = 'u')), 0,
+  'a reviewer who lost uploads.review no longer counts');
+insert into public.user_roles (user_id, role) values ('e7777777-7777-4777-8777-777777777777', 'reviewer');
+select is(private.counting_approvals((select id from ids where name = 'u')), 1, 'and counts again when restored');
+select throws_ok($$ update public.source_segments set chapter_id = (select id from public.chapters order by id limit 1),
+  mapping = 'confirmed' where document_id = (select document_id from public.material_uploads
+  where id = (select id from ids where name = 'u')) and ordinal = 0 $$, '42501', null,
+  'the chapter mapping is fixed once review starts');
+select set_config('request.jwt.claims', '', true);
+select throws_ok($$ insert into public.material_upload_reviews (upload_id, version_hash, decision, notes, reviewer)
+  values ((select id from ids where name = 'u'), (select h from ids where name = 'u'), 'approve',
+          'Fabricated approval by a server job.', 'e6666666-6666-4666-8666-666666666666') $$, '42501', null,
+  'no writer can insert a decision without a signed-in reviewer');
+select throws_ok($$ insert into public.material_uploads
+  (storage_path, sha256, size_bytes, mime_type, original_filename, claimed_source, intake_status)
+  values (repeat('1', 64) || '/00000000-0000-4000-8000-000000000031', repeat('1', 64), 10, 'text/plain',
+          'x.txt', 'x', 'reviewed') $$, '42501', null,
+  'an upload cannot be created as reviewed');
+set local role authenticated;
 
 -- "reviewed" is refused without two approvals, for every writer ----------------------
 reset role;

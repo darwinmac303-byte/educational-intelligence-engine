@@ -49,6 +49,7 @@ const OWN_MESSAGES = new Set([
   "The uploader cannot review their own upload",
   "The project owner is not one of the independent reviewers",
   "You have already recorded a decision on this upload",
+  "The person who recorded the extraction cannot review it",
 ]);
 
 function mapError(fn: string, error: RpcError): Result<never> {
