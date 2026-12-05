@@ -867,6 +867,126 @@ export type Database = {
           },
         ];
       };
+      material_upload_classifications: {
+        Row: {
+          class_levels: string[];
+          classified_by: string | null;
+          created_at: string;
+          curriculum_kind: Database["public"]["Enums"]["curriculum_kind"];
+          id: string;
+          material_type: Database["public"]["Enums"]["material_type"];
+          notes: string | null;
+          provenance: Database["public"]["Enums"]["provenance_class"];
+          subject_codes: string[];
+          track_codes: string[];
+          upload_id: string;
+          verification_evidence: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          class_levels?: string[];
+          classified_by?: string | null;
+          created_at?: string;
+          curriculum_kind: Database["public"]["Enums"]["curriculum_kind"];
+          id?: string;
+          material_type: Database["public"]["Enums"]["material_type"];
+          notes?: string | null;
+          provenance: Database["public"]["Enums"]["provenance_class"];
+          subject_codes?: string[];
+          track_codes?: string[];
+          upload_id: string;
+          verification_evidence?: string | null;
+          version: number;
+        };
+        Update: {
+          class_levels?: string[];
+          classified_by?: string | null;
+          created_at?: string;
+          curriculum_kind?: Database["public"]["Enums"]["curriculum_kind"];
+          id?: string;
+          material_type?: Database["public"]["Enums"]["material_type"];
+          notes?: string | null;
+          provenance?: Database["public"]["Enums"]["provenance_class"];
+          subject_codes?: string[];
+          track_codes?: string[];
+          upload_id?: string;
+          verification_evidence?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "material_upload_classifications_upload_id_fkey";
+            columns: ["upload_id"];
+            isOneToOne: false;
+            referencedRelation: "material_uploads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      material_uploads: {
+        Row: {
+          claimed_licence: string | null;
+          claimed_source: string;
+          created_at: string;
+          id: string;
+          intake_status: Database["public"]["Enums"]["intake_status"];
+          mime_type: string;
+          original_filename: string;
+          publication_date: string | null;
+          sha256: string;
+          size_bytes: number;
+          status_reason: string | null;
+          storage_path: string;
+          supersedes_id: string | null;
+          updated_at: string;
+          uploaded_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          claimed_licence?: string | null;
+          claimed_source: string;
+          created_at?: string;
+          id?: string;
+          intake_status?: Database["public"]["Enums"]["intake_status"];
+          mime_type: string;
+          original_filename: string;
+          publication_date?: string | null;
+          sha256: string;
+          size_bytes: number;
+          status_reason?: string | null;
+          storage_path: string;
+          supersedes_id?: string | null;
+          updated_at?: string;
+          uploaded_by?: string | null;
+        };
+        Update: {
+          claimed_licence?: string | null;
+          claimed_source?: string;
+          created_at?: string;
+          id?: string;
+          intake_status?: Database["public"]["Enums"]["intake_status"];
+          mime_type?: string;
+          original_filename?: string;
+          publication_date?: string | null;
+          sha256?: string;
+          size_bytes?: number;
+          status_reason?: string | null;
+          storage_path?: string;
+          supersedes_id?: string | null;
+          updated_at?: string;
+          uploaded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "material_uploads_supersedes_id_fkey";
+            columns: ["supersedes_id"];
+            isOneToOne: false;
+            referencedRelation: "material_uploads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           class_level: string | null;
@@ -1803,6 +1923,8 @@ export type Database = {
       admin_exam_configurations: { Args: { p_track: string }; Returns: Json };
       admin_exam_tracks: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_knowledge_coverage: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_material_upload: { Args: { p_upload: string }; Returns: Json };
+      admin_material_uploads: { Args: { p_before?: string; p_limit?: number }; Returns: Json };
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       adopt_exam_configuration: { Args: { p_id: string }; Returns: undefined };
       attempt_review: {
@@ -1813,12 +1935,35 @@ export type Database = {
           key: Json;
         }[];
       };
+      classify_material_upload: {
+        Args: {
+          p_class_levels: string[];
+          p_curriculum_kind: Database["public"]["Enums"]["curriculum_kind"];
+          p_material_type: Database["public"]["Enums"]["material_type"];
+          p_notes: string;
+          p_provenance: Database["public"]["Enums"]["provenance_class"];
+          p_subject_codes: string[];
+          p_track_codes: string[];
+          p_upload: string;
+          p_verification_evidence: string;
+        };
+        Returns: number;
+      };
+      close_material_upload: {
+        Args: {
+          p_reason: string;
+          p_status: Database["public"]["Enums"]["intake_status"];
+          p_upload: string;
+        };
+        Returns: undefined;
+      };
       create_exam_configuration_draft: {
         Args: { p_from?: string; p_track: string };
         Returns: string;
       };
       discard_exam_configuration_draft: { Args: { p_id: string }; Returns: undefined };
       ingest_question: { Args: { payload: Json }; Returns: string };
+      material_upload_by_sha: { Args: { p_sha256: string }; Returns: string };
       my_access: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1850,6 +1995,21 @@ export type Database = {
         }[];
       };
       publish_exam_configuration: { Args: { p_id: string }; Returns: undefined };
+      register_material_upload: {
+        Args: {
+          p_claimed_licence?: string;
+          p_claimed_source: string;
+          p_mime_type: string;
+          p_original_filename: string;
+          p_provenance: Database["public"]["Enums"]["provenance_class"];
+          p_publication_date?: string;
+          p_sha256: string;
+          p_size_bytes: number;
+          p_storage_path: string;
+          p_supersedes?: string;
+        };
+        Returns: string;
+      };
       retire_exam_configuration: { Args: { p_id: string }; Returns: undefined };
       retire_questions_without_rights: { Args: { on_date?: string }; Returns: number };
       save_response: {
@@ -1953,10 +2113,26 @@ export type Database = {
         | "model_evaluation"
         | "external_share"
         | "third_party_ai_processing";
+      curriculum_kind:
+        | "cbse_requirement"
+        | "ncert_material"
+        | "iit_foundation"
+        | "exam_document"
+        | "coaching_material"
+        | "other";
       difficulty_source: "heuristic" | "authored" | "calibrated";
       exam_configuration_state: "draft" | "published" | "retired";
       exam_track_status: "planned" | "internal" | "beta" | "active" | "retired";
       extraction_status: "pending" | "extracted" | "needs_ocr" | "failed";
+      intake_status:
+        | "uploaded"
+        | "awaiting_rights"
+        | "rights_recorded"
+        | "extracted"
+        | "in_review"
+        | "reviewed"
+        | "rejected"
+        | "withdrawn";
       knowledge_status:
         "draft" | "agent_prechecked" | "reviewed" | "adjudicated" | "approved" | "retired";
       knowledge_store:
@@ -1989,6 +2165,8 @@ export type Database = {
         | "syllabus"
         | "bulletin"
         | "other";
+      provenance_class:
+        "official" | "third_party_verified" | "third_party_unverified" | "owner_supplied_pending";
       question_type:
         "mcq_single" | "mcq_multi" | "numerical" | "integer" | "assertion_reason" | "subjective";
       response_status: "visited" | "answered" | "marked" | "answered_marked";
@@ -2168,10 +2346,28 @@ export const Constants = {
         "external_share",
         "third_party_ai_processing",
       ],
+      curriculum_kind: [
+        "cbse_requirement",
+        "ncert_material",
+        "iit_foundation",
+        "exam_document",
+        "coaching_material",
+        "other",
+      ],
       difficulty_source: ["heuristic", "authored", "calibrated"],
       exam_configuration_state: ["draft", "published", "retired"],
       exam_track_status: ["planned", "internal", "beta", "active", "retired"],
       extraction_status: ["pending", "extracted", "needs_ocr", "failed"],
+      intake_status: [
+        "uploaded",
+        "awaiting_rights",
+        "rights_recorded",
+        "extracted",
+        "in_review",
+        "reviewed",
+        "rejected",
+        "withdrawn",
+      ],
       knowledge_status: [
         "draft",
         "agent_prechecked",
@@ -2212,6 +2408,12 @@ export const Constants = {
         "syllabus",
         "bulletin",
         "other",
+      ],
+      provenance_class: [
+        "official",
+        "third_party_verified",
+        "third_party_unverified",
+        "owner_supplied_pending",
       ],
       question_type: [
         "mcq_single",

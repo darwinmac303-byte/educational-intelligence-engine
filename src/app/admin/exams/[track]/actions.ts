@@ -12,7 +12,7 @@ import {
   setTrackStatus,
 } from "@/server/admin";
 import { createUserClient } from "@/server/supabase/server";
-import type { ActionState } from "./action-state";
+import type { ActionState } from "../../action-state";
 
 // Server actions for /admin/exams/[track] (ADR-033). Each one is a thin
 // wrapper: the service checks exams.configure, validates, and the database

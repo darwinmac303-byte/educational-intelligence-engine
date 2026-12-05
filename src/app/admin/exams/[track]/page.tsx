@@ -19,7 +19,7 @@ import { createUserClient } from "@/server/supabase/server";
 import { statusLabel } from "../../format";
 import { guardAdminPage } from "../../guard";
 import { TRACK_STATUS_TEXT } from "../track-status";
-import { ActionForm } from "./ActionForm";
+import { ActionForm } from "../../ActionForm";
 import {
   adoptAction,
   createDraftAction,

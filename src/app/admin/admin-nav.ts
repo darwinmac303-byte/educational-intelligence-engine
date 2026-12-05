@@ -27,7 +27,6 @@ const ADMIN_NAV: readonly { label?: string; items: readonly AdminNavItem[] }[] =
         label: "Library",
         icon: "upload",
         permission: "uploads.create",
-        unavailable: planned("PF-4"),
       },
       {
         href: "/admin/curriculum",
