@@ -53,6 +53,8 @@ export const DOCUMENT_TYPES = [
   "brochure",
   "press_release",
   "statistics",
+  /** Front matter (contents, foreword) of a prescribed textbook. */
+  "textbook_front_matter",
 ] as const;
 /** Deliberately has no value meaning "permitted": see the module comment. */
 export const EXAM_LICENCE_STATUSES = [
@@ -77,6 +79,8 @@ export const OFFICIAL_HOSTS = [
   "jeeadv.ac.in",
   "nift.ac.in",
   "olympiads.hbcse.tifr.res.in",
+  /** NCERT: the curriculum authority whose textbooks CBSE prescribes for Class VIII. */
+  "ncert.nic.in",
 ] as const;
 
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
@@ -231,6 +235,69 @@ export const unverifiedCopySchema = z
   })
   .strict();
 
+/**
+ * Official documents that the authority no longer serves, recovered from a
+ * public web archive (the Internet Archive's Wayback Machine). They are
+ * kept apart from `documents`, which holds only what the authority serves
+ * now, so an archived copy can never be mistaken for a current publication.
+ *
+ * Authenticity rests on the archive, not on the authority: the archive's
+ * own content digest (base32 SHA-1 of the stored payload) must match the
+ * bytes retrieved, the original URL must be on the authority's host, and
+ * the capture must be complete. If any of that fails, the copy is
+ * "unverified".
+ */
+export const archivedOfficialSchema = z
+  .object({
+    id,
+    exam: z.enum(EXAMS),
+    authority: z.string().min(3),
+    official_status: z.literal("archived_official_no_longer_served"),
+    document_type: z.enum(DOCUMENT_TYPES),
+    title: z.string().min(3),
+    version_label: z.string().min(3),
+    subjects: z.array(z.string().regex(/^[a-z_]+$/)),
+    academic_year: z
+      .string()
+      .regex(/^\d{4}-\d{2}$/)
+      .nullable(),
+    exam_year: z.number().int().min(2000).max(2100).nullable(),
+    original_url: httpsUrl,
+    live_status_on_retrieval: z.number().int(),
+    archive_url: z
+      .string()
+      .regex(
+        /^https:\/\/web\.archive\.org\/web\/\d{14}id_\/https?:\/\/\S+$/,
+        "a raw (id_) Wayback URL",
+      ),
+    archive_capture: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
+    archive_digest_sha1_base32: z.string().regex(/^[A-Z2-7]{32}$/),
+    digest_matches_retrieved_bytes: z.boolean(),
+    complete_file: z.boolean(),
+    original_publication_date: z.string().nullable(),
+    original_publication_date_basis: z.string().min(10),
+    original_server_last_modified: z.string().nullable(),
+    pdf_creation_date: z.string().nullable(),
+    pdf_modification_date: z.string().nullable(),
+    retrieved_on: isoDate,
+    bytes: z.number().int().positive(),
+    sha256,
+    stored_copy: z
+      .string()
+      .regex(/^EIEARC__[A-Za-z0-9_.-]+\.pdf$/, "a bare EIEARC__ file name in the quarantine area")
+      .nullable(),
+    version_status: z.enum(["superseded", "last_known"]),
+    authenticity: z.enum(["attributable_to_authority", "unverified"]),
+    authenticity_basis: z.array(z.string().min(10)),
+    licence: z
+      .object({ status: z.enum(EXAM_LICENCE_STATUSES), basis: z.string().min(10) })
+      .strict(),
+    legal_review: z.literal(true),
+    knowledge_layer: z.literal("excluded"),
+    notes: z.string().nullable(),
+  })
+  .strict();
+
 export const examSourceRegistrySchema = z
   .object({
     registry_version: z.literal(1),
@@ -242,12 +309,14 @@ export const examSourceRegistrySchema = z
     discrepancies: z.array(examDiscrepancySchema),
     third_party: z.array(thirdPartySchema),
     unverified_copies: z.array(unverifiedCopySchema).default([]),
+    archived_official: z.array(archivedOfficialSchema).default([]),
   })
   .strict();
 
 export type ExamSourceRegistry = z.infer<typeof examSourceRegistrySchema>;
 export type ExamDocument = z.infer<typeof examDocumentSchema>;
 export type UnverifiedCopy = z.infer<typeof unverifiedCopySchema>;
+export type ArchivedOfficial = z.infer<typeof archivedOfficialSchema>;
 
 export interface ExamRegistryIssue {
   severity: "error" | "warning";
@@ -264,7 +333,13 @@ export function checkExamSourceRegistry(r: ExamSourceRegistry): ExamRegistryIssu
   const issues: ExamRegistryIssue[] = [];
   const err = (i: string, message: string) => issues.push({ severity: "error", id: i, message });
   const ids = new Set<string>();
-  for (const x of [...r.documents, ...r.gaps, ...r.discrepancies, ...r.unverified_copies]) {
+  for (const x of [
+    ...r.documents,
+    ...r.gaps,
+    ...r.discrepancies,
+    ...r.unverified_copies,
+    ...r.archived_official,
+  ]) {
     if (ids.has(x.id)) err(x.id, "duplicate id");
     ids.add(x.id);
   }
@@ -313,6 +388,29 @@ export function checkExamSourceRegistry(r: ExamSourceRegistry): ExamRegistryIssu
       if (other) err(u.id, `same SHA-256 as ${other}: one file registered twice`);
       hashes.set(u.sha256, u.id);
     }
+  }
+  for (const a of r.archived_official) {
+    const host = new URL(a.original_url).hostname;
+    if (!(OFFICIAL_HOSTS as readonly string[]).includes(host))
+      err(a.id, `original_url host ${host} is not an authority host`);
+    if (!a.archive_url.endsWith(a.original_url.replace(/^https?:\/\//, "")))
+      err(a.id, "archive_url does not point at original_url");
+    const ts = a.archive_url.match(/\/web\/(\d{14})id_\//)?.[1] ?? "";
+    const iso = `${ts.slice(0, 4)}-${ts.slice(4, 6)}-${ts.slice(6, 8)}T${ts.slice(8, 10)}:${ts.slice(10, 12)}:${ts.slice(12, 14)}Z`;
+    if (iso !== a.archive_capture)
+      err(a.id, "archive_capture does not match the archive_url timestamp");
+    if (a.live_status_on_retrieval === 200)
+      err(a.id, "the authority still serves this URL: register the live file under documents");
+    if (a.authenticity === "attributable_to_authority") {
+      if (!a.digest_matches_retrieved_bytes)
+        err(a.id, "attribution needs the archive digest to match the retrieved bytes");
+      if (!a.complete_file) err(a.id, "attribution needs a complete capture");
+      if (a.authenticity_basis.length === 0) err(a.id, "attribution needs a recorded basis");
+    }
+    if (a.stored_copy && !a.complete_file) err(a.id, "an incomplete capture is not stored");
+    const other = hashes.get(a.sha256);
+    if (other) err(a.id, `same SHA-256 as ${other}: one file registered twice`);
+    hashes.set(a.sha256, a.id);
   }
   return issues;
 }

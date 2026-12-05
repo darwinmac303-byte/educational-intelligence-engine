@@ -30,8 +30,10 @@ ADR, Knowledge Layer licence or validation policy is changed by this work.
   be detected.
 - **Quarantine.** Copies are kept outside this repository, in the project
   files folder `exam-sources/quarantine/`, named by each entry's
-  `stored_copy`. 94 copies are held; each was re-hashed after transfer to
-  that folder and all 94 match the registry. Three files were hashed in the
+  `stored_copy`. 107 copies are held (98 `EIESRC__` live official files,
+  6 `EIETP__` third-party copies, 3 `EIEARC__` archived official files);
+  each was re-hashed after transfer to that folder and all 107 match the
+  registry. Three files were hashed in the
   browser but could not be saved to disk (JEE Advanced 2018 Paper 2 and 2019
   Paper 1, NIFT 2027 FAQ); their `stored_copy` is empty. They are unverified source material: no pipeline may read them
   until a rights decision exists. Large CBSE board-paper archives
@@ -40,7 +42,8 @@ ADR, Knowledge Layer licence or validation policy is changed by this work.
   `cbseacademic.nic.in`, `www.cbse.gov.in`, `jeemain.nta.nic.in`,
   `neet.nta.nic.in`, `cdnbbsr.s3waas.gov.in` (the Government of India CDN that
   serves NTA's files), `jeeadv.ac.in`, `nift.ac.in`,
-  `olympiads.hbcse.tifr.res.in`. The check fails if any other host is marked
+  `olympiads.hbcse.tifr.res.in`, and `ncert.nic.in` (NCERT, whose textbooks CBSE
+  prescribes for Class VIII; added 2026-12-05). The check fails if any other host is marked
   official.
 - Independent cross-check: seven files hashed today are byte-identical to the
   files the owner uploaded on 2026-12-01 (CBSE Physics, Chemistry,
@@ -54,7 +57,7 @@ ADR, Knowledge Layer licence or validation policy is changed by this work.
 |---|---|---|
 | CBSE | 13 curricula (IX-XII, 2026-27); 8 SQPs + 8 marking schemes (X, XII, 2026-27); 31 board question-paper sets and 27 marking-scheme sets (2024-2026, PCMB XII and Science/Maths X, incl. 2026 compartment and Class X second board exam) | Class X Maths Basic 2026 question paper; Class IX/XI SQPs (not issued by CBSE); Class VIII curriculum (NCERT, not CBSE); older years not hashed |
 | JEE Main | 2027 syllabus, bulletin, FAQ; 2026 syllabus and bulletin; 2025 bulletin; 9 Paper-1 shifts of April 2026; 11 Paper-1 shifts of 2025 | 2026 January-session papers; rest of the 2025 shifts; answer keys matched to papers |
-| JEE Advanced | 2027 press release; Paper 1 and 2 (English), 2016-2025 | 2027 syllabus and brochure ("coming soon"); 2026 papers, keys and brochure (removed from the site); **no official syllabus of any year is currently online** |
+| JEE Advanced | 2027 press release; Paper 1 and 2 (English), 2016-2025; **2026 syllabus and AAT syllabus** (still served at unlinked URLs, found 2026-12-05) | 2027 syllabus and brochure ("coming soon"); 2026 papers, keys and brochure (removed from the site; brochure recovered from the Wayback Machine, §7b) |
 | NEET (UG) | 2026 syllabus; 2026 and 2025 bulletins; 2026 provisional and final keys; re-examination notice | Question papers (never published by NTA on the NEET site); 2027 syllabus and bulletin (not yet published) |
 | NIFT | NIFTEE 2027 bulletin (NTA), prospectus, admission guidelines, FAQs, 3 notices | Detailed GAT/CAT syllabus not yet extracted; no official past papers; 2026 bulletin now 404 |
 | Olympiads | HBCSE Mathematical and Science Olympiad brochures 2026-27, RMO 2026 paper and solutions, IOQM-to-RMO criteria; syllabus statement read | IOQM papers (MTAI) and NSE/NSEJS papers (IAPT) not collected; earlier brochure uploads now 404 |
@@ -71,7 +74,7 @@ Totals: 159 document records (155 hashed, 4 confirmed unavailable),
 | CBSE IX-X curricula 2026-27 | `cbse-2627-*-secp1*` (Maths IX, Maths Advanced IX, Science IX, Science Advanced IX, Maths X, Science X, full Part 1 volume) | Last-Modified 31 Mar-7 Aug 2026 |
 | CBSE question-paper design 2026-27 | SQPs and MS, Classes X and XII (`cbse-2627-*-sqp`, `*-ms`) | Released 21-24 Sep 2026; Class X Science MS and Maths Basic revised in Nov 2026 |
 | JEE (Main) 2027 | `jeemain-2027-syllabus`, `jeemain-2027-information-bulletin` | Uploaded 24 Oct 2026 |
-| JEE (Advanced) | none obtainable | see gaps `gap-jeeadv-*` |
+| JEE (Advanced) | `jeeadv-2026-syllabus`, `jeeadv-2026-aat-syllabus` (2027 not yet out) | Served by jeeadv.ac.in; byte-identical to Wayback captures of Dec 2025 and Jan 2026 |
 | NEET (UG) | `neet-2026-syllabus`, `neet-2026-information-bulletin` (2027 not yet out) | Uploaded 8 Jan and 23 Feb 2026 |
 | NIFT 2027 | `nift-2027-information-bulletin`, `nift-2027-admission-prospectus`, `nift-2027-admissions-guidelines` | 16-21 Oct 2026 |
 
@@ -96,12 +99,13 @@ licence in `sources.yaml`. The registry changes no licence classification.
 
 All gaps are in the YAML `gaps:` list with the URL checked. The material ones:
 
-1. **JEE Advanced has no obtainable official syllabus.** 2027 pages say
-   "Coming soon"; the 2026 brochure that carried the syllabus (Annexure I)
-   now returns 404. JEE Advanced syllabus mapping stays blocked until an
-   official copy is hashed. Two third-party copies of the 2026 syllabus
-   agree with each other (§7a); they are evidence of its wording, not an
-   official copy.
+1. **JEE Advanced 2027 syllabus is not yet published** ("Coming soon").
+   **Correction (2026-12-05):** the 2026-12-04 version of this report said
+   no official JEE Advanced syllabus of any year was online. That was
+   wrong: `jeeadv.ac.in/documents/jee-advanced-2026-syllabus.pdf` and
+   `aat-syllabus.pdf` are still served, just not linked from any page; the
+   first pass did not try those URLs. The 2026 brochure is withdrawn (404)
+   and was recovered from the Wayback Machine (§7b).
 2. **JEE Advanced 2026 papers and keys** are not in the official archive
    (stops at 2025).
 3. **JEE Main 2026 January papers** are not on the official site; the 2025
@@ -110,8 +114,8 @@ All gaps are in the YAML `gaps:` list with the URL checked. The material ones:
    only answer keys by booklet code.
 5. **CBSE**: no 2026 Class X Mathematics Basic question paper on the list
    (its marking scheme is present); CBSE issues no SQPs for Classes IX and
-   XI; CBSE issues no Class VIII curriculum (Circular Acad-48/2025 points
-   schools to the new NCERT Class 8 textbooks under NCF-SE 2023).
+   XI; CBSE issues no Class VIII Mathematics or Science syllabus (Circular
+   Acad-48/2025 prescribes the new NCERT Class 8 textbooks; see §7c).
 6. **NIFT**: detailed GAT/CAT syllabus must be read from the prospectus and
    guidelines (obtained, not yet extracted); no official past papers.
 7. **Olympiads**: first-stage bodies (MTAI for IOQM; IAPT for NSEs and
@@ -129,7 +133,7 @@ All gaps are in the YAML `gaps:` list with the URL checked. The material ones:
 | `disc-neet-2025-syllabus-link` | Two different files labelled "Syllabus" on the NEET site; the one uploaded 2 Jan 2026 is titled "NEET (UG) - 2025" | Use only `neet-2026-syllabus` for 2026; diff the two |
 | `disc-neet-2026-cancelled-exam` | NEET (UG) 2026 of 3 May was cancelled and re-held on 21 June 2026 (press reports cite a paper leak; NTA notice is a scanned image) | Mark 3 May material withdrawn; never use any 3 May paper |
 | `disc-jeemain-2027-syllabus-age` | 2027 syllabus PDF embedded creation date is 26 Oct 2024 | Diff 2026 vs 2027 unit by unit before claiming change or no change |
-| `disc-jeeadv-no-current-syllabus` | No official JEE Advanced syllabus online | Re-check monthly; block mapping |
+| `disc-jeeadv-no-current-syllabus` (resolved 2026-12-05) | Reported no official JEE Advanced syllabus online; the 2026 syllabus is in fact still served at an unlinked URL | Use `jeeadv-2026-syllabus` until 2027 is published |
 | `disc-cbse-ix-two-levels` | Class IX 2026-27 has standard and Advanced Level Maths/Science; Class X 2026-27 still Standard/Basic | Keep as separate schemes |
 | `disc-cbse-sqp-revised-after-release` | Class X Science MS and Maths Basic SQP/MS changed on the server in Nov 2026 | Look for the CBSE corrigendum; hashes are the version of record |
 | `disc-cbse-2025-x-maths-ms-shared` | 2025 Class X Maths Standard and Basic marking schemes link to one file | Check archive contents |
@@ -158,8 +162,8 @@ six match.
 
 | Copy | What it is | Cross-check | Assessment |
 |---|---|---|---|
-| JEE (Advanced) 2026 Information Brochure, re-upload on adarshbarnwal.com (personal site) | The IIT Roorkee brochure, re-compressed with iLovePDF (118 pp); Annexure I has the full 2026 syllabus incl. AAT | Footers and title page are the official brochure's; its syllabus matches the CollegeDekho file word for word | Consistent |
-| JEE Advanced 2026 syllabus, CollegeDekho | 16 pages cut from the brochure (pdftk), with a CollegeDekho watermark and an added note claiming "same as 2025" | Physics, Chemistry and Mathematics identical to the brochure's Annexure I except page numbers and hyphenation | Consistent; the "same as 2025" note is unverified |
+| JEE (Advanced) 2026 Information Brochure, re-upload on adarshbarnwal.com (personal site) | Brochure version 1 (PDF created 30 Dec 2025, same timestamps as the archived official v1) re-compressed with iLovePDF | Against the official syllabus (2026-12-05): Chemistry and Physics identical, Mathematics identical but for one text-extraction spacing artefact | Consistent |
+| JEE Advanced 2026 syllabus, CollegeDekho | The official `jee-advanced-2026-syllabus.pdf` (same PDF creation timestamp) with a "Visit CollegeDekho" watermark added | Against the official syllabus (2026-12-05): all three subjects identical word for word | Consistent. **Correction:** the "same as 2025" note is in the official file, not added by CollegeDekho |
 | "JEE Advanced 2026 Syllabus", Collegedunia | A LaTeX document written in September 2025 "based on the expected" syllabus | Its own text says it predates the official release | Unreliable, do not use |
 | Selfstudys, AglaSem Docs | Claimed 2026 syllabus copies | Not fetched (HTML viewer; download page) | Unconfirmed |
 | Class VIII 2026-27 Mathematics and Science syllabi, Directorate of Education, Delhi | The Directorate's own schemes for NCERT Ganita Prakash and Curiosity | Chapter lists match the AEES plan, an independent body | Consistent |
@@ -170,16 +174,80 @@ Not found or not used:
 
 - **Reddit**: searches turned up no Reddit post carrying a syllabus file;
   nothing from Reddit is recorded.
-- **Wayback Machine (web.archive.org)**: the most direct route to the
-  withdrawn official brochure and an official byte-for-byte hash. It was
-  not consulted, because the browser tool requires the owner to name that
-  site before it is used.
+- **Wayback Machine (web.archive.org)**: used on 2026-12-05 after the
+  owner's permission; see §7b.
 - **2027**: no copy of a JEE Advanced 2027 syllabus exists anywhere found;
   news sites say it is not yet released.
 
 The brochure's notice reserves all rights and forbids modification; the
 re-upload is itself a modified (re-compressed) copy. These files are kept
 as evidence only. **[LEGAL REVIEW]**
+
+## 7b. Archived official documents (Wayback Machine, owner permission 2026-12-05)
+
+Kept in the YAML `archived_official:` list, apart from `documents` (which
+lists only files the authority serves now). Each entry records the original
+URL, the raw archive URL, the archive capture time, the retrieval date and
+the original server and PDF dates separately. The official publication date
+is not stated in any of these files, so it is recorded as unknown with its
+bounds. The checks refuse an entry whose URL is still live (it belongs in
+`documents`), whose host is not the authority's, or which claims
+attribution without a matching archive digest and a complete capture.
+
+How attribution was established, for every entry: the archive's own
+content digest (base32 SHA-1 of the stored bytes) equals the SHA-1 of the
+bytes retrieved; the original URL is on `jeeadv.ac.in`; the capture ends
+with a PDF end-of-file marker. For the brochures, the title page names IIT
+Roorkee as Organizing Institute and every page carries the JEE (Advanced)
+2026 footer; the archived jeeadv.ac.in home page of 2 Jan 2026 links the
+brochure. The files are preserved byte for byte. No digital signature
+exists, so attribution rests on the archive's record of what jeeadv.ac.in
+served.
+
+| Entry | Original URL | Capture (UTC) | PDF created | Stored |
+|---|---|---|---|---|
+| Brochure v1 | `IBEnglish_2026.pdf` | 2026-01-02 01:37 | 2025-12-30 | Hashed only (download failed) |
+| Brochure v2 | `IBEnglish_2026_1.pdf` | 2026-01-29 08:35 | 2026-01-11 | Yes |
+| Brochure v3 (last complete) | `IBEnglish_2026.pdf` | 2026-02-09 14:39 | 2026-01-30 | Yes |
+| JEE Advanced 2025 syllabus (IIT Kanpur) | `jee-advanced-2025-syllabus.pdf` | 2024-12-24 01:07 | 2024-11-05 | Yes |
+
+Two captures (17 Jan and 15 May 2026) are cut off at exactly 5 MiB and were
+not used. The 15 May one had a newer Last-Modified (11 May 2026), so a
+later brochure version may have existed that cannot be recovered.
+
+**Syllabus comparison, subject by subject, against the official
+`jee-advanced-2026-syllabus.pdf`:**
+
+| Copy | Chemistry | Mathematics | Physics |
+|---|---|---|---|
+| Brochure v2, Annexure I | match (1 extraction artefact: ZnCl2 subscript) | match (1 artefact: L'Hospital spacing) | match |
+| Brochure v3, Annexure I | match | match (same artefact) | match |
+| CollegeDekho file | identical | identical | identical |
+| adarshbarnwal re-upload, Annexure I | match | match (same artefact) | match |
+| Archived 2025 syllabus | spelling only (sulfur/sulphur, vapourization) | spelling only (Bayes') | spelling only (calipers, micrometer) |
+
+The "artefacts" are differences in how the PDF text layer spaces a
+subscript or an apostrophe, not differences in wording. Agreement between
+the two third-party sites was not treated as verification; every
+third-party copy was checked against the official file.
+
+## 7c. CBSE Class VIII: what is the applicable requirement?
+
+- CBSE publishes curricula only for Classes IX-XII. For Class VIII it
+  prescribes the NCERT textbooks (Circular Acad-48/2025: Ganita Prakash,
+  Curiosity, Poorvi and others). Its 2026 circulars for the middle stage
+  cover languages (Acad-17/2026, Acad-49/2026), Computational Thinking and
+  AI for Classes III-VIII (Acad-15/2026) and skill education; none sets a
+  Mathematics or Science syllabus.
+- The applicable reference for Class VIII Mathematics and Science is
+  therefore the NCERT textbooks themselves. Their front matter is now
+  registered as official NCERT documents (`ncert-viii-*`; `ncert.nic.in`
+  added to the authority hosts): Ganita Prakash Part I (7 chapters, reprint
+  2026-27), Part II (7 chapters) and Curiosity (13 chapters).
+- The Delhi Directorate of Education and AEES chapter lists match the NCERT
+  contents exactly, in order. That shows these institutions follow the
+  prescribed books. It does **not** make their term splits, month plans or
+  competency tables CBSE requirements; they stay `unverified_copies`.
 
 ## 8. Recommended next steps
 
