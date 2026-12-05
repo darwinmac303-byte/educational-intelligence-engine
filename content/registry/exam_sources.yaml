@@ -17,6 +17,19 @@
 # recovered from the Internet Archive (Wayback Machine) with the owner's
 # permission (2026-12-05). They are kept apart from documents, which lists
 # only files the authority serves now.
+#
+# Source classes (owner, 2026-12-05), kept strictly apart:
+#   official                       documents, archived_official
+#   verified_third_party           unverified_copies with a complete, agreeing
+#                                  item-by-item comparison against an official
+#                                  document (scope stated; solutions and
+#                                  explanations are never covered)
+#   unverified_third_party         every other unverified_copies entry, and
+#                                  third_party_catalogue (sources surveyed;
+#                                  nothing behind a form, login or paywall is
+#                                  ever retrieved)
+#   owner_supplied_awaiting_review owner_supplied (a manual upload never
+#                                  becomes approved content on its own)
 registry_version: 1
 retrieved_on: 2026-12-04
 method: Each document was fetched from its official URL in a browser session on 2026-12-04 and hashed in place (SHA-256 over the exact bytes served). server_last_modified is the HTTP Last-Modified header and pdf_*_date the PDF's embedded metadata; neither is necessarily the official publication date. Archives (.zip) were hashed as served and not extracted.
@@ -4521,6 +4534,200 @@ documents:
     legal_review: true
     knowledge_layer: excluded
     notes: Found 2026-12-05; unlinked but served. Byte-identical to the Wayback capture of 4 Jan 2026 (digest 5NIFGBXC...; original Last-Modified 1 Jan 2026). 1 page. The same URL held a different AAT file in 2022 and 2024 captures.
+  - id: jeeadv-2026-paper1-english
+    exam: JEE_ADV
+    authority: "Joint Admission Board (JAB), IITs; organising institute 2026: IIT Roorkee"
+    official: true
+    document_type: question_paper
+    title: JEE (Advanced) 2026 Paper 1 (English)
+    subjects:
+      - mathematics
+      - physics
+      - chemistry
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2026
+    source_url: https://jeeadv.ac.in/documents/p1_english.pdf
+    source_page: null
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 3245288
+    sha256: 5864d8e10378892af0f833434bb8ba11b1839eabd75528937e7b10cc81daa95e
+    server_last_modified: 2026-11-22
+    pdf_creation_date: 2026-05-17
+    pdf_modification_date: 2026-05-17
+    stored_copy: EIESRC__JEEADV__2026__paper1_english.pdf
+    version_status: current
+    licence: &a1
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Question Paper 1 English". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date.'
+  - id: jeeadv-2026-paper2-english
+    exam: JEE_ADV
+    authority: "Joint Admission Board (JAB), IITs; organising institute 2026: IIT Roorkee"
+    official: true
+    document_type: question_paper
+    title: JEE (Advanced) 2026 Paper 2 (English)
+    subjects:
+      - mathematics
+      - physics
+      - chemistry
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2026
+    source_url: https://jeeadv.ac.in/documents/p2_english.pdf
+    source_page: null
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 2679043
+    sha256: 5abc021da435c2f6357b376ab55a466ff25655d51bc4beccc5ed438b7b07c58e
+    server_last_modified: 2026-11-22
+    pdf_creation_date: 2026-05-17
+    pdf_modification_date: 2026-05-17
+    stored_copy: EIESRC__JEEADV__2026__paper2_english.pdf
+    version_status: current
+    licence: *a1
+    legal_review: true
+    knowledge_layer: excluded
+    notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Question Paper 2 English". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date.'
+  - id: jeeadv-2026-paper1-hindi
+    exam: JEE_ADV
+    authority: "Joint Admission Board (JAB), IITs; organising institute 2026: IIT Roorkee"
+    official: true
+    document_type: question_paper
+    title: JEE (Advanced) 2026 Paper 1 (Hindi)
+    subjects:
+      - mathematics
+      - physics
+      - chemistry
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2026
+    source_url: https://jeeadv.ac.in/documents/p1_hindi.pdf
+    source_page: null
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 3584736
+    sha256: 107fbb936e23bb40466e35f86a2ebfadfae7deb4d428b0795f26cc6add8cec83
+    server_last_modified: 2026-11-22
+    pdf_creation_date: 2026-05-17
+    pdf_modification_date: 2026-05-17
+    stored_copy: null
+    version_status: current
+    licence: *a1
+    legal_review: true
+    knowledge_layer: excluded
+    notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Question Paper 1 Hindi". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Hashed in place; not stored (the English paper is stored).'
+  - id: jeeadv-2026-paper2-hindi
+    exam: JEE_ADV
+    authority: "Joint Admission Board (JAB), IITs; organising institute 2026: IIT Roorkee"
+    official: true
+    document_type: question_paper
+    title: JEE (Advanced) 2026 Paper 2 (Hindi)
+    subjects:
+      - mathematics
+      - physics
+      - chemistry
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2026
+    source_url: https://jeeadv.ac.in/documents/p2_hindi.pdf
+    source_page: null
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 2839774
+    sha256: 27ce11949579fbb923364ce997b144720a3316d36f40ab94af310cf792afcccb
+    server_last_modified: 2026-11-22
+    pdf_creation_date: 2026-05-17
+    pdf_modification_date: 2026-05-17
+    stored_copy: null
+    version_status: current
+    licence: *a1
+    legal_review: true
+    knowledge_layer: excluded
+    notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Question Paper 2 Hindi". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Hashed in place; not stored (the English paper is stored).'
+  - id: jeeadv-2026-paper1-provisional-key
+    exam: JEE_ADV
+    authority: "Joint Admission Board (JAB), IITs; organising institute 2026: IIT Roorkee"
+    official: true
+    document_type: answer_key
+    title: JEE (Advanced) 2026 Paper 1 provisional answer key
+    subjects:
+      - mathematics
+      - physics
+      - chemistry
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2026
+    source_url: https://jeeadv.ac.in/documents/p1_provisional_keys.pdf
+    source_page: null
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 1399676
+    sha256: 80aa2c95e3f120564fa7b6c0476292ab8017f942257f5e53c0b893df66ec65a0
+    server_last_modified: 2026-11-22
+    pdf_creation_date: 2026-05-25
+    pdf_modification_date: 2026-05-25
+    stored_copy: EIESRC__JEEADV__2026__paper1_provisional_key.pdf
+    version_status: current
+    licence: *a1
+    legal_review: true
+    knowledge_layer: excluded
+    notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Provisional Key Paper 1". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. PROVISIONAL: the final key was not found (p1_final_keys.pdf and other probed names return 404). 48 questions, 16 per subject in the order Mathematics, Physics, Chemistry; Physics Q4 accepts A or B.'
+  - id: jeeadv-2026-paper2-provisional-key
+    exam: JEE_ADV
+    authority: "Joint Admission Board (JAB), IITs; organising institute 2026: IIT Roorkee"
+    official: true
+    document_type: answer_key
+    title: JEE (Advanced) 2026 Paper 2 provisional answer key
+    subjects:
+      - mathematics
+      - physics
+      - chemistry
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2026
+    source_url: https://jeeadv.ac.in/documents/p2_provisional_keys.pdf
+    source_page: null
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 1227363
+    sha256: 077baf59b563f4b1267d09407fbdac72860dbc44b86e67150524402ae3508e2b
+    server_last_modified: 2026-11-22
+    pdf_creation_date: 2026-05-25
+    pdf_modification_date: 2026-05-25
+    stored_copy: EIESRC__JEEADV__2026__paper2_provisional_key.pdf
+    version_status: current
+    licence: *a1
+    legal_review: true
+    knowledge_layer: excluded
+    notes: 'Served at an unlinked URL on jeeadv.ac.in (not listed on archive.html, which stops at 2025); found 2026-12-05 because a web search returned it. Embedded PDF title: "JEE Advanced 2026 Provisional Key Paper 2". Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. PROVISIONAL: the final key was not found. 54 questions, 18 per subject in the order Mathematics, Physics, Chemistry.'
   - id: neet-2026-syllabus
     exam: NEET_UG
     authority: National Testing Agency (NTA)
@@ -5295,10 +5502,10 @@ gaps:
     notes: '"Coming soon". Only the 2027 press release and eligibility/date announcements are live.'
   - id: gap-jeeadv-2026-papers
     exam: JEE_ADV
-    item: JEE (Advanced) 2026 Paper 1 and Paper 2, provisional and final answer keys
-    status: unavailable_officially
-    checked_url: https://jeeadv.ac.in/archive.html
-    notes: Archive stops at 2025; probing 2026_1_English.pdf and 2026_2_English.pdf returns 404. The 2027 organiser (IIT Delhi) rebuilt the site on 2026-11-22. Copies exist on coaching and news sites; those are third-party and NOT used.
+    item: JEE (Advanced) 2026 final answer keys (the papers and provisional keys are registered)
+    status: not_found
+    checked_url: https://jeeadv.ac.in/documents/p1_final_keys.pdf
+    notes: "CORRECTION 2026-12-05: the 2026-12-04 entry said the 2026 papers and keys were unavailable. Both papers (English and Hindi) and both provisional keys are still served at unlinked URLs (jeeadv-2026-paper*-english, jeeadv-2026-paper*-hindi, jeeadv-2026-paper*-provisional-key); the 2026-12-04 pass only probed the archive naming pattern 2026_1_English.pdf. The final keys were not found: p1_final_keys.pdf, p2_final_keys.pdf and 20 other probed names return 404, and the home page links no PDFs."
   - id: gap-jeeadv-2026-brochure-syllabus
     exam: JEE_ADV
     item: JEE (Advanced) 2026 information brochure (contained the 2026 syllabus as Annexure I)
@@ -5328,7 +5535,7 @@ gaps:
     item: NEET (UG) question papers (any year)
     status: not_published_officially
     checked_url: https://neet.nta.nic.in/archive/
-    notes: The NEET site publishes answer keys by booklet code but no question papers. Papers circulating online are third-party copies and are NOT used. Note the 3 May 2026 paper was cancelled after a reported leak.
+    notes: "The NEET site publishes answer keys by booklet code but no question papers. Coaching institutes (e.g. Aakash) publish full 'Questions & Answers' PDFs per booklet code, since candidates keep the test booklet; those are third-party copies (third_party_catalogue: cat-aakash-neet-2026) and are NOT official. Note the 3 May 2026 paper was cancelled after a reported leak."
   - id: gap-neet-2027
     exam: NEET_UG
     item: NEET (UG) 2027 syllabus and information bulletin
@@ -5522,6 +5729,17 @@ unverified_copies:
     legal_review: true
     knowledge_layer: excluded
     notes: Superseded as evidence by the archived official brochure versions and the live official syllabus. Re-compression is a modification the brochure's notice forbids; kept as evidence only.
+    source_class: verified_third_party
+    verification:
+      against:
+        - jeeadv-2026-syllabus
+      scope: syllabus_text
+      compared_on: 2026-12-05
+      method: Annexure-I of the re-upload against the official 2026 syllabus, word level, subject by subject. One Mathematics spacing difference (L' Hospital / L'Hospital) is a text-extraction artefact, not a wording difference.
+      items_compared: 3
+      items_agreeing: 3
+      differences: []
+      not_covered: Every part of the brochure other than the syllabus annexure (dates, eligibility, fees, instructions).
   - id: tp-jeeadv-2026-syllabus-collegedekho
     exam: JEE_ADV
     claims_to_be: JEE (Advanced) 2026 Syllabus (Chemistry, Mathematics, Physics)
@@ -5550,6 +5768,17 @@ unverified_copies:
     legal_review: true
     knowledge_layer: excluded
     notes: The first-line note 'The syllabus for JEE Advanced 2026 remains the same as JEE Advanced 2025' is in the official file too; it is not a CollegeDekho addition (corrects the 2026-12-04 entry). Superseded as evidence by the official file.
+    source_class: verified_third_party
+    verification:
+      against:
+        - jeeadv-2026-syllabus
+      scope: syllabus_text
+      compared_on: 2026-12-05
+      method: pdftotext of both files, then a word-level comparison subject by subject (Chemistry, Mathematics, Physics).
+      items_compared: 3
+      items_agreeing: 3
+      differences: []
+      not_covered: The CollegeDekho watermark and anything added outside the syllabus text; the copy remains a third-party file whatever its content.
   - id: tp-jeeadv-2026-syllabus-collegedunia-prediction
     exam: JEE_ADV
     claims_to_be: "'JEE Advanced 2026 Syllabus'"
@@ -5577,6 +5806,8 @@ unverified_copies:
     legal_review: true
     knowledge_layer: excluded
     notes: Do not use. Its title could be mistaken for the official syllabus.
+    source_class: unverified_third_party
+    verification: null
   - id: tp-jeeadv-2026-syllabus-selfstudys
     exam: JEE_ADV
     claims_to_be: JEE Advanced 2026 syllabus (full and per subject)
@@ -5603,6 +5834,8 @@ unverified_copies:
     legal_review: true
     knowledge_layer: excluded
     notes: "The .pdf link serves an HTML viewer page, not a file, so nothing was hashed. The article contradicts itself (says both 'unchanged from 2025' and 'has been revised'). Not needed: the official file is available (jeeadv-2026-syllabus)."
+    source_class: unverified_third_party
+    verification: null
   - id: tp-jeeadv-2026-syllabus-aglasem
     exam: JEE_ADV
     claims_to_be: JEE Advanced Syllabus 2026 (16 pages), 'Published by IIT'
@@ -5629,6 +5862,8 @@ unverified_copies:
     legal_review: true
     knowledge_layer: excluded
     notes: "The file is offered only through the site's download product page, so it was not fetched. 16 pages, the same count as the CollegeDekho extract. Not needed: the official file is available (jeeadv-2026-syllabus)."
+    source_class: unverified_third_party
+    verification: null
   - id: tp-viii-2026-27-maths-doe-delhi
     exam: CBSE
     claims_to_be: Annual Syllabus, Class VIII (2026-2027), Mathematics
@@ -5658,6 +5893,18 @@ unverified_copies:
     legal_review: true
     knowledge_layer: excluded
     notes: Delhi government schools follow CBSE; this is the Directorate's own scheme (term split, competencies, activities), not a CBSE or NCERT document. Useful as an independent statement of the Class VIII chapter list.
+    source_class: verified_third_party
+    verification:
+      against:
+        - ncert-viii-ganita-prakash-part1-front-matter
+        - ncert-viii-ganita-prakash-part2-front-matter
+      scope: chapter_list
+      compared_on: 2026-12-05
+      method: Chapter titles and order compared with the contents pages of NCERT's Ganita Prakash Parts 1 and 2.
+      items_compared: 14
+      items_agreeing: 14
+      differences: []
+      not_covered: "Everything other than chapter titles and order (term split, periods, activities). Matching NCERT does not make this a CBSE requirement: CBSE issues no Class VIII subject syllabus."
   - id: tp-viii-2026-27-science-doe-delhi
     exam: CBSE
     claims_to_be: "Annual Syllabus (2026-27), Class 8, Science (book: Curiosity)"
@@ -5686,6 +5933,17 @@ unverified_copies:
     legal_review: true
     knowledge_layer: excluded
     notes: null
+    source_class: verified_third_party
+    verification:
+      against:
+        - ncert-viii-curiosity-front-matter
+      scope: chapter_list
+      compared_on: 2026-12-05
+      method: Chapter titles and order compared with the contents page of NCERT's Curiosity (Class 8).
+      items_compared: 13
+      items_agreeing: 13
+      differences: []
+      not_covered: Everything other than chapter titles and order. Matching NCERT does not make this a CBSE requirement.
   - id: tp-viii-2026-27-aees
     exam: CBSE
     claims_to_be: Revised Month-wise Break-up of Syllabus 2026-27, Class VIII, all subjects (revised 10-07-2026)
@@ -5715,6 +5973,8 @@ unverified_copies:
     legal_review: true
     knowledge_layer: excluded
     notes: A month-by-month teaching plan, not a curriculum. The Science table is headed 'April 2025' while every other subject says 'April 2026' (likely a typo in the source; not resolved here).
+    source_class: unverified_third_party
+    verification: null
   - id: tp-viii-2026-27-esaral
     exam: CBSE
     claims_to_be: CBSE Class 8 Syllabus 2026-27
@@ -5741,6 +6001,188 @@ unverified_copies:
     legal_review: true
     knowledge_layer: excluded
     notes: Titled as a CBSE syllabus, but CBSE issues no Class VIII curriculum; a 7 KB machine-generated list. Not copied; the government-body schemes above are better evidence.
+    source_class: unverified_third_party
+    verification: null
+  - id: tp-neet-2026-reexam-aakash-code60
+    exam: NEET_UG
+    claims_to_be: Aakash answers and solutions for the NEET (UG) 2026 re-examination of 21 June 2026, booklet code 60
+    claimed_authority: null
+    url: https://dcx0p3on5z8dw.cloudfront.net/Aakash/s3fs-public/pdf_management_files/target_solutions/Answers%26Solutions_ReNEET-2026_%28Code-60%29.pdf
+    found_via: Direct PDF link on https://www.aakash.ac.in/re-neet-2026-question-paper-solutions-pdf-download-now
+    publisher: Aakash Educational Services Limited
+    publisher_kind: coaching_institute
+    official: false
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    bytes: 3371409
+    sha256: 0520c333c454b1e7829be15c91ee5afacb67cd2d9b7908d52b6382456c3e5f43
+    server_last_modified: Sun, 21 Jun 2026 21:54:26 GMT
+    pdf_metadata: PDF 1.7
+    stored_copy: EIETP__AAKASH__NEET__2026-reexam__code60_answers-solutions.pdf
+    relation: third_party_compilation
+    cross_checks:
+      - "Every final answer compared with NTA's final answer key for code 60 (neet-2026-final-key-reexam) on 2026-12-05: 176 of 180 agree; 4 differ (see verification). Aakash's key was published on 21 June 2026, before NTA's final key of 16 July 2026."
+    assessment: unconfirmed
+    source_class: unverified_third_party
+    verification:
+      against:
+        - neet-2026-final-key-reexam
+      scope: answer_key
+      compared_on: 2026-12-05
+      method: Aakash's 'Answer (n)' per question extracted with pdftotext and paired with NTA's final key for booklet code 60, question by question; parse gaps checked by hand (Q67, Q68).
+      items_compared: 180
+      items_agreeing: 176
+      differences:
+        - item: Q36
+          third_party: "4"
+          official: 1 or 4 (both accepted)
+          note: null
+        - item: Q43
+          third_party: no option is correct
+          official: dropped
+          note: "Consistent in substance: NTA dropped the question."
+        - item: Q147
+          third_party: none of the options is correct
+          official: "2"
+          note: null
+        - item: Q177
+          third_party: 1 or 3 (flagged)
+          official: "1"
+          note: null
+      not_covered: Aakash's worked solutions and its reproduction of the question text; neither was checked. Q124 agrees (2) but Aakash flags a 'conceptual errata'.
+    licence: &a2
+      status: all_rights_reserved
+      basis: 'Aakash page footer: "© Aakash Educational Services Limited 2025". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: null
+  - id: tp-neet-2026-may3-aakash-code13
+    exam: NEET_UG
+    claims_to_be: Aakash answers and solutions for the cancelled NEET (UG) 2026 examination of 3 May 2026, booklet code 13
+    claimed_authority: null
+    url: https://dcx0p3on5z8dw.cloudfront.net/Aakash/s3fs-public/pdf_management_files/target_solutions/NEET_2026_Answer_Key_Solution_Code_13_Download.pdf
+    found_via: Direct PDF link on https://www.aakash.ac.in/re-neet-2026-question-paper-solutions-pdf-download-now
+    publisher: Aakash Educational Services Limited
+    publisher_kind: coaching_institute
+    official: false
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    bytes: 2745782
+    sha256: ffd860d3ab813c5930f4c67eb6ff83bfcae0e0b539104ee4e5fb33a2946a3305
+    server_last_modified: Mon, 04 May 2026 04:23:28 GMT
+    pdf_metadata: PDF 1.7
+    stored_copy: EIETP__AAKASH__NEET__2026-may3__code13_answers-solutions.pdf
+    relation: third_party_compilation
+    cross_checks:
+      - "Every final answer compared with NTA's provisional key for code 13 (neet-2026-provisional-key-03may; a scanned PDF, read by OCR and the 5 unreadable cells read by eye from the page image) on 2026-12-05: 178 of 180 agree; 2 differ. The exam was cancelled, so no final key exists."
+    assessment: unconfirmed
+    source_class: unverified_third_party
+    verification:
+      against:
+        - neet-2026-provisional-key-03may
+      scope: answer_key
+      compared_on: 2026-12-05
+      method: "NTA's scanned key OCR'd with Tesseract 5.3.4 (5 cells unreadable: Q2, Q61, Q64, Q122, Q148, read by eye from the 300 dpi page image; Q42 also checked by eye); Aakash answers extracted with pdftotext; compared question by question."
+      items_compared: 180
+      items_agreeing: 178
+      differences:
+        - item: Q42
+          third_party: "2"
+          official: "4"
+          note: null
+        - item: Q63
+          third_party: 1 or 2
+          official: "2"
+          note: null
+      not_covered: "Aakash's worked solutions and question text. NTA's key is provisional: the exam was cancelled before a final key. Q26 agrees (2) but Aakash flags it."
+    licence: *a2
+    legal_review: true
+    knowledge_layer: excluded
+    notes: null
+  - id: tp-jeeadv-2026-srichaitanya-paper1
+    exam: JEE_ADV
+    claims_to_be: Sri Chaitanya's JEE (Advanced) 2026 Paper 1 question paper with key and solutions
+    claimed_authority: null
+    url: https://srichaitanya.net/wp-content/uploads/2026/05/2026_JEE-ADVANCED_PAPER-1_WITH-KEY-SOLUTIONS.pdf
+    found_via: web search; direct PDF, no form
+    publisher: Sri Chaitanya IIT Academy
+    publisher_kind: coaching_institute
+    official: false
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    bytes: 1923492
+    sha256: 3ca88c361a44f2aebda7816ca6a12d52dead43b78c3f518affe4be3d57e88aa5
+    server_last_modified: Tue, 19 May 2026 05:17:04 GMT
+    pdf_metadata: PDF 1.5, created 2026-05-18
+    stored_copy: EIETP__SRICHAITANYA__JEEADV__2026__paper1_key-solutions.pdf
+    relation: third_party_compilation
+    cross_checks:
+      - "Every final answer compared with the official provisional key (jeeadv-2026-paper1-provisional-key) on 2026-12-05: 48 of 48 agree; Physics Q9 (1.73) and Q12 (0.50) are stated only inside the solution text and were read there."
+    assessment: consistent_with_cross_check
+    source_class: verified_third_party
+    verification:
+      against:
+        - jeeadv-2026-paper1-provisional-key
+      scope: answer_key
+      compared_on: 2026-12-05
+      method: Answers per question number extracted with pdftotext and compared with the official provisional key; numerical answers checked against the official accepted range; option sets compared as sets.
+      items_compared: 48
+      items_agreeing: 48
+      differences: []
+      not_covered: The worked solutions and Sri Chaitanya's reproduction of the questions; and the official key is PROVISIONAL (no final key was found), so agreement is with the provisional key only.
+    licence: &a3
+      status: all_rights_reserved
+      basis: 'srichaitanya.net footer: "© Copyright 2026. Sri Chaitanya Group. All Rights Reserved." [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: null
+  - id: tp-jeeadv-2026-srichaitanya-paper2
+    exam: JEE_ADV
+    claims_to_be: Sri Chaitanya's JEE (Advanced) 2026 Paper 2 question paper with key and solutions
+    claimed_authority: null
+    url: https://srichaitanya.net/wp-content/uploads/2026/05/2026_JEE-ADVANCED_PAPER-2_WITH-KEY-SOLUTIONS.pdf
+    found_via: web search; direct PDF, no form
+    publisher: Sri Chaitanya IIT Academy
+    publisher_kind: coaching_institute
+    official: false
+    retrieved_on: 2026-12-05
+    retrieval: hashed
+    http_status: 200
+    bytes: 1425976
+    sha256: ace3bee389a3609c55f1ada7b2a95b07ad34205ef6fa5d7df982eee0a29a8843
+    server_last_modified: Tue, 19 May 2026 05:17:10 GMT
+    pdf_metadata: PDF 1.5, created 2026-05-18
+    stored_copy: EIETP__SRICHAITANYA__JEEADV__2026__paper2_key-solutions.pdf
+    relation: third_party_compilation
+    cross_checks:
+      - "Every final answer compared with the official provisional key (jeeadv-2026-paper2-provisional-key) on 2026-12-05: 52 of 54 agree; 2 differ. Mathematics Q11 (100) is stated only inside the solution text."
+    assessment: unconfirmed
+    source_class: unverified_third_party
+    verification:
+      against:
+        - jeeadv-2026-paper2-provisional-key
+      scope: answer_key
+      compared_on: 2026-12-05
+      method: As for Paper 1.
+      items_compared: 54
+      items_agreeing: 52
+      differences:
+        - item: Physics Q6
+          third_party: A
+          official: A, C
+          note: null
+        - item: Chemistry Q12
+          third_party: 33.16 to 33.34
+          official: 33.00 to 33.33
+          note: The ranges overlap; the stated range reaches 0.01 beyond the official one.
+      not_covered: The worked solutions and question text; the official key is PROVISIONAL.
+    licence: *a3
+    legal_review: true
+    knowledge_layer: excluded
+    notes: null
 archived_official:
   - exam: JEE_ADV
     authority: Joint Admission Board (JAB) / IIT Roorkee (organising institute, JEE (Advanced) 2026)
@@ -5913,3 +6355,449 @@ archived_official:
       - The Wayback Machine's own content digest for this capture (base32 SHA-1) equals the SHA-1 of the bytes retrieved on 2026-12-05, so the file is exactly what the archive's crawler received from the original URL.
       - The original URL is on jeeadv.ac.in, the JEE (Advanced) authority host.
       - The same digest was captured on 5 Nov 2024 and 24 Dec 2024 at the jeeadv.ac.in URL.
+third_party_catalogue:
+  - id: cat-aakash-neet-2026
+    provider: Aakash Educational Services Limited
+    provider_kind: coaching_institute
+    exams:
+      - NEET_UG
+    url: https://www.aakash.ac.in/re-neet-2026-question-paper-solutions-pdf-download-now
+    materials:
+      - past_papers
+      - answer_keys
+      - solutions
+    access: free_direct_download
+    checked_on: 2026-12-05
+    copyright_notice: © Aakash Educational Services Limited 2025
+    publication_date: page says 'Updated June 21, 2026'
+    copies:
+      - tp-neet-2026-reexam-aakash-code60
+      - tp-neet-2026-may3-aakash-code13
+    findings:
+      - Direct PDF links (CloudFront) for 'Questions & Answers' and 'Answers & Solutions' per booklet code, for the cancelled 3 May exam (codes 11-14) and the 21 June re-examination (codes 50-80), in English and Hindi; lead forms are on the page but the PDF links work without them.
+      - "Two keys checked against NTA: re-exam code 60, 176 of 180 agree; 3 May code 13, 178 of 180 agree (see unverified_copies)."
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "© Aakash Educational Services Limited 2025". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-srichaitanya-jeeadv-2026
+    provider: Sri Chaitanya IIT Academy
+    provider_kind: coaching_institute
+    exams:
+      - JEE_ADV
+    url: https://srichaitanya.net/blog/jee-advanced-solutions/
+    materials:
+      - past_papers
+      - answer_keys
+      - solutions
+    access: free_direct_download
+    checked_on: 2026-12-05
+    copyright_notice: © Copyright 2026. Sri Chaitanya Group. All Rights Reserved.
+    publication_date: PDFs created 2026-05-18
+    copies:
+      - tp-jeeadv-2026-srichaitanya-paper1
+      - tp-jeeadv-2026-srichaitanya-paper2
+    findings:
+      - Direct PDFs of both 2026 papers with key and solutions; the blog page itself still lists the 2025 files.
+      - Paper 1 key agrees with the official provisional key on 48 of 48 questions; Paper 2 on 52 of 54.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "© Copyright 2026. Sri Chaitanya Group. All Rights Reserved.". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-allen-jeeadv-2026
+    provider: ALLEN Career Institute
+    provider_kind: coaching_institute
+    exams:
+      - JEE_ADV
+      - JEE_MAIN
+    url: https://allen.in/jee-advanced/2026-answer-key-solutions
+    materials:
+      - answer_keys
+      - solutions
+    access: login_otp_required
+    checked_on: 2026-12-05
+    copyright_notice: © All Rights Reserved.
+    publication_date: null
+    copies: []
+    findings:
+      - Subject-wise 'Download PDF' buttons open a 'Login with mobile number / Send OTP' form; not retrieved.
+      - The site links an 'ALLEN Material Copyright Trademark Public Notice' PDF on cdn.digital.allen.ac.in; it could not be fetched from here, so its terms are unread.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "© All Rights Reserved.". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-resonance-jeeadv-2026
+    provider: Resonance Eduventures Limited
+    provider_kind: coaching_institute
+    exams:
+      - JEE_ADV
+    url: https://www.resonance.ac.in/answer-key-solutions/JEE-Advanced/2026/Answer-Key-Solution.aspx
+    materials:
+      - answer_keys
+      - solutions
+    access: lead_form_required
+    checked_on: 2026-12-05
+    copyright_notice: © Resonance Eduventures Limited
+    publication_date: null
+    copies: []
+    findings:
+      - Page says 'Fill in below form to view JEE Adv. 2026 Solutions & Detailed Analysis'; not retrieved.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "© Resonance Eduventures Limited". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-resonance-jeemain-2026
+    provider: Resonance Eduventures Limited
+    provider_kind: coaching_institute
+    exams:
+      - JEE_MAIN
+    url: https://www.resonance.ac.in/answer-key-solutions/JEE-Main/2026/solutions/memory-based/06-04-2026/shift-2/physics.pdf
+    materials:
+      - solutions
+    access: free_direct_download
+    checked_on: 2026-12-05
+    copyright_notice: © Resonance Eduventures Limited
+    publication_date: Last-Modified 7 Apr 2026
+    copies: []
+    findings:
+      - "Per-shift, per-subject solution PDFs are reachable without a form (this one: HTTP 200, 1,756,904 bytes). They are labelled 'memory-based': reconstructed from candidates' recollection, not from the official paper. Not stored; not compared."
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "© Resonance Eduventures Limited". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-narayana-jeeadv-2026
+    provider: Narayana Group
+    provider_kind: coaching_institute
+    exams:
+      - JEE_ADV
+    url: https://narayanagroup.com/jee-adv-answer-key-and-solutions
+    materials:
+      - answer_keys
+      - solutions
+    access: lead_form_required
+    checked_on: 2026-12-05
+    copyright_notice: Copy rights reserved 2026
+    publication_date: null
+    copies: []
+    findings:
+      - One download button behind a form with a phone-number field; no PDF link on the page; not retrieved.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "Copy rights reserved 2026". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-pw-jeeadv-2026
+    provider: Physicswallah Limited (PW)
+    provider_kind: coaching_institute
+    exams:
+      - JEE_ADV
+    url: https://www.pw.live/iit-jee/exams/jee-advanced-2026-question-paper-pdf
+    materials:
+      - past_papers
+      - solutions
+    access: login_otp_required
+    checked_on: 2026-12-05
+    copyright_notice: Copyright © 2026 Physicswallah Limited All rights reserved.
+    publication_date: null
+    copies: []
+    findings:
+      - "'Download PDF' opens 'Please enter your Mobile Number ... Get OTP'; not retrieved."
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "Copyright © 2026 Physicswallah Limited All rights reserved.". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-pw-cbse-viii-maths
+    provider: Physicswallah Limited (PW)
+    provider_kind: edtech_platform
+    exams:
+      - CBSE
+    url: https://www.pw.live/school-prep/exams/cbse-class-8-maths-syllabus
+    materials:
+      - syllabus
+      - chapter_breakdown
+    access: free_web_page
+    checked_on: 2026-12-05
+    copyright_notice: Copyright © 2026 Physicswallah Limited All rights reserved.
+    publication_date: null
+    copies: []
+    findings:
+      - "OUTDATED: lists the 13 chapters of the old NCERT Class 8 textbook (Rational Numbers ... Introduction to Graphs) under 'CBSE Class 8 Maths Syllabus 2025-26' and calls it updated; it does not mention Ganita Prakash, which NCERT now publishes (ncert-viii-ganita-prakash-part1/2-front-matter)."
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "Copyright © 2026 Physicswallah Limited All rights reserved.". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-vedantu-cbse-viii-maths
+    provider: Vedantu
+    provider_kind: edtech_platform
+    exams:
+      - CBSE
+    url: https://www.vedantu.com/syllabus/cbse-class-8-maths-syllabus
+    materials:
+      - syllabus
+      - chapter_breakdown
+    access: free_web_page
+    checked_on: 2026-12-05
+    copyright_notice: © 2026.Vedantu.com. All rights reserved
+    publication_date: null
+    copies: []
+    findings:
+      - Its chapter tables match NCERT's Ganita Prakash Parts 1 and 2 (14 of 14 titles, same order), but other text on the same page still names old-textbook chapters (Rational Numbers, Linear Equations in One Variable, Mensuration) as 'the latest NCERT curriculum'. Internally inconsistent; the 'topics covered' descriptions are Vedantu's own and unchecked.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "© 2026.Vedantu.com. All rights reserved". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-vedantu-jeeadv-2026
+    provider: Vedantu
+    provider_kind: edtech_platform
+    exams:
+      - JEE_ADV
+    url: https://www.vedantu.com/jee-advanced/2026-question-paper-1
+    materials:
+      - past_papers
+      - solutions
+      - explanations
+    access: free_web_page
+    checked_on: 2026-12-05
+    copyright_notice: © 2026.Vedantu.com. All rights reserved
+    publication_date: null
+    copies: []
+    findings:
+      - Page describes the 2026 Paper 1 and its pattern; no PDF link is present on the page; not retrieved.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "© 2026.Vedantu.com. All rights reserved". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-extramarks-cbse-viii-maths
+    provider: Extramarks
+    provider_kind: edtech_platform
+    exams:
+      - CBSE
+    url: https://www.extramarks.com/studymaterials/cbse/cbse-class-8-maths-syllabus/
+    materials:
+      - syllabus
+      - chapter_breakdown
+    access: free_web_page
+    checked_on: 2026-12-05
+    copyright_notice: Copyright © 2026 Extramarks. All rights reserved.
+    publication_date: null
+    copies: []
+    findings:
+      - "Names Ganita Prakash Parts 1 and 2; its 14 chapter titles match NCERT's contents pages in order (one spelling difference: 'Geometrical' for NCERT's 'Geometric'). A web page, not stored, so recorded here and not as a verified copy."
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: 'Site notice: "Copyright © 2026 Extramarks. All rights reserved.". No reuse terms found. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-fiitjee
+    provider: FIITJEE
+    provider_kind: coaching_institute
+    exams:
+      - JEE_MAIN
+      - JEE_ADV
+    url: https://www.fiitjee.com/
+    materials:
+      - answer_keys
+      - solutions
+    access: not_found
+    checked_on: 2026-12-05
+    copyright_notice: null
+    publication_date: null
+    copies: []
+    findings:
+      - No 2026 answer keys or solutions are linked from the site; FIITJEE keys circulating online are rehosted by news sites (e.g. careers360) and were not used.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: No reuse terms found. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-cengage-test-prep
+    provider: Cengage India
+    provider_kind: publisher
+    exams:
+      - JEE_MAIN
+      - JEE_ADV
+    url: https://www.cengage.co.in/category/test-prep
+    materials:
+      - books
+      - question_bank
+      - solutions
+    access: paid_only
+    checked_on: 2026-12-05
+    copyright_notice: null
+    publication_date: null
+    copies: []
+    findings:
+      - Print and e-books (e.g. JEE Main chapterwise questions with solutions 2013-2026); sold, not free; not retrieved. Copyrighted books are never downloaded without permission.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: No reuse terms found. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-arihant-jee
+    provider: Arihant Publications
+    provider_kind: publisher
+    exams:
+      - JEE_MAIN
+      - JEE_ADV
+      - NEET_UG
+      - CBSE
+    url: https://arihantbooks.com/collections/jee-solved-papers
+    materials:
+      - books
+      - past_papers
+      - solutions
+      - question_bank
+    access: paid_only
+    checked_on: 2026-12-05
+    copyright_notice: null
+    publication_date: null
+    copies: []
+    findings:
+      - Chapterwise solved-paper books for sale; no free PDFs on the publisher's site. 'Free PDF' copies found by search are on third-party sites and are likely unauthorised; not retrieved.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: No reuse terms found. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+  - id: cat-news-aggregators
+    provider: Education news and aggregator sites (careers360, shiksha, collegedunia, selfstudys)
+    provider_kind: news_or_aggregator
+    exams:
+      - JEE_MAIN
+      - JEE_ADV
+      - NEET_UG
+      - CBSE
+    url: https://engineering.careers360.com/articles/jee-advanced-2026-unofficial-answer-key-pdf-paper-1-2-solutions
+    materials:
+      - past_papers
+      - answer_keys
+      - solutions
+      - sample_papers
+    access: free_web_page
+    checked_on: 2026-12-05
+    copyright_notice: null
+    publication_date: null
+    copies: []
+    findings:
+      - They rehost papers and coaching keys from several institutes. They are two steps from the source, so they are only pointers; nothing was taken from them in this pass.
+    source_class: unverified_third_party
+    licence:
+      status: all_rights_reserved
+      basis: No reuse terms found. [LEGAL REVIEW]
+    legal_review: true
+    knowledge_layer: excluded
+owner_supplied:
+  - id: own-2026-12-01-cbse-physics
+    received_on: 2026-12-01
+    received_via: owner upload in the project chat (message cmsg_01Uzs1TTmGhP8xXZMno9eUXSMk7UTRE35k3cbUxSEh4KKb)
+    file_ref: project files uploads/hearth/ (file names are upload ids)
+    description: CBSE Physics curriculum, Classes XI-XII, 2026-27
+    bytes: 345709
+    sha256: 9e32271cf5a86caa605cffe2a4b5e19710abc3d3a8715ef725ba78cd94caf1f7
+    identical_to: cbse-2627-physics-secp2-2026-27
+    source_class: owner_supplied_awaiting_review
+    review_status: awaiting_review
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Uploaded four times (same bytes). Byte-identical to the official file, which is registered under documents; this entry records the upload itself and keeps its own class.
+  - id: own-2026-12-01-cbse-chemistry
+    received_on: 2026-12-01
+    received_via: owner upload in the project chat (message cmsg_01Uzs1TTmGhP8xXZMno9eUXSMk7UTRE35k3cbUxSEh4KKb)
+    file_ref: project files uploads/hearth/ (file names are upload ids)
+    description: CBSE Chemistry curriculum, Classes XI-XII, 2026-27
+    bytes: 639598
+    sha256: 5610f09d357d3ccc9a7b39fc29cb7b1f4530847753783b16c72fff691acd2418
+    identical_to: cbse-2627-chemistry-secp2-2026-27
+    source_class: owner_supplied_awaiting_review
+    review_status: awaiting_review
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Uploaded twice (same bytes). Byte-identical to the official file, which is registered under documents; this entry records the upload itself and keeps its own class.
+  - id: own-2026-12-01-cbse-maths
+    received_on: 2026-12-01
+    received_via: owner upload in the project chat (message cmsg_01Uzs1TTmGhP8xXZMno9eUXSMk7UTRE35k3cbUxSEh4KKb)
+    file_ref: project files uploads/hearth/ (file names are upload ids)
+    description: CBSE Mathematics curriculum, Classes XI-XII, 2026-27
+    bytes: 452732
+    sha256: 5bf4105d4076189fe00b879fd6d41ffadec87a894a078a7fb912b2f219769572
+    identical_to: cbse-2627-maths-secp2-2026-27
+    source_class: owner_supplied_awaiting_review
+    review_status: awaiting_review
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Uploaded twice (same bytes). Byte-identical to the official file, which is registered under documents; this entry records the upload itself and keeps its own class.
+  - id: own-2026-12-01-cbse-biology
+    received_on: 2026-12-01
+    received_via: owner upload in the project chat (message cmsg_01Uzs1TTmGhP8xXZMno9eUXSMk7UTRE35k3cbUxSEh4KKb)
+    file_ref: project files uploads/hearth/ (file names are upload ids)
+    description: CBSE Biology curriculum, Classes XI-XII, 2026-27
+    bytes: 414058
+    sha256: 3a5767515b41b12b9356151e759beba48bb15a1b711b96c321fa273a7fa7a6ee
+    identical_to: cbse-2627-biology-secp2-2026-27
+    source_class: owner_supplied_awaiting_review
+    review_status: awaiting_review
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Uploaded twice (same bytes). Byte-identical to the official file, which is registered under documents; this entry records the upload itself and keeps its own class.
+  - id: own-2026-12-01-jeemain-2027-bulletin
+    received_on: 2026-12-01
+    received_via: owner upload in the project chat (message cmsg_01Uzs1TTmGhP8xXZMno9eUXSMk7UTRE35k3cbUxSEh4KKb)
+    file_ref: project files uploads/hearth/ (file names are upload ids)
+    description: JEE (Main) 2027 Information Bulletin
+    bytes: 6576588
+    sha256: c2532df2a228836eeea057a60899f7eb44b9ef091d9927cdac5272126cfb9958
+    identical_to: jeemain-2027-information-bulletin
+    source_class: owner_supplied_awaiting_review
+    review_status: awaiting_review
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Uploaded twice (same bytes). Byte-identical to the official file, which is registered under documents; this entry records the upload itself and keeps its own class.
+  - id: own-2026-12-01-jeemain-2027-syllabus
+    received_on: 2026-12-01
+    received_via: owner upload in the project chat (message cmsg_01Uzs1TTmGhP8xXZMno9eUXSMk7UTRE35k3cbUxSEh4KKb)
+    file_ref: project files uploads/hearth/ (file names are upload ids)
+    description: JEE (Main) 2027 syllabus
+    bytes: 1233123
+    sha256: 823ec5afaf30f19d4f0dc375159d8b843b944633e4edda58c9d910c145c32ccd
+    identical_to: jeemain-2027-syllabus
+    source_class: owner_supplied_awaiting_review
+    review_status: awaiting_review
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Uploaded twice (same bytes). Byte-identical to the official file, which is registered under documents; this entry records the upload itself and keeps its own class.
+  - id: own-2026-12-01-neet-2026-syllabus
+    received_on: 2026-12-01
+    received_via: owner upload in the project chat (message cmsg_01Uzs1TTmGhP8xXZMno9eUXSMk7UTRE35k3cbUxSEh4KKb)
+    file_ref: project files uploads/hearth/ (file names are upload ids)
+    description: NEET (UG) 2026 syllabus
+    bytes: 873171
+    sha256: 8b16375b6143a29743d3392915bbed0f886d3764f2f2d17932faa0b852a3a089
+    identical_to: neet-2026-syllabus
+    source_class: owner_supplied_awaiting_review
+    review_status: awaiting_review
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Uploaded twice (same bytes). Byte-identical to the official file, which is registered under documents; this entry records the upload itself and keeps its own class.

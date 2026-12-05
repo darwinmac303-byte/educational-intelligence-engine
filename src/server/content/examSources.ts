@@ -194,6 +194,64 @@ export const UNVERIFIED_ASSESSMENTS = [
   "unreliable",
 ] as const;
 
+/**
+ * The four source classes the owner asked to keep strictly apart
+ * (2026-12-05). Each registry list holds exactly one or two of them:
+ *
+ * - official: `documents` (served now) and `archived_official` (no longer
+ *   served, recovered from a web archive);
+ * - verified_third_party / unverified_third_party: `unverified_copies`
+ *   (a stored or hashed third-party file) and `third_party_catalogue`
+ *   (a third-party source surveyed but not retrieved: always unverified);
+ * - owner_supplied_awaiting_review: `owner_supplied`.
+ *
+ * "Verified" is narrow on purpose. It means only that the part named in
+ * `verification.scope` was compared item by item with an official document
+ * in this registry and every compared item agreed. It says nothing about
+ * anything outside that scope (worked solutions, explanations, the rest of
+ * a book), it is not educational validation, and it grants no use.
+ */
+export const SOURCE_CLASSES = [
+  "official",
+  "verified_third_party",
+  "unverified_third_party",
+  "owner_supplied_awaiting_review",
+] as const;
+export type SourceClass = (typeof SOURCE_CLASSES)[number];
+
+export const VERIFICATION_SCOPES = [
+  /** Final answers only, question by question; solutions are not covered. */
+  "answer_key",
+  /** The text of a syllabus, subject by subject, word for word. */
+  "syllabus_text",
+  /** Chapter titles and their order. */
+  "chapter_list",
+] as const;
+
+export const verificationSchema = z
+  .object({
+    against: z.array(id).min(1),
+    scope: z.enum(VERIFICATION_SCOPES),
+    compared_on: isoDate,
+    method: z.string().min(10),
+    items_compared: z.number().int().positive(),
+    items_agreeing: z.number().int().nonnegative(),
+    differences: z.array(
+      z
+        .object({
+          item: z.string().min(1),
+          third_party: z.string().min(1),
+          official: z.string().min(1),
+          note: z.string().nullable(),
+        })
+        .strict(),
+    ),
+    /** What the comparison does NOT cover. Always stated. */
+    not_covered: z.string().min(10),
+  })
+  .strict();
+export type Verification = z.infer<typeof verificationSchema>;
+
 export const unverifiedCopySchema = z
   .object({
     id,
@@ -209,6 +267,8 @@ export const unverifiedCopySchema = z
       "school_or_school_network",
       "government_body_not_examining",
       "document_sharing_site",
+      "coaching_institute",
+      "edtech_platform",
     ]),
     official: z.literal(false),
     retrieved_on: isoDate,
@@ -228,6 +288,10 @@ export const unverifiedCopySchema = z
     relation: z.enum(UNVERIFIED_RELATIONS),
     cross_checks: z.array(z.string().min(10)),
     assessment: z.enum(UNVERIFIED_ASSESSMENTS),
+    source_class: z
+      .enum(["verified_third_party", "unverified_third_party"])
+      .default("unverified_third_party"),
+    verification: verificationSchema.nullable().default(null),
     licence: z.object({ status: z.enum(EXAM_LICENCE_STATUSES), basis: z.string().min(3) }).strict(),
     legal_review: z.literal(true),
     knowledge_layer: z.literal("excluded"),
@@ -298,6 +362,93 @@ export const archivedOfficialSchema = z
   })
   .strict();
 
+/** Kinds of material a third-party source offers. */
+export const MATERIAL_KINDS = [
+  "syllabus",
+  "chapter_breakdown",
+  "past_papers",
+  "sample_papers",
+  "solutions",
+  "answer_keys",
+  "question_bank",
+  "formula_sheets",
+  "explanations",
+  "books",
+] as const;
+
+/**
+ * How a third-party source can be reached. Only free_direct_download and
+ * free_web_page were ever retrieved: EIE never fills a lead form, signs in,
+ * sends a phone number or pays to get material (owner, 2026-12-05).
+ */
+export const ACCESS_MODES = [
+  "free_direct_download",
+  "free_web_page",
+  "lead_form_required",
+  "login_otp_required",
+  "paid_only",
+  "blocked_or_error",
+  "not_found",
+] as const;
+const GATED: readonly string[] = ["lead_form_required", "login_otp_required", "paid_only"];
+
+/**
+ * Third-party sources surveyed (coaching institutes, publishers, edtech and
+ * news sites). An entry records what the source offers and how it can be
+ * reached; files actually hashed are in `unverified_copies` and linked by
+ * id. Every entry is unverified_third_party: the survey verifies nothing.
+ */
+export const thirdPartyCatalogueSchema = z
+  .object({
+    id,
+    provider: z.string().min(2),
+    provider_kind: z.enum([
+      "coaching_institute",
+      "publisher",
+      "edtech_platform",
+      "news_or_aggregator",
+      "document_sharing_site",
+    ]),
+    exams: z.array(z.enum(EXAMS)).min(1),
+    url: httpsUrl,
+    materials: z.array(z.enum(MATERIAL_KINDS)).min(1),
+    access: z.enum(ACCESS_MODES),
+    checked_on: isoDate,
+    copyright_notice: z.string().min(3).nullable(),
+    publication_date: z.string().nullable(),
+    copies: z.array(id),
+    findings: z.array(z.string().min(10)),
+    source_class: z.literal("unverified_third_party"),
+    licence: z.object({ status: z.enum(EXAM_LICENCE_STATUSES), basis: z.string().min(3) }).strict(),
+    legal_review: z.literal(true),
+    knowledge_layer: z.literal("excluded"),
+  })
+  .strict();
+
+/**
+ * Material the owner supplied by hand. It waits for review whatever it is:
+ * a manual upload never becomes approved content or Knowledge Layer
+ * material on its own. When its bytes equal a registered official
+ * document, `identical_to` says so; the upload still keeps its own class.
+ */
+export const ownerSuppliedSchema = z
+  .object({
+    id,
+    received_on: isoDate,
+    received_via: z.string().min(5),
+    file_ref: z.string().min(5),
+    description: z.string().min(5),
+    bytes: z.number().int().positive(),
+    sha256,
+    identical_to: id.nullable(),
+    source_class: z.literal("owner_supplied_awaiting_review"),
+    review_status: z.literal("awaiting_review"),
+    legal_review: z.literal(true),
+    knowledge_layer: z.literal("excluded"),
+    notes: z.string().nullable(),
+  })
+  .strict();
+
 export const examSourceRegistrySchema = z
   .object({
     registry_version: z.literal(1),
@@ -310,6 +461,8 @@ export const examSourceRegistrySchema = z
     third_party: z.array(thirdPartySchema),
     unverified_copies: z.array(unverifiedCopySchema).default([]),
     archived_official: z.array(archivedOfficialSchema).default([]),
+    third_party_catalogue: z.array(thirdPartyCatalogueSchema).default([]),
+    owner_supplied: z.array(ownerSuppliedSchema).default([]),
   })
   .strict();
 
@@ -317,6 +470,20 @@ export type ExamSourceRegistry = z.infer<typeof examSourceRegistrySchema>;
 export type ExamDocument = z.infer<typeof examDocumentSchema>;
 export type UnverifiedCopy = z.infer<typeof unverifiedCopySchema>;
 export type ArchivedOfficial = z.infer<typeof archivedOfficialSchema>;
+export type ThirdPartyCatalogueEntry = z.infer<typeof thirdPartyCatalogueSchema>;
+export type OwnerSupplied = z.infer<typeof ownerSuppliedSchema>;
+
+/** Count of registry entries in each source class. */
+export function countBySourceClass(r: ExamSourceRegistry): Record<SourceClass, number> {
+  const out: Record<SourceClass, number> = {
+    official: r.documents.length + r.archived_official.length,
+    verified_third_party: 0,
+    unverified_third_party: r.third_party_catalogue.length,
+    owner_supplied_awaiting_review: r.owner_supplied.length,
+  };
+  for (const u of r.unverified_copies) out[u.source_class] += 1;
+  return out;
+}
 
 export interface ExamRegistryIssue {
   severity: "error" | "warning";
@@ -339,11 +506,15 @@ export function checkExamSourceRegistry(r: ExamSourceRegistry): ExamRegistryIssu
     ...r.discrepancies,
     ...r.unverified_copies,
     ...r.archived_official,
+    ...r.third_party_catalogue,
+    ...r.owner_supplied,
   ]) {
     if (ids.has(x.id)) err(x.id, "duplicate id");
     ids.add(x.id);
   }
   const docIds = new Set(r.documents.map((d) => d.id));
+  const archivedIds = new Set(r.archived_official.map((a) => a.id));
+  const copyIds = new Set(r.unverified_copies.map((u) => u.id));
   const hashes = new Map<string, string>();
   for (const d of r.documents) {
     const host = new URL(d.source_url).hostname;
@@ -383,6 +554,23 @@ export function checkExamSourceRegistry(r: ExamSourceRegistry): ExamRegistryIssu
       err(u.id, "a consistent assessment needs at least one recorded cross-check");
     if (u.relation === "prediction" && u.assessment !== "unreliable")
       err(u.id, "a prediction written before the official release is unreliable by definition");
+    if (u.verification) {
+      const v = u.verification;
+      for (const ref of v.against)
+        if (!docIds.has(ref) && !archivedIds.has(ref))
+          err(u.id, `verification against ${ref}, which is not an official document here`);
+      if (v.items_agreeing > v.items_compared) err(u.id, "more items agreeing than compared");
+      if (v.items_agreeing + v.differences.length !== v.items_compared)
+        err(u.id, "items_agreeing plus recorded differences must equal items_compared");
+    }
+    if (u.source_class === "verified_third_party") {
+      if (!u.verification) err(u.id, "verified_third_party needs a recorded verification");
+      else if (u.verification.differences.length > 0)
+        err(u.id, "verified_third_party needs every compared item to agree");
+      if (u.assessment !== "consistent_with_cross_check")
+        err(u.id, "verified_third_party needs a consistent_with_cross_check assessment");
+      if (u.retrieval !== "hashed") err(u.id, "only a hashed copy can be verified");
+    }
     if (u.sha256) {
       const other = hashes.get(u.sha256);
       if (other) err(u.id, `same SHA-256 as ${other}: one file registered twice`);
@@ -411,6 +599,29 @@ export function checkExamSourceRegistry(r: ExamSourceRegistry): ExamRegistryIssu
     const other = hashes.get(a.sha256);
     if (other) err(a.id, `same SHA-256 as ${other}: one file registered twice`);
     hashes.set(a.sha256, a.id);
+  }
+  for (const c of r.third_party_catalogue) {
+    const host = new URL(c.url).hostname;
+    if ((OFFICIAL_HOSTS as readonly string[]).includes(host))
+      err(c.id, `${host} is an examining-authority host: register it under documents`);
+    for (const ref of c.copies)
+      if (!copyIds.has(ref)) err(c.id, `unknown copy ${ref}: hashed files go in unverified_copies`);
+    if (GATED.includes(c.access) && c.copies.length > 0)
+      err(
+        c.id,
+        "nothing behind a form, login or paywall is retrieved: a gated source has no copies",
+      );
+  }
+  const byHash = new Map(r.documents.filter((d) => d.sha256).map((d) => [d.sha256, d.id]));
+  for (const o of r.owner_supplied) {
+    const same = byHash.get(o.sha256) ?? null;
+    if (o.identical_to !== same)
+      err(
+        o.id,
+        same
+          ? `bytes equal official document ${same}: set identical_to`
+          : "identical_to names a document whose bytes differ",
+      );
   }
   return issues;
 }

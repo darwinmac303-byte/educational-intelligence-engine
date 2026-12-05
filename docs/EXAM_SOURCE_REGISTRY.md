@@ -1,7 +1,8 @@
 # Examination Source Registry
 
-Status: **Inventory complete for the first pass (retrieved 2026-12-04). Nothing
-here is approved content.** Machine-readable registry:
+Status: **Inventory complete for the first pass (retrieved 2026-12-04;
+extended 2026-12-05 with archived copies, coaching-institute sources and four
+source classes, §7d). Nothing here is approved content.** Machine-readable registry:
 `content/registry/exam_sources.yaml` (checked by `npm run content:check`;
 schema and rules in `src/server/content/examSources.ts`).
 
@@ -30,10 +31,10 @@ ADR, Knowledge Layer licence or validation policy is changed by this work.
   be detected.
 - **Quarantine.** Copies are kept outside this repository, in the project
   files folder `exam-sources/quarantine/`, named by each entry's
-  `stored_copy`. 107 copies are held (98 `EIESRC__` live official files,
-  6 `EIETP__` third-party copies, 3 `EIEARC__` archived official files);
-  each was re-hashed after transfer to that folder and all 107 match the
-  registry. Three files were hashed in the
+  `stored_copy`. 115 copies are held (102 `EIESRC__` live official files,
+  10 `EIETP__` third-party copies, 3 `EIEARC__` archived official files);
+  each was re-hashed after transfer to that folder and all 115 match the
+  registry (re-checked 2026-12-05). Three files were hashed in the
   browser but could not be saved to disk (JEE Advanced 2018 Paper 2 and 2019
   Paper 1, NIFT 2027 FAQ); their `stored_copy` is empty. They are unverified source material: no pipeline may read them
   until a rights decision exists. Large CBSE board-paper archives
@@ -57,7 +58,7 @@ ADR, Knowledge Layer licence or validation policy is changed by this work.
 |---|---|---|
 | CBSE | 13 curricula (IX-XII, 2026-27); 8 SQPs + 8 marking schemes (X, XII, 2026-27); 31 board question-paper sets and 27 marking-scheme sets (2024-2026, PCMB XII and Science/Maths X, incl. 2026 compartment and Class X second board exam) | Class X Maths Basic 2026 question paper; Class IX/XI SQPs (not issued by CBSE); Class VIII curriculum (NCERT, not CBSE); older years not hashed |
 | JEE Main | 2027 syllabus, bulletin, FAQ; 2026 syllabus and bulletin; 2025 bulletin; 9 Paper-1 shifts of April 2026; 11 Paper-1 shifts of 2025 | 2026 January-session papers; rest of the 2025 shifts; answer keys matched to papers |
-| JEE Advanced | 2027 press release; Paper 1 and 2 (English), 2016-2025; **2026 syllabus and AAT syllabus** (still served at unlinked URLs, found 2026-12-05) | 2027 syllabus and brochure ("coming soon"); 2026 papers, keys and brochure (removed from the site; brochure recovered from the Wayback Machine, §7b) |
+| JEE Advanced | 2027 press release; Paper 1 and 2 (English), 2016-2025; **2026 syllabus and AAT syllabus; 2026 Paper 1 and 2 (English and Hindi) and both provisional answer keys** (all still served at unlinked URLs, found 2026-12-05) | 2027 syllabus and brochure ("coming soon"); 2026 final answer keys (not found); 2026 brochure (removed; recovered from the Wayback Machine, §7b) |
 | NEET (UG) | 2026 syllabus; 2026 and 2025 bulletins; 2026 provisional and final keys; re-examination notice | Question papers (never published by NTA on the NEET site); 2027 syllabus and bulletin (not yet published) |
 | NIFT | NIFTEE 2027 bulletin (NTA), prospectus, admission guidelines, FAQs, 3 notices | Detailed GAT/CAT syllabus not yet extracted; no official past papers; 2026 bulletin now 404 |
 | Olympiads | HBCSE Mathematical and Science Olympiad brochures 2026-27, RMO 2026 paper and solutions, IOQM-to-RMO criteria; syllabus statement read | IOQM papers (MTAI) and NSE/NSEJS papers (IAPT) not collected; earlier brochure uploads now 404 |
@@ -106,8 +107,12 @@ All gaps are in the YAML `gaps:` list with the URL checked. The material ones:
    `aat-syllabus.pdf` are still served, just not linked from any page; the
    first pass did not try those URLs. The 2026 brochure is withdrawn (404)
    and was recovered from the Wayback Machine (§7b).
-2. **JEE Advanced 2026 papers and keys** are not in the official archive
-   (stops at 2025).
+2. **JEE Advanced 2026 final answer keys** were not found.
+   **Correction (2026-12-05):** the 2026-12-04 report said the 2026 papers
+   and keys were unavailable. Both papers (English and Hindi) and both
+   provisional keys are still served at unlinked URLs
+   (`jeeadv.ac.in/documents/p1_english.pdf` and similar); the first pass
+   only tried the archive's naming pattern. They are now registered.
 3. **JEE Main 2026 January papers** are not on the official site; the 2025
    set is partial (11 shifts).
 4. **NEET question papers** are not published on the NEET site in any year;
@@ -142,12 +147,12 @@ All gaps are in the YAML `gaps:` list with the URL checked. The material ones:
 
 ## 7. Third-party resources (recorded, not used)
 
-Coaching and news sites (careers360, pw.live, collegedunia, aakash, allen,
-shiksha) carry copies of JEE Advanced 2026 papers and keys and "CBSE
-Class 8 syllabus" compilations. Popularity is not endorsement: none is an
-official source, provenance cannot be verified, and their own content is
-copyright. They were used only to learn that an official document existed.
-Press reports on the NEET 2026 cancellation are recorded as context only.
+Coaching and news sites carry copies of papers, keys and syllabus
+compilations. Popularity is not endorsement: none is an official source,
+and their own content is copyright. The 2026-12-05 survey of coaching
+institutes, publishers and edtech sites, with the answer-key comparisons, is
+in §7d. Press reports on the NEET 2026 cancellation are recorded as context
+only.
 
 ## 7a. Copies found on non-official sites (owner request, 2026-12-04)
 
@@ -249,7 +254,103 @@ third-party copy was checked against the official file.
   prescribed books. It does **not** make their term splits, month plans or
   competency tables CBSE requirements; they stay `unverified_copies`.
 
-## 8. Recommended next steps
+## 7d. Coaching institutes, publishers and edtech (owner request, 2026-12-05)
+
+The owner asked for unofficial educational sources to be searched as well,
+with four source classes kept strictly apart. The registry now records the
+class of every entry, and `npm run content:check` enforces the rules.
+
+| Class | Where in the YAML | Count | Rule enforced by the check |
+|---|---|---|---|
+| Official | `documents`, `archived_official` | 174 | Authority host only; legal review; never in the Knowledge Layer |
+| Verified third-party | `unverified_copies` with `source_class: verified_third_party` | 5 | A recorded item-by-item comparison with an official document in this registry, every item agreeing, and a stated scope |
+| Unverified third-party | other `unverified_copies`; all of `third_party_catalogue` | 23 | Nothing behind a form, login or paywall is retrieved; a gated source can have no stored copies |
+| Owner-supplied, awaiting review | `owner_supplied` | 7 | Review status is always "awaiting review" on entry; never in the Knowledge Layer, even when the bytes equal an official file |
+
+**What "verified" means here, and what it does not.** Only the part named
+in the comparison's scope (an answer key, a syllabus text, or a chapter
+list) was checked, question by question or subject by subject, against an
+official file in this registry. Worked solutions, explanations and the
+reproduced question text are never covered: checking those is educational
+review by people. Verified does not mean reusable either: every entry stays
+`all_rights_reserved` or `no_terms_found` pending legal review. The five
+verified entries are the CollegeDekho syllabus copy, the brochure
+re-upload's syllabus annex, the Delhi DoE Mathematics and Science chapter
+lists, and Sri Chaitanya's JEE Advanced 2026 Paper 1 key.
+
+**Sources surveyed** (`third_party_catalogue`; checked in a browser on
+2026-12-05):
+
+| Source | Exams | What it offers | Access | Retrieved |
+|---|---|---|---|---|
+| Aakash | NEET | Question papers and answers/solutions per booklet code, 3 May and 21 June 2026 | Direct PDF links (lead forms on the page are not needed) | 2 keys, hashed and stored |
+| Sri Chaitanya | JEE Adv | 2026 Paper 1 and 2 with key and solutions | Direct PDFs | Both, hashed and stored |
+| ALLEN | JEE Adv, JEE Main | Subject-wise answer keys and solutions | Mobile-number OTP login | No |
+| Resonance | JEE Adv | 2026 solutions and analysis | Lead form | No |
+| Resonance | JEE Main | Per-shift solutions, labelled "memory-based" | Direct PDFs | No (memory-based reconstructions) |
+| Narayana | JEE Adv | Answer key and solutions | Lead form with phone number | No |
+| PW (Physics Wallah) | JEE Adv | 2026 papers with solutions | Mobile-number OTP | No |
+| PW | CBSE VIII | "Class 8 Maths syllabus" page | Free page | Not stored; **outdated** (old 13-chapter NCERT book) |
+| Vedantu | CBSE VIII, JEE Adv | Syllabus page; 2026 paper page | Free pages; no PDF link found | Not stored; Class 8 page internally inconsistent |
+| Extramarks | CBSE VIII | Syllabus page | Free page | Not stored; chapter titles match NCERT |
+| FIITJEE | JEE | Nothing for 2026 linked from its site | Not found | No |
+| Cengage India, Arihant | JEE, NEET, CBSE | Books (chapterwise solved papers, question banks) | Paid only | No. Copyrighted books are never downloaded without permission |
+| News and aggregator sites | All | Rehosted papers and coaching keys | Free pages | No: two steps from the source |
+
+**Answer keys compared with the official keys** (final answers only):
+
+| Coaching file | Official key | Agree | Differences |
+|---|---|---|---|
+| Sri Chaitanya, JEE Adv 2026 Paper 1 | IIT provisional key, Paper 1 | 48 of 48 | None |
+| Sri Chaitanya, JEE Adv 2026 Paper 2 | IIT provisional key, Paper 2 | 52 of 54 | Physics Q6 (A vs A, C); Chemistry Q12 range 33.16-33.34 vs 33.00-33.33 |
+| Aakash, NEET re-exam 21 June 2026, code 60 | NTA **final** key, code 60 | 176 of 180 | Q36 (4 vs 1 or 4); Q43 (no option correct vs dropped); Q147 (none correct vs 2); Q177 (1 or 3 vs 1) |
+| Aakash, NEET 3 May 2026 (cancelled), code 13 | NTA provisional key, code 13 (scanned; read by OCR and by eye) | 178 of 180 | Q42 (2 vs 4); Q63 (1 or 2 vs 2) |
+
+Two points for anyone tempted to use coaching keys. First, even the best of
+them disagrees with the official key on some questions, so a coaching key
+can never stand in for the official one. Second, the JEE Advanced 2026 key
+is only provisional (the final key was not found), so agreement with it is
+agreement with a provisional key.
+
+**Class VIII syllabus pages on edtech sites.** Measured against NCERT's own
+contents pages: Extramarks matches all 14 Ganita Prakash chapters; Vedantu's
+chapter table matches, but other text on the same page still names the old
+textbook's chapters; PW still lists the old 13-chapter book as the "updated"
+2025-26 syllabus. A site's claim to be current is not evidence that it is.
+
+**Owner uploads.** The seven educational files uploaded on 2026-12-01 are
+now in `owner_supplied`, each linked to the official file it equals byte
+for byte. Their class stays "owner-supplied, awaiting review": a manual
+upload never becomes approved content on its own. (Two other uploads, an
+EIE plan PDF and an unidentified data file, are not educational material
+and are not registered.)
+
+## 8. Missing-material report (2026-12-05)
+
+What is still missing after the official, archived and third-party passes,
+and what would close each gap. "Owner could supply" means a copy the owner
+holds or buys could be registered under `owner_supplied`; it would still
+wait for review.
+
+| Missing | Why | What would close it |
+|---|---|---|
+| JEE Advanced 2027 syllabus and brochure | Not published ("coming soon") | Monthly re-check of jeeadv.ac.in |
+| JEE Advanced 2026 final answer keys | Not found on jeeadv.ac.in (22 file names probed) | The owner could supply a saved copy; until then use the provisional keys, labelled provisional |
+| JEE Advanced 2026 brochure, final version (May 2026) | Only a truncated 5 MiB capture exists in the Wayback Machine | Owner-supplied copy, if anyone saved it |
+| JEE Main 2026 January papers; most 2025 shifts | Not on jeemain.nta.nic.in | NTA notices archive (not yet searched); coaching copies are memory-based or rehosted and stay unverified |
+| JEE Main final answer keys matched to papers | Not collected | Search NTA public notices (next pass) |
+| NEET question papers (any year) | NTA publishes keys only | Aakash publishes papers per booklet code (third-party, unverified); the owner could supply a candidate's test booklet |
+| NEET (UG) 2027 syllabus and bulletin | Not published | Re-check neet.nta.nic.in |
+| CBSE 2026 Class X Maths Basic question paper | Not in the official list | Owner-supplied copy |
+| CBSE Class IX and XI sample papers | CBSE does not issue them | None official; any copy is a third-party paper |
+| NIFT detailed GAT/CAT syllabus; past papers | Not extracted; no official past papers | Extract from the prospectus already held |
+| Olympiad first-stage papers (IOQM, NSEs, NSEJS) | MTAI and IAPT sites not yet visited | Next pass |
+| Coaching keys and solutions behind forms (ALLEN, PW, Narayana, Resonance JEE Advanced) | Need a phone number, OTP login or lead form | Only if the owner decides to obtain them; EIE does not fill these forms |
+| Publishers' chapterwise question banks and solved papers (Cengage, Arihant and others) | Paid, copyrighted books | Owner purchase plus a recorded licence decision before any use |
+| Formula sheets and worked explanations | Every source found is coaching or edtech material under all rights reserved | EIE-authored material reviewed by people (CA-5), not third-party copies |
+| ALLEN's material copyright notice | The PDF could not be fetched from here | Read it in a normal browser |
+
+## 9. Recommended next steps
 
 1. Owner: confirm that the official-document reuse question (CA-2) should
    now include NTA's written-permission requirement; no request is sent
