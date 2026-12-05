@@ -47,7 +47,7 @@ explicit go-ahead.
 | ADR-030 | **Accepted** | 2026-12-03 | Owner, explicit acceptance by number (Phase 1 integrated architecture and build order P1-M1..P1-M8; docs/PHASE1_APPROVAL.md). P1-M3 adds an optional `equation` field to solution nodes (a formula solved for one of its inputs), within the accepted contract. P1-M4 adds two non-value check methods, `given_provenance` and `target_match`; the verified rule is unchanged |
 | ADR-031 | Proposed | 2026-12-03 | Knowledge Layer format: canonical YAML in git, database mirror built by a checked generator; not accepted |
 | ADR-032 | Proposed | 2026-12-04 | Formulas added to the library are not verified by EIE-04 until a human-reviewed held-out evaluation clears them (P1-M8: 19 formulas); conservative engineering default, owner may revise |
-| ADR-033 | Proposed | 2026-12-05 | Exam configuration model; needs the owner's acceptance by number before any migration |
+| ADR-033 | Accepted with conditions | 2026-12-05 | Exam configuration model; owner's seven conditions recorded in the ADR; no track becomes `active` without the owner |
 | ADR-034 | Proposed | 2026-12-05 | Platform surfaces, admin permissions and student-data access; engineering default under the owner's 2026-12-05 authorisation of admin, student and permission foundations |
 | ADR-005 to ADR-007, ADR-009 to ADR-011, ADR-014 to ADR-016 | Proposed | — | Not accepted |
 
@@ -973,8 +973,28 @@ uncertainty, failure cases, formula clearance options) is in
 
 ## ADR-033 — Exam configuration model: tracks as versioned data
 
-**Status.** Proposed (2026-12-05). Needs the owner's acceptance by number.
-Nothing in this ADR is migrated or built until then.
+**Status.** Accepted with conditions by the owner on 2026-12-05 (message
+cmsg_01Uzs1TTmGhP8xXZMno9eUXS1TjJJ4yZkCBuuRWqhHjEy2). The conditions below
+are binding and override the proposal where they differ.
+
+**Owner's conditions.**
+1. Configurations are versioned.
+2. Full audit history of every change.
+3. Role-based permissions (`exams.configure`, `super_admin` only).
+4. Validation before a change is saved.
+5. Shared engine logic stays separate from exam rules: a configuration is
+   data the engine reads; it cannot change the engine's reasoning,
+   verification or abstention behaviour.
+6. Incomplete or unvalidated tracks can be disabled.
+7. No automatic activation of a new configuration: publishing a version
+   and making a track `active` are separate, explicit human actions.
+
+**Scope widened (same message).** CBSE classes 8–10 are approved for the
+long-term scope. They may be configured, but not activated or populated
+with unverified content. CBSE curriculum requirements, NCERT materials and
+IIT Foundation programmes are kept as distinct sources and are never
+treated as one another. Item 4 of the decision below is amended
+accordingly.
 
 **Context.** The owner wants one shared engine with separate examination
 configurations, CBSE 8–12, JEE Main, JEE Advanced, NEET and future exams,
@@ -1000,8 +1020,9 @@ code. `docs/architecture/ENGINE_INTEGRATION.md` §4 and
    records it in the QR; a test runs the same question under two
    configurations and asserts the outputs differ only where the
    configurations differ.
-4. CBSE stays one track with class levels; classes 8–10 are offered only
-   when the owner widens the scope (approved scope today: 11–12).
+4. CBSE stays one track with class levels. Classes 8–10 may be configured
+   (owner, 2026-12-05) but are not offered to students until the owner
+   activates them; offered class levels today: 11–12.
 5. Initial state after migration: CBSE, JEE_MAIN, NEET_UG `internal`;
    JEE_ADV `planned`. No track is `active` until the owner says so.
 

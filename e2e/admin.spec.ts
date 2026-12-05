@@ -47,7 +47,7 @@ test("the owner sees the control centre with honest module status", async ({ pag
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Decisions waiting for you" })).toBeVisible();
-    await expect(page.getByText("Exam configuration model")).toBeVisible();
+    await expect(page.getByText("Activating an exam track for students")).toBeVisible();
     await expect(page.getByText("Off", { exact: true }).first()).toBeVisible();
 
     await openMenuIfCollapsed(page);
@@ -113,7 +113,7 @@ test("PF-2 read-only pages: the owner sees each one, support is refused", async 
     await page.goto("/admin/exams");
     await expect(page.getByRole("heading", { level: 1, name: "Examinations" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "JEE Main" })).toBeVisible();
-    await expect(page.getByText("Read-only · ADR-033 pending")).toBeVisible();
+    await expect(page.getByText("Read-only · configuration editing next")).toBeVisible();
 
     await page.goto("/admin/knowledge");
     await expect(page.getByRole("heading", { level: 1, name: "Knowledge Layer" })).toBeVisible();

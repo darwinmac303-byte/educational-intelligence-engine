@@ -25,12 +25,13 @@ export default async function AdminExamsPage() {
         title="Examinations"
         description={
           <>
-            Each track keeps its own syllabus, pattern and marking. This page is read-only: editing
-            exam configurations and switching tracks on or off wait for your decision on ADR-033.
-            CBSE classes 8–10 are not offered (approved scope is 11–12).
+            Each track keeps its own syllabus, pattern and marking. This page is read-only until
+            versioned configuration management is built (ADR-033, accepted with your conditions). No
+            track is activated automatically. CBSE classes 8–10 are in long-term scope but not
+            offered.
           </>
         }
-        actions={<Badge tone="warning">Read-only · ADR-033 pending</Badge>}
+        actions={<Badge tone="warning">Read-only · configuration editing next</Badge>}
       />
       {!tracks.ok ? (
         <Notice tone="error">{tracks.error.message}</Notice>

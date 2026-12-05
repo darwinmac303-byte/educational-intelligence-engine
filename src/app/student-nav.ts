@@ -22,7 +22,7 @@ export const STUDENT_NAV: readonly NavGroup[] = [
         icon: "exam",
         unavailable: {
           kind: "blocked",
-          note: "Needs confirmed exam patterns and the exam-configuration decision (ADR-033)",
+          note: "Needs confirmed exam patterns and an active exam configuration",
         },
       },
     ],
