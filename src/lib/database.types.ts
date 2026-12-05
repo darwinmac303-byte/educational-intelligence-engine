@@ -2053,6 +2053,19 @@ export type Database = {
       admin_material_upload: { Args: { p_upload: string }; Returns: Json };
       admin_material_uploads: { Args: { p_before?: string; p_limit?: number }; Returns: Json };
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_question: { Args: { p_question: string }; Returns: Json };
+      admin_questions: {
+        Args: {
+          p_before?: string;
+          p_before_id?: string;
+          p_limit?: number;
+          p_origin?: Database["public"]["Enums"]["content_origin"];
+          p_search?: string;
+          p_state?: Database["public"]["Enums"]["workflow_state"];
+          p_track?: string;
+        };
+        Returns: Json;
+      };
       adopt_exam_configuration: { Args: { p_id: string }; Returns: undefined };
       attempt_review: {
         Args: { p_attempt: string };

@@ -11,3 +11,14 @@ export {
   type ExamConfigurations,
   type TrackStatus,
 } from "./exam-config-schemas";
+export {
+  canSeeQuestions,
+  CONTENT_ORIGINS,
+  getQuestion,
+  listQuestions,
+  QUESTION_PAGE_SIZE,
+  WORKFLOW_STATES,
+  type QuestionDetail,
+  type QuestionFilters,
+  type QuestionRow,
+} from "./question-bank";

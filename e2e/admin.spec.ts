@@ -57,8 +57,9 @@ test("the owner sees the control centre with honest module status", async ({ pag
       "page",
     );
     // Planned modules are listed but are not links.
-    await expect(nav.getByText("Question bank")).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Question bank" })).toHaveCount(0);
+    await expect(nav.getByText("Review queue")).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Review queue" })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Question bank" })).toBeVisible();
   } finally {
     await deleteUser(owner.id);
   }
