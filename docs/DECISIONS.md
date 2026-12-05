@@ -1044,4 +1044,7 @@ admin privileges and student data isolation.
 
 **Consequences.** A little more SQL per admin read, in exchange for an
 audited, testable boundary around minors' data. No new dependency or
-service.
+service. Residual risk (PF-2 review): live aggregates refreshed on every
+load can differ by one between two loads, revealing that one student acted.
+Accepted while no real students exist; to be revisited (for example with
+daily snapshots or noise) before any real student is admitted.

@@ -9,17 +9,23 @@ export function Table({
   caption,
   captionHidden = false,
   head,
+  numericColumns = [],
   children,
 }: {
   caption: string;
   captionHidden?: boolean;
   head: readonly ReactNode[];
+  /** Column indexes whose header aligns right, over right-aligned numbers. */
+  numericColumns?: readonly number[];
   children: ReactNode;
 }) {
   return (
     <div
       role="region"
+      // aria-labelledby to the caption does not name the region in Chromium,
+      // so the region carries the caption text itself.
       aria-label={caption}
+      // Focusable so keyboard users can scroll the table when it overflows.
       tabIndex={0}
       className="overflow-x-auto rounded-xl border border-line"
     >
@@ -34,7 +40,11 @@ export function Table({
         <thead className="bg-surface-muted text-xs tracking-wide text-ink-muted uppercase">
           <tr>
             {head.map((h, i) => (
-              <th key={i} scope="col" className="px-4 py-2.5 font-semibold">
+              <th
+                key={i}
+                scope="col"
+                className={`px-4 py-2.5 font-semibold ${numericColumns.includes(i) ? "text-right" : ""}`}
+              >
                 {h}
               </th>
             ))}

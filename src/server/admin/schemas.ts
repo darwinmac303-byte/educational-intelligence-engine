@@ -2,18 +2,17 @@ import { z } from "zod";
 
 /** Shapes returned by the admin_* database functions (PF-2). */
 const count = z.number().int().nonnegative();
-/** null = suppressed (fewer than five real students). */
+/** null = suppressed (fewer than five real students, or hidden so another cell cannot be recovered). */
 const suppressed = count.nullable();
 
 export const overviewSchema = z.object({
   generated_at: z.string(),
   suppression_threshold: count,
-  accounts: z.object({ real_students: suppressed, synthetic_students: count, staff: count }),
-  activity_7d: z.object({
-    real_attempts: suppressed,
-    real_active_students: suppressed,
-    synthetic_attempts: count,
-    synthetic_active_students: count,
+  accounts: z.object({
+    real_students: suppressed,
+    synthetic_students: count,
+    real_staff: count,
+    synthetic_staff: count,
   }),
   tracks: z.array(
     z.object({
@@ -21,7 +20,8 @@ export const overviewSchema = z.object({
       name: z.string(),
       real_enrolled: suppressed,
       synthetic_enrolled: count,
-      real_attempts_7d: suppressed,
+      real_active_7d: suppressed,
+      synthetic_active_7d: count,
       synthetic_attempts_7d: count,
     }),
   ),

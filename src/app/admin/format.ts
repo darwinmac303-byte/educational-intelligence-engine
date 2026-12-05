@@ -1,6 +1,6 @@
-/** Display a count that the database may have suppressed (fewer than five real students). */
+/** Display a count the database may have suppressed (small group, or hidden to protect another cell). */
 export function shownCount(n: number | null): string {
-  return n === null ? "Fewer than 5" : n.toLocaleString("en-IN");
+  return n === null ? "Hidden" : n.toLocaleString("en-IN");
 }
 
 /** Human labels for status words stored in the database. */

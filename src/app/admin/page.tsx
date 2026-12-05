@@ -36,7 +36,7 @@ export default async function AdminOverviewPage() {
       <PageHeader
         eyebrow="Control centre"
         title="Overview"
-        description="Figures come straight from the database. Synthetic (test and demo) accounts are always counted apart from real ones, and counts of fewer than five real students are not shown, so no figure can point at an individual."
+        description="Figures come straight from the database. Synthetic (test and demo) accounts are always counted apart from real ones. Real-student figures count students, never attempts; groups of fewer than five are hidden, and so is one more cell when needed, so a hidden figure cannot be worked out from the others."
       />
 
       <section aria-labelledby="safety-heading" className="grid gap-4 sm:grid-cols-3">
@@ -168,7 +168,7 @@ function OverviewFigures({ data }: { data: Overview }) {
             value={
               data.accounts.real_students === null ? "Fewer than 5" : data.accounts.real_students
             }
-            hint="No real student data is allowed in this build."
+            hint="Confirmed accounts only. Real student data is not permitted before your approval."
           />
           <StatTile
             label="Synthetic students"
@@ -190,16 +190,18 @@ function OverviewFigures({ data }: { data: Overview }) {
 
       <Panel
         title="Exam-wise activity"
-        description="Enrolments, and attempts started in the last 7 days."
+        description="Students enrolled, and students who started an attempt in the last 7 days. Attempt counts are shown for synthetic accounts only."
       >
         <Table
           caption="Enrolments and recent attempts by exam track"
           captionHidden
+          numericColumns={[1, 2, 3, 4, 5]}
           head={[
             "Track",
-            "Real enrolled",
+            "Real students enrolled",
+            "Real students active (7 days)",
             "Synthetic enrolled",
-            "Real attempts (7 days)",
+            "Synthetic active (7 days)",
             "Synthetic attempts (7 days)",
           ]}
         >
@@ -207,8 +209,9 @@ function OverviewFigures({ data }: { data: Overview }) {
             <tr key={t.code}>
               <Th>{t.name}</Th>
               <Td numeric>{shownCount(t.real_enrolled)}</Td>
+              <Td numeric>{shownCount(t.real_active_7d)}</Td>
               <Td numeric>{shownCount(t.synthetic_enrolled)}</Td>
-              <Td numeric>{shownCount(t.real_attempts_7d)}</Td>
+              <Td numeric>{shownCount(t.synthetic_active_7d)}</Td>
               <Td numeric>{shownCount(t.synthetic_attempts_7d)}</Td>
             </tr>
           ))}

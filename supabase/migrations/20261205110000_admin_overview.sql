@@ -10,10 +10,16 @@
 --                                  store, status and track
 --
 -- Rules: every function checks its permission first and raises 42501
--- otherwise; counts about real students below 5 are returned as null
--- (with a flag) so an aggregate cannot point at a minor; synthetic accounts
--- are counted separately and never mixed into real figures. No function
--- returns an individual student's row.
+-- otherwise. Real-student figures are counts of distinct real students
+-- (never attempt counts, which can describe one person's activity); a cell
+-- of 1 to 4 students is returned as null, and when exactly one cell of a row
+-- of cells is suppressed the next-smallest is suppressed too, so a hidden
+-- cell cannot be recovered by subtraction (complementary suppression). The
+-- real-student total is hidden whenever any per-track enrolment cell is, as
+-- the total could otherwise be differenced against the cells. Synthetic
+-- accounts are counted separately and never mixed into real figures. No
+-- function returns an individual student's row. Live figures can still
+-- change by one between two loads; that limit is recorded in ADR-034.
 -- Tests: supabase/tests/database/14_admin_overview.test.sql.
 
 -- ---------------------------------------------------------------------------
@@ -63,6 +69,10 @@ end;
 $$;
 revoke all on function private.handle_new_user() from public;
 
+-- is_synthetic is decided once, at sign-up. A later email change does not
+-- re-evaluate it; confirmations are on and the reserved domains cannot
+-- receive mail, so a real person cannot pass as synthetic or the reverse.
+
 -- Existing local accounts on the reserved domains.
 update public.profiles p
 set is_synthetic = true
@@ -82,7 +92,46 @@ as $$
 $$;
 revoke all on function private.small_count(bigint) from public;
 
--- Students = accounts holding the student role and no staff role.
+-- Complementary suppression over one row of cells (see the header).
+create or replace function private.suppress_cells(counts bigint[])
+returns integer[]
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  result integer[] := '{}';
+  hidden integer := 0;
+  smallest integer;
+  smallest_at integer;
+  n integer := coalesce(array_length(counts, 1), 0);
+begin
+  for i in 1 .. n loop
+    if counts[i] between 1 and 4 then
+      result[i] := null;
+      hidden := hidden + 1;
+    else
+      result[i] := counts[i]::integer;
+    end if;
+  end loop;
+  if hidden = 1 then
+    for i in 1 .. n loop
+      if result[i] is not null and result[i] > 0 and (smallest is null or result[i] < smallest) then
+        smallest := result[i];
+        smallest_at := i;
+      end if;
+    end loop;
+    if smallest_at is not null then
+      result[smallest_at] := null;
+    end if;
+  end if;
+  return result;
+end;
+$$;
+revoke all on function private.suppress_cells(bigint[]) from public;
+
+-- Students = confirmed accounts holding the student role and no staff role.
+-- Unconfirmed sign-ups are not counted as students.
 create or replace function private.student_ids(synthetic boolean)
 returns table (id uuid)
 language sql
@@ -92,11 +141,16 @@ set search_path = ''
 as $$
   select p.id
   from public.profiles p
+  join auth.users u on u.id = p.id
   where p.is_synthetic = synthetic
+    and u.email_confirmed_at is not null
     and exists (select 1 from public.user_roles r where r.user_id = p.id and r.role = 'student')
     and not exists (select 1 from public.user_roles r where r.user_id = p.id and r.role <> 'student');
 $$;
 revoke all on function private.student_ids(boolean) from public;
+
+-- The overview's 7-day window.
+create index if not exists exam_attempts_started_at_idx on public.exam_attempts (started_at);
 
 -- ---------------------------------------------------------------------------
 -- 3. Overview
@@ -109,47 +163,70 @@ security definer
 set search_path = ''
 as $$
 declare
-  result jsonb;
+  codes text[];
+  names text[];
+  real_enrolled bigint[];
+  syn_enrolled bigint[];
+  real_active bigint[];
+  syn_active bigint[];
+  syn_attempts bigint[];
+  real_enrolled_shown integer[];
+  real_active_shown integer[];
+  real_ids uuid[];
+  syn_ids uuid[];
 begin
   if not private.has_permission('overview.read') then
     raise exception 'overview.read permission required' using errcode = '42501';
   end if;
 
-  with real_s as (select id from private.student_ids(false)),
-       syn_s as (select id from private.student_ids(true)),
-       recent as (
-         select a.user_id, a.track_id
-         from public.exam_attempts a
-         where a.started_at >= now() - interval '7 days'
-       )
-  select jsonb_build_object(
+  real_ids := array(select id from private.student_ids(false));
+  syn_ids := array(select id from private.student_ids(true));
+
+  select
+    array_agg(t.code order by t.sort_order),
+    array_agg(t.name order by t.sort_order),
+    array_agg((select count(*) from public.student_track_enrollments e
+               where e.user_id = any (real_ids) and e.track_id = t.id) order by t.sort_order),
+    array_agg((select count(*) from public.student_track_enrollments e
+               where e.user_id = any (syn_ids) and e.track_id = t.id) order by t.sort_order),
+    array_agg((select count(distinct a.user_id) from public.exam_attempts a
+               where a.user_id = any (real_ids) and a.track_id = t.id and a.started_at >= now() - interval '7 days') order by t.sort_order),
+    array_agg((select count(distinct a.user_id) from public.exam_attempts a
+               where a.user_id = any (syn_ids) and a.track_id = t.id and a.started_at >= now() - interval '7 days') order by t.sort_order),
+    array_agg((select count(*) from public.exam_attempts a
+               where a.user_id = any (syn_ids) and a.track_id = t.id and a.started_at >= now() - interval '7 days') order by t.sort_order)
+  into codes, names, real_enrolled, syn_enrolled, real_active, syn_active, syn_attempts
+  from public.exam_tracks t;
+
+  real_enrolled_shown := private.suppress_cells(real_enrolled);
+  real_active_shown := private.suppress_cells(real_active);
+
+  return jsonb_build_object(
     'generated_at', now(),
     'suppression_threshold', 5,
     'accounts', jsonb_build_object(
-      'real_students', private.small_count((select count(*) from real_s)),
-      'synthetic_students', (select count(*) from syn_s),
-      'staff', (select count(distinct user_id) from public.user_roles where role <> 'student')
-    ),
-    'activity_7d', jsonb_build_object(
-      'real_attempts', private.small_count((select count(*) from recent where user_id in (select id from real_s))),
-      'real_active_students', private.small_count((select count(distinct user_id) from recent where user_id in (select id from real_s))),
-      'synthetic_attempts', (select count(*) from recent where user_id in (select id from syn_s)),
-      'synthetic_active_students', (select count(distinct user_id) from recent where user_id in (select id from syn_s))
+      'real_students', case
+        when array_position(real_enrolled_shown, null) is not null then null
+        else private.small_count(cardinality(real_ids)) end,
+      'synthetic_students', cardinality(syn_ids),
+      'real_staff', (select count(distinct r.user_id) from public.user_roles r
+                     join public.profiles p on p.id = r.user_id
+                     where r.role <> 'student' and not p.is_synthetic),
+      'synthetic_staff', (select count(distinct r.user_id) from public.user_roles r
+                          join public.profiles p on p.id = r.user_id
+                          where r.role <> 'student' and p.is_synthetic)
     ),
     'tracks', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'code', t.code,
-        'name', t.name,
-        'real_enrolled', private.small_count((select count(*) from public.student_track_enrollments e
-                                               where e.track_id = t.id and e.user_id in (select id from real_s))),
-        'synthetic_enrolled', (select count(*) from public.student_track_enrollments e
-                               where e.track_id = t.id and e.user_id in (select id from syn_s)),
-        'real_attempts_7d', private.small_count((select count(*) from recent r
-                                                  where r.track_id = t.id and r.user_id in (select id from real_s))),
-        'synthetic_attempts_7d', (select count(*) from recent r
-                                  where r.track_id = t.id and r.user_id in (select id from syn_s))
-      ) order by t.sort_order)
-      from public.exam_tracks t
+        'code', codes[i],
+        'name', names[i],
+        'real_enrolled', real_enrolled_shown[i],
+        'synthetic_enrolled', syn_enrolled[i],
+        'real_active_7d', real_active_shown[i],
+        'synthetic_active_7d', syn_active[i],
+        'synthetic_attempts_7d', syn_attempts[i]
+      ) order by i)
+      from generate_subscripts(codes, 1) as i
     ), '[]'::jsonb),
     'questions', jsonb_build_object(
       'total', (select count(*) from public.questions),
@@ -167,8 +244,7 @@ begin
       'documents', (select count(*) from public.source_documents),
       'segments', (select count(*) from public.source_segments)
     )
-  ) into result;
-  return result;
+  );
 end;
 $$;
 revoke all on function public.admin_overview() from public, anon;

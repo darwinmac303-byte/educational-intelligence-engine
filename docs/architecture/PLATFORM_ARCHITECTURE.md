@@ -247,17 +247,25 @@ returned only to `roles.manage` holders.
   through `security definer` functions in `private`, exposed as RPCs that
   (1) check the permission, (2) return the minimum columns, (3) write an
   `audit_log` row for every individual-student read (`students.view`).
-- `students.read_summary` returns aggregates only (counts per track,
-  activity per day) with small-cell suppression (no cell under 5 real
-  students is shown) so aggregates cannot identify a minor.
+- `students.read_summary` and `overview.read` return aggregates only.
+  Real-student figures count distinct students, never attempts. A cell of
+  1–4 real students is hidden; when exactly one cell of a row is hidden,
+  the next-smallest is hidden too, and the real-student total is hidden
+  while any track cell is, so a hidden figure cannot be recovered by
+  subtraction (PF-2, `private.suppress_cells`). Live figures can still
+  move by one between two loads; that residual risk is accepted in
+  ADR-034 while no real students exist and is revisited before any are
+  admitted.
 - `students.read_detail` (super_admin, support) shows one student's
   account, preferences and progress; date of birth is shown as "minor /
   adult", never the date.
 - No export of student data from the admin surface in this stage.
-- `profiles.is_synthetic boolean` (set only by the service role / seed):
-  synthetic accounts are excluded from every aggregate unless explicitly
-  included and labelled. Synthetic emails use a reserved domain
-  (`@synthetic.eie.invalid`) and a check constraint ties the two together.
+- `profiles.is_synthetic boolean`: set once at sign-up by
+  `private.handle_new_user` when the email is on a reserved domain
+  (`synthetic.eie.invalid` for demo accounts, `example.test` for test
+  accounts); never client-writable. Synthetic accounts are counted apart
+  from real ones in every aggregate, staff included, and labelled.
+  Unconfirmed sign-ups are not counted as students.
 
 ### 3.4 New and changed tables (proposed migrations)
 

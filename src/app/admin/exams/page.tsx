@@ -89,6 +89,7 @@ export default async function AdminExamsPage() {
                 ) : (
                   <Table
                     caption={`Marking schemes for ${t.name}`}
+                    numericColumns={[1, 2, 3]}
                     head={["Scheme", "Correct", "Incorrect", "Unanswered", "Official"]}
                   >
                     {t.marking_schemes.map((m) => (

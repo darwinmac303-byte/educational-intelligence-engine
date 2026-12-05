@@ -3,7 +3,7 @@ import { shownCount, statusLabel } from "./format";
 
 describe("admin formatting", () => {
   it("never prints a suppressed count as a number", () => {
-    expect(shownCount(null)).toBe("Fewer than 5");
+    expect(shownCount(null)).toBe("Hidden");
     expect(shownCount(0)).toBe("0");
     expect(shownCount(12345)).toBe("12,345");
   });

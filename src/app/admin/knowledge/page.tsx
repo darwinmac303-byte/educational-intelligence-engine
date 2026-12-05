@@ -61,6 +61,7 @@ export default async function AdminKnowledgePage() {
             <Table
               caption="Knowledge Layer entries by store and validation status"
               captionHidden
+              numericColumns={[1, 2, 3, 4, 5, 6, 7]}
               head={["Store", ...STATUSES.map(statusLabel), "Total"]}
             >
               {[...new Set(coverage.value.by_store_status.map((r) => r.store))].map((store) => {
@@ -87,6 +88,7 @@ export default async function AdminKnowledgePage() {
             <Table
               caption="Knowledge Layer coverage by exam track"
               captionHidden
+              numericColumns={[1, 2]}
               head={["Track", "Entries mapped", "Chapters covered"]}
             >
               {coverage.value.by_track.map((t) => (

@@ -57,10 +57,14 @@ still planned; a policy below that is not in §11 is not implemented yet.
   Overview page needs `admin.access`; its figures come from
   `public.admin_overview()` and need `overview.read`.
 - **Student data in admin views (PF-2).** Admin functions return
-  aggregates only. Counts of real students from 1 to 4 are suppressed
-  (returned as null, shown as "Fewer than 5"). Synthetic accounts
+  aggregates only, and real-student figures count students, never
+  attempts. Cells of 1–4 real students are hidden ("Hidden"), with
+  complementary suppression so a hidden cell cannot be recovered from the
+  others or from the total (`private.suppress_cells`). Synthetic accounts
   (`profiles.is_synthetic`, set at sign-up from reserved test domains, never
-  client-writable) are always counted apart from real ones.
+  client-writable) are always counted apart from real ones. Residual risk:
+  two loads of live figures can differ by one; accepted while no real
+  students exist (ADR-034).
 
 ## 4. Secrets
 
