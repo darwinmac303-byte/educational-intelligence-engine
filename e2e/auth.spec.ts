@@ -69,7 +69,10 @@ test("email sign-up, confirmation, onboarding and sign-out", async ({ page, requ
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByRole("heading", { name: "Welcome, E2E Student" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  // Sign out lives in the app shell; on narrow screens behind the Menu disclosure.
+  const menu = page.locator("summary", { hasText: "Menu" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("button", { name: "Sign out" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login/);

@@ -87,8 +87,8 @@ groups with their own layout, navigation and guard:
 
 | Surface | Routes | Who | Guard |
 |---|---|---|---|
-| Public | `/`, `/login`, `/curriculum` (read-only syllabus) | Anyone | None; no user data |
-| Student app | `/learn/**` (the current `/dashboard`, `/practice`, `/attempts` move under it with redirects) | Signed-in users with the `student` role | Layout guard + RLS |
+| Public | `/`, `/login`, `/curriculum` (read-only syllabus; route group `(public)`) | Anyone | None; no user data |
+| Student app | `/dashboard`, `/practice`, `/attempts/*` and later `/progress`, `/mocks` (route group `(student)`; URLs unchanged so links keep working) | Signed-in users | Page guard + RLS |
 | Admin control centre | `/admin/**` | Users holding at least one staff role | Layout guard **and** a permission check in every service call **and** RLS |
 
 Admin and student share the design system, components and service layer;
@@ -223,7 +223,7 @@ Permissions, not roles, are what pages and services check:
 ```
 admin.access            overview.read            audit.read
 students.read_summary   students.read_detail     students.manage_access
-curriculum.manage       knowledge.read           knowledge.manage
+curriculum.manage       knowledge.read
 uploads.create          uploads.classify         uploads.review
 rights.manage           questions.edit           questions.review
 questions.publish       exams.read               exams.configure*
@@ -232,9 +232,13 @@ engine.read             settings.manage          roles.manage
 
 \* `exams.configure` writes nothing until ADR-033 is accepted.
 
-Three layers check every admin write: the layout guard (redirect), the
-service function (typed `forbidden` result), and RLS (the database refuses).
-The UI hiding a button is never the control.
+Three layers check every admin read and write: the page guard
+(`guardAdminPage`, before any data is read), the service function (typed
+`forbidden` result), and RLS or a permission-checking function in the
+database. The UI hiding a button is never the control. There is no
+`knowledge.manage`: the app never writes Knowledge Layer entries
+(ADR-031). Audit rows about people (role grants, student records) are
+returned only to `roles.manage` holders.
 
 ### 3.3 Student data isolation
 
@@ -385,7 +389,7 @@ authorization only when its seven conditions hold.
 | # | Milestone | Depends on | Authorised now |
 |---|---|---|---|
 | PF-0 | This design + ADR-033/034 (Proposed) | — | Yes |
-| PF-1 | Design system + app shells: tokens, components, `/learn` and `/admin` layouts, redirects from old routes, contrast tests, e2e | PF-0 | Yes |
+| PF-1 | Design system + app shells: tokens, components, student and `/admin` layouts (route groups, URLs unchanged), contrast tests, e2e | PF-0 | Yes |
 | PF-2 | Admin access + read-only admin: permissions module and SQL mirror, `support`/`analyst` roles, audit read, overview aggregates (real data, synthetic excluded), Examinations (read-only), Knowledge Layer coverage, Engine monitoring from committed results, Audit log | PF-1 | Yes |
 | PF-3 | Synthetic data and closed registration: `is_synthetic`, reserved domain, local-only seed of synthetic students and attempts, `auth.registration` flag default `closed`, invite-only sign-up, auth/security implementation plan for real users (document) | PF-2 | Yes (synthetic only; no real users) |
 | PF-4 | Manual material ingestion (§5) except KL promotion | PF-2 | Yes |

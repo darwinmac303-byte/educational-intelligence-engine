@@ -1694,6 +1694,26 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_audit_log: {
+        Args: { p_before_id?: number; p_entity?: string; p_limit?: number };
+        Returns: {
+          action: string;
+          actor_id: string | null;
+          after: Json | null;
+          at: string;
+          before: Json | null;
+          entity: string;
+          entity_id: string | null;
+          id: number;
+          request_id: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "audit_log";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       attempt_review: {
         Args: { p_attempt: string };
         Returns: {
@@ -1703,6 +1723,13 @@ export type Database = {
         }[];
       };
       ingest_question: { Args: { payload: Json }; Returns: string };
+      my_access: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          permissions: string[];
+          roles: Database["public"]["Enums"]["app_role"][];
+        }[];
+      };
       my_attempt_windows: {
         Args: { p_track: string };
         Returns: {
@@ -1789,7 +1816,9 @@ export type Database = {
         | "senior_reviewer"
         | "rights_manager"
         | "content_admin"
-        | "super_admin";
+        | "super_admin"
+        | "support"
+        | "analyst";
       attempt_mode: "practice" | "exam";
       attempt_status: "in_progress" | "submitted" | "expired";
       classification_source: "author" | "engine" | "reviewer";
@@ -1995,6 +2024,8 @@ export const Constants = {
         "rights_manager",
         "content_admin",
         "super_admin",
+        "support",
+        "analyst",
       ],
       attempt_mode: ["practice", "exam"],
       attempt_status: ["in_progress", "submitted", "expired"],

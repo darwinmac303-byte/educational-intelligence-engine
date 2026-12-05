@@ -1022,7 +1022,7 @@ experience that feel like one product, with role-based access, secure
 admin privileges and student data isolation.
 
 **Decision.**
-1. One Next.js app with three route groups: public, student (`/learn`) and
+1. One Next.js app with three surfaces: public, student (route group `(student)`) and
    admin (`/admin`), each with its own layout and guard
    (`docs/architecture/PLATFORM_ARCHITECTURE.md` §2).
 2. Pages and services check named permissions, mapped from roles in one

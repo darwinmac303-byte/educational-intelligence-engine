@@ -13,8 +13,8 @@ Owner message 2026-12-05: start building the actual website, audit first.
 | Milestone | Status |
 |---|---|
 | PF-0 Audit, product architecture, database and permission design, engine integration plan, milestones, blocked features (`docs/architecture/PLATFORM_ARCHITECTURE.md`); ADR-033 (exam configuration) and ADR-034 (platform surfaces and permissions) | **Implemented** (document); ADR-033 and ADR-034 Proposed |
-| PF-1 Design system and app shells | Planned |
-| PF-2 Admin access and read-only admin | Planned |
+| PF-1 Design system and app shells: colour tokens with WCAG AA contrast tests, system font, components (AppShell, SideNav, PageHeader, Panel, StatTile, Badge, EmptyState, ProgressBar, Icon), route groups `(public)` and `(student)`, `/admin` control centre with page-level permission guards, permission-filtered navigation and an Overview (two feature flags read from the database, a static note that no model gateway exists, module status, pending decisions); roles `support` and `analyst`, role → permission mapping in SQL and TypeScript, `my_access()`, `admin_audit_log()` (rows about people only for `roles.manage`) | **Tested locally** (2026-12-05), CI pending: 21 new pgTAP checks, 35 new unit test cases (contrast pairs, SQL/TS permission parity, navigation), 8 new E2E tests (mobile + desktop: signed-out redirect, student 404, owner overview, support scope); existing suites green; independent code review findings fixed |
+| PF-2 Read-only admin pages (overview figures, examinations, Knowledge Layer coverage, engine monitoring, audit log) | Planned |
 | PF-3 Synthetic data and closed registration | Planned |
 | PF-4 Manual material ingestion | Planned |
 | PF-5 Question management | Planned |

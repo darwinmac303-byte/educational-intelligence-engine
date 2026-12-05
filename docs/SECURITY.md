@@ -42,6 +42,21 @@ still planned; a policy below that is not in §11 is not implemented yet.
   with a pinned `search_path`.
 - `security definer` functions are reviewed individually, set
   `search_path = ''`, and validate their inputs.
+- **Admin control centre (PF-1, ADR-034 Proposed).** Pages and services
+  check named permissions (`src/server/authz/permissions.ts`, mirrored by
+  `private.role_permissions()` and `private.has_permission()`), never roles.
+  Every admin page calls `guardAdminPage()` (session, then the page's
+  permission; signed out → sign-in, otherwise 404 so the control centre does
+  not reveal itself) before reading any data; layouts are not relied on
+  because they do not re-run on client navigation. Admin data that needs
+  protection is read through `security definer` functions that check the
+  permission again (today: `public.admin_audit_log()`, which needs
+  `audit.read` and returns rows about people only to `roles.manage`
+  holders). The audit-log table stays closed to every client role.
+  `exams.configure` and `roles.manage` belong to `super_admin` only. As of
+  PF-1 the Overview page shows no statistics, only feature flags and static
+  status, and needs `admin.access`; statistics arrive in PF-2 behind
+  `overview.read`.
 
 ## 4. Secrets
 

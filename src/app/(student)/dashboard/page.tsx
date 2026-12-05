@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import { Notice } from "@/components/ui/Notice";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { getTrackAnalysis } from "@/server/analytics";
 import { CLASS_LEVELS, getOwnProfile, getSessionUser, listOwnEnrollments } from "@/server/auth";
 import { listActiveTracks } from "@/server/curriculum";
@@ -60,14 +61,11 @@ export default async function DashboardPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{name ? `Welcome, ${name}` : "Welcome"}</h1>
-        <form action="/auth/signout" method="post">
-          <Button type="submit" variant="secondary">
-            Sign out
-          </Button>
-        </form>
-      </div>
+      <PageHeader
+        eyebrow="Home"
+        title={name ? `Welcome, ${name}` : "Welcome"}
+        description="Your exam tracks, profile and progress. Analysis appears once you have enough attempts."
+      />
       {notice ? <Notice tone="info">{notice}</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
 
