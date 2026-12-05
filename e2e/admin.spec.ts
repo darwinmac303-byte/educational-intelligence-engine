@@ -101,3 +101,56 @@ test("the narrow-screen menu closes after navigation and on Escape", async ({ pa
     await deleteUser(student.id);
   }
 });
+
+test("PF-2 read-only pages: the owner sees each one, support is refused", async ({ page }) => {
+  const owner = await createConfirmedUser();
+  await grantRole(owner.id, "super_admin");
+  try {
+    await signIn(page, owner.email, owner.password, "/admin");
+    await expect(page.getByRole("heading", { name: "Platform figures" })).toBeVisible();
+    await expect(page.getByText("Synthetic students")).toBeVisible();
+
+    await page.goto("/admin/exams");
+    await expect(page.getByRole("heading", { level: 1, name: "Examinations" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "JEE Main" })).toBeVisible();
+    await expect(page.getByText("Read-only · ADR-033 pending")).toBeVisible();
+
+    await page.goto("/admin/knowledge");
+    await expect(page.getByRole("heading", { level: 1, name: "Knowledge Layer" })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: /by store and validation status/ }),
+    ).toBeVisible();
+
+    await page.goto("/admin/engine");
+    await expect(page.getByRole("heading", { level: 1, name: "Engine" })).toBeVisible();
+    await expect(page.getByText("Gate not met").first()).toBeVisible();
+
+    await page.goto("/admin/audit");
+    await expect(page.getByRole("heading", { level: 1, name: "Audit log" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Audit log entries" })).toBeVisible();
+  } finally {
+    await deleteUser(owner.id);
+  }
+
+  const support = await createConfirmedUser();
+  await grantRole(support.id, "support");
+  try {
+    await page.context().clearCookies();
+    await signIn(page, support.email, support.password, "/admin");
+    await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Platform figures" })).toHaveCount(0);
+    // The page-level guard renders the not-found page and no data. (The HTTP
+    // status can be 200 here because the shell has already streamed.)
+    for (const [path, heading] of [
+      ["/admin/exams", "Examinations"],
+      ["/admin/knowledge", "Knowledge Layer"],
+      ["/admin/audit", "Audit log"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByText("This page could not be found."), path).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: heading })).toHaveCount(0);
+    }
+  } finally {
+    await deleteUser(support.id);
+  }
+});

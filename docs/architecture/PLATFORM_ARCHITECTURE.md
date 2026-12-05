@@ -19,7 +19,7 @@ ADR-033 and ADR-034 in `docs/DECISIONS.md`.
 | Area | Where | Status |
 |---|---|---|
 | App shell | `src/app/layout.tsx`: one top bar, `max-w-3xl` column, four links | Implemented; a development shell, not a product design |
-| Auth | Supabase Auth via `@supabase/ssr`; `src/server/auth/` (email + password, Google callback), `src/proxy.ts` refreshes the session and refuses cross-site writes | Implemented and tested locally. **Sign-up is open** (`enable_signup: true` locally, `signUpWithPassword` has no gate) |
+| Auth | Supabase Auth via `@supabase/ssr`; `src/server/auth/` (email + password, Google callback), `src/proxy.ts` refreshes the session and refuses cross-site writes | Implemented and tested locally. **Sign-up is closed** (owner decision 2026-12-05): `enable_signup: false`, `signUpWithPassword` refuses before calling Auth, no sign-up form; synthetic accounts are created with the service role on the local stack |
 | Roles | `app_role` enum: student, contributor, reviewer, senior_reviewer, rights_manager, content_admin, super_admin; `user_roles` with subject/track scopes; `private.has_role()`; every role change audited | Implemented and tested (pgTAP 02, 03). No admin UI; roles granted only by the service role |
 | Students | `profiles` (display name, class 9–12/dropper, DOB, language), `student_track_enrollments` (one primary track) | Implemented and tested. No consent records, no synthetic-account marker |
 | Reference data | `education_boards`, `exam_tracks` (CBSE, JEE_MAIN, JEE_ADV, NEET_UG, all `is_active = true`), `classes` (9, 10, 11, 12, dropper) | Implemented. **No class 8.** Tracks have no configuration beyond name |
@@ -52,8 +52,9 @@ engine capability has met its gate.
    role or SQL.
 2. **No admin read path** to the audit log, aggregates or student overviews,
    and no audited access pattern for student data.
-3. **Registration is not gated.** Harmless while nothing is deployed, but it
-   must be closed before any hosted environment exists.
+3. **Registration was not gated.** Closed on 2026-12-05 at the owner's
+   request (see §1 Auth row); reopening needs the security review and the
+   owner's approval.
 4. **Tracks are rows with a name.** No status (planned / internal / active),
    no versioned configuration, so "do not activate all tracks prematurely"
    cannot be expressed. All four rows are `is_active = true`.
@@ -247,17 +248,25 @@ returned only to `roles.manage` holders.
   through `security definer` functions in `private`, exposed as RPCs that
   (1) check the permission, (2) return the minimum columns, (3) write an
   `audit_log` row for every individual-student read (`students.view`).
-- `students.read_summary` returns aggregates only (counts per track,
-  activity per day) with small-cell suppression (no cell under 5 real
-  students is shown) so aggregates cannot identify a minor.
+- `students.read_summary` and `overview.read` return aggregates only.
+  Real-student figures count distinct students, never attempts. A cell of
+  1–4 real students is hidden; when exactly one cell of a row is hidden,
+  the next-smallest is hidden too, and the real-student total is hidden
+  while any track cell is, so a hidden figure cannot be recovered by
+  subtraction (PF-2, `private.suppress_cells`). Live figures can still
+  move by one between two loads; that residual risk is accepted in
+  ADR-034 while no real students exist and is revisited before any are
+  admitted.
 - `students.read_detail` (super_admin, support) shows one student's
   account, preferences and progress; date of birth is shown as "minor /
   adult", never the date.
 - No export of student data from the admin surface in this stage.
-- `profiles.is_synthetic boolean` (set only by the service role / seed):
-  synthetic accounts are excluded from every aggregate unless explicitly
-  included and labelled. Synthetic emails use a reserved domain
-  (`@synthetic.eie.invalid`) and a check constraint ties the two together.
+- `profiles.is_synthetic boolean`: set once at sign-up by
+  `private.handle_new_user` when the email is on a reserved domain
+  (`synthetic.eie.invalid` for demo accounts, `example.test` for test
+  accounts); never client-writable. Synthetic accounts are counted apart
+  from real ones in every aggregate, staff included, and labelled.
+  Unconfirmed sign-ups are not counted as students.
 
 ### 3.4 New and changed tables (proposed migrations)
 
@@ -270,7 +279,7 @@ All with RLS in the same migration, explicit grants, pgTAP tests, and
 |---|---|
 | `app_role` + `support`, `analyst` | §3.1 |
 | `private.has_permission(text)`, `private.role_permissions` (static mapping) | §3.2 |
-| `profiles.is_synthetic` | §3.3 |
+| `profiles.is_synthetic` | §3.3 (built in PF-2: set at sign-up from the reserved domains `synthetic.eie.invalid` and `example.test`) |
 | `classes` + level `8` | Reference row only; offering CBSE class 8 to students is BLOCKED (§6) |
 | `platform_settings` (key, value jsonb, version, updated_by) with history table | Branding, navigation labels, contact text; validated by Zod per key; audited |
 | Audit read policy | `audit.read` may select `audit_log` |

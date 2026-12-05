@@ -53,10 +53,26 @@ still planned; a policy below that is not in §11 is not implemented yet.
   permission again (today: `public.admin_audit_log()`, which needs
   `audit.read` and returns rows about people only to `roles.manage`
   holders). The audit-log table stays closed to every client role.
-  `exams.configure` and `roles.manage` belong to `super_admin` only. As of
-  PF-1 the Overview page shows no statistics, only feature flags and static
-  status, and needs `admin.access`; statistics arrive in PF-2 behind
-  `overview.read`.
+  `exams.configure` and `roles.manage` belong to `super_admin` only. The
+  Overview page needs `admin.access`; its figures come from
+  `public.admin_overview()` and need `overview.read`.
+- **Registration is closed (owner decision, 2026-12-05).** Supabase Auth
+  refuses sign-ups (`enable_signup: false` in `supabase/config.jsonc`, which
+  also stops new accounts through Google), `signUpWithPassword` refuses in
+  the service layer, and the login page has no sign-up form. Development
+  accounts are synthetic and created with the service role on the local
+  stack. An E2E test checks that a direct anonymous `auth.signUp` call is
+  refused. Reopening needs the security review and the owner's approval;
+  any hosted project must be configured the same way.
+- **Student data in admin views (PF-2).** Admin functions return
+  aggregates only, and real-student figures count students, never
+  attempts. Cells of 1–4 real students are hidden ("Hidden"), with
+  complementary suppression so a hidden cell cannot be recovered from the
+  others or from the total (`private.suppress_cells`). Synthetic accounts
+  (`profiles.is_synthetic`, set at sign-up from reserved test domains, never
+  client-writable) are always counted apart from real ones. Residual risk:
+  two loads of live figures can differ by one; accepted while no real
+  students exist (ADR-034).
 
 ## 4. Secrets
 

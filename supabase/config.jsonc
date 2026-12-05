@@ -208,7 +208,10 @@
     // Requires enable_refresh_token_rotation = true.
     "refresh_token_reuse_interval": 10,
     // Allow/disallow new user signups to your project. Existing users can still sign in.
-    "enable_signup": true,
+    // CLOSED (owner decision 2026-12-05): no public registration. Synthetic
+    // accounts are created with the service role (local stack only); this
+    // also blocks new accounts through Google sign-in.
+    "enable_signup": false,
     // Allow/disallow anonymous sign-ins to your project.
     "enable_anonymous_sign_ins": false,
     // Allow/disallow testing manual linking of accounts

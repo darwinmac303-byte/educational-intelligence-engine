@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { safeRedirectPath } from "@/lib/safe-redirect";
-import { signInWithPassword, signUpWithPassword, startGoogleSignIn } from "@/server/auth";
+import { signInWithPassword, startGoogleSignIn } from "@/server/auth";
 import { originFromHeaders } from "@/server/request-origin";
 import { createUserClient } from "@/server/supabase/server";
 
@@ -36,25 +36,5 @@ export async function passwordSignInAction(
   redirect(safeRedirectPath(formData.get("next")?.toString()));
 }
 
-export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const client = await createUserClient();
-  const result = await signUpWithPassword(
-    client,
-    {
-      email: formData.get("email")?.toString() ?? "",
-      password: formData.get("password")?.toString() ?? "",
-    },
-    originFromHeaders(await headers()),
-  );
-  if (!result.ok) {
-    return { tone: "error", message: result.error.message, fields: result.error.fields };
-  }
-  if (result.value.needsEmailConfirmation) {
-    // Same wording whether or not the email already had an account.
-    return {
-      tone: "info",
-      message: "Check your email for a confirmation link to finish signing up.",
-    };
-  }
-  redirect("/dashboard");
-}
+// There is no sign-up action: public registration is closed (owner decision,
+// 2026-12-05). Synthetic accounts are created with the service role.
