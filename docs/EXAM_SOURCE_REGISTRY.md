@@ -64,8 +64,13 @@ ADR, Knowledge Layer licence or validation policy is changed by this work.
 | Olympiads | HBCSE Mathematical and Science Olympiad brochures 2026-27, RMO 2026 paper and solutions, IOQM-to-RMO criteria; syllabus statement read | IOQM papers (MTAI) and NSE/NSEJS papers (IAPT) not collected; earlier brochure uploads now 404 |
 | IIT Foundation | Not an examination: no authority exists | See §5 for the authoritative references to use instead |
 
-Totals: 159 document records (155 hashed, 4 confirmed unavailable),
-16 recorded gaps, 9 discrepancies (8 open).
+Totals on 2026-12-04: 159 document records (155 hashed, 4 confirmed
+unavailable), 16 recorded gaps, 9 discrepancies (8 open). **Current totals
+(`npm run content:check`, 2026-12-09):** 174 document records (170
+hashed), 17 gaps, 9 discrepancies (7 open), 16 unverified third-party
+copies, 4 archived official copies, 18 third-party sources surveyed, 7
+owner uploads awaiting review; none in the Knowledge Layer. The table
+above describes the 2026-12-04 pass; later additions are in §7a–§7e.
 
 ## 3. Current versions to use
 

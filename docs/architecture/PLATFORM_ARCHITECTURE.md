@@ -338,8 +338,11 @@ configuration, suggestions until gated, students graded by reviewed keys.
 | Student › Practice/Review | Human-reviewed keys and explanations only | Now |
 | Student › engine solutions, "verified", explanations, difficulty, recommendations | — | **BLOCKED** until per-capability gates are met on human-reviewed sets and the owner switches the per-track flag |
 
-The engine service is called only from `src/server/` modules; no route or
-component imports `src/server/engine/` directly (a lint rule enforces it).
+The engine service is to be called only from `src/server/` modules; no
+route or component should import `src/server/engine/` directly. (Corrected
+2026-12-09: today the lint rule only forces imports through the entry
+point `@/server/engine`, and `/api/v1/engine/classify` imports it from a
+route. Narrowing the rule is part of the engine service work.)
 Engine and platform stay independently testable: the engine keeps its own
 unit tests and evaluation scripts with no database; platform services take
 the engine as an injected interface so their tests can use a stub.

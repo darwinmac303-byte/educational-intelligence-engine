@@ -159,6 +159,8 @@ without an ADR line and the owner's approval where the owner reserved it
 
 ## 6. PRs and merge order
 
+*Snapshot of 2026-12-03. Since then #15, #16 and #5 have merged (`35aecfa`, `5975349`, `071dc08`); current status: `docs/status/EIE_MASTER_STATUS_REPORT.md`.*
+
 | Order | PR | Base | State (2026-12-03) | Needs |
 |---|---|---|---|---|
 | 1 | #14 foundation and stabilisation (contains #6–#13) | main | **Merged** as `0903a23` after re-checking ancestry, migrations and CI on the exact merge result; #6 auto-marked merged, #7–#13 closed as included (no commits beyond main) | — |
@@ -216,6 +218,8 @@ blind numbers per track; ₹0; no models; nothing deployed.
   **no release gate met**; educational validation not done.
 
 ## 8. Remaining blockers and owners
+
+*Snapshot of 2026-12-03/04; the first row (merge approvals) is resolved. Current list: `docs/status/EIE_OPEN_DECISIONS.md`.*
 
 | Blocker | Blocks | Owner |
 |---|---|---|

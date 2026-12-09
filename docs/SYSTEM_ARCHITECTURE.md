@@ -1,6 +1,14 @@
 # System Architecture
 
-Status: **Planned** (Phase 0). Nothing in this document is implemented yet.
+Status: **Phase 0 target design, partly implemented** (corrected
+2026-12-09; the earlier line "Planned. Nothing in this document is
+implemented yet" was out of date). Implemented and tested on the local
+stack: the Next.js app, the service layer in `src/server/`, Supabase
+Postgres, Auth and Storage with RLS, curriculum, question bank, attempts,
+analytics, admin. **Not built:** the AI gateway and model providers, the
+tutor, recommendations, ads, `workers/`, pgvector, `pg_cron`/queues and any
+hosted deployment. The current, component-by-component status is in
+`docs/status/EIE_CURRENT_ARCHITECTURE.md`.
 
 ## 1. Principles
 
