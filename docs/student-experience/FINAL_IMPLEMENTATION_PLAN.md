@@ -1,10 +1,10 @@
 # Student experience: final implementation plan
 
-**Status: PLAN, awaiting the owner's implementation approval
-(2026-12-09).** This file is authoritative for scope, order and
-acceptance; the other documents in this folder hold the detail. A
-recommendation here is not an approval. Implementation is PF-7, on
-**synthetic accounts only**.
+**Status: implementation started 2026-12-09 at the owner's request
+(Stages 0–7 tested locally; progress in `IMPLEMENTATION_STATUS.md`).**
+This file is authoritative for scope, order and acceptance; the other
+documents in this folder hold the detail. A recommendation here is not an
+approval. Implementation is PF-7, on **synthetic accounts only**.
 
 ## 1. Product direction
 

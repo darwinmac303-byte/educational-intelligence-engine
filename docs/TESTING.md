@@ -27,7 +27,7 @@ PRs: `npm run guardrails`, `npm run guardrails:test`, CI
 | API | Vitest (route handler tests) | Validation errors, authorisation, status codes | Every PR |
 | Exam engine | Vitest + Playwright | Autosave idempotency, out-of-order writes, refresh, offline then reconnect, deadline, double submit, concurrent submit, scoring per marking scheme | Every PR touching exams |
 | AI evaluation | `eval/` harness + EIE-Bench (`AI_ARCHITECTURE.md` §3) | Answer accuracy, step validity, explanation rubric, hallucination, curriculum alignment, latency, cost, retrieval recall | Offline fixtures in CI (no paid calls); live runs manually with approved budget |
-| E2E | Playwright | Core journeys on mobile and desktop viewports | Every PR (smoke), nightly (full) |
+| E2E | Playwright | Core journeys on mobile and desktop viewports. Student website (2026-12-09): onboarding and settings (`auth.spec.ts`), practice, timed tests and progress (`practice.spec.ts`), study-context isolation (`student-contexts.spec.ts`), offline answer then reconnect (`exam-offline.spec.ts`), dev-only previews with keyboard shortcuts (`previews.spec.ts`; runs only against a server started with `EIE_PREVIEWS=1`, otherwise checks they are hidden and skips) | Every PR (smoke), nightly (full) |
 | Accessibility | axe-core in Playwright | Key pages | Every PR |
 | Load | k6 (open source) | Exam start, answer-save, submit and auto-submit under 2,000 simulated students (§5) | Phase 8 (free, local) and Phase 12 (staging, needs approval) |
 
