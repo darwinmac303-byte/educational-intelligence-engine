@@ -34,8 +34,13 @@ select id, '{"type": "mcq_single", "correct": "B"}' from public.questions where 
 insert into public.question_track_map (question_id, track_id, difficulty, difficulty_source)
 select q.id, t.id, 2, 'heuristic' from public.questions q, public.exam_tracks t
 where q.code = 'pf5-q1' and t.code = 'JEE_MAIN';
-insert into public.question_reviews (question_id, reviewer, decision, notes)
-select id, 'f4444444-4444-4444-8444-444444444444', 'approve', 'Checked the key.' from public.questions where code = 'pf5-q1';
+update public.questions set workflow_state = 'in_review' where code = 'pf5-q1';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub": "f4444444-4444-4444-8444-444444444444", "role": "authenticated"}', true);
+select public.review_question(id, public.admin_question(id) ->> 'version_hash', 'approve', 'Checked the key.')
+from public.questions where code = 'pf5-q1';
+select set_config('request.jwt.claims', '', true);
+reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "f1111111-1111-4111-8111-111111111111", "role": "authenticated"}', true);
