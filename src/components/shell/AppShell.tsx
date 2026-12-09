@@ -33,7 +33,7 @@ export function AppShell({
     <Link href={homeHref} className="flex items-center gap-2.5">
       <span
         aria-hidden="true"
-        className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white"
+        className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-on-strong"
       >
         E
       </span>

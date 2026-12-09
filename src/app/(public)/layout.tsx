@@ -12,7 +12,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
           <Link href="/" className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-on-strong"
             >
               E
             </span>
@@ -33,7 +33,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             </Link>
             <Link
               href="/dashboard"
-              className="rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-strong"
+              className="rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-on-strong hover:bg-brand-strong"
             >
               Dashboard
             </Link>

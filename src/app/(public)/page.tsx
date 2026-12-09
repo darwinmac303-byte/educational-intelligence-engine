@@ -44,7 +44,7 @@ export default function HomePage() {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-strong"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-on-strong hover:bg-brand-strong"
           >
             Sign in
             <Icon name="arrow" className="h-4 w-4" />

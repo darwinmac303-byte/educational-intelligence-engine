@@ -3,35 +3,47 @@
 /*
  * Design tokens. Values mirror src/lib/design/tokens.ts; a unit test checks
  * that they agree and that every text/background pair meets WCAG AA.
+ * Identity is PROVISIONAL (docs/student-experience/DESIGN.md, DD-O12).
  */
 @theme {
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
+  --color-ink: #1a1d23;
+  --color-ink-muted: #4b5260;
   --color-surface: #ffffff;
-  --color-surface-muted: #f5f6fa;
-  --color-canvas: #f1f3f9;
-  --color-line: #e2e8f0;
-  --color-line-strong: #8391a7;
-  --color-brand: #4338ca;
-  --color-brand-strong: #3730a3;
-  --color-brand-soft: #eef2ff;
-  --color-accent: #0f766e;
-  --color-accent-soft: #e6f4f1;
-  --color-success: #137033;
-  --color-success-soft: #e8f5ec;
-  --color-warning: #a35200;
-  --color-warning-soft: #fdf3e6;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fdecec;
+  --color-surface-muted: #f1f0eb;
+  --color-canvas: #f7f6f2;
+  --color-line: #e4e3dd;
+  --color-line-strong: #80858f;
+  --color-brand: #24459c;
+  --color-brand-strong: #1b357f;
+  --color-brand-soft: #eef2fb;
+  --color-on-strong: #ffffff;
+  --color-accent: #9a5b13;
+  --color-accent-soft: #fbf4ea;
+  --color-success: #146c43;
+  --color-success-soft: #eaf5ef;
+  --color-warning: #93510c;
+  --color-warning-soft: #fdf3e3;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeeec;
+  --color-review: #6b3fa0;
+  --color-review-soft: #f3eefa;
+  --color-subject-physics: #0f6b74;
+  --color-subject-chemistry: #9a3b5b;
+  --color-subject-maths: #5b4bb0;
+  --color-subject-biology: #3f6212;
   --color-nav-bg: #0b1020;
   --color-nav-raised: #1a2140;
   --color-nav-ink: #e8ecf6;
   --color-nav-muted: #9aa5c0;
 
-  /* System font stack: no web-font download, no external request. */
+  /* System font stacks: no web-font download, no external request. The
+     named families are used only when the device already has them
+     (self-hosting waits on DD-O12). */
   --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    "Noto Sans", sans-serif;
+    "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif;
+  --font-serif: "Source Serif 4", "Source Serif Pro", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 html {
@@ -44,7 +56,77 @@ body {
   font-feature-settings: "cv11", "ss01";
 }
 
-/* Figures in tables and stat tiles line up. */
+/*
+ * Optional dark theme for the student app (Settings > Appearance). The
+ * student shell sets data-theme on its wrapper; nothing else changes theme.
+ * Values mirror DARK_COLORS in src/lib/design/tokens.ts.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #e8eaf0;
+  --color-ink-muted: #a9b0bd;
+  --color-surface: #1c2027;
+  --color-surface-muted: #242932;
+  --color-canvas: #14171c;
+  --color-line: #2e343e;
+  --color-line-strong: #7a8291;
+  --color-brand: #7ea2f5;
+  --color-brand-strong: #a9c1fa;
+  --color-brand-soft: #1d2a4a;
+  --color-on-strong: #14171c;
+  --color-accent: #e0a458;
+  --color-accent-soft: #33271a;
+  --color-success: #6ccb9a;
+  --color-success-soft: #173326;
+  --color-warning: #f1c27d;
+  --color-warning-soft: #3a2c17;
+  --color-danger: #f28b82;
+  --color-danger-soft: #3b1f1e;
+  --color-review: #b79ae6;
+  --color-review-soft: #2c2340;
+  --color-subject-physics: #5cc2cc;
+  --color-subject-chemistry: #e597b1;
+  --color-subject-maths: #a99cf0;
+  --color-subject-biology: #a3cf6a;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    color-scheme: dark;
+    --color-ink: #e8eaf0;
+    --color-ink-muted: #a9b0bd;
+    --color-surface: #1c2027;
+    --color-surface-muted: #242932;
+    --color-canvas: #14171c;
+    --color-line: #2e343e;
+    --color-line-strong: #7a8291;
+    --color-brand: #7ea2f5;
+    --color-brand-strong: #a9c1fa;
+    --color-brand-soft: #1d2a4a;
+    --color-on-strong: #14171c;
+    --color-accent: #e0a458;
+    --color-accent-soft: #33271a;
+    --color-success: #6ccb9a;
+    --color-success-soft: #173326;
+    --color-warning: #f1c27d;
+    --color-warning-soft: #3a2c17;
+    --color-danger: #f28b82;
+    --color-danger-soft: #3b1f1e;
+    --color-review: #b79ae6;
+    --color-review-soft: #2c2340;
+    --color-subject-physics: #5cc2cc;
+    --color-subject-chemistry: #e597b1;
+    --color-subject-maths: #a99cf0;
+    --color-subject-biology: #a3cf6a;
+  }
+}
+
+[data-theme] {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* Figures in tables, timers and stat tiles line up. */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -56,6 +138,26 @@ body {
 
 .surface-dark :focus-visible {
   outline-color: var(--color-nav-ink);
+}
+
+/* Skeleton placeholders: a calm pulse, removed under reduced motion. */
+@keyframes eie-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.skeleton {
+  background: var(--color-surface-muted);
+  border-radius: 0.375rem;
+  animation: eie-pulse 1.6s ease-in-out infinite;
+}
+
+/* Printable paper view: hide app chrome when printing. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
