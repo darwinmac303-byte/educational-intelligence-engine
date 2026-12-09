@@ -22,7 +22,7 @@ Tested → Production ready*. Nothing here is Production ready.
 | 2 | Admin privilege escalation | Tested: roles only via service role, audited; permission checked in page, service and SQL | **Yes**: staff MFA (a stolen staff password is a full staff session) |
 | 3 | Database RLS | Tested: RLS on every public table, per-role pgTAP | No, keep extending with each migration |
 | 4 | Student data isolation | Tested: cross-student E2E, aggregate-only admin views with suppression | **Yes**: audited individual-student view for support (PF-9) and the residual differencing risk |
-| 5 | File upload security | Not built (no bucket); design in PLATFORM_ARCHITECTURE §5 | Not for students (staff-only feature), but before PF-4 ships |
+| 5 | File upload security | Built and tested for staff (PF-4, PRs 39–41: private bucket, re-hash, type sniffing, duplicates); no virus scanning, no audit rows for download links (corrected 2026-12-09; this row said "not built") | Not for students (staff-only feature); virus scanning before hosted uploads |
 | 6 | Content approval permissions | Tested: author cannot approve own item, DB-enforced; service-role writes bypass the check | **Yes**: refuse service-role publishing; bind approvals to the exact version |
 | 7 | Audit logs | Tested for staff writes through the app; service-role writes unaudited; individual-student reads not audited yet | **Yes**: audit every individual-student read; decide audit-log retention |
 | 8 | Data retention and deletion | Cascade deletes exist; no self-service export/delete; retention periods unapproved | **Yes**: DPDP flows and an approved retention schedule |
@@ -52,9 +52,12 @@ The owner decisions this needs are listed in §11.
 **Gaps**
 - **No MFA.** ADR-003 (accepted) requires MFA for admin and reviewer
   accounts. TOTP enrolment is off in the local config and no admin page
-  checks the session's assurance level (`aal2`). On Supabase, MFA is a
-  paid-plan feature per the config comment: **a cost question for the
-  owner** (CLAUDE.md §6).
+  checks the session's assurance level (`aal2`). **Corrected 2026-12-09:**
+  this review said MFA is a paid Supabase feature, following a comment in
+  the generated config. Supabase's documentation states that the TOTP MFA
+  API "is free to use and is enabled on all Supabase projects by default";
+  only phone (SMS) MFA is a paid add-on. TOTP for staff is therefore an
+  implementation task, not a cost decision.
 - **No app-level rate limiting** (SECURITY.md §5 policy only). Supabase's
   built-in limit (30 sign-in requests per 5 minutes per IP locally) is the
   only control.
@@ -256,7 +259,7 @@ acceptable) are the owner's decision.
 
 ## 11. Decisions this needs from the owner
 
-1. MFA for staff: accept the hosted-plan cost, or another MFA approach.
+1. MFA for staff: TOTP (free on Supabase; corrected 2026-12-09) or another approach.
 2. Hosted plan, region and backup/recovery objectives (cost).
 3. Retention periods, after legal advice.
 4. Parental-consent approach and legal review under the DPDP Act.
