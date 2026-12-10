@@ -14,7 +14,7 @@ test("library: upload, duplicate refusal, classify, and nothing approved", async
   const staff = await createConfirmedUser();
   await grantRole(staff.id, "content_admin");
   try {
-    await page.goto("/login?next=%2Fadmin%2Flibrary");
+    await page.goto("/login?next=%2Fowner%2Flibrary");
     const form = page.getByRole("form", { name: "Sign in with email" });
     await form.getByLabel("Email").fill(staff.email);
     await form.getByLabel("Password").fill(staff.password);
@@ -59,7 +59,7 @@ test("library: upload, duplicate refusal, classify, and nothing approved", async
     ).toHaveCount(3);
 
     // The same bytes again are recognised, not stored twice.
-    await page.goto("/admin/library");
+    await page.goto("/owner/library");
     const again = page.getByRole("form", { name: "Upload a document" });
     await again
       .getByLabel("File")
@@ -109,7 +109,7 @@ test("library: record rights, extract, and see segments for review", async ({ pa
     });
     if (lic.error) throw new Error(lic.error.message);
 
-    await page.goto("/login?next=%2Fadmin%2Flibrary");
+    await page.goto("/login?next=%2Fowner%2Flibrary");
     const form = page.getByRole("form", { name: "Sign in with email" });
     await form.getByLabel("Email").fill(staff.email);
     await form.getByLabel("Password").fill(staff.password);

@@ -6,7 +6,7 @@ test("question bank: filter fixtures and open one", async ({ page }) => {
   const staff = await createConfirmedUser();
   await grantRole(staff.id, "reviewer");
   try {
-    await page.goto("/login?next=%2Fadmin%2Fquestions");
+    await page.goto("/login?next=%2Fowner%2Fquestions");
     const form = page.getByRole("form", { name: "Sign in with email" });
     await form.getByLabel("Email").fill(staff.email);
     await form.getByLabel("Password").fill(staff.password);
@@ -24,7 +24,7 @@ test("question bank: filter fixtures and open one", async ({ page }) => {
     await expect(page.getByText("Synthetic test fixture")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Answer key" })).toBeVisible();
 
-    await page.goto("/admin/questions?q=no-such-question-xyz");
+    await page.goto("/owner/questions?q=no-such-question-xyz");
     await expect(page.getByText("No questions match these filters.")).toBeVisible();
   } finally {
     await deleteUser(staff.id);

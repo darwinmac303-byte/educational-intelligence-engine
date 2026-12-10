@@ -10,6 +10,16 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // forbidden() and forbidden.tsx: staff without a section's permission get
+  // a real 403 permission-denied page in the owner console.
+  experimental: { authInterrupts: true },
+  async redirects() {
+    // The control centre moved to /owner (the canonical administrative route).
+    return [
+      { source: "/admin", destination: "/owner", permanent: false },
+      { source: "/admin/:path*", destination: "/owner/:path*", permanent: false },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
