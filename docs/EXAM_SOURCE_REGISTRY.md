@@ -375,6 +375,35 @@ compare the text with, so these stay unverified. The NEET 2025 final key is
 not linked from the NEET archive (only 2021 and 2022): new gap
 `gap-neet-2025-final-key`.
 
+## 7f. jeebooks.in "Jee Books" (owner request, 2026-12-10)
+
+The owner asked for the JEE PDFs listed at
+`https://www.jeebooks.in/search/label/Jee%20Books` to become a subject- and
+chapter-wise knowledge base. The 68 posts were read from the site's public
+Blogger feed in a browser; **nothing was downloaded**. Registry entry:
+`cat-jeebooks-in` (`third_party_catalogue`); per-post metadata (title,
+author, inferred rights holder, subjects, exam scope claimed, content type,
+edition, file host, link count, status): `content/intake/jeebooks/inventory.csv`.
+
+| Inferred rights holder | Posts |
+|---|---|
+| Commercial publishers (Disha, GRB, Wiley, Pearson, McGraw Hill, Cengage, Universal, Pradeep, Dhanpat Rai, OUP, Prabhat and others) | 44 |
+| Coaching institutes (FIITJEE, Resonance, Bansal, Motion, Career Point, Vedantu, ATP Star) | 14 |
+| Individual teachers' or students' notes | 3 |
+| Individual author compilations | 2 |
+| NTA papers re-hosted with Allen or Reliable solutions | 2 |
+| Origin not stated | 3 |
+
+The site's Disclaimer says it "does not own any Materials or Books" and
+collects them from internet sources; it keeps a takedown form and a "Link
+Removed" page citing a copyright strike. No post carries a licence from an
+author or publisher, and the host's own statement is not one. Result:
+**0 authorised, 68 pending rights review, 0 downloaded or extracted.**
+Single-subject posts: Physics 15, Chemistry 15, Mathematics 11; 27 cover
+several subjects. Posts 11, 12 and 14 link the same three files. For the
+two official-paper posts the authority copies are already in this
+registry. Non-lawyer reading [LEGAL REVIEW].
+
 ## 8. Missing-material report (2026-12-05)
 
 What is still missing after the official, archived and third-party passes,
