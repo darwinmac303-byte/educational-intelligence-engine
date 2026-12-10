@@ -3920,6 +3920,618 @@ documents:
     legal_review: true
     knowledge_layer: excluded
     notes: Home page states the exam date as 23 May 2027 (posted 13 Nov 2026).
+  - id: jeeadv-2007-paper1-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2007 Paper 1
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2007
+    source_url: https://jeeadv.ac.in/past_qps/2007_1.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 2950046
+    sha256: 6ac8408e2d9d735159dbcff0461d9e673b01032a63fb32a1006e0c8d716b1cae
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2007__paper1_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2007-paper2-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2007 Paper 2
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2007
+    source_url: https://jeeadv.ac.in/past_qps/2007_2.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 2859094
+    sha256: 1149bf2e4d02eb46c1fdc89704bd611feae82fd7e8074c6f8a837a4a1f9d66a4
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2007__paper2_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2008-paper1-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2008 Paper 1
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2008
+    source_url: https://jeeadv.ac.in/past_qps/2008_1.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 3257888
+    sha256: fb027c6b88c31a67da5c7d7a20c5e7344bc64ae9006876c11221ed2560364527
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2008__paper1_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2008-paper2-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2008 Paper 2
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2008
+    source_url: https://jeeadv.ac.in/past_qps/2008_2.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 3480119
+    sha256: c520afb15964cd7f59bbd642e7e5beb9003894d48f2ee4d1357b23c59368805f
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2008__paper2_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2009-paper1-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2009 Paper 1
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2009
+    source_url: https://jeeadv.ac.in/past_qps/2009_1.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 3216991
+    sha256: 97ff601dc4db9409a917012d66113398c2ec40afa28cc3af64fc0f99ee067051
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2009__paper1_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2009-paper2-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2009 Paper 2
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2009
+    source_url: https://jeeadv.ac.in/past_qps/2009_2.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 2688430
+    sha256: 950595581c1a4576d01eb18b9cc6af4e5919edb7fc9f2d9a36b280b3e74ddbec
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2009__paper2_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2010-paper1-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2010 Paper 1
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2010
+    source_url: https://jeeadv.ac.in/past_qps/2010_1.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 816471
+    sha256: 2e685bb2d93da6b8fd8f713ca8b59e88c40c06d3baf7e109805601326867b02e
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2010__paper1_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2010-paper2-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2010 Paper 2
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2010
+    source_url: https://jeeadv.ac.in/past_qps/2010_2.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 1068003
+    sha256: d2d066f1fbaf4824a93056e88742ac51d31bf452c012bf9e69978430faad2dbf
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2010__paper2_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2011-paper1-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2011 Paper 1
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2011
+    source_url: https://jeeadv.ac.in/past_qps/2011_1.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 702119
+    sha256: 01fd6b9b2b22b7d03514594c890aebfc522cdf6f88e4fddea4048c56674ce1e2
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2011__paper1_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2011-paper2-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2011 Paper 2
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2011
+    source_url: https://jeeadv.ac.in/past_qps/2011_2.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 737442
+    sha256: 7424b1856832769c8640f4f4d47727a95531380a03726ca99d5510c3d4b4984a
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2011__paper2_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2012-paper1-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2012 Paper 1
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2012
+    source_url: https://jeeadv.ac.in/past_qps/2012_1.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 1349324
+    sha256: a6e2eb4354717bf43582b9327efe217db8cf756ba2ff72e418bed0ff73ca8cab
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2012__paper1_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2012-paper2-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: IIT-JEE 2012 Paper 2
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2012
+    source_url: https://jeeadv.ac.in/past_qps/2012_2.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 1711910
+    sha256: 03df348b61083db4ae5c7db78908f3f1d6a0b7361a1800bfc1a5154cd09de478
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2012__paper2_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Before 2013 the examination was IIT-JEE; the paper is listed on the JEE (Advanced) archive page.
+  - id: jeeadv-2013-paper1-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: JEE (Advanced) 2013 Paper 1 (English)
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2013
+    source_url: https://jeeadv.ac.in/past_qps/2013_1.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 1909990
+    sha256: 896aa077e9a16a8b71dfc4b54272dd23f28915a94df07a86a7eaf018a1dbd168
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2013__paper1_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date.
+  - id: jeeadv-2013-paper2-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: JEE (Advanced) 2013 Paper 2 (English)
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2013
+    source_url: https://jeeadv.ac.in/past_qps/2013_2.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 2590054
+    sha256: 8f13e2ce46120c28a4be78577f59a24130f504309e27aebf74831c3f86887f7a
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2013__paper2_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date.
+  - id: jeeadv-2014-paper1-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: JEE (Advanced) 2014 Paper 1 (English)
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2014
+    source_url: https://jeeadv.ac.in/past_qps/2014_1.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 324329
+    sha256: 01116559aeeaae65caeb90c9b02274b961e97d68a3ea22a57cd7d44685a75206
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2014__paper1_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date.
+  - id: jeeadv-2014-paper2-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: JEE (Advanced) 2014 Paper 2 (English)
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2014
+    source_url: https://jeeadv.ac.in/past_qps/2014_2.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 565693
+    sha256: ed3980423dd950ff3c8c24f7847242613f1de9e87f3d1fab180de5faf4c37963
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2014__paper2_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date.
+  - id: jeeadv-2015-paper1-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: JEE (Advanced) 2015 Paper 1 (English)
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2015
+    source_url: https://jeeadv.ac.in/past_qps/2015_1.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 1640139
+    sha256: 9c6d7185c48e195c3da76fed4229a4fb552795f5f68553a63b46c7f4bfba478f
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2015__paper1_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date.
+  - id: jeeadv-2015-paper2-english
+    exam: JEE_ADV
+    authority: Joint Admission Board (JAB), IITs
+    official: true
+    document_type: question_paper
+    title: JEE (Advanced) 2015 Paper 2 (English)
+    subjects:
+      - physics
+      - chemistry
+      - mathematics
+    classes:
+      - 11
+      - 12
+    academic_year: null
+    exam_year: 2015
+    source_url: https://jeeadv.ac.in/past_qps/2015_2.pdf
+    source_page: https://jeeadv.ac.in/archive.html
+    retrieved_on: 2026-12-10
+    retrieval: hashed
+    http_status: 200
+    format: pdf
+    bytes: 1585299
+    sha256: eea767abd87818f30fee413455dfeddde206671e14a3a64fd14d6ffd35055837
+    server_last_modified: 2026-11-22
+    pdf_creation_date: null
+    pdf_modification_date: null
+    stored_copy: EIESRC__JEEADV__2015__paper2_english.pdf
+    version_status: current
+    licence:
+      status: all_rights_reserved
+      basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
+    legal_review: true
+    knowledge_layer: excluded
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date.
   - id: jeeadv-2016-paper1-english
     exam: JEE_ADV
     authority: Joint Admission Board (JAB), IITs
@@ -4116,14 +4728,14 @@ documents:
     server_last_modified: 2026-11-22
     pdf_creation_date: null
     pdf_modification_date: null
-    stored_copy: null
+    stored_copy: EIESRC__JEEADV__2018__paper2_english.pdf
     version_status: current
     licence:
       status: all_rights_reserved
       basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
     legal_review: true
     knowledge_layer: excluded
-    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Hashed in the browser on 2026-12-04, but the download to disk failed after repeated attempts, so no quarantine copy is held.
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Hashed in the browser on 2026-12-04; stored copy saved on 2026-12-10 with the same SHA-256.
   - id: jeeadv-2019-paper1-english
     exam: JEE_ADV
     authority: Joint Admission Board (JAB), IITs
@@ -4150,14 +4762,14 @@ documents:
     server_last_modified: 2026-11-22
     pdf_creation_date: 2019-06-03
     pdf_modification_date: null
-    stored_copy: null
+    stored_copy: EIESRC__JEEADV__2019__paper1_english.pdf
     version_status: current
     licence:
       status: all_rights_reserved
       basis: 'jeeadv.ac.in footer: "Copyright (c) JEE (Advanced) 2027. All Rights Reserved." The 2026 brochure (now withdrawn) said all rights reserved and no modification permitted. No reuse licence. [LEGAL REVIEW]'
     legal_review: true
     knowledge_layer: excluded
-    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Hashed in the browser on 2026-12-04, but the download to disk failed after repeated attempts, so no quarantine copy is held.
+    notes: Archived on jeeadv.ac.in/archive.html. Server Last-Modified is the 2026-11-22 site rebuild, not the publication date. Hashed in the browser on 2026-12-04; stored copy saved on 2026-12-10 with the same SHA-256.
   - id: jeeadv-2019-paper2-english
     exam: JEE_ADV
     authority: Joint Admission Board (JAB), IITs
