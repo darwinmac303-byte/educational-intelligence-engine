@@ -1,11 +1,15 @@
 export {
   getAttempt,
+  getOfficialMarking,
   listAttempts,
   saveAnswer,
   startAttempt,
   submitAttempt,
   type AttemptQuestionView,
+  type AttemptListOptions,
+  type AttemptScope,
   type AttemptSummary,
   type AttemptView,
+  type MarkingSchemeView,
   type SaveAnswerResult,
 } from "./attempt-service";

@@ -1095,3 +1095,41 @@ service. Residual risk (PF-2 review): live aggregates refreshed on every
 load can differ by one between two loads, revealing that one student acted.
 Accepted while no real students exist; to be revisited (for example with
 daily snapshots or noise) before any real student is admitted.
+
+## ADR-035 — Student website implementation defaults
+
+**Status.** Proposed (2026-12-09). Engineering defaults taken while
+building the student website at the owner's request ("EIE — BEGIN STUDENT
+WEBSITE DEVELOPMENT", 2026-12-09); the owner may revise any of them. DD-O12
+(palette and fonts) and DD-O13 (maths rendering) stay open.
+
+**Context.** `docs/student-experience/FINAL_IMPLEMENTATION_PLAN.md`
+Stages 0–7 needed a few choices the plan leaves to engineering: where
+Stage 6/7 data lives before their migrations are approved, how the Stage 0
+previews are kept out of production, and how components name the shape of
+server data without importing server code.
+
+**Decision.**
+1. The proposed palette is implemented as provisional tokens
+   (`src/lib/design/tokens.ts`, `globals.css`) with light and dark sets,
+   every text pair tested for WCAG AA. Fonts are CSS stacks only (no font
+   download, no dependency) until DD-O12 is decided.
+2. Bookmarks, problem reports and the weekly study target are device-local
+   (`src/lib/student/local-store.ts`, Zod-validated on read) until the
+   Stage 6/7 migrations are approved; every screen that shows them says so.
+   No migration was added for the student website.
+3. The Stage 0 previews (`/preview/*`) use original, labelled demo items
+   with a demo marking (+1, 0, 0), never the database, and are served only
+   in development or when `EIE_PREVIEWS=1` is set on a production build.
+4. Components may use **type-only** imports from `src/server/*` (ESLint:
+   `@typescript-eslint/no-restricted-imports` with `allowTypeImports`), so a
+   runner can name `AttemptView`; value imports stay refused, and the
+   service-role client stays refused in full.
+5. Each enrolment is one study context; a CBSE context is one class, and
+   the existing analysis runs only on that class's chapters
+   (`getTrackActivity(client, track, chapters)`).
+
+**Consequences.** No new dependency, service, migration or spend.
+Device-local data does not follow the student between devices and can be
+read by another user of the same browser profile (`SECURITY.md` §7); it is
+replaced by the Stage 6/7 tables when they are approved.

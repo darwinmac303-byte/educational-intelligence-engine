@@ -33,16 +33,21 @@ export default defineConfig([
   },
   {
     // UI components never reach into the service layer directly; pages and
-    // route handlers pass data to them (CLAUDE.md §4).
+    // route handlers pass data to them (CLAUDE.md §4). Type-only imports are
+    // allowed: they are erased at build time, so a component can name the
+    // shape of the data a page passes it (AttemptView, WeaknessReport)
+    // without importing any server code. The service-role rule above still
+    // applies to components in full.
     files: ["src/components/**/*.{ts,tsx}"],
     rules: {
-      "no-restricted-imports": [
+      "@typescript-eslint/no-restricted-imports": [
         "error",
         {
           patterns: [
             {
               group: ["@/server/*", "**/server/*"],
               message: "Components must not import the service layer.",
+              allowTypeImports: true,
             },
           ],
         },

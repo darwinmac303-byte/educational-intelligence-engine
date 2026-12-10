@@ -67,6 +67,7 @@ export async function updateOwnProfile(
   if (input.displayName !== undefined) patch.display_name = input.displayName;
   if (input.classLevel !== undefined) patch.class_level = input.classLevel;
   if (input.dateOfBirth !== undefined) patch.date_of_birth = input.dateOfBirth;
+  if (input.onboardingCompleted) patch.onboarding_completed_at = new Date().toISOString();
   if (Object.keys(patch).length === 0) return getOwnProfile(client, userId);
 
   const { data, error } = await client

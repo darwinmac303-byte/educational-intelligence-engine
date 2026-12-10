@@ -26,7 +26,7 @@ test("registration is closed: no sign-up form, and Supabase Auth refuses sign-up
   expect(error?.code).toBe("signup_disabled");
 });
 
-test("synthetic account: sign-in, onboarding and sign-out", async ({ page }) => {
+test("synthetic account: sign-in, onboarding, exams in Settings and sign-out", async ({ page }) => {
   const user = await createConfirmedUser();
   try {
     await page.goto("/login");
@@ -36,27 +36,30 @@ test("synthetic account: sign-in, onboarding and sign-out", async ({ page }) => 
     await signIn.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();
-    await expect(page.getByText("You haven't chosen an exam track yet.")).toBeVisible();
-    await expect(page.getByText("Not enough attempts yet.")).toBeVisible();
+    await expect(page.getByText("You haven't chosen an exam yet")).toBeVisible();
 
-    await page.getByLabel("Add an exam track").selectOption({ label: "NEET (UG)" });
-    await page.getByLabel("Target exam year (optional)").fill("2027");
-    await page.getByLabel("Make this my main track").check();
-    await page.getByRole("button", { name: "Add track" }).click();
-    await expect(page.getByRole("main").getByRole("status")).toHaveText("Exam track added.");
-    await expect(page.getByRole("listitem").filter({ hasText: "NEET (UG)" })).toContainText(
-      "Primary",
-    );
-
-    await page.getByLabel("Name").fill("E2E Student");
+    await page.getByRole("link", { name: "Set up your study plan" }).click();
+    await expect(page).toHaveURL(/\/onboarding$/);
+    await page.getByLabel("Your name").fill("E2E Student");
     await page.getByLabel("Class").selectOption("12");
-    await page.getByRole("button", { name: "Save profile" }).click();
-    await expect(page.getByRole("heading", { name: "Welcome, E2E Student" })).toBeVisible();
+    await page.getByRole("radio", { name: /^NEET \(UG\)/ }).check();
+    await page.getByLabel("Target exam year").fill("2027");
+    await page.getByRole("button", { name: "Start studying" }).click();
+    await expect(page).toHaveURL(/\/dashboard\?welcome=1$/);
+    await expect(page.getByRole("heading", { level: 1, name: /E2E Student$/ })).toBeVisible();
+    await expect(page.getByText("Preparing for NEET (UG) 2027.")).toBeVisible();
+    // A new student sees an honest first-run state, not invented numbers.
+    await expect(page.getByRole("heading", { name: "Not enough attempts yet" })).toBeVisible();
 
-    // Sign out lives in the app shell; on narrow screens behind the Menu disclosure.
-    const menu = page.locator("summary", { hasText: "Menu" });
-    if (await menu.isVisible()) await menu.click();
-    await page.getByRole("button", { name: "Sign out" }).filter({ visible: true }).click();
+    await page.goto("/settings/exams");
+    await expect(page.getByRole("listitem").filter({ hasText: "NEET (UG)" })).toContainText(
+      "Current",
+    );
+    await page.goto("/settings/profile");
+    await expect(page.getByLabel("Your name")).toHaveValue("E2E Student");
+
+    await page.goto("/settings/security");
+    await page.getByRole("main").getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login/);

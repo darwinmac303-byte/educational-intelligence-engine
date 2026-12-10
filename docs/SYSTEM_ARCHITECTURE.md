@@ -72,7 +72,10 @@ deployed and is never imported by the app (`docs/eval/HARNESS.md`).
 - Each answer change is an **idempotent upsert** keyed on
   `(attempt_id, question_id)` with a client sequence number; stale writes
   (lower sequence) are ignored. The client also keeps a local queue
-  (IndexedDB) and retries, so a network drop never loses work.
+  (`localStorage`, one entry per question, newest wins, key
+  `eie:answers:<attemptId>`) and retries when the browser comes back
+  online, every 15 seconds and before submitting, so a network drop never
+  loses work (student website, 2026-12-09; E2E `exam-offline.spec.ts`).
 - Timer shown to the student is derived from server `deadline_at`; the
   server rejects answers after the deadline plus a grace window
   (**PROPOSED: 30 seconds, NOT APPROVED**; finalised in Phase 8 and recorded

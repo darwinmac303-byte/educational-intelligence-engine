@@ -36,6 +36,16 @@ describe("profileUpdateSchema", () => {
   ])("rejects %j", (input) => {
     expect(profileUpdateSchema.safeParse(input).success).toBe(false);
   });
+
+  it("accepts only true for onboarding completion (the server sets the time)", () => {
+    expect(profileUpdateSchema.parse({ onboardingCompleted: true })).toEqual({
+      onboardingCompleted: true,
+    });
+    expect(profileUpdateSchema.safeParse({ onboardingCompleted: false }).success).toBe(false);
+    expect(
+      profileUpdateSchema.safeParse({ onboardingCompletedAt: "2026-01-01T00:00:00Z" }).success,
+    ).toBe(false);
+  });
 });
 
 describe("enrollmentSchema", () => {

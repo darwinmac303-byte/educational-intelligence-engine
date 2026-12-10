@@ -1,183 +1,279 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
+import Link from "next/link";
+import { EvidenceMeter } from "@/components/student/EvidenceMeter";
+import { NextStepCard } from "@/components/student/NextStepCard";
+import { SubjectMark } from "@/components/student/SubjectMark";
+import { Tag } from "@/components/student/Tag";
+import { WeekCard } from "@/components/student/WeekCard";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { LinkButton } from "@/components/ui/LinkButton";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { getTrackAnalysis } from "@/server/analytics";
-import { CLASS_LEVELS, getOwnProfile, getSessionUser, listOwnEnrollments } from "@/server/auth";
-import { listActiveTracks } from "@/server/curriculum";
-import { createUserClient } from "@/server/supabase/server";
-import { enrollAction, updateProfileAction } from "./actions";
-import { AnalysisPanel } from "./AnalysisPanel";
+import { attemptLabel, chapterTouches, recentMistakes } from "@/lib/student/activity";
+import { chapterEvidence } from "@/lib/student/evidence";
+import { formatDateTime } from "@/lib/student/format";
+import { nextStep, RECENT_DAYS } from "@/lib/student/next-step";
+import { requireStudent } from "@/server/student/context";
+import { loadContextOverview } from "@/server/student/overview";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Home" };
 
-const NOTICES: Record<string, string> = {
-  enrolled: "Exam track added.",
-  profile: "Profile saved.",
-};
-const ERRORS: Record<string, string> = {
-  invalid_input: "Some details were not valid. Please check and try again.",
-  conflict: "You are already enrolled in that track.",
-  internal: "Something went wrong. Please try again.",
-};
-const CLASS_LABELS: Record<(typeof CLASS_LEVELS)[number], string> = {
-  "9": "Class 9",
-  "10": "Class 10",
-  "11": "Class 11",
-  "12": "Class 12",
-  dropper: "Dropper / repeat year",
-};
+function greeting(now: Date): string {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-IN", {
+      hour: "numeric",
+      hour12: false,
+      timeZone: "Asia/Kolkata",
+    }).format(now),
+  );
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+}
 
-export default async function DashboardPage({
+/** S-05: Home. One next step, this week, continue learning, recent results, coverage. */
+export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ notice?: string; error?: string }>;
+  searchParams: Promise<{ welcome?: string }>;
 }) {
-  const client = await createUserClient();
-  const user = await getSessionUser(client);
-  if (!user.ok) redirect("/login?next=/dashboard");
+  const session = await requireStudent("/dashboard");
+  const params = await searchParams;
+  const name = session.profile?.displayName;
+  const now = new Date();
+  const ctx = session.current;
 
-  const [profile, enrollments, tracks, params] = await Promise.all([
-    getOwnProfile(client, user.value.id),
-    listOwnEnrollments(client),
-    listActiveTracks(client),
-    searchParams,
-  ]);
+  if (!ctx)
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader eyebrow="Home" title={name ? `Welcome, ${name}` : "Welcome"} />
+        {session.enrollmentsFailed ? (
+          <Notice tone="error">Could not load your exams.</Notice>
+        ) : null}
+        <EmptyState
+          icon="spark"
+          title="You haven't chosen an exam yet"
+          action={<LinkButton href="/onboarding">Set up your study plan</LinkButton>}
+        >
+          Choose CBSE, JEE or NEET and EIE shows the matching chapters, practice and tests. It takes
+          a minute.
+        </EmptyState>
+      </div>
+    );
 
-  const notice = params.notice ? NOTICES[params.notice] : undefined;
-  const error = params.error ? (ERRORS[params.error] ?? ERRORS.internal) : undefined;
-  const enrolledIds = new Set(enrollments.ok ? enrollments.value.map((e) => e.trackId) : []);
-  const availableTracks = tracks.ok ? tracks.value.filter((t) => !enrolledIds.has(t.id)) : [];
-  const name = profile.ok ? profile.value.displayName : null;
-  const analyses = await Promise.all(
-    (enrollments.ok ? enrollments.value : []).map(async (e) => ({
-      trackName: e.trackName,
-      report: await getTrackAnalysis(client, e.trackCode),
+  const o = await loadContextOverview(session.client, ctx);
+  const chapters = o.syllabus.ok ? o.syllabus.value.chapters : [];
+  const touches = chapterTouches(o.events);
+  const stats = new Map((o.report?.chapters ?? []).map((c) => [c.code, c]));
+  const since = new Date(now.getTime() - RECENT_DAYS * 86_400_000);
+  const mistakes = recentMistakes(o.events, since);
+  const open = o.attempts.filter((a) => a.status === "in_progress");
+
+  const step = nextStep({
+    now,
+    openAttempts: open.map((a) => ({
+      id: a.id,
+      title: attemptLabel(a, o.names),
+      mode: a.mode,
+      startedAt: new Date(a.startedAt),
+      deadlineAt: a.deadlineAt ? new Date(a.deadlineAt) : null,
     })),
-  );
+    chapters: chapters.map((c) => {
+      const s = stats.get(c.code);
+      return {
+        code: c.code,
+        name: c.name,
+        href: c.href,
+        lastAnsweredAt: touches.get(c.code)?.lastAnsweredAt ?? null,
+        evidenceComplete: !!s && s.missing.items === 0 && s.missing.sessions === 0,
+      };
+    }),
+    recentWrong: mistakes.length,
+    syllabus: chapters.map((c) => ({
+      code: c.code,
+      name: c.name,
+      href: c.href,
+      answered: touches.get(c.code)?.answered ?? 0,
+    })),
+  });
+
+  const continuing = [...touches.values()]
+    .filter((t) => o.names.chapters.has(t.code))
+    .sort((a, b) => (b.lastAnsweredAt?.getTime() ?? 0) - (a.lastAnsweredAt?.getTime() ?? 0))
+    .slice(0, 3);
+  const results = o.attempts.filter((a) => a.status !== "in_progress").slice(0, 4);
+  const coverage = o.syllabus.ok
+    ? o.syllabus.value.subjects.map((s) => {
+        const codes = s.units.flatMap((u) => u.chapters.map((c) => c.code));
+        return { ...s, practised: codes.filter((c) => touches.has(c)).length };
+      })
+    : [];
+  const hrefByCode = new Map(chapters.map((c) => [c.code, c.href]));
+  const firstRun = o.events.length === 0 && o.attempts.length === 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
-        eyebrow="Home"
-        title={name ? `Welcome, ${name}` : "Welcome"}
-        description="Your exam tracks, profile and progress. Analysis appears once you have enough attempts."
+        eyebrow={`Home · ${ctx.label}`}
+        title={name ? `${greeting(now)}, ${name}` : greeting(now)}
+        description={
+          ctx.targetYear ? (
+            <>
+              Preparing for {ctx.trackName} {ctx.targetYear}.
+            </>
+          ) : (
+            <>Preparing for {ctx.trackName}.</>
+          )
+        }
       />
-      {notice ? <Notice tone="info">{notice}</Notice> : null}
-      {error ? <Notice tone="error">{error}</Notice> : null}
+      {params.welcome ? <Notice tone="info">You are set up. Here is where to start.</Notice> : null}
+      {!ctx.complete ? (
+        <Notice tone="info">
+          Set your class (9 to 12) in{" "}
+          <Link href="/settings/profile" className="underline">
+            Settings
+          </Link>{" "}
+          to see CBSE chapters.
+        </Notice>
+      ) : null}
+      {o.activityFailed || o.attemptsFailed ? (
+        <Notice tone="error">Some of your activity could not be loaded.</Notice>
+      ) : null}
 
-      <Card title="Your exam tracks">
-        {!enrollments.ok ? (
-          <Notice tone="error">{enrollments.error.message}</Notice>
-        ) : enrollments.value.length === 0 ? (
-          <p className="text-ink-muted">You haven&apos;t chosen an exam track yet.</p>
-        ) : (
-          <ul className="mb-4 flex flex-col gap-2">
-            {enrollments.value.map((e) => (
-              <li key={e.id} className="flex items-center gap-2">
-                <span className="font-medium">{e.trackName}</span>
-                {e.targetYear ? <span className="text-ink-muted">· {e.targetYear}</span> : null}
-                {e.isPrimary ? (
-                  <span className="rounded bg-surface-muted px-2 py-0.5 text-xs font-semibold">
-                    Primary
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <NextStepCard step={step} />
+        <WeekCard
+          activity={o.events.flatMap((e) => (e.answeredAt ? [e.answeredAt] : []))}
+          now={now.toISOString()}
+        />
+      </div>
+
+      {firstRun ? (
+        <section className="rounded-2xl border border-dashed border-line-strong bg-surface p-5 text-sm leading-6 text-ink-muted">
+          <h2 className="mb-1 text-base font-semibold text-ink">Not enough attempts yet</h2>
+          Your progress, results and evidence appear here after your first practice set. EIE shows
+          only what you have actually done: no estimates, ranks or predictions.
+        </section>
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <section aria-labelledby="continue-heading" className="flex flex-col gap-3">
+            <div className="flex items-baseline justify-between">
+              <h2 id="continue-heading" className="text-base font-semibold text-ink">
+                Continue learning
+              </h2>
+              <Link href="/learn" className="text-sm font-medium text-brand hover:underline">
+                All chapters
+              </Link>
+            </div>
+            {continuing.length === 0 ? (
+              <p className="text-sm text-ink-muted">No chapters practised yet.</p>
+            ) : (
+              <ul className="flex flex-col gap-3">
+                {continuing.map((t) => {
+                  const s = stats.get(t.code);
+                  return (
+                    <li key={t.code}>
+                      <Link
+                        href={hrefByCode.get(t.code) ?? "/learn"}
+                        className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 hover:border-brand"
+                      >
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="font-medium text-ink">
+                            {o.names.chapters.get(t.code) ?? t.name}
+                          </span>
+                          {t.lastAnsweredAt ? (
+                            <span className="text-xs text-ink-muted">
+                              {formatDateTime(t.lastAnsweredAt)}
+                            </span>
+                          ) : null}
+                        </span>
+                        <EvidenceMeter
+                          compact
+                          evidence={chapterEvidence(
+                            s ? { items: s.items, sessions: s.sessions, correct: s.correct } : null,
+                          )}
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section aria-labelledby="results-heading" className="flex flex-col gap-3">
+            <div className="flex items-baseline justify-between">
+              <h2 id="results-heading" className="text-base font-semibold text-ink">
+                Recent results
+              </h2>
+              <Link href="/history" className="text-sm font-medium text-brand hover:underline">
+                History
+              </Link>
+            </div>
+            {results.length === 0 ? (
+              <p className="text-sm text-ink-muted">Nothing finished yet.</p>
+            ) : (
+              <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+                {results.map((a) => (
+                  <li key={a.id}>
+                    <Link
+                      href={`/attempts/${a.id}/${a.mode === "exam" ? "result" : "summary"}`}
+                      className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-surface-muted"
+                    >
+                      <span className="flex flex-col">
+                        <span className="font-medium text-ink">{attemptLabel(a, o.names)}</span>
+                        <span className="text-xs text-ink-muted">
+                          {formatDateTime(a.submittedAt ?? a.startedAt)}
+                        </span>
+                      </span>
+                      <span className="tabular text-sm font-semibold text-ink">
+                        {a.score !== null ? `${a.score} / ${a.maxScore}` : "–"}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      )}
+
+      {coverage.length > 0 ? (
+        <section aria-labelledby="coverage-heading" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="coverage-heading" className="text-base font-semibold text-ink">
+              Syllabus coverage
+            </h2>
+            {o.syllabus.ok && o.syllabus.value.versionStatus === "draft" ? (
+              <Tag tone="warning">Draft syllabus</Tag>
+            ) : null}
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {coverage.map((s) => (
+              <li key={s.code}>
+                <Link
+                  href={s.href}
+                  className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 hover:border-brand"
+                >
+                  <SubjectMark code={s.code} name={s.name} />
+                  <span className="tabular text-sm text-ink">
+                    {s.practised} of {s.chapterCount} chapters practised
                   </span>
-                ) : null}
+                  <span aria-hidden="true" className="h-1.5 rounded-full bg-surface-muted">
+                    <span
+                      className="block h-1.5 rounded-full bg-brand"
+                      style={{
+                        width: `${s.chapterCount ? (s.practised / s.chapterCount) * 100 : 0}%`,
+                      }}
+                    />
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
-        )}
-        {availableTracks.length > 0 ? (
-          <form action={enrollAction} className="mt-4 flex flex-col gap-3 sm:max-w-sm">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="trackId" className="text-sm font-medium">
-                Add an exam track
-              </label>
-              <select
-                id="trackId"
-                name="trackId"
-                required
-                className="min-h-11 rounded-md border border-line bg-surface px-3 py-2"
-              >
-                {availableTracks.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <Field
-              label="Target exam year (optional)"
-              name="targetYear"
-              type="number"
-              min={2025}
-              max={2100}
-            />
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="isPrimary" className="h-5 w-5" />
-              Make this my main track
-            </label>
-            <Button type="submit">Add track</Button>
-          </form>
-        ) : null}
-      </Card>
-
-      <Card title="Your profile">
-        {profile.ok ? (
-          <form action={updateProfileAction} className="flex flex-col gap-3 sm:max-w-sm">
-            <Field
-              label="Name"
-              name="displayName"
-              defaultValue={profile.value.displayName ?? ""}
-              maxLength={80}
-              autoComplete="name"
-            />
-            <div className="flex flex-col gap-1">
-              <label htmlFor="classLevel" className="text-sm font-medium">
-                Class
-              </label>
-              <select
-                id="classLevel"
-                name="classLevel"
-                defaultValue={profile.value.classLevel ?? ""}
-                className="min-h-11 rounded-md border border-line bg-surface px-3 py-2"
-              >
-                <option value="">Not set</option>
-                {CLASS_LEVELS.map((level) => (
-                  <option key={level} value={level}>
-                    {CLASS_LABELS[level]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <Button type="submit">Save profile</Button>
-          </form>
-        ) : (
-          <Notice tone="error">{profile.error.message}</Notice>
-        )}
-      </Card>
-
-      <Card title="Your progress">
-        {analyses.length === 0 ? (
-          <p className="text-ink-muted">
-            Not enough attempts yet. Add an exam track to see your analysis.
+          <p className="text-xs text-ink-muted">
+            A chapter counts once you have answered at least one question in it.
           </p>
-        ) : (
-          <div className="flex flex-col gap-6">
-            {analyses.map((a) =>
-              a.report.ok ? (
-                <AnalysisPanel key={a.trackName} trackName={a.trackName} report={a.report.value} />
-              ) : (
-                <Notice key={a.trackName} tone="error">
-                  {a.report.error.message}
-                </Notice>
-              ),
-            )}
-          </div>
-        )}
-      </Card>
+        </section>
+      ) : null}
     </div>
   );
 }

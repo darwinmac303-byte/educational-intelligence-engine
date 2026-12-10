@@ -94,9 +94,10 @@ test("the narrow-screen menu closes after navigation and on Escape", async ({ pa
     await expect(menu).not.toHaveAttribute("open", "");
     await expect(menu.locator("summary")).toBeFocused();
 
+    // Practice, Tests and the other main pages are bottom tabs; the menu holds the rest.
     await menu.locator("summary").click();
-    await menu.getByRole("link", { name: "Practice" }).click();
-    await expect(page).toHaveURL(/\/practice$/);
+    await menu.getByRole("link", { name: "History" }).click();
+    await expect(page).toHaveURL(/\/history$/);
     await expect(menu).not.toHaveAttribute("open", "");
   } finally {
     await deleteUser(student.id);

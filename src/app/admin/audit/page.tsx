@@ -56,7 +56,7 @@ export default async function AdminAuditPage({
         </div>
         <button
           type="submit"
-          className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-strong"
+          className="min-h-11 rounded-lg bg-brand px-4 text-sm font-semibold text-on-strong hover:bg-brand-strong"
         >
           Apply
         </button>

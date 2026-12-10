@@ -180,6 +180,13 @@ for (to be confirmed with legal advice before public launch):
   accounts reviewed after a defined period (proposal: 3 years); AI chat
   logs retained 12 months unless the student deletes them;
   analytics aggregated/anonymised for model improvement only with consent.
+- Device-local student data (student website, 2026-12-09, until the
+  Stage 6/7 tables exist): bookmarks (question excerpt and attempt ids),
+  problem reports, the weekly study target and unsent answers are kept in
+  the browser's `localStorage`, the theme in a cookie. Nothing there is
+  sent to a third party; Settings › Privacy lists it and clears it (never
+  the unsent answers). On a shared device another user of the same browser
+  profile could read it, so the Stage 6/7 server tables remain the target.
 - Model providers: only those contractually not training on our data;
   minimise PII sent (no names/emails in prompts). Content and student
   data sent to a provider follow `AI_DATA_GOVERNANCE.md` (PROPOSED).

@@ -30,6 +30,8 @@ export const profileUpdateSchema = z
       })
       .nullable()
       .optional(),
+    /** true records that onboarding is finished (the time is set on the server). */
+    onboardingCompleted: z.literal(true).optional(),
   })
   .strict();
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;

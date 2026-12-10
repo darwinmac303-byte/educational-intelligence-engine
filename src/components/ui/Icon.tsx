@@ -22,6 +22,26 @@ const PATHS = {
   arrow: "M5 12h14m-6-6 6 6-6 6",
   menu: "M4 6h16M4 12h16M4 18h16",
   spark: "M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6",
+  refresh: "M20 11a8 8 0 0 0-14.9-3M4 4v4h4m-4 5a8 8 0 0 0 14.9 3M20 20v-4h-4",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-13v4l3 2",
+  bookmark: "M6 3h12v18l-6-4-6 4z",
+  flag: "M5 21V4m0 0h11l-2 4 2 4H5",
+  check: "m5 12 5 5 9-10",
+  x: "M6 6l12 12M18 6 6 18",
+  chevronLeft: "m15 6-6 6 6 6",
+  chevronRight: "m9 6 6 6-6 6",
+  chevronDown: "m6 9 6 6 6-6",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0",
+  sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-15v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+  bell: "M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7m4 11a2 2 0 0 0 4 0",
+  wifiOff:
+    "M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2.1-1.5M2 9a15 15 0 0 1 4.5-2.9M22 9a15 15 0 0 0-10.7-4M12 20h.01",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-10v6m0-9h.01",
+  alert: "M12 3 2 20h20zm0 6v5m0 3h.01",
+  play: "M7 4v16l13-8z",
+  grid: "M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z",
+  keyboard: "M3 6h18v12H3zm4 4h.01M11 10h.01M15 10h.01M7 14h10",
+  pen: "M4 20h4L19 9l-4-4L4 16zm10-14 4 4",
 } as const;
 
 export type IconName = keyof typeof PATHS;
