@@ -51,13 +51,19 @@ export function AddAdministrator({
             <span className="font-semibold text-ink">{account.display_name ?? account.email}</span>{" "}
             <span className="text-ink-muted">
               {account.email} · {account.is_synthetic ? "synthetic" : "real"} account
-              {account.roles.length ? ` · already holds ${account.roles.map((r) => r.role).join(", ")}` : ""}
+              {account.roles.length
+                ? ` · already holds ${account.roles.map((r) => r.role).join(", ")}`
+                : ""}
             </span>
           </p>
           {isOwner ? (
-            <p className="text-sm text-ink-muted">This is an Owner account; owners are managed outside the app.</p>
+            <p className="text-sm text-ink-muted">
+              This is an Owner account; owners are managed outside the app.
+            </p>
           ) : account.account_status === "suspended" ? (
-            <p className="text-sm text-ink-muted">This account is suspended and cannot be given a staff role.</p>
+            <p className="text-sm text-ink-muted">
+              This account is suspended and cannot be given a staff role.
+            </p>
           ) : available.length === 0 ? (
             <p className="text-sm text-ink-muted">This account already holds every staff role.</p>
           ) : (
@@ -67,7 +73,12 @@ export function AddAdministrator({
                 <label htmlFor="grant-role" className="text-sm font-medium">
                   Staff role
                 </label>
-                <select id="grant-role" name="role" required className="min-h-11 rounded-md border border-line-strong bg-surface px-3 text-sm">
+                <select
+                  id="grant-role"
+                  name="role"
+                  required
+                  className="min-h-11 rounded-md border border-line-strong bg-surface px-3 text-sm"
+                >
                   {available.map((r) => (
                     <option key={r.value} value={r.value}>
                       {r.label} — {r.scope}

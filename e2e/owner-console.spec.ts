@@ -41,7 +41,13 @@ test("each role lands on its own experience after sign-in", async ({ page }) => 
     // A student who follows a console link lands in the student app instead.
     await signIn(page, student.email, student.password, "/owner/students");
     await expect(page).toHaveURL(/\/dashboard$/);
-    for (const p of ["/owner", "/owner/students", "/owner/admins", "/owner/settings", "/owner/curriculum"]) {
+    for (const p of [
+      "/owner",
+      "/owner/students",
+      "/owner/admins",
+      "/owner/settings",
+      "/owner/curriculum",
+    ]) {
       const res = await page.goto(p);
       expect(res?.status(), p).toBe(404);
       await expect(page.getByRole("navigation", { name: /Owner console/ })).toHaveCount(0);
@@ -52,7 +58,9 @@ test("each role lands on its own experience after sign-in", async ({ page }) => 
   }
 });
 
-test("the owner grants and revokes an administrator role, and it is audited", async ({ page }, info) => {
+test("the owner grants and revokes an administrator role, and it is audited", async ({
+  page,
+}, info) => {
   const owner = await createConfirmedUser();
   await grantRole(owner.id, "super_admin");
   const candidate = await createConfirmedUser();
@@ -75,15 +83,22 @@ test("the owner grants and revokes an administrator role, and it is audited", as
     const roles = page.getByRole("list", { name: `Roles of ${candidate.email}` });
     await expect(roles).toContainText("Support");
     // The owner's own row offers no change to their own roles.
-    await expect(page.getByText("Owner accounts are provisioned and removed outside the app.").first()).toBeVisible();
+    await expect(
+      page.getByText("Owner accounts are provisioned and removed outside the app.").first(),
+    ).toBeVisible();
 
-    await page.getByRole("form", { name: "Revoke Support" }).getByRole("button", { name: "Revoke" }).click();
+    await page
+      .getByRole("form", { name: `Revoke Support from ${candidate.email}` })
+      .getByRole("button", { name: "Revoke" })
+      .click();
     await expect(page.getByRole("list", { name: `Roles of ${candidate.email}` })).toHaveCount(0, {
       timeout: 10_000,
     });
 
     await page.goto("/owner/audit?entity=user_roles");
-    await expect(page.getByRole("region", { name: "Audit log entries" })).toContainText("user_roles");
+    await expect(page.getByRole("region", { name: "Audit log entries" })).toContainText(
+      "user_roles",
+    );
     expect(info.project.name).toBeTruthy();
   } finally {
     await deleteUser(owner.id);
@@ -91,7 +106,9 @@ test("the owner grants and revokes an administrator role, and it is audited", as
   }
 });
 
-test("support suspends a student, the student is locked out, and support reactivates", async ({ browser }) => {
+test("support suspends a student, the student is locked out, and support reactivates", async ({
+  browser,
+}) => {
   const support = await createConfirmedUser();
   await grantRole(support.id, "support");
   const student = await createConfirmedUser();
@@ -108,7 +125,12 @@ test("support suspends a student, the student is locked out, and support reactiv
     const search = staffPage.getByRole("search", { name: "Search students" });
     await search.getByLabel("Name or e-mail").fill(student.email);
     await search.getByRole("button", { name: "Search" }).click();
-    await staffPage.getByRole("link", { name: /Unnamed student|E2E/ }).first().click();
+    // Wait for the filtered list, then open exactly this student's row (other
+    // tests create students in parallel).
+    await expect(staffPage).toHaveURL(/[?&]q=/);
+    const row = staffPage.getByRole("row").filter({ hasText: student.email });
+    await expect(row).toHaveCount(1);
+    await row.getByRole("link").click();
     await expect(staffPage.getByText(student.email)).toBeVisible();
     // Private details are not shown.
     await expect(staffPage.getByText(/date of birth/i)).toHaveCount(0);
@@ -126,13 +148,15 @@ test("support suspends a student, the student is locked out, and support reactiv
     await expect(studentPage).toHaveURL(/\/(account-suspended|login\?)/);
     await studentContext.clearCookies();
     await signIn(studentPage, student.email, student.password, "/dashboard");
-    await expect(studentPage.getByRole("form", { name: "Sign in with email" }).getByRole("alert")).toContainText(
-      "suspended",
-    );
+    await expect(
+      studentPage.getByRole("form", { name: "Sign in with email" }).getByRole("alert"),
+    ).toContainText("suspended");
 
     await staffPage.reload();
     await staffPage.getByRole("form", { name: "Reactivate account" }).getByRole("button").click();
-    await expect(staffPage.getByRole("form", { name: "Suspend account" })).toBeVisible({ timeout: 10_000 });
+    await expect(staffPage.getByRole("form", { name: "Suspend account" })).toBeVisible({
+      timeout: 10_000,
+    });
     await signIn(studentPage, student.email, student.password, "/dashboard");
     await expect(studentPage).toHaveURL(/\/(dashboard|onboarding)/);
   } finally {
@@ -161,14 +185,20 @@ test("a content admin manages curriculum but not owner-only sections", async ({ 
 
     for (const p of ["/owner/admins", "/owner/settings", "/owner/students"]) {
       await page.goto(p);
-      await expect(page.getByText("You do not have permission to open this section"), p).toBeVisible();
+      await expect(
+        page.getByText("You do not have permission to open this section"),
+        p,
+      ).toBeVisible();
     }
   } finally {
     await deleteUser(admin.id);
   }
 });
 
-test("an expired or ended session is sent to sign in with an explanation", async ({ page, context }) => {
+test("an expired or ended session is sent to sign in with an explanation", async ({
+  page,
+  context,
+}) => {
   const student = await createConfirmedUser();
   try {
     await signIn(page, student.email, student.password, "/dashboard");
@@ -180,7 +210,9 @@ test("an expired or ended session is sent to sign in with an explanation", async
     await context.addCookies(auth.map((c) => ({ ...c, value: "base64-eyJleHBpcmVkIjp0cnVlfQ" })));
     await page.goto("/progress");
     await expect(page).toHaveURL(/\/login\?.*reason=expired/);
-    await expect(page.getByText("Your session has ended. Sign in again to continue.")).toBeVisible();
+    await expect(
+      page.getByText("Your session has ended. Sign in again to continue."),
+    ).toBeVisible();
   } finally {
     await deleteUser(student.id);
   }

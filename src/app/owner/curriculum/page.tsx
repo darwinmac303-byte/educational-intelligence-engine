@@ -87,7 +87,10 @@ function Versions({ data, canConfirm }: { data: Curriculum; canConfirm: boolean 
     );
   }
   return (
-    <Panel title="Syllabus versions" description="The version marked current is the one students see.">
+    <Panel
+      title="Syllabus versions"
+      description="The version marked current is the one students see."
+    >
       <ul className="divide-y divide-line">
         {data.versions.map((v) => (
           <li key={v.id} className="flex flex-col gap-2 py-3">
@@ -102,7 +105,11 @@ function Versions({ data, canConfirm }: { data: Curriculum; canConfirm: boolean 
               <code className="text-xs text-ink-muted">{v.code}</code>
               <Badge tone={VERSION_TONE[v.status] ?? "neutral"}>{statusLabel(v.status)}</Badge>
               {v.is_current ? <Badge tone="brand">Current</Badge> : null}
-              {v.confirmed_on ? <span className="text-xs text-ink-muted">Confirmed {formatDate(v.confirmed_on)}</span> : null}
+              {v.confirmed_on ? (
+                <span className="text-xs text-ink-muted">
+                  Confirmed {formatDate(v.confirmed_on)}
+                </span>
+              ) : null}
             </div>
             {v.sources.length ? (
               <p className="text-xs text-ink-muted">
@@ -116,13 +123,19 @@ function Versions({ data, canConfirm }: { data: Curriculum; canConfirm: boolean 
             ) : null}
             {v.status === "draft" && canConfirm ? (
               <details className="rounded-lg border border-line bg-surface-muted px-3 py-2">
-                <summary className="cursor-pointer text-sm font-semibold text-ink">Confirm this version…</summary>
+                <summary className="cursor-pointer text-sm font-semibold text-ink">
+                  Confirm this version…
+                </summary>
                 <div className="pt-3">
-                  <ActionForm action={confirmSyllabusAction} label={`Confirm ${v.code}`} submit="Confirm version">
+                  <ActionForm
+                    action={confirmSyllabusAction}
+                    label={`Confirm ${v.code}`}
+                    submit="Confirm version"
+                  >
                     <input type="hidden" name="versionId" value={v.id} />
                     <p className="text-sm text-ink-muted">
-                      Confirm only after checking the transcription against the official document. A confirmed
-                      version is frozen; any later correction needs a new version. Type{" "}
+                      Confirm only after checking the transcription against the official document. A
+                      confirmed version is frozen; any later correction needs a new version. Type{" "}
                       <code className="font-semibold text-ink">{v.code}</code> to confirm.
                     </p>
                     <label htmlFor={`typed-${v.id}`} className="sr-only">
@@ -160,7 +173,10 @@ function Tree({ data }: { data: Curriculum }) {
     groups.set(key, [...(groups.get(key) ?? []), u]);
   }
   const chapters = data.units.reduce((n, u) => n + u.chapters.length, 0);
-  const topics = data.units.reduce((n, u) => n + u.chapters.reduce((m, c) => m + c.topics.length, 0), 0);
+  const topics = data.units.reduce(
+    (n, u) => n + u.chapters.reduce((m, c) => m + c.topics.length, 0),
+    0,
+  );
   return (
     <Panel
       title="Structure"
@@ -176,15 +192,23 @@ function Tree({ data }: { data: Curriculum }) {
                   <details className="rounded-lg border border-line bg-surface">
                     <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 text-sm">
                       <span className="font-medium text-ink">{u.name}</span>
-                      <span className="shrink-0 text-xs text-ink-muted">{u.chapters.length} chapters</span>
+                      <span className="shrink-0 text-xs text-ink-muted">
+                        {u.chapters.length} chapters
+                      </span>
                     </summary>
                     <ul className="divide-y divide-line border-t border-line">
                       {u.chapters.map((c) => (
                         <li key={c.code} className="flex flex-col gap-1 px-4 py-2.5">
                           <div className="flex flex-wrap items-center gap-2 text-sm">
-                            <span className={c.removed ? "text-ink-muted line-through" : "text-ink"}>{c.name}</span>
+                            <span
+                              className={c.removed ? "text-ink-muted line-through" : "text-ink"}
+                            >
+                              {c.name}
+                            </span>
                             {c.removed ? <Badge tone="neutral">Removed from syllabus</Badge> : null}
-                            {c.weight !== null ? <span className="text-xs text-ink-muted">Weight {c.weight}</span> : null}
+                            {c.weight !== null ? (
+                              <span className="text-xs text-ink-muted">Weight {c.weight}</span>
+                            ) : null}
                             <span className="text-xs text-ink-muted">
                               {c.topics.length} topics · {c.questions} questions
                             </span>

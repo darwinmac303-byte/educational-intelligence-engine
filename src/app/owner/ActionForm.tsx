@@ -51,19 +51,27 @@ export function ActionForm({
             {pending ? "…" : submit}
           </button>
           {state.message ? (
-            <span role={state.tone === "info" ? "status" : "alert"} className={`text-xs ${state.tone === "info" ? "text-success" : "text-danger"}`}>
+            <span
+              role={state.tone === "info" ? "status" : "alert"}
+              className={`text-xs ${state.tone === "info" ? "text-success" : "text-danger"}`}
+            >
               {state.message}
             </span>
           ) : null}
         </>
       ) : (
         <>
-      {state.message ? <Notice tone={state.tone ?? "error"}>{state.message}</Notice> : null}
-      <div>
-        <Button type="submit" variant={variant} disabled={pending} aria-busy={pending || undefined}>
-          {pending ? "Working…" : submit}
-        </Button>
-      </div>
+          {state.message ? <Notice tone={state.tone ?? "error"}>{state.message}</Notice> : null}
+          <div>
+            <Button
+              type="submit"
+              variant={variant}
+              disabled={pending}
+              aria-busy={pending || undefined}
+            >
+              {pending ? "Working…" : submit}
+            </Button>
+          </div>
         </>
       )}
     </form>

@@ -105,8 +105,14 @@ export async function revokeRoleAction(_p: ActionState, fd: FormData): Promise<A
 export async function setFlagAction(_p: ActionState, fd: FormData): Promise<ActionState> {
   const client = await staffClient("settings.manage");
   if (!client) return DENIED;
-  const result = await setFeatureFlag(client, { key: text(fd, "key"), enabled: text(fd, "enabled") });
-  return answer(result, "Setting saved and recorded in the audit log.", ["/owner/settings", "/owner"]);
+  const result = await setFeatureFlag(client, {
+    key: text(fd, "key"),
+    enabled: text(fd, "enabled"),
+  });
+  return answer(result, "Setting saved and recorded in the audit log.", [
+    "/owner/settings",
+    "/owner",
+  ]);
 }
 
 // --- Curriculum -------------------------------------------------------------------------
@@ -118,7 +124,9 @@ export async function confirmSyllabusAction(_p: ActionState, fd: FormData): Prom
     versionId: text(fd, "versionId"),
     typedCode: text(fd, "typedCode"),
   });
-  return answer(result, "Syllabus version confirmed. It is now frozen; corrections need a new version.", [
-    "/owner/curriculum",
-  ]);
+  return answer(
+    result,
+    "Syllabus version confirmed. It is now frozen; corrections need a new version.",
+    ["/owner/curriculum"],
+  );
 }

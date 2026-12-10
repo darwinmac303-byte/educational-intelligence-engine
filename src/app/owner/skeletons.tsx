@@ -1,9 +1,16 @@
 /** Loading placeholders for console sections (shown while a Suspense boundary waits). */
 export function TilesSkeleton({ count }: { count: number }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true" aria-label="Loading figures">
+    <div
+      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      aria-busy="true"
+      aria-label="Loading figures"
+    >
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="h-[124px] animate-pulse rounded-2xl border border-line bg-surface" />
+        <div
+          key={i}
+          className="h-[124px] animate-pulse rounded-2xl border border-line bg-surface"
+        />
       ))}
     </div>
   );

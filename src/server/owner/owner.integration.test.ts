@@ -49,42 +49,56 @@ describe.skipIf(!integrationEnabled)("owner console against local Supabase", () 
     const c = studentA.client;
     expect(code(await listStudents(c, { q: "", page: 1 }))).toBe("forbidden");
     expect(code(await getStudent(c, studentB.id))).toBe("forbidden");
-    expect(code(await setStudentStatus(c, { userId: studentB.id, status: "suspended", reason: "nope" }))).toBe(
-      "forbidden",
-    );
+    expect(
+      code(await setStudentStatus(c, { userId: studentB.id, status: "suspended", reason: "nope" })),
+    ).toBe("forbidden");
     expect(code(await listStaff(c))).toBe("forbidden");
     expect(code(await findAccount(c, { email: owner.email }))).toBe("forbidden");
-    expect(code(await changeStaffRole(c, "grant", { userId: studentA.id, role: "content_admin" }))).toBe(
+    expect(
+      code(await changeStaffRole(c, "grant", { userId: studentA.id, role: "content_admin" })),
+    ).toBe("forbidden");
+    expect(code(await setFeatureFlag(c, { key: "ads.enabled", enabled: "true" }))).toBe(
       "forbidden",
     );
-    expect(code(await setFeatureFlag(c, { key: "ads.enabled", enabled: "true" }))).toBe("forbidden");
     expect(code(await getCurriculum(c, "CBSE"))).toBe("forbidden");
     expect(code(await getContentInventory(c))).toBe("forbidden");
   });
 
   it("refuses the owner-only role escalation the schema would let through", async () => {
     // super_admin is not even a valid input for the service ...
-    expect(code(await changeStaffRole(admin.client, "grant", { userId: admin.id, role: "super_admin" }))).toBe(
-      "invalid_input",
-    );
+    expect(
+      code(await changeStaffRole(admin.client, "grant", { userId: admin.id, role: "super_admin" })),
+    ).toBe("invalid_input");
     // ... and the database refuses it when called directly.
-    const direct = await admin.client.rpc("admin_grant_role", { p_user: admin.id, p_role: "super_admin" });
+    const direct = await admin.client.rpc("admin_grant_role", {
+      p_user: admin.id,
+      p_role: "super_admin",
+    });
     expect(direct.error?.code).toBe("42501");
-    const direct2 = await studentA.client.rpc("admin_grant_role", { p_user: studentA.id, p_role: "super_admin" });
+    const direct2 = await studentA.client.rpc("admin_grant_role", {
+      p_user: studentA.id,
+      p_role: "super_admin",
+    });
     expect(direct2.error?.code).toBe("42501");
-    const insert = await studentA.client.from("user_roles").insert({ user_id: studentA.id, role: "super_admin" });
+    const insert = await studentA.client
+      .from("user_roles")
+      .insert({ user_id: studentA.id, role: "super_admin" });
     expect(insert.error).not.toBeNull();
-    expect((await getMyAccess(studentA.client)).ok && (await getMyAccess(studentA.client))).toMatchObject({
+    expect(
+      (await getMyAccess(studentA.client)).ok && (await getMyAccess(studentA.client)),
+    ).toMatchObject({
       value: { roles: ["student"] },
     });
   });
 
   it("refuses owner-only operations to an admin", async () => {
     expect(code(await listStaff(admin.client))).toBe("forbidden");
-    expect(code(await setFeatureFlag(admin.client, { key: "ads.enabled", enabled: "true" }))).toBe("forbidden");
-    expect(code(await changeStaffRole(admin.client, "revoke", { userId: support.id, role: "support" }))).toBe(
+    expect(code(await setFeatureFlag(admin.client, { key: "ads.enabled", enabled: "true" }))).toBe(
       "forbidden",
     );
+    expect(
+      code(await changeStaffRole(admin.client, "revoke", { userId: support.id, role: "support" })),
+    ).toBe("forbidden");
     expect(code(await listStudents(admin.client, { q: "", page: 1 }))).toBe("forbidden");
     // Content work stays available to the admin.
     expect(code(await getCurriculum(admin.client, "CBSE"))).toBe("ok");
@@ -94,9 +108,15 @@ describe.skipIf(!integrationEnabled)("owner console against local Supabase", () 
   it("keeps student A out of student B's rows", async () => {
     const profile = await studentA.client.from("profiles").select("id").eq("id", studentB.id);
     expect(profile.data).toEqual([]);
-    const attempts = await studentA.client.from("exam_attempts").select("id").eq("user_id", studentB.id);
+    const attempts = await studentA.client
+      .from("exam_attempts")
+      .select("id")
+      .eq("user_id", studentB.id);
     expect(attempts.data).toEqual([]);
-    const enrol = await studentA.client.from("student_track_enrollments").select("id").eq("user_id", studentB.id);
+    const enrol = await studentA.client
+      .from("student_track_enrollments")
+      .select("id")
+      .eq("user_id", studentB.id);
     expect(enrol.data).toEqual([]);
   });
 
@@ -109,9 +129,15 @@ describe.skipIf(!integrationEnabled)("owner console against local Supabase", () 
     if (!detail.ok) throw new Error(detail.error.message);
     expect(detail.value).not.toHaveProperty("date_of_birth");
 
-    expect(code(await setStudentStatus(support.client, { userId: studentB.id, status: "suspended", reason: "" }))).toBe(
-      "invalid_input",
-    );
+    expect(
+      code(
+        await setStudentStatus(support.client, {
+          userId: studentB.id,
+          status: "suspended",
+          reason: "",
+        }),
+      ),
+    ).toBe("invalid_input");
     const done = await setStudentStatus(support.client, {
       userId: studentB.id,
       status: "suspended",
@@ -123,10 +149,15 @@ describe.skipIf(!integrationEnabled)("owner console against local Supabase", () 
     const status = await getMyAccountStatus(studentB.client);
     expect(status).toEqual({ ok: true, value: "suspended" });
     // ... and signing in again is refused by Supabase Auth (banned).
-    const again = await anonClient().auth.signInWithPassword({ email: studentB.email, password: "irrelevant-Pw-1" });
+    const again = await anonClient().auth.signInWithPassword({
+      email: studentB.email,
+      password: "irrelevant-Pw-1",
+    });
     expect(again.error?.code).toBe("user_banned");
 
-    expect(await setStudentStatus(support.client, { userId: studentB.id, status: "active" })).toEqual({
+    expect(
+      await setStudentStatus(support.client, { userId: studentB.id, status: "active" }),
+    ).toEqual({
       ok: true,
       value: "active",
     });
@@ -137,18 +168,24 @@ describe.skipIf(!integrationEnabled)("owner console against local Supabase", () 
     if (!found.ok || !found.value) throw new Error("lookup failed");
     expect(found.value.id).toBe(studentA.id);
 
-    expect(code(await changeStaffRole(owner.client, "grant", { userId: studentA.id, role: "reviewer" }))).toBe("ok");
+    expect(
+      code(await changeStaffRole(owner.client, "grant", { userId: studentA.id, role: "reviewer" })),
+    ).toBe("ok");
     const after = await getMyAccess(studentA.client);
     expect(after.ok && after.value.permissions.has("admin.access")).toBe(true);
 
-    expect(code(await changeStaffRole(owner.client, "revoke", { userId: studentA.id, role: "reviewer" }))).toBe("ok");
+    expect(
+      code(
+        await changeStaffRole(owner.client, "revoke", { userId: studentA.id, role: "reviewer" }),
+      ),
+    ).toBe("ok");
     const revoked = await getMyAccess(studentA.client);
     expect(revoked.ok && revoked.value.permissions.has("admin.access")).toBe(false);
 
     // The owner cannot touch their own roles.
-    expect(code(await changeStaffRole(owner.client, "grant", { userId: owner.id, role: "support" }))).toBe(
-      "forbidden",
-    );
+    expect(
+      code(await changeStaffRole(owner.client, "grant", { userId: owner.id, role: "support" })),
+    ).toBe("forbidden");
   });
 
   it("records every privileged write in the audit log", async () => {

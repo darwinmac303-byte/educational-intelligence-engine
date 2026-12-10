@@ -35,19 +35,29 @@ export default async function SettingsPage() {
         description="Platform switches, access rules and account security. Every change here is recorded in the audit log."
       />
 
-      <Panel title="Platform configuration" description="Feature flags, read and written through the database.">
+      <Panel
+        title="Platform configuration"
+        description="Feature flags, read and written through the database."
+      >
         {!flags.ok ? (
           <Notice tone="error">{flags.error.message}</Notice>
         ) : (
           <ul className="divide-y divide-line">
             {flags.value.map((f) => (
-              <li key={f.key} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
+              <li
+                key={f.key}
+                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between"
+              >
                 <div className="flex max-w-2xl flex-col gap-1">
                   <p className="flex items-center gap-2">
                     <code className="text-sm font-semibold text-ink">{f.key}</code>
-                    <Badge tone={f.enabled ? "warning" : "neutral"}>{f.enabled ? "On" : "Off"}</Badge>
+                    <Badge tone={f.enabled ? "warning" : "neutral"}>
+                      {f.enabled ? "On" : "Off"}
+                    </Badge>
                   </p>
-                  <p className="text-sm text-ink-muted">{FLAG_NOTES[f.key] ?? f.description ?? ""}</p>
+                  <p className="text-sm text-ink-muted">
+                    {FLAG_NOTES[f.key] ?? f.description ?? ""}
+                  </p>
                 </div>
                 <ActionForm
                   action={setFlagAction}
@@ -64,7 +74,10 @@ export default async function SettingsPage() {
         )}
       </Panel>
 
-      <Panel title="Administrative access" description="Who can do what, and how accounts are created.">
+      <Panel
+        title="Administrative access"
+        description="Who can do what, and how accounts are created."
+      >
         <dl className="flex flex-col gap-4 text-sm">
           <Setting
             label="Public registration"
@@ -76,14 +89,19 @@ export default async function SettingsPage() {
             value={<Badge tone="neutral">Provisioned outside the app</Badge>}
             note={
               <>
-                Owners are created or promoted with <code>npm run accounts:provision</code> on a machine that holds
-                the service-role key (local stack only in this build). No page or API can grant the Owner role.
+                Owners are created or promoted with <code>npm run accounts:provision</code> on a
+                machine that holds the service-role key (local stack only in this build). No page or
+                API can grant the Owner role.
               </>
             }
           />
           <Setting
             label="Staff roles"
-            value={<Link href="/owner/admins" className="font-semibold text-brand hover:underline">Administrators</Link>}
+            value={
+              <Link href="/owner/admins" className="font-semibold text-brand hover:underline">
+                Administrators
+              </Link>
+            }
             note="Grant and revoke roles there. Nobody can change their own roles or status."
           />
           <Setting
@@ -96,7 +114,10 @@ export default async function SettingsPage() {
 
       <Panel title="Account and security">
         <dl className="flex flex-col gap-4 text-sm">
-          <Setting label="Signed in as" value={<span className="text-ink">{user.email ?? "Unknown"}</span>} />
+          <Setting
+            label="Signed in as"
+            value={<span className="text-ink">{user.email ?? "Unknown"}</span>}
+          />
           <Setting
             label="Sessions"
             value={<Badge tone="neutral">Cookie session, refreshed on each request</Badge>}

@@ -37,7 +37,9 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
         description={s.email ?? undefined}
         actions={
           <>
-            <Badge tone={s.is_synthetic ? "neutral" : "accent"}>{s.is_synthetic ? "Synthetic" : "Real"}</Badge>
+            <Badge tone={s.is_synthetic ? "neutral" : "accent"}>
+              {s.is_synthetic ? "Synthetic" : "Real"}
+            </Badge>
             <Badge tone={s.account_status === "active" ? "success" : "danger"}>
               {s.account_status === "active" ? "Active" : "Suspended"}
             </Badge>
@@ -60,13 +62,19 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           </dl>
         </Panel>
 
-        <Panel title="Examination context" description="Each track is separate; the primary one is the student's current context.">
+        <Panel
+          title="Examination context"
+          description="Each track is separate; the primary one is the student's current context."
+        >
           {s.enrollments.length === 0 ? (
             <p className="text-sm text-ink-muted">No exam chosen yet.</p>
           ) : (
             <ul className="divide-y divide-line">
               {s.enrollments.map((e) => (
-                <li key={e.track_code} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <li
+                  key={e.track_code}
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
+                >
                   <span className="font-medium text-ink">{e.track_name}</span>
                   <span className="flex items-center gap-2 text-ink-muted">
                     {e.target_year ? `Target ${e.target_year}` : null}
@@ -78,7 +86,10 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           )}
         </Panel>
 
-        <Panel title="Activity" description="Counts only. Answers, scores and results stay private to the student.">
+        <Panel
+          title="Activity"
+          description="Counts only. Answers, scores and results stay private to the student."
+        >
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
             <Row label="Practice sessions" value={s.attempts.practice.toLocaleString("en-IN")} />
             <Row label="Tests" value={s.attempts.exam.toLocaleString("en-IN")} />
@@ -91,7 +102,9 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           {can(access, "students.manage_access") ? (
             <StatusForm student={s} />
           ) : (
-            <p className="text-sm text-ink-muted">Your role can view this account but not change its access.</p>
+            <p className="text-sm text-ink-muted">
+              Your role can view this account but not change its access.
+            </p>
           )}
         </Panel>
       </div>
@@ -116,7 +129,12 @@ function StatusForm({ student: s }: { student: StudentDetail }) {
           Suspended {formatDate(s.status_changed_at)}
           {s.status_reason ? `: ${s.status_reason}` : ""}
         </p>
-        <ActionForm action={setStudentStatusAction} label="Reactivate account" submit="Reactivate account" variant="secondary">
+        <ActionForm
+          action={setStudentStatusAction}
+          label="Reactivate account"
+          submit="Reactivate account"
+          variant="secondary"
+        >
           <input type="hidden" name="userId" value={s.id} />
           <input type="hidden" name="status" value="active" />
         </ActionForm>
@@ -124,12 +142,17 @@ function StatusForm({ student: s }: { student: StudentDetail }) {
     );
   }
   return (
-    <ActionForm action={setStudentStatusAction} label="Suspend account" submit="Suspend account" variant="danger">
+    <ActionForm
+      action={setStudentStatusAction}
+      label="Suspend account"
+      submit="Suspend account"
+      variant="danger"
+    >
       <input type="hidden" name="userId" value={s.id} />
       <input type="hidden" name="status" value="suspended" />
       <p className="text-sm text-ink-muted">
-        Suspending blocks sign-in and ends every current session. It can be undone here. Use it only for
-        a clear reason; the reason is stored in the audit log.
+        Suspending blocks sign-in and ends every current session. It can be undone here. Use it only
+        for a clear reason; the reason is stored in the audit log.
       </p>
       <div className="flex flex-col gap-1">
         <label htmlFor="reason" className="text-sm font-medium">

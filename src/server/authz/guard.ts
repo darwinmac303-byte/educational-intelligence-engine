@@ -23,7 +23,11 @@ export async function requireStaff(
   const [access, status] = await Promise.all([getMyAccess(client), getMyAccountStatus(client)]);
   if (!access.ok) return access;
   if (!status.ok) return status;
-  if (status.value !== "active" || !can(access.value, "admin.access") || !can(access.value, permission)) {
+  if (
+    status.value !== "active" ||
+    !can(access.value, "admin.access") ||
+    !can(access.value, permission)
+  ) {
     return err("forbidden", "You do not have access to this.");
   }
   return ok({ user: user.value, access: access.value });

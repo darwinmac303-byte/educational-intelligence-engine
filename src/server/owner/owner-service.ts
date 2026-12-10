@@ -132,7 +132,10 @@ export async function changeStaffRole(
   const input = roleChangeSchema.safeParse(raw);
   if (!input.success) return err("invalid_input", "Choose a staff role.");
   const fn = change === "grant" ? "admin_grant_role" : "admin_revoke_role";
-  const { data, error } = await client.rpc(fn, { p_user: input.data.userId, p_role: input.data.role });
+  const { data, error } = await client.rpc(fn, {
+    p_user: input.data.userId,
+    p_role: input.data.role,
+  });
   if (error) return mapError(fn, error);
   return parse(fn, staffAccountSchema, data);
 }

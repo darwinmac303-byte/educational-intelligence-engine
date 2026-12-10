@@ -17,7 +17,11 @@ import { AddAdministrator } from "./AddAdministrator";
 
 export const metadata: Metadata = { title: "Administrators" };
 
-const GRANTABLE = GRANTABLE_ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r], scope: ROLE_SCOPES[r] }));
+const GRANTABLE = GRANTABLE_ROLES.map((r) => ({
+  value: r,
+  label: ROLE_LABELS[r],
+  scope: ROLE_SCOPES[r],
+}));
 
 export default async function AdminsPage() {
   const client = await createUserClient();
@@ -53,7 +57,10 @@ export default async function AdminsPage() {
         <AddAdministrator roles={GRANTABLE} />
       </Panel>
 
-      <Panel title="What each role can do" description="Read-only. The same table lives in the database (private.role_permissions) and a test keeps the two identical.">
+      <Panel
+        title="What each role can do"
+        description="Read-only. The same table lives in the database (private.role_permissions) and a test keeps the two identical."
+      >
         <Table
           caption="Permissions by role"
           captionHidden
@@ -67,9 +74,13 @@ export default async function AdminsPage() {
               {ROLES.filter((r) => r !== "student").map((r) => (
                 <Td key={r}>
                   {ROLE_PERMISSIONS[r].includes(p) ? (
-                    <span aria-label="Yes" className="text-success">●</span>
+                    <span aria-label="Yes" className="text-success">
+                      ●
+                    </span>
                   ) : (
-                    <span aria-label="No" className="text-line-strong">·</span>
+                    <span aria-label="No" className="text-line-strong">
+                      ·
+                    </span>
                   )}
                 </Td>
               ))}
@@ -91,7 +102,9 @@ function StaffRow({ account: a, self }: { account: StaffAccount; self: boolean }
         <p className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-ink">{a.display_name ?? a.email ?? "Unnamed"}</span>
           {self ? <Badge tone="brand">You</Badge> : null}
-          <Badge tone={a.is_synthetic ? "neutral" : "accent"}>{a.is_synthetic ? "Synthetic" : "Real"}</Badge>
+          <Badge tone={a.is_synthetic ? "neutral" : "accent"}>
+            {a.is_synthetic ? "Synthetic" : "Real"}
+          </Badge>
           {a.account_status === "suspended" ? <Badge tone="danger">Suspended</Badge> : null}
         </p>
         <p className="text-sm text-ink-muted">{a.email}</p>
@@ -100,10 +113,18 @@ function StaffRow({ account: a, self }: { account: StaffAccount; self: boolean }
       <div className="flex flex-col gap-2 lg:items-end">
         <ul className="flex flex-wrap gap-2" aria-label={`Roles of ${a.email ?? "this account"}`}>
           {a.roles.map((r) => (
-            <li key={r.role} className="flex items-center gap-1.5 rounded-full border border-line bg-surface-muted py-1 pr-1 pl-3 text-xs font-semibold text-ink">
+            <li
+              key={r.role}
+              className="flex items-center gap-1.5 rounded-full border border-line bg-surface-muted py-1 pr-1 pl-3 text-xs font-semibold text-ink"
+            >
               {ROLE_LABELS[r.role]}
               {r.role === "super_admin" || self ? null : (
-                <ActionForm action={revokeRoleAction} label={`Revoke ${ROLE_LABELS[r.role]}`} submit="Revoke" inline>
+                <ActionForm
+                  action={revokeRoleAction}
+                  label={`Revoke ${ROLE_LABELS[r.role]} from ${a.email ?? "this account"}`}
+                  submit="Revoke"
+                  inline
+                >
                   <input type="hidden" name="userId" value={a.id} />
                   <input type="hidden" name="role" value={r.role} />
                 </ActionForm>
@@ -112,16 +133,27 @@ function StaffRow({ account: a, self }: { account: StaffAccount; self: boolean }
           ))}
         </ul>
         {isOwner ? (
-          <p className="text-xs text-ink-muted">Owner accounts are provisioned and removed outside the app.</p>
+          <p className="text-xs text-ink-muted">
+            Owner accounts are provisioned and removed outside the app.
+          </p>
         ) : self ? (
           <p className="text-xs text-ink-muted">You cannot change your own roles.</p>
         ) : addable.length > 0 && a.account_status === "active" ? (
-          <ActionForm action={grantRoleAction} label={`Add a role to ${a.email ?? "this account"}`} submit="Add role" inline>
+          <ActionForm
+            action={grantRoleAction}
+            label={`Add a role to ${a.email ?? "this account"}`}
+            submit="Add role"
+            inline
+          >
             <input type="hidden" name="userId" value={a.id} />
             <label className="sr-only" htmlFor={`add-${a.id}`}>
               Role to add
             </label>
-            <select id={`add-${a.id}`} name="role" className="min-h-10 rounded-md border border-line-strong bg-surface px-2 text-sm">
+            <select
+              id={`add-${a.id}`}
+              name="role"
+              className="min-h-10 rounded-md border border-line-strong bg-surface px-2 text-sm"
+            >
               {addable.map((r) => (
                 <option key={r.value} value={r.value}>
                   {r.label}

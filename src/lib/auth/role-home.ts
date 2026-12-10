@@ -6,7 +6,9 @@ export const STUDENT_HOME = "/dashboard";
 
 /** The separate administrative interface (`/owner` and everything under it). */
 export function isOwnerPath(path: string): boolean {
-  return path === STAFF_HOME || path.startsWith(`${STAFF_HOME}/`) || path.startsWith(`${STAFF_HOME}?`);
+  return (
+    path === STAFF_HOME || path.startsWith(`${STAFF_HOME}/`) || path.startsWith(`${STAFF_HOME}?`)
+  );
 }
 
 /**

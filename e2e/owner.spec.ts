@@ -155,7 +155,10 @@ test("PF-2 read-only pages: the owner sees each one, support is refused", async 
       ["/owner/settings", "Settings"],
     ] as const) {
       await page.goto(path);
-      await expect(page.getByText("You do not have permission to open this section"), path).toBeVisible();
+      await expect(
+        page.getByText("You do not have permission to open this section"),
+        path,
+      ).toBeVisible();
       await expect(page.getByRole("heading", { level: 1, name: heading })).toHaveCount(0);
     }
   } finally {

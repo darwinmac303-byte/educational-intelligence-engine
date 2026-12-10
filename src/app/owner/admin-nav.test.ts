@@ -16,7 +16,13 @@ describe("owner console navigation", () => {
     expect(hrefs(["super_admin"])).toContain("/owner/curriculum");
   });
   it("keeps administrator management and settings with the owner", () => {
-    for (const role of ["content_admin", "support", "analyst", "rights_manager", "reviewer"] as const) {
+    for (const role of [
+      "content_admin",
+      "support",
+      "analyst",
+      "rights_manager",
+      "reviewer",
+    ] as const) {
       expect(hrefs([role])).not.toContain("/owner/admins");
       expect(hrefs([role])).not.toContain("/owner/settings");
     }

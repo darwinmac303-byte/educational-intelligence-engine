@@ -5,7 +5,12 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Table, Td, Th } from "@/components/ui/Table";
-import { listStudents, parseStudentQuery, STUDENT_PAGE_SIZE, type StudentQuery } from "@/server/owner";
+import {
+  listStudents,
+  parseStudentQuery,
+  STUDENT_PAGE_SIZE,
+  type StudentQuery,
+} from "@/server/owner";
 import { createUserClient } from "@/server/supabase/server";
 import { formatDateTime } from "../format";
 import { guardAdminPage } from "../guard";
@@ -31,7 +36,12 @@ export default async function StudentsPage({
         description="Student accounts only (staff are listed under Administrators). Dates of birth, answers and scores are never shown here; opening a student is recorded in the audit log."
       />
 
-      <form method="get" role="search" aria-label="Search students" className="flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface p-4">
+      <form
+        method="get"
+        role="search"
+        aria-label="Search students"
+        className="flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface p-4"
+      >
         <div className="flex min-w-56 flex-1 flex-col gap-1">
           <label htmlFor="q" className="text-sm font-medium">
             Name or e-mail
@@ -45,8 +55,26 @@ export default async function StudentsPage({
             className="min-h-11 rounded-md border border-line-strong bg-surface px-3 text-sm"
           />
         </div>
-        <Select id="status" label="Status" value={query.status} options={[["", "Any"], ["active", "Active"], ["suspended", "Suspended"]]} />
-        <Select id="kind" label="Account type" value={query.kind} options={[["", "Any"], ["synthetic", "Synthetic"], ["real", "Real"]]} />
+        <Select
+          id="status"
+          label="Status"
+          value={query.status}
+          options={[
+            ["", "Any"],
+            ["active", "Active"],
+            ["suspended", "Suspended"],
+          ]}
+        />
+        <Select
+          id="kind"
+          label="Account type"
+          value={query.kind}
+          options={[
+            ["", "Any"],
+            ["synthetic", "Synthetic"],
+            ["real", "Real"],
+          ]}
+        />
         <button
           type="submit"
           className="min-h-11 rounded-md bg-brand px-4 text-sm font-semibold text-on-strong hover:bg-brand-strong"
@@ -54,7 +82,10 @@ export default async function StudentsPage({
           Search
         </button>
         {filtered ? (
-          <Link href="/owner/students" className="min-h-11 content-center px-2 text-sm font-medium text-brand hover:underline">
+          <Link
+            href="/owner/students"
+            className="min-h-11 content-center px-2 text-sm font-medium text-brand hover:underline"
+          >
             Clear
           </Link>
         ) : null}
@@ -63,7 +94,10 @@ export default async function StudentsPage({
       {!list.ok ? (
         <Notice tone="error">{list.error.message}</Notice>
       ) : list.value.rows.length === 0 ? (
-        <EmptyState icon="users" title={filtered ? "No student matches this search" : "No student accounts yet"}>
+        <EmptyState
+          icon="users"
+          title={filtered ? "No student matches this search" : "No student accounts yet"}
+        >
           {filtered
             ? "Try part of the name or e-mail address, or clear the filters."
             : "Registration is closed. Synthetic student accounts are created with the provisioning script."}
@@ -71,7 +105,8 @@ export default async function StudentsPage({
       ) : (
         <>
           <p className="text-sm text-ink-muted" aria-live="polite">
-            {list.value.total.toLocaleString("en-IN")} {list.value.total === 1 ? "student" : "students"}
+            {list.value.total.toLocaleString("en-IN")}{" "}
+            {list.value.total === 1 ? "student" : "students"}
             {filtered ? " match" : ""}
           </p>
           <Table
@@ -82,13 +117,18 @@ export default async function StudentsPage({
             {list.value.rows.map((s) => (
               <tr key={s.id}>
                 <Th>
-                  <Link href={`/owner/students/${s.id}`} className="font-semibold text-brand hover:underline">
+                  <Link
+                    href={`/owner/students/${s.id}`}
+                    className="font-semibold text-brand hover:underline"
+                  >
                     {s.display_name ?? "Unnamed student"}
                   </Link>
                   <span className="block text-xs font-normal text-ink-muted">{s.email}</span>
                 </Th>
                 <Td>
-                  <Badge tone={s.is_synthetic ? "neutral" : "accent"}>{s.is_synthetic ? "Synthetic" : "Real"}</Badge>
+                  <Badge tone={s.is_synthetic ? "neutral" : "accent"}>
+                    {s.is_synthetic ? "Synthetic" : "Real"}
+                  </Badge>
                 </Td>
                 <Td>{s.tracks.length ? s.tracks.join(", ") : "Not chosen"}</Td>
                 <Td>{s.class_level ?? "—"}</Td>
@@ -96,7 +136,9 @@ export default async function StudentsPage({
                   <Badge tone={s.account_status === "active" ? "success" : "danger"}>
                     {s.account_status === "active" ? "Active" : "Suspended"}
                   </Badge>
-                  {!s.confirmed ? <span className="block text-xs text-ink-muted">E-mail unconfirmed</span> : null}
+                  {!s.confirmed ? (
+                    <span className="block text-xs text-ink-muted">E-mail unconfirmed</span>
+                  ) : null}
                 </Td>
                 <Td>{formatDateTime(s.last_sign_in_at)}</Td>
               </tr>
@@ -154,11 +196,23 @@ function Pager({ query, total }: { query: StudentQuery; total: number }) {
   };
   return (
     <nav aria-label="Pages" className="flex items-center justify-between text-sm">
-      {query.page > 1 ? <Link href={href(query.page - 1)} className="font-semibold text-brand hover:underline">Previous</Link> : <span />}
+      {query.page > 1 ? (
+        <Link href={href(query.page - 1)} className="font-semibold text-brand hover:underline">
+          Previous
+        </Link>
+      ) : (
+        <span />
+      )}
       <span className="text-ink-muted">
         Page {query.page} of {pages}
       </span>
-      {query.page < pages ? <Link href={href(query.page + 1)} className="font-semibold text-brand hover:underline">Next</Link> : <span />}
+      {query.page < pages ? (
+        <Link href={href(query.page + 1)} className="font-semibold text-brand hover:underline">
+          Next
+        </Link>
+      ) : (
+        <span />
+      )}
     </nav>
   );
 }

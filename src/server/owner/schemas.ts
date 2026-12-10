@@ -100,9 +100,7 @@ export const staffAccountSchema = z.object({
   confirmed: z.boolean(),
   created_at: ts,
   last_sign_in_at: ts.nullable(),
-  roles: z.array(
-    z.object({ role: z.enum(ROLES), granted_at: ts, granted_by: uuid.nullable() }),
-  ),
+  roles: z.array(z.object({ role: z.enum(ROLES), granted_at: ts, granted_by: uuid.nullable() })),
   is_student: z.boolean(),
 });
 export type StaffAccount = z.infer<typeof staffAccountSchema>;
@@ -167,9 +165,7 @@ export const confirmVersionSchema = z.object({
 });
 
 export const contentInventorySchema = z.object({
-  questions_by_track_state: z.array(
-    z.object({ track: z.string(), state: z.string(), count }),
-  ),
+  questions_by_track_state: z.array(z.object({ track: z.string(), state: z.string(), count })),
   questions_by_origin: z.record(z.string(), count),
   questions_unmapped: count,
   knowledge_by_status: z.record(z.string(), count),

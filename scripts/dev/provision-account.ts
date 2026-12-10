@@ -58,9 +58,13 @@ function localStack(): { url: string; serviceKey: string } {
   } catch {
     fail("the local Supabase stack is not running (npm run db:start).");
   }
-  const s = JSON.parse(raw.slice(raw.indexOf("{"))) as { API_URL: string; SERVICE_ROLE_KEY: string };
+  const s = JSON.parse(raw.slice(raw.indexOf("{"))) as {
+    API_URL: string;
+    SERVICE_ROLE_KEY: string;
+  };
   const host = new URL(s.API_URL).hostname;
-  if (host !== "127.0.0.1" && host !== "localhost") fail("only a local (loopback) stack is allowed.");
+  if (host !== "127.0.0.1" && host !== "localhost")
+    fail("only a local (loopback) stack is allowed.");
   return { url: s.API_URL, serviceKey: s.SERVICE_ROLE_KEY };
 }
 
@@ -68,7 +72,9 @@ type Spec = { email: string; role: Role; name: string };
 
 async function provision(spec: Spec, password: string) {
   const { url, serviceKey } = localStack();
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const admin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   // Find an existing account by exact e-mail (paged; local stacks are small).
   let userId: string | undefined;
@@ -95,7 +101,10 @@ async function provision(spec: Spec, password: string) {
   if (spec.role !== "student") {
     const { error } = await admin
       .from("user_roles")
-      .upsert({ user_id: userId, role: spec.role }, { onConflict: "user_id,role", ignoreDuplicates: true });
+      .upsert(
+        { user_id: userId, role: spec.role },
+        { onConflict: "user_id,role", ignoreDuplicates: true },
+      );
     if (error) fail(`could not grant ${spec.role}: ${error.message}`);
   }
   console.log(
@@ -118,7 +127,11 @@ const password = (): string =>
 if (values.demo) {
   const specs: Spec[] = [
     { email: "owner@synthetic.eie.invalid", role: "super_admin", name: "Synthetic Owner" },
-    { email: "content.admin@synthetic.eie.invalid", role: "content_admin", name: "Synthetic Content Admin" },
+    {
+      email: "content.admin@synthetic.eie.invalid",
+      role: "content_admin",
+      name: "Synthetic Content Admin",
+    },
     { email: "support@synthetic.eie.invalid", role: "support", name: "Synthetic Support" },
     { email: "student.a@synthetic.eie.invalid", role: "student", name: "Synthetic Student A" },
     { email: "student.b@synthetic.eie.invalid", role: "student", name: "Synthetic Student B" },
@@ -128,9 +141,14 @@ if (values.demo) {
   const email = values.email?.trim();
   if (!email) fail("give --email, or --demo.");
   if (!SYNTHETIC.test(email)) {
-    fail("only synthetic addresses (@synthetic.eie.invalid, @example.test) until the owner approves real accounts.");
+    fail(
+      "only synthetic addresses (@synthetic.eie.invalid, @example.test) until the owner approves real accounts.",
+    );
   }
   const role = values.role as Role;
   if (!ROLES.includes(role)) fail(`unknown role ${values.role}; one of ${ROLES.join(", ")}.`);
-  await provision({ email, role, name: values.name ?? email.split("@")[0] ?? "Account" }, password());
+  await provision(
+    { email, role, name: values.name ?? email.split("@")[0] ?? "Account" },
+    password(),
+  );
 }

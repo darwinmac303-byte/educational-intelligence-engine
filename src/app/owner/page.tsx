@@ -60,7 +60,10 @@ export default async function OwnerOverviewPage() {
           <Suspense fallback={<PanelSkeleton title="Safety switches" />}>
             <Safety client={client} />
           </Suspense>
-          <Panel title="Decisions waiting for you" description="Features that stay off until the Owner decides.">
+          <Panel
+            title="Decisions waiting for you"
+            description="Features that stay off until the Owner decides."
+          >
             <ul className="flex flex-col gap-4">
               {PENDING_DECISIONS.map((d) => (
                 <li key={d.id} className="flex flex-col gap-1">
@@ -159,7 +162,11 @@ async function Tracks({ client, withActivity }: { client: UserClient; withActivi
               <Td>
                 <Badge tone={status.tone}>{status.label}</Badge>
               </Td>
-              <Td>{current ? `${current.exam_cycle} · ${statusLabel(current.status)}` : "None recorded"}</Td>
+              <Td>
+                {current
+                  ? `${current.exam_cycle} · ${statusLabel(current.status)}`
+                  : "None recorded"}
+              </Td>
               <Td numeric>{t.questions_published.toLocaleString("en-IN")}</Td>
               <Td numeric>
                 {a ? `${shownCount(a.real_enrolled)} real · ${a.synthetic_enrolled} syn.` : "—"}
@@ -194,10 +201,17 @@ async function RecentActivity({ client, selfId }: { client: UserClient; selfId: 
       ) : (
         <ol className="divide-y divide-line">
           {log.value.entries.slice(0, 8).map((e) => (
-            <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
+            <li
+              key={e.id}
+              className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5"
+            >
               <span className="text-sm text-ink">{describeAudit(e)}</span>
               <span className="text-xs text-ink-muted">
-                {e.actorId === null ? "System" : e.actorId === selfId ? "You" : `Staff ${e.actorId.slice(0, 8)}`}{" "}
+                {e.actorId === null
+                  ? "System"
+                  : e.actorId === selfId
+                    ? "You"
+                    : `Staff ${e.actorId.slice(0, 8)}`}{" "}
                 · {formatDateTime(e.at)}
               </span>
             </li>
@@ -250,7 +264,11 @@ function QuickLinks({ access }: { access: Access }) {
   const links = [
     { href: "/owner/students", label: "Find a student", ok: can(access, "students.read_detail") },
     { href: "/owner/admins", label: "Manage administrators", ok: can(access, "roles.manage") },
-    { href: "/owner/curriculum", label: "Browse the curriculum", ok: can(access, "curriculum.manage") },
+    {
+      href: "/owner/curriculum",
+      label: "Browse the curriculum",
+      ok: can(access, "curriculum.manage"),
+    },
     { href: "/owner/content", label: "Content status", ok: can(access, "knowledge.read") },
   ].filter((l) => l.ok);
   if (links.length === 0) return null;
@@ -259,7 +277,10 @@ function QuickLinks({ access }: { access: Access }) {
       <ul className="flex flex-col gap-1">
         {links.map((l) => (
           <li key={l.href}>
-            <Link href={l.href} className="flex min-h-10 items-center text-sm font-medium text-brand hover:underline">
+            <Link
+              href={l.href}
+              className="flex min-h-10 items-center text-sm font-medium text-brand hover:underline"
+            >
               {l.label}
             </Link>
           </li>

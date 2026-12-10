@@ -8,7 +8,14 @@ export const STAGES = [
   {
     key: "draft",
     label: "Draft",
-    states: ["draft", "submitted", "validating", "validation_failed", "changes_requested", "reopened"],
+    states: [
+      "draft",
+      "submitted",
+      "validating",
+      "validation_failed",
+      "changes_requested",
+      "reopened",
+    ],
   },
   { key: "review", label: "Pending review", states: ["in_review", "reviewed"] },
   { key: "approved", label: "Approved", states: ["approved"] },

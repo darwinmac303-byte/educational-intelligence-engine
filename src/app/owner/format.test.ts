@@ -15,22 +15,33 @@ describe("admin formatting", () => {
 describe("describeAudit", () => {
   const base = { entity: "user_roles", entityId: "x", before: null, after: null };
   it("describes role grants and revokes", () => {
-    expect(describeAudit({ ...base, action: "user_roles.insert", after: { role: "support" } })).toBe(
-      "Role granted: Support",
-    );
-    expect(describeAudit({ ...base, action: "user_roles.delete", before: { role: "content_admin" } })).toBe(
-      "Role revoked: Content admin",
-    );
+    expect(
+      describeAudit({ ...base, action: "user_roles.insert", after: { role: "support" } }),
+    ).toBe("Role granted: Support");
+    expect(
+      describeAudit({ ...base, action: "user_roles.delete", before: { role: "content_admin" } }),
+    ).toBe("Role revoked: Content admin");
   });
   it("describes suspensions and flags", () => {
     expect(
-      describeAudit({ ...base, action: "students.status_changed", after: { account_status: "suspended" } }),
+      describeAudit({
+        ...base,
+        action: "students.status_changed",
+        after: { account_status: "suspended" },
+      }),
     ).toBe("Student account suspended");
     expect(
-      describeAudit({ ...base, action: "feature_flags.updated", entityId: "ads.enabled", after: { enabled: false } }),
+      describeAudit({
+        ...base,
+        action: "feature_flags.updated",
+        entityId: "ads.enabled",
+        after: { enabled: false },
+      }),
     ).toBe("Setting ads.enabled turned off");
   });
   it("falls back to entity and verb", () => {
-    expect(describeAudit({ ...base, entity: "chapters", action: "chapters.update" })).toBe("Chapters: update");
+    expect(describeAudit({ ...base, entity: "chapters", action: "chapters.update" })).toBe(
+      "Chapters: update",
+    );
   });
 });
