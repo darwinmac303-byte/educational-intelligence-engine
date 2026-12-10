@@ -34,9 +34,12 @@ ADR, Knowledge Layer licence or validation policy is changed by this work.
   `stored_copy`. 115 copies are held (102 `EIESRC__` live official files,
   10 `EIETP__` third-party copies, 3 `EIEARC__` archived official files);
   each was re-hashed after transfer to that folder and all 115 match the
-  registry (re-checked 2026-12-05). Three files were hashed in the
-  browser but could not be saved to disk (JEE Advanced 2018 Paper 2 and 2019
-  Paper 1, NIFT 2027 FAQ); their `stored_copy` is empty. They are unverified source material: no pipeline may read them
+  registry (re-checked 2026-12-05). On 2026-12-10 the JEE Advanced
+  archive was completed: Papers 1 and 2 for 2007–2015 were added (18 new
+  entries) and the 2018 Paper 2 and 2019 Paper 1 copies, which could not be
+  saved on 2026-12-04, were saved with the hashes recorded then, so 140
+  copies are now held. The NIFT 2027 FAQ was hashed in the browser but
+  could not be saved to disk; its `stored_copy` is empty. They are unverified source material: no pipeline may read them
   until a rights decision exists. Large CBSE board-paper archives
   (about 1.6 GB) were hashed in place but not copied.
 - Only hosts of the examining authorities count as official:

@@ -18,6 +18,14 @@ used for any model. Registry entry `cat-jeebooks-in`, metadata in
 report in `docs/EXAM_SOURCE_REGISTRY.md` §7f. Extraction, syllabus mapping
 and coverage gaps wait for cleared material.
 
+Later on 2026-12-10 (owner: collection and archival only): the 63
+jeebooks.in mirror copies were not downloaded; the one rights-holder copy
+(Allen) no longer exists. Instead the official JEE collection was organised
+in the project files (`jee-knowledge-base/JEE/`, 77 PDFs, 244.8 MB,
+checksummed): JEE Advanced Papers 1 and 2 for every year 2007–2026 (18 new
+registry entries for 2007–2015), JEE Main 2025/2026 papers, keys, syllabi
+and bulletins. Nothing extracted.
+
 ## 2026-12-05 — platform track (admin control centre and student experience)
 
 Owner message 2026-12-05: start building the actual website, audit first.
