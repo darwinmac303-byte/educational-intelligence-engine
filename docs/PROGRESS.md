@@ -6,6 +6,18 @@ without passing tests.
 
 Last updated: 2026-12-09 (PF-7 student website: Stages 0–7 implemented and tested locally on synthetic accounts, not pushed or merged, `docs/student-experience/IMPLEMENTATION_STATUS.md`; 2026-12-05: Platform track started: audit and design for the admin control centre and the student experience in `docs/architecture/PLATFORM_ARCHITECTURE.md`, ADR-033 and ADR-034 Proposed, milestones PF-0 to PF-9, blocked features listed; nothing built yet; Examination Source Registry: 159 official documents inventoried with SHA-256, 16 gaps and 9 discrepancies recorded, none in the Knowledge Layer, `docs/EXAM_SOURCE_REGISTRY.md`; reviewer infrastructure implemented and tested on synthetic data only, `docs/reviewers/INFRASTRUCTURE.md`; no reviewer appointed, no real item reviewed, no gate met; owner decision documents prepared, none accepted: `docs/decisions/` (licence and constants, 14 EIE-01 conventions, verification architecture for ADR-032), reviewer workload and statistics `docs/reviewers/WORKLOAD.md`, integration design `docs/architecture/ENGINE_INTEGRATION.md` (document only); Phase 1 engineering closed: closure report, owner decision document, reviewer kit and next-stage proposal in `docs/phase1/PHASE1_CLOSURE.md` and `docs/reviewers/`; no gate met, no ADR accepted; P1-M8 coverage and checkpoint implemented and tested, coverage partial, no gate met; P1-M7 EIE-02 integration implemented and tested, blind v4 blocked on reviewers; P1-M6 EIE-06 complexity profile implemented and tested, gate not measured; P1-M5 EIE-05 explanations implemented and tested, no human ratings; P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; P1-M1 to P1-M8 merged)
 
+## 2026-12-10 — JEE knowledge-base intake (jeebooks.in)
+
+Owner request 2026-12-10: build a JEE knowledge base from the PDFs on
+jeebooks.in. Inventory and rights review **done**: 68 posts, 0 with a
+licence from the rights holder (44 commercial books, 14 coaching
+materials, 3 personal notes, 2 author compilations, 2 NTA papers with
+coaching solutions, 3 unknown). Nothing downloaded, extracted, indexed or
+used for any model. Registry entry `cat-jeebooks-in`, metadata in
+`content/intake/jeebooks/`, intake workflow in `content/intake/README.md`,
+report in `docs/EXAM_SOURCE_REGISTRY.md` §7f. Extraction, syllabus mapping
+and coverage gaps wait for cleared material.
+
 ## 2026-12-05 — platform track (admin control centre and student experience)
 
 Owner message 2026-12-05: start building the actual website, audit first.

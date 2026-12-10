@@ -7001,6 +7001,37 @@ third_party_catalogue:
       basis: No reuse terms found. [LEGAL REVIEW]
     legal_review: true
     knowledge_layer: excluded
+  - id: cat-jeebooks-in
+    provider: jeebooks.in (Blogger site; operator not named)
+    provider_kind: news_or_aggregator
+    exams:
+      - JEE_MAIN
+      - JEE_ADV
+    url: https://www.jeebooks.in/search/label/Jee%20Books
+    materials:
+      - books
+      - past_papers
+      - solutions
+      - answer_keys
+      - question_bank
+      - formula_sheets
+    access: free_web_page
+    checked_on: 2026-12-10
+    copyright_notice: null
+    publication_date: posts dated 2020-08-07 to 2021-07-30
+    copies: []
+    findings:
+      - "68 posts under the label 'Jee Books', read from the site's public Blogger feed in a browser on 2026-12-10. Per-post metadata: content/intake/jeebooks/inventory.csv."
+      - "Rights holders inferred from titles and pages: 44 commercial publisher books (Disha, GRB, Wiley, Pearson, McGraw Hill, Cengage, Universal, Pradeep, Dhanpat Rai, OUP, Prabhat and others), 14 coaching-institute materials (FIITJEE, Resonance, Bansal, Motion, Career Point, Vedantu, ATP Star), 3 personal notes, 2 author compilations, 2 NTA papers with Allen or Reliable solutions, 3 of unstated origin."
+      - "Files sit on Google Drive, pdfdrive.com, mediafire.com, Allen's own S3 bucket and another mirror blog; 4 posts have no download link. Posts 11, 12 and 14 link the same three files."
+      - "The site's Disclaimer says it does not own any materials or books and collects them from internet sources; it keeps a 'Link Removed' page citing a copyright strike and a takedown form."
+      - Nothing was downloaded. The official JEE Main and JEE Advanced papers in this registry come from the authorities directly.
+    source_class: unverified_third_party
+    licence:
+      status: permission_required
+      basis: "No licence from any author or publisher on any post; the host disclaims ownership. A mirror's say-so is not a licence. Non-lawyer reading [LEGAL REVIEW]."
+    legal_review: true
+    knowledge_layer: excluded
 owner_supplied:
   - id: own-2026-12-01-cbse-physics
     received_on: 2026-12-01
