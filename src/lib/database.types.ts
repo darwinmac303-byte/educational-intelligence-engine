@@ -1111,6 +1111,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          account_status: Database["public"]["Enums"]["account_status"];
           class_level: string | null;
           created_at: string;
           date_of_birth: string | null;
@@ -1119,10 +1120,13 @@ export type Database = {
           is_synthetic: boolean;
           onboarding_completed_at: string | null;
           preferred_language: string;
+          status_changed_at: string | null;
+          status_reason: string | null;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          account_status?: Database["public"]["Enums"]["account_status"];
           class_level?: string | null;
           created_at?: string;
           date_of_birth?: string | null;
@@ -1131,9 +1135,12 @@ export type Database = {
           is_synthetic?: boolean;
           onboarding_completed_at?: string | null;
           preferred_language?: string;
+          status_changed_at?: string | null;
+          status_reason?: string | null;
           updated_at?: string;
         };
         Update: {
+          account_status?: Database["public"]["Enums"]["account_status"];
           class_level?: string | null;
           created_at?: string;
           date_of_birth?: string | null;
@@ -1142,6 +1149,8 @@ export type Database = {
           is_synthetic?: boolean;
           onboarding_completed_at?: string | null;
           preferred_language?: string;
+          status_changed_at?: string | null;
+          status_reason?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -2042,8 +2051,19 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      admin_confirm_syllabus_version: {
+        Args: { p_typed_code: string; p_version: string };
+        Returns: string;
+      };
+      admin_content_inventory: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_curriculum: { Args: { p_track: string; p_version?: string }; Returns: Json };
       admin_exam_configurations: { Args: { p_track: string }; Returns: Json };
       admin_exam_tracks: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_find_account: { Args: { p_email: string }; Returns: Json };
+      admin_grant_role: {
+        Args: { p_role: Database["public"]["Enums"]["app_role"]; p_user: string };
+        Returns: Json;
+      };
       admin_intake_sources: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_knowledge_coverage: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_material_segments: {
@@ -2063,6 +2083,31 @@ export type Database = {
           p_search?: string;
           p_state?: Database["public"]["Enums"]["workflow_state"];
           p_track?: string;
+        };
+        Returns: Json;
+      };
+      admin_revoke_role: {
+        Args: { p_role: Database["public"]["Enums"]["app_role"]; p_user: string };
+        Returns: Json;
+      };
+      admin_set_feature_flag: { Args: { p_enabled: boolean; p_key: string }; Returns: boolean };
+      admin_set_student_status: {
+        Args: {
+          p_reason?: string;
+          p_status: Database["public"]["Enums"]["account_status"];
+          p_user: string;
+        };
+        Returns: Database["public"]["Enums"]["account_status"];
+      };
+      admin_staff: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_student: { Args: { p_user: string }; Returns: Json };
+      admin_students: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_query?: string;
+          p_status?: Database["public"]["Enums"]["account_status"];
+          p_synthetic?: boolean;
         };
         Returns: Json;
       };
@@ -2111,6 +2156,10 @@ export type Database = {
           permissions: string[];
           roles: Database["public"]["Enums"]["app_role"][];
         }[];
+      };
+      my_account_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: Database["public"]["Enums"]["account_status"];
       };
       my_attempt_windows: {
         Args: { p_track: string };
@@ -2250,6 +2299,7 @@ export type Database = {
       };
     };
     Enums: {
+      account_status: "active" | "suspended";
       app_role:
         | "student"
         | "contributor"
@@ -2477,6 +2527,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      account_status: ["active", "suspended"],
       app_role: [
         "student",
         "contributor",

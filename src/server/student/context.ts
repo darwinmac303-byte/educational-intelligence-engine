@@ -5,7 +5,7 @@ import { cache } from "react";
 import { buildContexts, currentContext, type StudyContext } from "@/lib/student/contexts";
 import { getOwnProfile, getSessionUser, listOwnEnrollments, type Profile } from "@/server/auth";
 import type { Enrollment } from "@/server/auth";
-import { can, getMyAccess } from "@/server/authz";
+import { can, getMyAccess, getMyAccountStatus } from "@/server/authz";
 import { createUserClient } from "@/server/supabase/server";
 import type { UserClient } from "@/server/supabase/types";
 
@@ -19,6 +19,8 @@ export type StudentSession = {
   readonly contexts: readonly StudyContext[];
   readonly current: StudyContext | null;
   readonly isStaff: boolean;
+  /** Suspended by staff (or the status could not be read): pages refuse to render. */
+  readonly blocked: boolean;
 };
 
 /**
@@ -30,10 +32,11 @@ export const loadStudentSession = cache(async (): Promise<StudentSession | null>
   const client = await createUserClient();
   const user = await getSessionUser(client);
   if (!user.ok) return null;
-  const [profile, enrollments, access] = await Promise.all([
+  const [profile, enrollments, access, status] = await Promise.all([
     getOwnProfile(client, user.value.id),
     listOwnEnrollments(client),
     getMyAccess(client),
+    getMyAccountStatus(client),
   ]);
   const list = enrollments.ok ? enrollments.value : [];
   const p = profile.ok ? profile.value : null;
@@ -48,6 +51,7 @@ export const loadStudentSession = cache(async (): Promise<StudentSession | null>
     contexts,
     current: currentContext(contexts),
     isStaff: access.ok && can(access.value, "admin.access"),
+    blocked: !status.ok || status.value !== "active",
   };
 });
 
@@ -55,6 +59,7 @@ export const loadStudentSession = cache(async (): Promise<StudentSession | null>
 export async function requireStudent(path: string): Promise<StudentSession> {
   const session = await loadStudentSession();
   if (!session) redirect(`/login?next=${encodeURIComponent(path)}`);
+  if (session.blocked) redirect("/account-suspended");
   return session;
 }
 

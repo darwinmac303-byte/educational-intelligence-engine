@@ -3,8 +3,28 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
 import { getPublicEnv } from "@/lib/env";
 
-/** Paths that need a signed-in user. Everything else is public. */
-const PROTECTED_PREFIXES = ["/dashboard", "/practice", "/attempts"] as const;
+/**
+ * Paths that need a signed-in user: the student app and the owner console.
+ * Everything else is public (home, login, curriculum browsing, previews).
+ */
+const PROTECTED_PREFIXES = [
+  "/owner",
+  "/dashboard",
+  "/onboarding",
+  "/learn",
+  "/practice",
+  "/revise",
+  "/tests",
+  "/attempts",
+  "/history",
+  "/progress",
+  "/settings",
+] as const;
+
+/** True when the request carried a Supabase auth cookie (sb-<ref>-auth-token, possibly chunked). */
+export function hadSessionCookie(names: readonly string[]): boolean {
+  return names.some((n) => /^sb-[a-z0-9]+-auth-token(\.\d+)?$/i.test(n));
+}
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -49,7 +69,15 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     url.pathname = "/login";
     url.search = "";
     url.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
-    return NextResponse.redirect(url);
+    // A session cookie that no longer verifies means the session expired or
+    // was ended (sign-out elsewhere, suspension): say so on the sign-in page.
+    if (hadSessionCookie(request.cookies.getAll().map((c) => c.name))) {
+      url.searchParams.set("reason", "expired");
+    }
+    const redirect = NextResponse.redirect(url);
+    // Keep any cookie changes (a cleared, dead session) on the redirect.
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
   }
 
   return response;

@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { signInWithPassword, startGoogleSignIn } from "@/server/auth";
+import { postSignInDestination } from "@/server/authz";
 import { originFromHeaders } from "@/server/request-origin";
 import { createUserClient } from "@/server/supabase/server";
 
@@ -33,7 +34,9 @@ export async function passwordSignInAction(
   if (!result.ok) {
     return { tone: "error", message: result.error.message, fields: result.error.fields };
   }
-  redirect(safeRedirectPath(formData.get("next")?.toString()));
+  // The destination depends on the role the database holds for this account
+  // (staff → /owner, students → the student app), never on the form.
+  redirect(await postSignInDestination(client, formData.get("next")?.toString()));
 }
 
 // There is no sign-up action: public registration is closed (owner decision,

@@ -32,6 +32,7 @@
     "guardrails:test": "node --test scripts/guardrails/*.test.mjs",
     "data:validate": "node scripts/dev/validate-data.ts",
     "db:fresh": "bash scripts/dev/db-local.sh fresh",
+    "accounts:provision": "node scripts/dev/provision-account.ts",
     "db:status": "bash scripts/dev/db-local.sh status",
     "eval:understanding": "node scripts/evaluate-understanding.ts",
     "eval:solver": "node scripts/evaluate-solver.ts",

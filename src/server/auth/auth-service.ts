@@ -39,6 +39,12 @@ export async function signInWithPassword(
   }
   const { data, error } = await client.auth.signInWithPassword(parsed.data);
   if (error || !data.user) {
+    if (error?.code === "user_banned") {
+      return err(
+        "forbidden",
+        "This account is suspended. Contact the EIE team if you think this is a mistake.",
+      );
+    }
     if (error?.code === "email_not_confirmed") {
       return err("forbidden", "Confirm your email address first. Check your inbox for the link.");
     }
@@ -102,8 +108,12 @@ export async function completeSignIn(
   return ok(null);
 }
 
-export async function signOut(client: UserClient): Promise<Result<null>> {
-  const { error } = await client.auth.signOut();
+/** Signs out this browser, or (`global`) every session of the account. */
+export async function signOut(
+  client: UserClient,
+  scope: "local" | "global" = "local",
+): Promise<Result<null>> {
+  const { error } = await client.auth.signOut({ scope });
   if (error) {
     log("warn", "auth.sign_out_failed", { code: error.code ?? "unknown" });
     return err("internal", "Could not sign out. Try again.");

@@ -283,3 +283,41 @@ staff; anomaly signals in exams; DPDP consent and export/delete flows;
 audit of service-role writes; Markdown/LaTeX rendering (content is shown
 as plain text today).
 
+## Owner console and role-based login (2026-12-10, ADR-036 Proposed)
+
+- **Where roles come from.** Only `public.user_roles`, read per request through
+  `public.my_access()`. Clients never send a role; `user_roles` has no client
+  grant. A role change therefore applies on the caller's next request, in
+  existing sessions (pgTAP 20, integration and E2E tests).
+- **Owner.** `super_admin` is the Owner. It is granted only by
+  `npm run accounts:provision` (local stack, service-role key, synthetic
+  domains only); every in-app grant/revoke function refuses it, and nobody can
+  change their own roles or status.
+- **Admins** hold the existing staff roles; `roles.manage`, `settings.manage`
+  and `exams.configure` stay Owner-only.
+- **Guards.** `/owner` pages: signed out → sign-in; not active staff → 404;
+  staff without the section's permission → 403 page. Server actions re-check
+  the permission, and every database function checks it again (42501).
+- **Suspension** (`students.manage_access`, student-only accounts): sets
+  `profiles.account_status`, bans the auth user (far-future `banned_until`;
+  `infinity` breaks Supabase Auth) and deletes their sessions; app pages read
+  the status per request. The database enforces it for sessions that already
+  exist (`20261210110000_suspension_enforcement.sql`): an access token stays
+  valid until it expires (≤ 1 hour) and PostgREST checks only its signature,
+  so every table in `public` carries a RESTRICTIVE policy
+  `not private.is_suspended()` for `authenticated`, and PostgREST's
+  `db_pre_request` hook (`private.reject_suspended_request`) refuses every
+  Data API request from a suspended account with 42501, which also covers
+  security-definer functions that bypass RLS. Both read
+  `profiles.account_status` on each request, so suspension and reactivation
+  apply to the next request. pgTAP `21_suspension` fails if a table lacks the
+  policy or the hook is unset.
+- **Audit.** Role grants/revokes (existing trigger), student record views,
+  suspensions, flag changes and curriculum confirmation are in `audit_log`.
+- **Session expiry.** The proxy protects every student and owner route and
+  tells the sign-in page when a dead session cookie was present.
+- **Secrets.** No service-role key in app code; an E2E test scans the built
+  browser bundle for the local service key, secret key and JWT secret.
+- **Still required before real users:** MFA for staff (TOTP not wired),
+  the full security review, and owner approval.
+

@@ -8,7 +8,7 @@ import { StudentFrame } from "./StudentFrame";
 import { BottomTabs, StudentNav } from "./StudentNav";
 import { PRIMARY_NAV, SECONDARY_NAV } from "./student-nav";
 
-const STAFF_ITEM: NavItem = { href: "/admin", label: "Control centre", icon: "shield" };
+const STAFF_ITEM: NavItem = { href: "/owner", label: "Owner console", icon: "shield" };
 
 function Brand() {
   return (

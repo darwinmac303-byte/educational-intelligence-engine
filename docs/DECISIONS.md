@@ -1133,3 +1133,36 @@ server data without importing server code.
 Device-local data does not follow the student between devices and can be
 read by another user of the same browser profile (`SECURITY.md` §7); it is
 replaced by the Stage 6/7 tables when they are approved.
+
+## ADR-036 — Owner console at /owner and role-based login
+
+**Status.** Proposed (2026-12-10). Engineering defaults taken while building
+the owner/admin dashboard at the owner's request ("EIE — PLATFORM
+FOUNDATION: AUTHENTICATION + OWNER/ADMIN DASHBOARD"); the owner may revise
+them.
+
+**Decision.**
+1. The control centre moves from `/admin` to `/owner` (canonical), with its
+   own shell (`OwnerShell`), not the student shell. `/admin/*` redirects.
+2. Roles reuse ADR-034: OWNER = `super_admin`; ADMIN = any other staff role
+   (a fixed permission bundle). Permissions are assigned by granting or
+   revoking roles; no per-user permission table was added.
+3. The Owner role is provisioned outside the app only
+   (`scripts/dev/provision-account.ts`); nobody changes their own roles or
+   status; new staff accounts are not invited by e-mail (registration closed,
+   no mail sending approved) but existing accounts are found by exact e-mail.
+4. After sign-in staff land on `/owner`, students on the student app.
+   Students at `/owner` get 404; staff without a section's permission get 403.
+5. Student suspension = profile status + auth ban + session deletion. The
+   database also refuses an existing, unexpired token (2026-12-10,
+   `20261210110000_suspension_enforcement.sql`): a RESTRICTIVE policy on
+   every `public` table plus PostgREST's `db_pre_request` hook. Rejected
+   alternative: shortening `jwt_expiry` (still leaves a window and costs more
+   refreshes for everyone).
+6. Confirming a draft syllabus version needs `exams.configure` (Owner) and a
+   typed version code.
+
+**Consequences.** One migration (`20261210100000_owner_console.sql`), no new
+table, role, permission or dependency. `experimental.authInterrupts` is on
+for `forbidden()`.
+
