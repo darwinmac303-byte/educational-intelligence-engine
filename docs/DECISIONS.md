@@ -1153,7 +1153,12 @@ them.
    no mail sending approved) but existing accounts are found by exact e-mail.
 4. After sign-in staff land on `/owner`, students on the student app.
    Students at `/owner` get 404; staff without a section's permission get 403.
-5. Student suspension = profile status + auth ban + session deletion.
+5. Student suspension = profile status + auth ban + session deletion. The
+   database also refuses an existing, unexpired token (2026-12-10,
+   `20261210110000_suspension_enforcement.sql`): a RESTRICTIVE policy on
+   every `public` table plus PostgREST's `db_pre_request` hook. Rejected
+   alternative: shortening `jwt_expiry` (still leaves a window and costs more
+   refreshes for everyone).
 6. Confirming a draft syllabus version needs `exams.configure` (Owner) and a
    typed version code.
 

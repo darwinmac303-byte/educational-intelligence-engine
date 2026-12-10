@@ -31,5 +31,8 @@ is printed once.
 - E-mail invitations for new staff (needs mail sending and owner approval).
 - MFA for staff; chapter-notes data model; per-user permissions beyond roles.
 - Editing syllabus content in the UI (content comes from cited seeds only).
-- A suspended student's unexpired access token can still read their own rows
-  through the Data API for up to one hour (pages refuse at once).
+
+Closed 2026-12-10: a suspended student's unexpired access token no longer
+reads anything (restrictive RLS policy on every table + PostgREST pre-request
+check, migration `20261210110000_suspension_enforcement.sql`). A new table in
+`public` must get the same policy; pgTAP `21_suspension` enforces this.

@@ -301,8 +301,17 @@ as plain text today).
 - **Suspension** (`students.manage_access`, student-only accounts): sets
   `profiles.account_status`, bans the auth user (far-future `banned_until`;
   `infinity` breaks Supabase Auth) and deletes their sessions; app pages read
-  the status per request. Known limit: a still-unexpired access token can read
-  the student's *own* rows through the Data API until it expires (≤ 1 hour).
+  the status per request. The database enforces it for sessions that already
+  exist (`20261210110000_suspension_enforcement.sql`): an access token stays
+  valid until it expires (≤ 1 hour) and PostgREST checks only its signature,
+  so every table in `public` carries a RESTRICTIVE policy
+  `not private.is_suspended()` for `authenticated`, and PostgREST's
+  `db_pre_request` hook (`private.reject_suspended_request`) refuses every
+  Data API request from a suspended account with 42501, which also covers
+  security-definer functions that bypass RLS. Both read
+  `profiles.account_status` on each request, so suspension and reactivation
+  apply to the next request. pgTAP `21_suspension` fails if a table lacks the
+  policy or the hook is unset.
 - **Audit.** Role grants/revokes (existing trigger), student record views,
   suspensions, flag changes and curriculum confirmation are in `audit_log`.
 - **Session expiry.** The proxy protects every student and owner route and
