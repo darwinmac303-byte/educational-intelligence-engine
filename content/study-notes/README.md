@@ -8,7 +8,9 @@ files (`jee-knowledge-base/notes-drafts/`).
 
 **Status: AI-drafted, not reviewed by a teacher or subject expert (0 of 2
 human approvals).** Not Knowledge Layer content, not published. The student
-site shows them only as a controlled preview (ADR-037). Do not edit these PDFs
+site shows them only as a controlled preview (ADR-037). The source's running
+page footer is cropped off each page at the owner's request; the status stays
+on the cover page that opens every file. Do not edit these PDFs
 by hand: change the source and rebuild.
 
     node scripts/build-study-notes.ts /path/to/notes-drafts          # rebuild

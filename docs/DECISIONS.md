@@ -1189,6 +1189,12 @@ verified or approved.
    every source page is used exactly once (cover, contents, chapters,
    appendix). Each chapter file starts with the subject's cover page (AI
    status, disclaimer, tag legend); the review appendix is its own file.
+   At the owner's request (2026-12-11) the running page footer ("FINAL
+   REVIEW DRAFT v2 · AI-DRAFTED STUDY AID · NOT YET HUMAN-REVIEWED · … Page
+   n / N") is cropped off every output page (the bottom 25 pt; page content
+   is copied unchanged, the band is outside the visible page). The review
+   status stays on each file's cover page and on every notes page of the
+   site.
    `--check` proves the committed files are reproducible. Sources stay in the
    project files, unchanged; their SHA-256 is in the manifest.
 2. **Storage.** The chapter PDFs (about 10 MB) are committed under

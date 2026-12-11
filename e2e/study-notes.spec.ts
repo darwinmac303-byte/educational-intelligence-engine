@@ -25,8 +25,8 @@ async function readerReady(page: Page, pages: number) {
   const frame = page.locator("[data-state]");
   await expect(frame).toHaveAttribute("data-state", "ready", { timeout: 20_000 });
   await expect(page.locator("canvas[data-page]")).toHaveCount(pages);
-  // Every page has drawn something (not a blank canvas): at least the red
-  // review footer, which is on every page. Some last pages hold only a line.
+  // Every page has drawn something (not a blank canvas). Some last pages
+  // hold only a line or a tag.
   const inked = await page.locator("canvas[data-page]").evaluateAll((els) =>
     els.map((el) => {
       const c = el as HTMLCanvasElement;

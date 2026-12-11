@@ -12,6 +12,7 @@
  * copied as they are (vector text, equations and tables untouched); each
  * chapter file starts with the subject's cover page so the AI-drafted /
  * not-human-reviewed status and the tag legend travel with every chapter.
+ * The running page footer is cropped off (FOOTER_BAND_PT).
  * The review appendix becomes its own file.
  *
  * The script refuses to write anything unless every source page is
@@ -52,6 +53,16 @@ const SOURCES = [
 
 const SOURCE_VERSION = "Final Review Draft v2";
 const SOURCE_DATE = "2026-12-11";
+/**
+ * The source pages carry a running footer ("FINAL REVIEW DRAFT v2 · AI-DRAFTED
+ * STUDY AID · NOT YET HUMAN-REVIEWED · … Page n / N") in the bottom 23 pt of
+ * the A4 page; the body never goes below 818 pt from the top. The owner asked
+ * on 2026-12-11 to remove that line, so each output page's media and crop
+ * boxes end 25 pt above the bottom edge. The page content is copied
+ * unchanged; the footer band is simply outside the visible page. The status
+ * stays on the cover page of every file and on every notes page of the site.
+ */
+const FOOTER_BAND_PT = 25;
 
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
@@ -199,7 +210,12 @@ async function buildSubject(sourceDir: string, src: (typeof SOURCES)[number]) {
       source,
       pages.map((p) => p - 1),
     );
-    copied.forEach((p) => out.addPage(p));
+    for (const page of copied) {
+      const { width, height } = page.getMediaBox();
+      page.setMediaBox(0, FOOTER_BAND_PT, width, height - FOOTER_BAND_PT);
+      page.setCropBox(0, FOOTER_BAND_PT, width, height - FOOTER_BAND_PT);
+      out.addPage(page);
+    }
     out.setTitle(`${title} · AI-drafted, not human-reviewed`);
     out.setSubject(`${label} (${SOURCE_VERSION}). Not reviewed by a teacher or subject expert.`);
     out.setKeywords(["EIE", "JEE", src.name, "AI-drafted", "not human-reviewed"]);

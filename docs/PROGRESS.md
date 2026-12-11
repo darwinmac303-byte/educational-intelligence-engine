@@ -20,7 +20,11 @@ Integration"). **Tested locally** on synthetic accounts, not deployed.
   were rendered with poppler `pdftoppm` 24.02 at 100 dpi in colour next to
   the matching source pages: 0 of 303 bitmaps differed (one-off check in
   the build session, not part of CI; the E2E test only checks that every
-  page draws). Originals unchanged.
+  page draws). Originals unchanged. Later the same day, at the owner's
+  request, the running page footer was cropped off the output pages
+  (bottom 25 pt); the same comparison against the source pages minus that
+  band again found 0 of 303 different. The AI-drafted / not-reviewed status
+  stays on each file's cover page and on every notes page.
 - Student flow: Home "Study by subject" → `/study` → `/study/{subject}`
   (Short Notes; Chapter-wise Quiz and Overall Quiz shown as Coming soon, not
   links) → `/study/{subject}/notes` (chapter list) →

@@ -43,8 +43,8 @@
           },
           "file": "physics/01-units-dimensions-and-measurement.pdf",
           "pages": 4,
-          "bytes": 146311,
-          "sha256": "9ea8f38007e17dba8fa79b8148bf86b51bd0d997071869dfe720458ea716e08f"
+          "bytes": 146320,
+          "sha256": "dd373b758844c2aee39ed034c88883d8ed112bfb6fa60db4ec754af97bf0bb52"
         },
         {
           "id": "jee-physics-02",
@@ -59,8 +59,8 @@
           },
           "file": "physics/02-kinematics.pdf",
           "pages": 5,
-          "bytes": 169906,
-          "sha256": "a95f235af0c7b1b4630bee74230a4fc229cd821006f4b4c502b0fe600bb6d7f0"
+          "bytes": 169912,
+          "sha256": "951563537493872c23bac1ecd7a01f3f97c24a8505eccbd799616efb682417bd"
         },
         {
           "id": "jee-physics-03",
@@ -75,8 +75,8 @@
           },
           "file": "physics/03-laws-of-motion.pdf",
           "pages": 5,
-          "bytes": 166160,
-          "sha256": "9d58ad92222d8037ddbef1af509c755cdfdc4986e4afc10c9f9fa78d320323db"
+          "bytes": 166167,
+          "sha256": "7dfea1f3270bdb84e86162f8543495ce9548e8e55ebfc49517b5ea90902fa611"
         },
         {
           "id": "jee-physics-04",
@@ -91,8 +91,8 @@
           },
           "file": "physics/04-work-energy-power-and-collisions.pdf",
           "pages": 4,
-          "bytes": 133396,
-          "sha256": "3e75adb3f763ef1fe0cfcd905edf9d3a42620371ae49ca52ec35418ee6e56953"
+          "bytes": 133413,
+          "sha256": "5a3aef44d4794ac4f9dc937c96eeefdcd22998d004682338bcb73a917e69e136"
         },
         {
           "id": "jee-physics-05",
@@ -107,8 +107,8 @@
           },
           "file": "physics/05-centre-of-mass-and-rotational-motion.pdf",
           "pages": 4,
-          "bytes": 146791,
-          "sha256": "4240d18f665b5f91890070c9d4bbadb337a1723da6139b1871d1b81cfd79effe"
+          "bytes": 146805,
+          "sha256": "a6f51f923285ebeae69fd2d727009a4273603cb61fa70def7b15060a2aaec1ed"
         },
         {
           "id": "jee-physics-06",
@@ -123,8 +123,8 @@
           },
           "file": "physics/06-gravitation.pdf",
           "pages": 4,
-          "bytes": 142787,
-          "sha256": "c663633f2a640f34a5606eb660de463ae7c1e2fa635790538ddeb6da3b244219"
+          "bytes": 142802,
+          "sha256": "618bbb7b443d78dea4b4443de4f532e73dee4f82ba3ac48fed85635588ea7fa3"
         },
         {
           "id": "jee-physics-07",
@@ -139,8 +139,8 @@
           },
           "file": "physics/07-mechanical-properties-of-solids-and-fluids.pdf",
           "pages": 4,
-          "bytes": 152709,
-          "sha256": "3ae616ed1f2391acf86ecb0e96677d542b8fdfcd43bbd43979fd652acb94e790"
+          "bytes": 152720,
+          "sha256": "8c19fa2f32f737b44f2c8c0a66ab24db58ba1014342044b55045f1e2adb38048"
         },
         {
           "id": "jee-physics-08",
@@ -155,8 +155,8 @@
           },
           "file": "physics/08-thermal-properties-of-matter.pdf",
           "pages": 4,
-          "bytes": 144373,
-          "sha256": "78d1b52582c52565e33b8ebc3162d81c7c9d07243bfa0467fa30483bc779abbc"
+          "bytes": 144377,
+          "sha256": "03152dd6828391cde8f063e4a37b54bd8fae7738659549950e6ec1ebe60b24ee"
         },
         {
           "id": "jee-physics-09",
@@ -171,8 +171,8 @@
           },
           "file": "physics/09-thermodynamics.pdf",
           "pages": 4,
-          "bytes": 135945,
-          "sha256": "cfd2788798983d5f0ddc25a63b2ad0346c99dae43011dd9df74e1fa220a1b95f"
+          "bytes": 135951,
+          "sha256": "cd7120d0b84a10a396733b1e6e1e7b351297de32581d2b947c860d38b8596f60"
         },
         {
           "id": "jee-physics-10",
@@ -187,8 +187,8 @@
           },
           "file": "physics/10-kinetic-theory-of-gases.pdf",
           "pages": 3,
-          "bytes": 140024,
-          "sha256": "ecb74ee6595279e288c4ccb1a38adab909becb613a0c21ef237d29cda2238db0"
+          "bytes": 140038,
+          "sha256": "cc5512b88fbf45ebbafa5c8a39fd2dd2fb9fe55898125b2c59c63a11cb1ed00f"
         },
         {
           "id": "jee-physics-11",
@@ -203,8 +203,8 @@
           },
           "file": "physics/11-oscillations-simple-harmonic-motion.pdf",
           "pages": 4,
-          "bytes": 138862,
-          "sha256": "64e29ddea515033893d11b75c18bd36e4112e9bb247a7a2bca43308d4e4fb970"
+          "bytes": 138871,
+          "sha256": "63c3030895fb2677f0790775a2f7422e95503d13d14ca8560c832b1f0d4ed15b"
         },
         {
           "id": "jee-physics-12",
@@ -219,8 +219,8 @@
           },
           "file": "physics/12-waves-and-sound.pdf",
           "pages": 4,
-          "bytes": 136397,
-          "sha256": "1700b8c18d6d9d6ecaa841497f949e0db6a3607355634365d26c2e5cfefe61b4"
+          "bytes": 136407,
+          "sha256": "9cb2bb42e228b81edb1a1e51fc42855bbbde82015a281fc7fd7638d77d2952e8"
         },
         {
           "id": "jee-physics-13",
@@ -235,8 +235,8 @@
           },
           "file": "physics/13-electrostatics-charges-fields-gausss-law-potential.pdf",
           "pages": 5,
-          "bytes": 157561,
-          "sha256": "192c5c5606cf0e69607090475277586ec7e22034099a14067f4d0d8ddda48548"
+          "bytes": 157564,
+          "sha256": "1e68bec70159a9f9e6d03ec9189e0a7c5e60165662bbd0f13d377776e15e619e"
         },
         {
           "id": "jee-physics-14",
@@ -251,8 +251,8 @@
           },
           "file": "physics/14-capacitors-and-dielectrics.pdf",
           "pages": 4,
-          "bytes": 134362,
-          "sha256": "54814eabda6956c33c690c97571f64a41205623fa54cab60d297da581a96bd81"
+          "bytes": 134367,
+          "sha256": "a233c192ac569518d3cdd748f34f006b3e4940e7c32d0c2da35e972d4e8dd828"
         },
         {
           "id": "jee-physics-15",
@@ -267,8 +267,8 @@
           },
           "file": "physics/15-current-electricity.pdf",
           "pages": 4,
-          "bytes": 138759,
-          "sha256": "5e5158630f5689538e47aa0ab203db5c45fd055d577ef66baba2f98dfcf776bd"
+          "bytes": 138764,
+          "sha256": "08c95588a947164410480129a4b88220533f709bd702a96561e5a0d1e0e4ec8f"
         },
         {
           "id": "jee-physics-16",
@@ -283,8 +283,8 @@
           },
           "file": "physics/16-magnetic-effects-of-current-and-magnetism.pdf",
           "pages": 4,
-          "bytes": 143387,
-          "sha256": "db881f186ba5932ce812c82df8e40d3e880613275e5bac210c5a8b5723d971b5"
+          "bytes": 143396,
+          "sha256": "6402a1807e639ef59d24abbd25068e3bdc0b86a9fee8b10142a8073c9f3fd8c2"
         },
         {
           "id": "jee-physics-17",
@@ -299,8 +299,8 @@
           },
           "file": "physics/17-electromagnetic-induction-and-alternating-current.pdf",
           "pages": 4,
-          "bytes": 144088,
-          "sha256": "25a77304ed5609ce3a0591fdae9ff3f7ab3533b4381a0eb0dcbb5fc11ec883ea"
+          "bytes": 144091,
+          "sha256": "eaacf15315c918e209512502592dd58d50e60edaf3b32726f5f5ac8728940091"
         },
         {
           "id": "jee-physics-18",
@@ -315,8 +315,8 @@
           },
           "file": "physics/18-electromagnetic-waves.pdf",
           "pages": 3,
-          "bytes": 127611,
-          "sha256": "b34ad0be9f00b0a4f3e00b90e097d8304167538450bb0f068bba9e3e3385e47a"
+          "bytes": 127615,
+          "sha256": "4494062082eb0b42030af3d20e29d958dd97428478edf0343b95fca5871f0957"
         },
         {
           "id": "jee-physics-19",
@@ -331,8 +331,8 @@
           },
           "file": "physics/19-ray-optics-and-optical-instruments.pdf",
           "pages": 4,
-          "bytes": 145768,
-          "sha256": "eef12887b994b067457a381e3a21bd77a1419910a84c1fe8cebadfe468fb446c"
+          "bytes": 145778,
+          "sha256": "9fde27968a9d826d888a11d376c0b9b2c9927e5cbb7d33d7349980c044ea0b22"
         },
         {
           "id": "jee-physics-20",
@@ -347,8 +347,8 @@
           },
           "file": "physics/20-wave-optics.pdf",
           "pages": 3,
-          "bytes": 128413,
-          "sha256": "f6b5421045c20dd9f547770e3378e60f8488b6f9e17a7eed0a27200485af95a4"
+          "bytes": 128417,
+          "sha256": "a548a8eccfeb65411cf8ae95bb76fcfb9a99ee67f4c5aeb6e1f73af81e3fa765"
         },
         {
           "id": "jee-physics-21",
@@ -363,8 +363,8 @@
           },
           "file": "physics/21-dual-nature-of-matter-and-radiation.pdf",
           "pages": 3,
-          "bytes": 117244,
-          "sha256": "195efcfa18e3069c6ef310fa246b1e67b0f9120bc9a6a1ad70446b750a2a3991"
+          "bytes": 117257,
+          "sha256": "1654fc205a3957f8eceed553ad7cee8eb085c0642c852a411bfda22751028048"
         },
         {
           "id": "jee-physics-22",
@@ -379,8 +379,8 @@
           },
           "file": "physics/22-atoms-and-nuclei.pdf",
           "pages": 4,
-          "bytes": 147183,
-          "sha256": "c5188608868ef5ca918fd1280530e0c9b21a0323339a9f49bf2fd61d7c179e02"
+          "bytes": 147188,
+          "sha256": "7298da618f66402728c86edccf700976c4b18c2f8317b783c4b0150db417f207"
         },
         {
           "id": "jee-physics-23",
@@ -395,8 +395,8 @@
           },
           "file": "physics/23-semiconductor-electronics.pdf",
           "pages": 3,
-          "bytes": 126396,
-          "sha256": "d959406d25c84911645e627d11cbf559f0c2d302d7166cb597fece27ad7779f0"
+          "bytes": 126404,
+          "sha256": "7159a0d654a52c6d0e501853787e8ad2618c63821e1abc705c6868576be57c61"
         },
         {
           "id": "jee-physics-24",
@@ -411,8 +411,8 @@
           },
           "file": "physics/24-experimental-skills.pdf",
           "pages": 4,
-          "bytes": 113370,
-          "sha256": "a3f4c155406f107c4d02e0870f1a43f53d3194dfe4ffd82bfccb10f54145a0fc"
+          "bytes": 113376,
+          "sha256": "97c693e09e1111f5718c5fea10dcdccb7695ed1a046bac81c22fa414ec5d26c4"
         }
       ],
       "appendix": {
@@ -423,8 +423,8 @@
         },
         "file": "physics/review-appendix.pdf",
         "pages": 7,
-        "bytes": 158227,
-        "sha256": "dc42f8c9d3c05439de6a4a9acb02feaf04764c35fc0ff4372abef820c0b7d121"
+        "bytes": 158235,
+        "sha256": "fcf2f1fe8eac100293641d2dfc804cbe1761ff5687739003d13be1cd616bcc1a"
       }
     },
     {
@@ -456,8 +456,8 @@
           },
           "file": "chemistry/01-some-basic-concepts-of-chemistry.pdf",
           "pages": 4,
-          "bytes": 133386,
-          "sha256": "f6ef48a7bd071f16412d6f4a3833f6a1ecb72f43c07fef4cfe3f88a72aa3a826"
+          "bytes": 133390,
+          "sha256": "eae19060dd881a5eec2c81d0a94f242cbfbcc5db87fcce5161480f4d4c2d17cd"
         },
         {
           "id": "jee-chemistry-02",
@@ -472,8 +472,8 @@
           },
           "file": "chemistry/02-atomic-structure.pdf",
           "pages": 4,
-          "bytes": 138178,
-          "sha256": "336d47d59ceafdcbae2eb65cfb18d3907e744ee15c6eef31e7196039bc1f4a61"
+          "bytes": 138188,
+          "sha256": "839032af4272a1c2fe4f47ae871f58fc1b784c9a2a480519a25ec4f19a6787f5"
         },
         {
           "id": "jee-chemistry-03",
@@ -488,8 +488,8 @@
           },
           "file": "chemistry/03-chemical-bonding-and-molecular-structure.pdf",
           "pages": 4,
-          "bytes": 130974,
-          "sha256": "ec1b0d6985a77af659448af400af801336d4565a34dcd796ac23c94bb6bfb6d1"
+          "bytes": 130977,
+          "sha256": "6b4abb1c0f4ce30546ec90911d9bf5c525bc5e5d430ecbdbb71d1f4b982c8de5"
         },
         {
           "id": "jee-chemistry-04",
@@ -504,8 +504,8 @@
           },
           "file": "chemistry/04-states-of-matter-gases-and-liquids.pdf",
           "pages": 4,
-          "bytes": 139683,
-          "sha256": "6353146e231691956c538cf7c636f9d442ba648d168dd24d905f445b515b9a04"
+          "bytes": 139687,
+          "sha256": "725d35ae9ed2edfd76a71bf33e7bea36eec52248c616750e85cbe35de46beb2f"
         },
         {
           "id": "jee-chemistry-05",
@@ -520,8 +520,8 @@
           },
           "file": "chemistry/05-solid-state.pdf",
           "pages": 4,
-          "bytes": 120822,
-          "sha256": "13b516aee31d87b8be04b934480de3e32602139f049c9488a1ba7e41e12162fe"
+          "bytes": 120832,
+          "sha256": "81a7300589c88fb28cb176ed0e8ab366ce887be17b514024379ea3b8c8a36b56"
         },
         {
           "id": "jee-chemistry-06",
@@ -536,8 +536,8 @@
           },
           "file": "chemistry/06-chemical-thermodynamics.pdf",
           "pages": 4,
-          "bytes": 138883,
-          "sha256": "6363988bddcd179e095c44bdca896c34ea62f9838679a1629c9cd70dda93aa1b"
+          "bytes": 138886,
+          "sha256": "274d10bef27edfe073304599dc6806c1fbfd9050d0ebed44ed0817b631e68abb"
         },
         {
           "id": "jee-chemistry-07",
@@ -552,8 +552,8 @@
           },
           "file": "chemistry/07-solutions.pdf",
           "pages": 4,
-          "bytes": 132023,
-          "sha256": "04cf1474e945ca938a3022fdcd093a498f7bf9fdd48de92a7771f63a19de886b"
+          "bytes": 132033,
+          "sha256": "e66a3e723d4511af3fc3a8a20facf1af65d82a14f99588f2b035f48e3492161c"
         },
         {
           "id": "jee-chemistry-08",
@@ -568,8 +568,8 @@
           },
           "file": "chemistry/08-chemical-equilibrium.pdf",
           "pages": 3,
-          "bytes": 123372,
-          "sha256": "0fb5d4318a5a73673ac2f93c443b39c6e492699e6c578dbf53f45884ee2447dd"
+          "bytes": 123376,
+          "sha256": "085bfa95213cca9e4c7929f69787ff249cf794bae3bcc1067f5c08c253cbb632"
         },
         {
           "id": "jee-chemistry-09",
@@ -584,8 +584,8 @@
           },
           "file": "chemistry/09-ionic-equilibrium.pdf",
           "pages": 4,
-          "bytes": 139064,
-          "sha256": "ac0c5db7b380ee213896f6db842b2eec21447d497fc18dedb14fd04d9ab80377"
+          "bytes": 139069,
+          "sha256": "c318ecb2d06f843b10d19a52237dfb2eb6e379ed1636fccb4a169904025172e5"
         },
         {
           "id": "jee-chemistry-10",
@@ -600,8 +600,8 @@
           },
           "file": "chemistry/10-redox-reactions-and-electrochemistry.pdf",
           "pages": 4,
-          "bytes": 144595,
-          "sha256": "39cc8281ca534abfa0a37ab0a03e2b3224e26e442c2f6388b13e66793907bea0"
+          "bytes": 144598,
+          "sha256": "4a6b204f5f7c18861102543c6e8e433306c05dd15ea6d5227ae8b5966e55086f"
         },
         {
           "id": "jee-chemistry-11",
@@ -616,8 +616,8 @@
           },
           "file": "chemistry/11-chemical-kinetics-and-catalysis.pdf",
           "pages": 3,
-          "bytes": 128765,
-          "sha256": "509fc3f0140609b81c534ab93476d5e973f5f3dac4addebd8429a0a31af18ef2"
+          "bytes": 128772,
+          "sha256": "f835df40afc7d1e793ddc03605a15861d99dc0ed37f8f9c6f3ec2bcfb9a9e34c"
         },
         {
           "id": "jee-chemistry-12",
@@ -632,8 +632,8 @@
           },
           "file": "chemistry/12-surface-chemistry.pdf",
           "pages": 4,
-          "bytes": 124245,
-          "sha256": "ddbcc3faf83b1173a13d310cbaf2100f239d25dec4216f1489bfc31d0a3b4e8a"
+          "bytes": 124252,
+          "sha256": "5d2d77d47ff8c88e7877483c509c11457d9a9837be00f2e53e1db3b013d5f918"
         },
         {
           "id": "jee-chemistry-13",
@@ -648,8 +648,8 @@
           },
           "file": "chemistry/13-classification-of-elements-and-periodicity.pdf",
           "pages": 3,
-          "bytes": 129165,
-          "sha256": "9c20ab4d98f6732d2975a2ad1a7fe5204f2910717a69dd2d4bc7f3b503731181"
+          "bytes": 129171,
+          "sha256": "4df3c931c2ba95466cfe76baaba3498a57fda1a0a0c35330c4f2afaec9126b83"
         },
         {
           "id": "jee-chemistry-14",
@@ -664,8 +664,8 @@
           },
           "file": "chemistry/14-hydrogen-and-s-block-elements.pdf",
           "pages": 3,
-          "bytes": 125003,
-          "sha256": "62ef900d668a1b01fb2b0868dcdd6e93a0cf7c2cf97d40ca04436058d8d14005"
+          "bytes": 125012,
+          "sha256": "18ed57d6ae1120f461be2db3f768993ce6a35ca841eb16863bcf9006d822f2c6"
         },
         {
           "id": "jee-chemistry-15",
@@ -680,8 +680,8 @@
           },
           "file": "chemistry/15-p-block-elements-i-general-trends-groups-13-and-14.pdf",
           "pages": 4,
-          "bytes": 131121,
-          "sha256": "4d97d8c8d44b6847a8de2e045e420b78bb03a03d1c1f024a9be45804fd4abd52"
+          "bytes": 131126,
+          "sha256": "b3f87343a332c945ad58450b2a14a0d662c5e355f35515741a53980c2dd99620"
         },
         {
           "id": "jee-chemistry-16",
@@ -696,8 +696,8 @@
           },
           "file": "chemistry/16-p-block-elements-ii-groups-15-to-18.pdf",
           "pages": 4,
-          "bytes": 139327,
-          "sha256": "15d46173b71b8f9bba43171a8c0c1df0a5ac7fd0eaeda21d568478d0a13e6301"
+          "bytes": 139334,
+          "sha256": "30027f2596183afcb5ed07beef133760fd98a56a7765d1d3175c1125267928f4"
         },
         {
           "id": "jee-chemistry-17",
@@ -712,8 +712,8 @@
           },
           "file": "chemistry/17-d-and-f-block-elements.pdf",
           "pages": 4,
-          "bytes": 138804,
-          "sha256": "4d664e283832e0f92e8e8ff42986a57c75e51297b340d60f0125a8ae53628e11"
+          "bytes": 138819,
+          "sha256": "d5ea70f82f99a3c7e305fb6cf9537855641ae482b663160737bd18ce42d542b2"
         },
         {
           "id": "jee-chemistry-18",
@@ -728,8 +728,8 @@
           },
           "file": "chemistry/18-coordination-compounds.pdf",
           "pages": 4,
-          "bytes": 132612,
-          "sha256": "7697fd24029876bbe587199fa588a96598e34de8f6e0e7a162d646d97dc5143f"
+          "bytes": 132619,
+          "sha256": "ef8e9fbd82029164fb53d3d9aa5b54ba7695f8f48111a93a8d57fbc7fd3ab423"
         },
         {
           "id": "jee-chemistry-19",
@@ -744,8 +744,8 @@
           },
           "file": "chemistry/19-isolation-of-metals-and-environmental-chemistry.pdf",
           "pages": 3,
-          "bytes": 123472,
-          "sha256": "9cb4fd5cd65198b868b0ce3d6db481fd1145e3e28580a4a505e66f5fc3c80a4b"
+          "bytes": 123478,
+          "sha256": "adfbfa500c8d41aab636a5f0a6ac8922cd25cc2b891e66624a7d471075ef391d"
         },
         {
           "id": "jee-chemistry-20",
@@ -760,8 +760,8 @@
           },
           "file": "chemistry/20-purification-and-characterisation-of-organic-compounds.pdf",
           "pages": 4,
-          "bytes": 124093,
-          "sha256": "227fd2900dd2cfa15ab831d9ea30c707fec8e18d6674723bea53f9ea898fe92f"
+          "bytes": 124100,
+          "sha256": "20188971062d3ecc2bb1fde335ee60af9b80f6602f970c7e4d1d8803f1336a2f"
         },
         {
           "id": "jee-chemistry-21",
@@ -776,8 +776,8 @@
           },
           "file": "chemistry/21-basic-principles-of-organic-chemistry-goc.pdf",
           "pages": 4,
-          "bytes": 138792,
-          "sha256": "ab4076cec33630e847dc7c7e429eaa68a6af160ad1af700e61de5f1fc4cbb576"
+          "bytes": 138807,
+          "sha256": "3d1d558253b19dc6cf833e7286e020843aa2d4aa2912a755e242bb0b434e57c1"
         },
         {
           "id": "jee-chemistry-22",
@@ -792,8 +792,8 @@
           },
           "file": "chemistry/22-hydrocarbons.pdf",
           "pages": 4,
-          "bytes": 132025,
-          "sha256": "fc93fad17c1a1cc3f37f09bd76179666c6a803ef84b5e7d45c5baf1415644737"
+          "bytes": 132033,
+          "sha256": "91a11eaa92a8edfd7b4a69eba7eef9a8154f96d4553ec009518f17b9087bff7e"
         },
         {
           "id": "jee-chemistry-23",
@@ -808,8 +808,8 @@
           },
           "file": "chemistry/23-haloalkanes-and-haloarenes.pdf",
           "pages": 4,
-          "bytes": 122886,
-          "sha256": "dd6fa465585c4eac3bcdd9210b8ca0342eb3a4faac87525dde5bc983a6f96fb3"
+          "bytes": 122894,
+          "sha256": "5386eca284fc127eefef8db331a947366ea5dfeb0e7e4d8a5e55efbed88ae091"
         },
         {
           "id": "jee-chemistry-24",
@@ -824,8 +824,8 @@
           },
           "file": "chemistry/24-alcohols-phenols-and-ethers.pdf",
           "pages": 4,
-          "bytes": 133702,
-          "sha256": "9b1488f1766c0a171219302703212c8407a7f825b617aaf51bb8c3e9431d3f9f"
+          "bytes": 133710,
+          "sha256": "9b84d9518345108942accbe0bde6b7f53d4c544d2b72c99a7bf0cc123ce08b36"
         },
         {
           "id": "jee-chemistry-25",
@@ -840,8 +840,8 @@
           },
           "file": "chemistry/25-aldehydes-ketones-and-carboxylic-acids.pdf",
           "pages": 4,
-          "bytes": 132888,
-          "sha256": "a3bef3dd62cc1633c9f4d31a1e57133ae916b7f63c8e882f071a1bad8066f583"
+          "bytes": 132891,
+          "sha256": "b351030b48929e9373487aa87b85ca876f76cb5d5775b7ecc4985b781651f3b7"
         },
         {
           "id": "jee-chemistry-26",
@@ -856,8 +856,8 @@
           },
           "file": "chemistry/26-amines-and-diazonium-salts.pdf",
           "pages": 4,
-          "bytes": 125013,
-          "sha256": "9333411defc8d4031d4f1a8ce30db92be59a7ba2b7034049ef379373b1d06f74"
+          "bytes": 125021,
+          "sha256": "23adff7e677e5b4e006ab476aa5872c589f87bb05a299189e90c3b67de720659"
         },
         {
           "id": "jee-chemistry-27",
@@ -872,8 +872,8 @@
           },
           "file": "chemistry/27-biomolecules-polymers-and-chemistry-in-everyday-life.pdf",
           "pages": 5,
-          "bytes": 136873,
-          "sha256": "e79e804352a9452351b8b3151500149c7e8d8d5185ebed240c4a77add80f01bc"
+          "bytes": 136880,
+          "sha256": "6cb55c6d9abee9369abb7394a8c77aaf161e9582a74ea60e7807a2e2c917f3f5"
         },
         {
           "id": "jee-chemistry-28",
@@ -888,8 +888,8 @@
           },
           "file": "chemistry/28-principles-of-practical-chemistry.pdf",
           "pages": 4,
-          "bytes": 127647,
-          "sha256": "be8ef6981555a05e0ae3a5539b1c6215c4c65a17ce2cff2cb4d40af62ab4ee6c"
+          "bytes": 127656,
+          "sha256": "2dfcd47ccbbfe4265da60972d1723da3576d1324a53078ee1509787c1c44a2b5"
         }
       ],
       "appendix": {
@@ -900,8 +900,8 @@
         },
         "file": "chemistry/review-appendix.pdf",
         "pages": 8,
-        "bytes": 168702,
-        "sha256": "4933674a5f389d8a06d5f5ea429e62038eb9f604d0800f9f466050f8c840d386"
+        "bytes": 168707,
+        "sha256": "3070f7b30d5e1ffdf8d5c8a81b977f674e922814bc1575e6a20c1725635e175d"
       }
     },
     {
@@ -933,8 +933,8 @@
           },
           "file": "mathematics/01-sets-relations-and-functions.pdf",
           "pages": 5,
-          "bytes": 159626,
-          "sha256": "8442c15987d342bb8d4157a986b0978e3428a6da54770c4e876fbb390010147c"
+          "bytes": 159630,
+          "sha256": "d3b8d8e8afb232b5acb1712cda45de69633ca5e2c9dcdd9abbfa3aaca21be8a6"
         },
         {
           "id": "jee-mathematics-02",
@@ -949,8 +949,8 @@
           },
           "file": "mathematics/02-complex-numbers.pdf",
           "pages": 4,
-          "bytes": 158236,
-          "sha256": "6668becb6e00208d0f72f51c1067b64b40d9f11db995d5fb5c8bf53c2badebe6"
+          "bytes": 158242,
+          "sha256": "08a77d5bcb1291e51b7b886c06a6ce2e40de6e060593e559caa23a277e8773c6"
         },
         {
           "id": "jee-mathematics-03",
@@ -965,8 +965,8 @@
           },
           "file": "mathematics/03-quadratic-equations-and-logarithms.pdf",
           "pages": 4,
-          "bytes": 132554,
-          "sha256": "b299b483d56d3397801727d32f8fed9e82bddccbd3acbe25cefc5572aeca362a"
+          "bytes": 132565,
+          "sha256": "0fe386f55bbff1df3f10d4392180417958a87589c8df1f73d860378965e5b0da"
         },
         {
           "id": "jee-mathematics-04",
@@ -981,8 +981,8 @@
           },
           "file": "mathematics/04-matrices-and-determinants.pdf",
           "pages": 4,
-          "bytes": 147695,
-          "sha256": "328c34d41486bcce2cc2165e0f9f22e3b412d606c17a3eda828ac3e09792c4cc"
+          "bytes": 147701,
+          "sha256": "88d1d2e90aedeed1d4912feeeb5670baacde89c9c1748c02bedadb0d7ece731b"
         },
         {
           "id": "jee-mathematics-05",
@@ -997,8 +997,8 @@
           },
           "file": "mathematics/05-permutations-and-combinations.pdf",
           "pages": 4,
-          "bytes": 141958,
-          "sha256": "388c8063dee4969780ff529a931aa2f9ae70ebafce769da560ed364d6b7a04ef"
+          "bytes": 141973,
+          "sha256": "88b9854d3ae6f63c6ba8a7e852251e5553f99bbd048aa81c2920dfa29d45dbb8"
         },
         {
           "id": "jee-mathematics-06",
@@ -1013,8 +1013,8 @@
           },
           "file": "mathematics/06-binomial-theorem.pdf",
           "pages": 4,
-          "bytes": 133901,
-          "sha256": "f45ea114cc348450b14375fadb505c7fd56abe8714d1b3f4234837bb3c2c6497"
+          "bytes": 133911,
+          "sha256": "06d80476b4130d38f74ea10b1725d12f3de615144c763c134d0a6eabb5d88be0"
         },
         {
           "id": "jee-mathematics-07",
@@ -1029,8 +1029,8 @@
           },
           "file": "mathematics/07-sequences-and-series.pdf",
           "pages": 3,
-          "bytes": 129832,
-          "sha256": "508a5d525ca93ee1864c1c868f57a4185fd3f7c3c83ddb76d581ae890c2a7297"
+          "bytes": 129846,
+          "sha256": "9acf3ab58db2987a27c8764e88e1297709eb10b5dcb39922a581560b469886c7"
         },
         {
           "id": "jee-mathematics-08",
@@ -1045,8 +1045,8 @@
           },
           "file": "mathematics/08-limits-continuity-and-differentiability.pdf",
           "pages": 4,
-          "bytes": 148295,
-          "sha256": "975aa12f41446e54b288273e698406d422fd9db7b3ed2ceb7fef20d4ea5dea68"
+          "bytes": 148306,
+          "sha256": "1282e24ac0f394d46cba8ba530936707f65221ea9f187c9a62e58ff901fc39d6"
         },
         {
           "id": "jee-mathematics-09",
@@ -1061,8 +1061,8 @@
           },
           "file": "mathematics/09-differentiation-and-applications-of-derivatives.pdf",
           "pages": 4,
-          "bytes": 154748,
-          "sha256": "4bc634e6b506a46d7ad51897f5b05973aa0c9b94ce087b5ee92725a7d6e6b400"
+          "bytes": 154759,
+          "sha256": "da337dd88a8b0b490be8b014d19166a1c1014f0294e9e7c172052c9a2f52b221"
         },
         {
           "id": "jee-mathematics-10",
@@ -1077,8 +1077,8 @@
           },
           "file": "mathematics/10-indefinite-integration.pdf",
           "pages": 4,
-          "bytes": 139410,
-          "sha256": "8d78f9659bf0bb876e97b37255e05d7274c986a5e7535916bc4d0be2a5c2b720"
+          "bytes": 139425,
+          "sha256": "12ce3a95ea8822f89304d15a733b55839f1793df2d5d5b1a27402e77ea16e59e"
         },
         {
           "id": "jee-mathematics-11",
@@ -1093,8 +1093,8 @@
           },
           "file": "mathematics/11-definite-integrals-and-area-under-curves.pdf",
           "pages": 4,
-          "bytes": 153255,
-          "sha256": "b5d53be92197cbd6416482dec2774d8eca9251e78c49844781f44d639205184a"
+          "bytes": 153264,
+          "sha256": "b810ea3e0a956136b6087da736e2b5405b7e31e0a215f060c4a7c21228b5548c"
         },
         {
           "id": "jee-mathematics-12",
@@ -1109,8 +1109,8 @@
           },
           "file": "mathematics/12-differential-equations.pdf",
           "pages": 3,
-          "bytes": 143712,
-          "sha256": "89af9795bfa1ad3f0110f5e5185b6f9e3b17205fbeb118da007803eb3fba74e5"
+          "bytes": 143719,
+          "sha256": "5efb028c164df2075e03cb59afb2ef36c2702213ff81e0ab308f5dfaa59a962a"
         },
         {
           "id": "jee-mathematics-13",
@@ -1125,8 +1125,8 @@
           },
           "file": "mathematics/13-coordinate-geometry-points-and-straight-lines.pdf",
           "pages": 4,
-          "bytes": 141420,
-          "sha256": "fa8789838815ab032ce74f5510c675a50ac5054e74772a5c11d3703c3c0faf8b"
+          "bytes": 141427,
+          "sha256": "877a5da5fa640440f0afdb65d1d50614cbd205aeb051c7ac39a90ddc68a5d364"
         },
         {
           "id": "jee-mathematics-14",
@@ -1141,8 +1141,8 @@
           },
           "file": "mathematics/14-circles.pdf",
           "pages": 3,
-          "bytes": 128801,
-          "sha256": "dc5c2b8fc77cc75087d4af956feb3a4b24c71e0a9179dc437f891c082aeb380b"
+          "bytes": 128805,
+          "sha256": "7055063250e749105a7ea1cb70db4777a0dd008230b7c70543dcb46891f3db91"
         },
         {
           "id": "jee-mathematics-15",
@@ -1157,8 +1157,8 @@
           },
           "file": "mathematics/15-conic-sections-parabola-ellipse-hyperbola.pdf",
           "pages": 5,
-          "bytes": 140376,
-          "sha256": "c19911d8d980ac40ca2bfec666ce85c3453123673aa5f9c2c6feab5d6ec08de4"
+          "bytes": 140383,
+          "sha256": "f9d68ce6ebd250bca63bee095f8d067a3a577be3fff5089c1b03e923b7fb6b80"
         },
         {
           "id": "jee-mathematics-16",
@@ -1173,8 +1173,8 @@
           },
           "file": "mathematics/16-three-dimensional-geometry.pdf",
           "pages": 4,
-          "bytes": 152414,
-          "sha256": "7dddef7bd92dcd858b1166a169b1abd51c50f1beb009b925c64a5b389325a56d"
+          "bytes": 152426,
+          "sha256": "088be223f58f8947bb5f65f9a5dfe3e781d13a158701fd7103b31e8859d21844"
         },
         {
           "id": "jee-mathematics-17",
@@ -1189,8 +1189,8 @@
           },
           "file": "mathematics/17-vector-algebra.pdf",
           "pages": 3,
-          "bytes": 138457,
-          "sha256": "2a78a1dafa56406236d885c34a6389d2cf398bac2470371cce209f534f747dc7"
+          "bytes": 138466,
+          "sha256": "5bee1d396ae1d9d629a5b5775c5a9ff6c39adee6c29e701e847b65c853fb90c6"
         },
         {
           "id": "jee-mathematics-18",
@@ -1205,8 +1205,8 @@
           },
           "file": "mathematics/18-statistics.pdf",
           "pages": 3,
-          "bytes": 123087,
-          "sha256": "3fdd030199c2d4a200a7f55079ad276fa1c15a2b055af598f3616baf85338584"
+          "bytes": 123100,
+          "sha256": "3e85d85c185c2d6d01dca0466562c041df8d489ba33c5ea8a4ea76b87c367165"
         },
         {
           "id": "jee-mathematics-19",
@@ -1221,8 +1221,8 @@
           },
           "file": "mathematics/19-probability.pdf",
           "pages": 3,
-          "bytes": 142844,
-          "sha256": "861b3d516ec7e276dd9237f565706e4ba9e1a7a26c5a30f616baa70f80deff7b"
+          "bytes": 142856,
+          "sha256": "d4b1614320efaada42205825b3d0423bd099983f720c3f364a5a94f888f32fd4"
         },
         {
           "id": "jee-mathematics-20",
@@ -1237,8 +1237,8 @@
           },
           "file": "mathematics/20-trigonometry.pdf",
           "pages": 3,
-          "bytes": 146752,
-          "sha256": "5dd628ab35d1c8ff926b1a04e82d1fd680ad0db7d699a61660d5c9c2ca3f6d67"
+          "bytes": 146767,
+          "sha256": "57618149e9295134a31f23c4f494e227a575e7751ad4e90bd403ba09bff8e4bb"
         },
         {
           "id": "jee-mathematics-21",
@@ -1253,8 +1253,8 @@
           },
           "file": "mathematics/21-inverse-trigonometric-functions.pdf",
           "pages": 3,
-          "bytes": 131300,
-          "sha256": "3887d21c3eb7f277003312f55894ce46d9faab96a2cdff359c1576b776c4b5e9"
+          "bytes": 131324,
+          "sha256": "5ebbc9fdf04bb0c6ac3a54c4f14fca61b77712d1411b8110845be8e872fbaafa"
         }
       ],
       "appendix": {
@@ -1265,8 +1265,8 @@
         },
         "file": "mathematics/review-appendix.pdf",
         "pages": 8,
-        "bytes": 158579,
-        "sha256": "24bd9a6607cb8134c90bb188f9904ff9fa6fea409853a4a1c67e94a2adef86d8"
+        "bytes": 158591,
+        "sha256": "b03ac1b30a3fa189a2bea8f422c227bd9b8f83d3a79fbeab6e96f915afe15a05"
       }
     }
   ]

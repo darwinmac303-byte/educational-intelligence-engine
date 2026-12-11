@@ -5,7 +5,7 @@ export const NOTES_STATUS_LABEL = "AI-drafted · not reviewed";
 
 /**
  * The review status, shown on every notes page. The same disclaimer is on
- * the first page and in the footer of every PDF.
+ * the cover page that opens every chapter PDF.
  */
 export function NotesStatus({
   appendixHref,

@@ -4,7 +4,8 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from "pdfjs
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 
-const A4_RATIO = 842.88 / 595.92;
+/** Page shape of the notes: A4 with the 25 pt footer band cropped off (scripts/build-study-notes.ts). */
+const PAGE_RATIO = (842.88 - 25) / 595.92;
 const MAX_FIT_WIDTH = 880;
 const ZOOMS = [0.75, 1, 1.25, 1.5, 2, 2.5] as const;
 /** Largest canvas bitmap per page (pdf.js's own default; Safari refuses bigger canvases). */
@@ -225,11 +226,11 @@ export function PdfViewer({
                 aria-label={`Page ${i + 1} of ${pages}`}
                 data-page={i + 1}
                 className="block bg-white shadow-sm ring-1 ring-line"
-                // The notes are A4 throughout; the bitmap is drawn at the device pixel ratio.
+                // Every notes page has the same shape; the bitmap is drawn at the device pixel ratio.
                 style={
                   pageWidth > 0
-                    ? { width: `${pageWidth}px`, height: `${Math.floor(pageWidth * A4_RATIO)}px` }
-                    : { width: "100%", aspectRatio: `1 / ${A4_RATIO}` }
+                    ? { width: `${pageWidth}px`, height: `${Math.floor(pageWidth * PAGE_RATIO)}px` }
+                    : { width: "100%", aspectRatio: `1 / ${PAGE_RATIO}` }
                 }
               />
             </li>
