@@ -15,7 +15,7 @@ export function StudySubjects({ subjects }: { subjects: readonly StudyNotesSubje
           <h2 id="study-heading" className="text-base font-semibold text-ink">
             Study by subject
           </h2>
-          <Tag tone="warning">Short notes preview · {NOTES_STATUS_LABEL}</Tag>
+          <Tag tone="warning">Short notes · {NOTES_STATUS_LABEL}</Tag>
         </div>
         <Link href={STUDY_BASE} className="text-sm font-medium text-brand hover:underline">
           All subjects

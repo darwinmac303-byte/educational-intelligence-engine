@@ -1,7 +1,7 @@
 import { Icon } from "@/components/ui/Icon";
 
-/** Status of the JEE short notes. Never says verified or approved: they have no human approval yet. */
-export const NOTES_STATUS_LABEL = "AI-drafted · not reviewed";
+/** Tag for the JEE short notes (owner wording, 2026-12-11). Never says verified or approved: they have no human approval yet. */
+export const NOTES_STATUS_LABEL = "AI-generated";
 
 /**
  * The notice shown on every notes page (wording set by the owner on

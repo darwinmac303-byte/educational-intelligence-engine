@@ -51,7 +51,7 @@ test("short notes: subject → options → chapters → read, download, previous
     // Home offers the three subjects.
     const study = page.getByRole("region", { name: "Study by subject" });
     await expect(study.getByRole("link")).toHaveCount(4);
-    await expect(study.getByText("AI-drafted · not reviewed")).toBeVisible();
+    await expect(study.getByText("Short notes · AI-generated")).toBeVisible();
     await study.getByRole("link", { name: /Physics/ }).click();
     await expect(page).toHaveURL(/\/study\/physics$/);
 
