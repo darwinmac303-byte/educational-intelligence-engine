@@ -6,14 +6,7 @@ import { NotesStatus, NOTES_STATUS_LABEL } from "@/components/study/NotesStatus"
 import { Tag } from "@/components/student/Tag";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader } from "@/components/ui/PageHeader";
-import {
-  APPENDIX_SLUG,
-  chapterHref,
-  formatBytes,
-  notesFileHref,
-  STUDY_BASE,
-  subjectHref,
-} from "@/lib/study-notes/navigation";
+import { chapterHref, formatBytes, STUDY_BASE, subjectHref } from "@/lib/study-notes/navigation";
 import { findSubject, requireNotesAccess } from "@/server/study-notes";
 
 export const metadata: Metadata = { title: "Short notes" };
@@ -40,7 +33,7 @@ export default async function NotesChaptersPage({ params }: PageProps<"/study/[s
         title="Choose a chapter"
         description={`${chapters.length} chapters in JEE Main 2027 syllabus order. The draft's own tags mark JEE Advanced-only material; reviewers have not confirmed them yet.`}
       />
-      <NotesStatus appendixHref={notesFileHref(subject.code, APPENDIX_SLUG)} />
+      <NotesStatus />
       <ol
         aria-label="Chapter list"
         className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface"

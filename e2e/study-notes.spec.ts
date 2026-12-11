@@ -84,8 +84,8 @@ test("short notes: subject → options → chapters → read, download, previous
         await expect(links.nth(i)).toHaveAttribute("href", `/study/${code}/notes/${c.slug}`);
         await expect(links.nth(i)).toContainText(c.title);
       }
-      await expect(page.getByRole("complementary", { name: "Review status" })).toContainText(
-        "not yet reviewed",
+      await expect(page.getByRole("complementary", { name: "About these notes" })).toContainText(
+        "AI-generated notes.",
       );
     }
 

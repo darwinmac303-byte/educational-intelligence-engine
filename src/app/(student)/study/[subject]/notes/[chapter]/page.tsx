@@ -7,7 +7,6 @@ import { PdfViewer } from "@/components/study/PdfViewer";
 import { Tag } from "@/components/student/Tag";
 import { Icon } from "@/components/ui/Icon";
 import {
-  APPENDIX_SLUG,
   chapterHref,
   formatBytes,
   neighbours,
@@ -82,7 +81,7 @@ export default async function ChapterNotesPage({
         </div>
       </header>
 
-      <NotesStatus compact appendixHref={notesFileHref(subject.code, APPENDIX_SLUG)} />
+      <NotesStatus />
 
       <PdfViewer
         key={fileHref}
