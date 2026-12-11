@@ -13,7 +13,10 @@ import { attemptLabel, chapterTouches, recentMistakes } from "@/lib/student/acti
 import { chapterEvidence } from "@/lib/student/evidence";
 import { formatDateTime } from "@/lib/student/format";
 import { nextStep, RECENT_DAYS } from "@/lib/student/next-step";
+import { notesAccessFor } from "@/lib/study-notes/access";
 import { requireStudent } from "@/server/student/context";
+import { studyNotesEnabled, studyNotesManifest } from "@/server/study-notes";
+import { StudySubjects } from "@/components/study/StudySubjects";
 import { loadContextOverview } from "@/server/student/overview";
 
 export const metadata: Metadata = { title: "Home" };
@@ -108,6 +111,10 @@ export default async function HomePage({
     : [];
   const hrefByCode = new Map(chapters.map((c) => [c.code, c.href]));
   const firstRun = o.events.length === 0 && o.attempts.length === 0;
+  const notesSubjects =
+    studyNotesEnabled() && notesAccessFor(session.contexts).allowed
+      ? studyNotesManifest().subjects
+      : null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -145,6 +152,8 @@ export default async function HomePage({
           now={now.toISOString()}
         />
       </div>
+
+      {notesSubjects ? <StudySubjects subjects={notesSubjects} /> : null}
 
       {firstRun ? (
         <section className="rounded-2xl border border-dashed border-line-strong bg-surface p-5 text-sm leading-6 text-ink-muted">

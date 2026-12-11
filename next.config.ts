@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   // forbidden() and forbidden.tsx: staff without a section's permission get
   // a real 403 permission-denied page in the owner console.
   experimental: { authInterrupts: true },
+  // The JEE short-notes PDFs are read from disk by their route handler, so
+  // they must ship with it (src/server/study-notes).
+  outputFileTracingIncludes: {
+    "/api/v1/study-notes/[subject]/[slug]/file": ["./content/study-notes/**/*.pdf"],
+  },
   async redirects() {
     // The control centre moved to /owner (the canonical administrative route).
     return [
