@@ -456,3 +456,12 @@ permissions:
    their licence permits. It is **not** Knowledge Layer approval: nothing in
    this path writes to `knowledge_entries`, and promotion stays blocked on
    the owner's Knowledge Layer licence decision.
+
+## 7. JEE short notes preview (2026-12-11, ADR-037 Proposed)
+
+The AI-drafted JEE short notes (Final Review Draft v2) are split into chapter
+PDFs in `content/study-notes/jee/` for a controlled student-site preview. They
+are **not** published content and have not entered this pipeline's human
+review: status `ai_draft_not_reviewed`, 0 of 2 approvals. Publishing them to
+real students needs the two human approvals of the exact version (the
+manifest's SHA-256 identifies it) and the owner's decision.

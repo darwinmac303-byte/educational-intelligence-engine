@@ -161,3 +161,17 @@ status from the service error code. RLS applies; no sign-in needed.
 | `GET /api/v1/curriculum/subjects` | Shared subjects and the tracks that use each |
 | `GET /api/v1/curriculum/chapters/{code}` | A chapter, its topics and every syllabus version that maps it |
 
+
+## 9. JEE short notes (2026-12-11, ADR-037 Proposed, preview only)
+
+Static chapter PDFs in `content/study-notes/jee/` (built by
+`scripts/build-study-notes.ts` from the owner's subject PDFs) with a Zod-
+validated `manifest.json` (`src/lib/study-notes/manifest.ts`). The service
+`src/server/study-notes/` reads the manifest, applies access (signed in,
+active, JEE enrolment, preview flag) and serves only manifest-listed files,
+checking their SHA-256, through `GET /api/v1/study-notes/{subject}/{slug}/file`.
+Pages under `src/app/(student)/study/` form Subject → Learning options →
+Short Notes → Chapter → Reader; the reader (`src/components/study/PdfViewer.tsx`)
+renders with pdf.js in the browser. No database tables. Quiz routes are
+reserved (`src/lib/study-notes/navigation.ts`) and will key on the same
+chapter ids.

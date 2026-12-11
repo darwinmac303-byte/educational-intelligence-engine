@@ -4,7 +4,31 @@ Status vocabulary: **Planned → In progress → Implemented → Tested →
 Production ready.** Nothing is marked Implemented without code, or Tested
 without passing tests.
 
-Last updated: 2026-12-09 (PF-7 student website: Stages 0–7 implemented and tested locally on synthetic accounts, not pushed or merged, `docs/student-experience/IMPLEMENTATION_STATUS.md`; 2026-12-05: Platform track started: audit and design for the admin control centre and the student experience in `docs/architecture/PLATFORM_ARCHITECTURE.md`, ADR-033 and ADR-034 Proposed, milestones PF-0 to PF-9, blocked features listed; nothing built yet; Examination Source Registry: 159 official documents inventoried with SHA-256, 16 gaps and 9 discrepancies recorded, none in the Knowledge Layer, `docs/EXAM_SOURCE_REGISTRY.md`; reviewer infrastructure implemented and tested on synthetic data only, `docs/reviewers/INFRASTRUCTURE.md`; no reviewer appointed, no real item reviewed, no gate met; owner decision documents prepared, none accepted: `docs/decisions/` (licence and constants, 14 EIE-01 conventions, verification architecture for ADR-032), reviewer workload and statistics `docs/reviewers/WORKLOAD.md`, integration design `docs/architecture/ENGINE_INTEGRATION.md` (document only); Phase 1 engineering closed: closure report, owner decision document, reviewer kit and next-stage proposal in `docs/phase1/PHASE1_CLOSURE.md` and `docs/reviewers/`; no gate met, no ADR accepted; P1-M8 coverage and checkpoint implemented and tested, coverage partial, no gate met; P1-M7 EIE-02 integration implemented and tested, blind v4 blocked on reviewers; P1-M6 EIE-06 complexity profile implemented and tested, gate not measured; P1-M5 EIE-05 explanations implemented and tested, no human ratings; P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; P1-M1 to P1-M8 merged)
+Last updated: 2026-12-11 (JEE chapter-wise short notes in the student site, preview only, ADR-037 Proposed; 2026-12-09: PF-7 student website: Stages 0–7 implemented and tested locally on synthetic accounts, not pushed or merged, `docs/student-experience/IMPLEMENTATION_STATUS.md`; 2026-12-05: Platform track started: audit and design for the admin control centre and the student experience in `docs/architecture/PLATFORM_ARCHITECTURE.md`, ADR-033 and ADR-034 Proposed, milestones PF-0 to PF-9, blocked features listed; nothing built yet; Examination Source Registry: 159 official documents inventoried with SHA-256, 16 gaps and 9 discrepancies recorded, none in the Knowledge Layer, `docs/EXAM_SOURCE_REGISTRY.md`; reviewer infrastructure implemented and tested on synthetic data only, `docs/reviewers/INFRASTRUCTURE.md`; no reviewer appointed, no real item reviewed, no gate met; owner decision documents prepared, none accepted: `docs/decisions/` (licence and constants, 14 EIE-01 conventions, verification architecture for ADR-032), reviewer workload and statistics `docs/reviewers/WORKLOAD.md`, integration design `docs/architecture/ENGINE_INTEGRATION.md` (document only); Phase 1 engineering closed: closure report, owner decision document, reviewer kit and next-stage proposal in `docs/phase1/PHASE1_CLOSURE.md` and `docs/reviewers/`; no gate met, no ADR accepted; P1-M8 coverage and checkpoint implemented and tested, coverage partial, no gate met; P1-M7 EIE-02 integration implemented and tested, blind v4 blocked on reviewers; P1-M6 EIE-06 complexity profile implemented and tested, gate not measured; P1-M5 EIE-05 explanations implemented and tested, no human ratings; P1-M4 EIE-04 verifier implemented and tested, false-alarm gate not met; P1-M3 EIE-03 solver core and symbolic engine implemented and tested, gate not met, ADR-029 comparison done; P1-M2 EIE-01 implemented and tested, gate not met; Phase 0.5-B steps B-1 to B-4 implemented and tested; new Phase 1 M1–M3 and M5–M7, the knowledge infrastructure and the Claude Code environment are Tested locally; stabilisation review of PRs #6–#13 done; P1-M1 to P1-M8 merged)
+
+## 2026-12-11 — Chapter-wise JEE short notes in the student site (preview)
+
+Owner request 2026-12-11 ("EIE — Phase 1: Chapter-wise Short Notes
+Integration"). **Tested locally** on synthetic accounts, not deployed.
+
+- The Final Review Draft v2 PDFs were split by `scripts/build-study-notes.ts`
+  into 73 chapter PDFs (Physics 24, Chemistry 28, Mathematics 21) plus one
+  review appendix per subject, in `content/study-notes/jee/` with
+  `manifest.json` (chapter-to-page mapping, sizes, SHA-256). Every source page
+  is accounted for once; all 303 output pages render identically to the
+  source pages. Originals unchanged.
+- Student flow: Home "Study by subject" → `/study` → `/study/{subject}`
+  (Short Notes; Chapter-wise Quiz and Overall Quiz shown as Coming soon, not
+  links) → `/study/{subject}/notes` (chapter list) →
+  `/study/{subject}/notes/{chapter}` (pdf.js reader, zoom, download,
+  previous/next, back to list).
+- Access: signed-in, active, JEE Main/Advanced enrolment; preview flag
+  `EIE_STUDY_NOTES_PREVIEW=1` in production builds. ADR-037 Proposed.
+- Content status unchanged: AI-drafted, 0 of 2 human approvals; every page
+  and PDF says so.
+- Tests: 23 unit tests (manifest integrity, navigation, access, flag), 3 E2E
+  tests on mobile and desktop (flow for all three subjects, every chapter
+  file served intact and rendered, signed-out/NEET refusal).
 
 ## 2026-12-10 — JEE knowledge-base intake (jeebooks.in)
 
