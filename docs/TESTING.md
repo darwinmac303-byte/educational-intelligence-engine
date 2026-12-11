@@ -176,6 +176,18 @@ tampering, a real store refused inside the repository, and reports
 without item text. Passing these tests says the tooling works; it says
 nothing about the engine's educational quality.
 
+### JEE short notes (2026-12-11)
+
+- Unit (`src/lib/study-notes/*.test.ts`): manifest schema, chapter counts,
+  every source page used once, every file's size and SHA-256, no stray files,
+  no "verified"/"approved" status; navigation, access and preview flag.
+- E2E (`e2e/study-notes.spec.ts`, server started with
+  `EIE_STUDY_NOTES_PREVIEW=1` by `playwright.config.ts`): the flow for all
+  three subjects on mobile and desktop, every chapter file and appendix
+  served intact, every chapter rendered by the reader, and refusals.
+- `node scripts/build-study-notes.ts <source-dir> --check` (needs the owner's
+  source PDFs, so it is not in CI) proves the committed PDFs are reproducible.
+
 ## 4. Coverage
 
 Target ≥ 80 % line coverage on `src/server/`; coverage is a guide, the

@@ -42,6 +42,9 @@ const PATHS = {
   grid: "M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z",
   keyboard: "M3 6h18v12H3zm4 4h.01M11 10h.01M15 10h.01M7 14h10",
   pen: "M4 20h4L19 9l-4-4L4 16zm10-14 4 4",
+  download: "M12 4v12m0 0-4-4m4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3",
+  plus: "M12 5v14M5 12h14",
+  minus: "M5 12h14",
 } as const;
 
 export type IconName = keyof typeof PATHS;

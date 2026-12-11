@@ -1,0 +1,1273 @@
+{
+  "schemaVersion": 1,
+  "collection": "jee-short-notes",
+  "title": "JEE short notes",
+  "tracks": [
+    "JEE_MAIN",
+    "JEE_ADV"
+  ],
+  "status": {
+    "code": "ai_draft_not_reviewed",
+    "humanApprovals": 0,
+    "requiredApprovals": 2,
+    "note": "AI-drafted study aid. Not reviewed by a teacher or subject expert; not approved, certified or validated. Topic tags (Adv only, Main only, Beyond syllabus, Check) were assigned by the AI against the JEE Main 2027 and JEE Advanced 2026 syllabus PDFs and have not been confirmed by a human."
+  },
+  "generator": "scripts/build-study-notes.ts",
+  "subjects": [
+    {
+      "code": "physics",
+      "name": "Physics",
+      "source": {
+        "file": "JEE_Physics_Short_Notes_FINAL_REVIEW_DRAFT_v2.pdf",
+        "version": "Final Review Draft v2",
+        "draftedOn": "2026-12-11",
+        "pages": 78,
+        "bytes": 1067306,
+        "sha256": "f366920634eb92f5612f4c980a8f5d854ce2f614ec015eeea84d7f32e0c0dd33",
+        "prefacePages": {
+          "cover": 1,
+          "contents": 2
+        }
+      },
+      "chapters": [
+        {
+          "id": "jee-physics-01",
+          "number": 1,
+          "order": 1,
+          "slug": "units-dimensions-and-measurement",
+          "title": "Units, Dimensions and Measurement",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 3,
+            "last": 5
+          },
+          "file": "physics/01-units-dimensions-and-measurement.pdf",
+          "pages": 4,
+          "bytes": 146320,
+          "sha256": "dd373b758844c2aee39ed034c88883d8ed112bfb6fa60db4ec754af97bf0bb52"
+        },
+        {
+          "id": "jee-physics-02",
+          "number": 2,
+          "order": 2,
+          "slug": "kinematics",
+          "title": "Kinematics",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 6,
+            "last": 9
+          },
+          "file": "physics/02-kinematics.pdf",
+          "pages": 5,
+          "bytes": 169912,
+          "sha256": "951563537493872c23bac1ecd7a01f3f97c24a8505eccbd799616efb682417bd"
+        },
+        {
+          "id": "jee-physics-03",
+          "number": 3,
+          "order": 3,
+          "slug": "laws-of-motion",
+          "title": "Laws of Motion",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 10,
+            "last": 13
+          },
+          "file": "physics/03-laws-of-motion.pdf",
+          "pages": 5,
+          "bytes": 166167,
+          "sha256": "7dfea1f3270bdb84e86162f8543495ce9548e8e55ebfc49517b5ea90902fa611"
+        },
+        {
+          "id": "jee-physics-04",
+          "number": 4,
+          "order": 4,
+          "slug": "work-energy-power-and-collisions",
+          "title": "Work, Energy, Power and Collisions",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 14,
+            "last": 16
+          },
+          "file": "physics/04-work-energy-power-and-collisions.pdf",
+          "pages": 4,
+          "bytes": 133413,
+          "sha256": "5a3aef44d4794ac4f9dc937c96eeefdcd22998d004682338bcb73a917e69e136"
+        },
+        {
+          "id": "jee-physics-05",
+          "number": 5,
+          "order": 5,
+          "slug": "centre-of-mass-and-rotational-motion",
+          "title": "Centre of Mass and Rotational Motion",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 17,
+            "last": 19
+          },
+          "file": "physics/05-centre-of-mass-and-rotational-motion.pdf",
+          "pages": 4,
+          "bytes": 146805,
+          "sha256": "a6f51f923285ebeae69fd2d727009a4273603cb61fa70def7b15060a2aaec1ed"
+        },
+        {
+          "id": "jee-physics-06",
+          "number": 6,
+          "order": 6,
+          "slug": "gravitation",
+          "title": "Gravitation",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 20,
+            "last": 22
+          },
+          "file": "physics/06-gravitation.pdf",
+          "pages": 4,
+          "bytes": 142802,
+          "sha256": "618bbb7b443d78dea4b4443de4f532e73dee4f82ba3ac48fed85635588ea7fa3"
+        },
+        {
+          "id": "jee-physics-07",
+          "number": 7,
+          "order": 7,
+          "slug": "mechanical-properties-of-solids-and-fluids",
+          "title": "Mechanical Properties of Solids and Fluids",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 23,
+            "last": 25
+          },
+          "file": "physics/07-mechanical-properties-of-solids-and-fluids.pdf",
+          "pages": 4,
+          "bytes": 152720,
+          "sha256": "8c19fa2f32f737b44f2c8c0a66ab24db58ba1014342044b55045f1e2adb38048"
+        },
+        {
+          "id": "jee-physics-08",
+          "number": 8,
+          "order": 8,
+          "slug": "thermal-properties-of-matter",
+          "title": "Thermal Properties of Matter",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 26,
+            "last": 28
+          },
+          "file": "physics/08-thermal-properties-of-matter.pdf",
+          "pages": 4,
+          "bytes": 144377,
+          "sha256": "03152dd6828391cde8f063e4a37b54bd8fae7738659549950e6ec1ebe60b24ee"
+        },
+        {
+          "id": "jee-physics-09",
+          "number": 9,
+          "order": 9,
+          "slug": "thermodynamics",
+          "title": "Thermodynamics",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 29,
+            "last": 31
+          },
+          "file": "physics/09-thermodynamics.pdf",
+          "pages": 4,
+          "bytes": 135951,
+          "sha256": "cd7120d0b84a10a396733b1e6e1e7b351297de32581d2b947c860d38b8596f60"
+        },
+        {
+          "id": "jee-physics-10",
+          "number": 10,
+          "order": 10,
+          "slug": "kinetic-theory-of-gases",
+          "title": "Kinetic Theory of Gases",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 32,
+            "last": 33
+          },
+          "file": "physics/10-kinetic-theory-of-gases.pdf",
+          "pages": 3,
+          "bytes": 140038,
+          "sha256": "cc5512b88fbf45ebbafa5c8a39fd2dd2fb9fe55898125b2c59c63a11cb1ed00f"
+        },
+        {
+          "id": "jee-physics-11",
+          "number": 11,
+          "order": 11,
+          "slug": "oscillations-simple-harmonic-motion",
+          "title": "Oscillations (Simple Harmonic Motion)",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 34,
+            "last": 36
+          },
+          "file": "physics/11-oscillations-simple-harmonic-motion.pdf",
+          "pages": 4,
+          "bytes": 138871,
+          "sha256": "63c3030895fb2677f0790775a2f7422e95503d13d14ca8560c832b1f0d4ed15b"
+        },
+        {
+          "id": "jee-physics-12",
+          "number": 12,
+          "order": 12,
+          "slug": "waves-and-sound",
+          "title": "Waves and Sound",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 37,
+            "last": 39
+          },
+          "file": "physics/12-waves-and-sound.pdf",
+          "pages": 4,
+          "bytes": 136407,
+          "sha256": "9cb2bb42e228b81edb1a1e51fc42855bbbde82015a281fc7fd7638d77d2952e8"
+        },
+        {
+          "id": "jee-physics-13",
+          "number": 13,
+          "order": 13,
+          "slug": "electrostatics-charges-fields-gausss-law-potential",
+          "title": "Electrostatics: Charges, Fields, Gauss’s Law, Potential",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 40,
+            "last": 43
+          },
+          "file": "physics/13-electrostatics-charges-fields-gausss-law-potential.pdf",
+          "pages": 5,
+          "bytes": 157564,
+          "sha256": "1e68bec70159a9f9e6d03ec9189e0a7c5e60165662bbd0f13d377776e15e619e"
+        },
+        {
+          "id": "jee-physics-14",
+          "number": 14,
+          "order": 14,
+          "slug": "capacitors-and-dielectrics",
+          "title": "Capacitors and Dielectrics",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 44,
+            "last": 46
+          },
+          "file": "physics/14-capacitors-and-dielectrics.pdf",
+          "pages": 4,
+          "bytes": 134367,
+          "sha256": "a233c192ac569518d3cdd748f34f006b3e4940e7c32d0c2da35e972d4e8dd828"
+        },
+        {
+          "id": "jee-physics-15",
+          "number": 15,
+          "order": 15,
+          "slug": "current-electricity",
+          "title": "Current Electricity",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 47,
+            "last": 49
+          },
+          "file": "physics/15-current-electricity.pdf",
+          "pages": 4,
+          "bytes": 138764,
+          "sha256": "08c95588a947164410480129a4b88220533f709bd702a96561e5a0d1e0e4ec8f"
+        },
+        {
+          "id": "jee-physics-16",
+          "number": 16,
+          "order": 16,
+          "slug": "magnetic-effects-of-current-and-magnetism",
+          "title": "Magnetic Effects of Current and Magnetism",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 50,
+            "last": 52
+          },
+          "file": "physics/16-magnetic-effects-of-current-and-magnetism.pdf",
+          "pages": 4,
+          "bytes": 143396,
+          "sha256": "6402a1807e639ef59d24abbd25068e3bdc0b86a9fee8b10142a8073c9f3fd8c2"
+        },
+        {
+          "id": "jee-physics-17",
+          "number": 17,
+          "order": 17,
+          "slug": "electromagnetic-induction-and-alternating-current",
+          "title": "Electromagnetic Induction and Alternating Current",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 53,
+            "last": 55
+          },
+          "file": "physics/17-electromagnetic-induction-and-alternating-current.pdf",
+          "pages": 4,
+          "bytes": 144091,
+          "sha256": "eaacf15315c918e209512502592dd58d50e60edaf3b32726f5f5ac8728940091"
+        },
+        {
+          "id": "jee-physics-18",
+          "number": 18,
+          "order": 18,
+          "slug": "electromagnetic-waves",
+          "title": "Electromagnetic Waves",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 56,
+            "last": 57
+          },
+          "file": "physics/18-electromagnetic-waves.pdf",
+          "pages": 3,
+          "bytes": 127615,
+          "sha256": "4494062082eb0b42030af3d20e29d958dd97428478edf0343b95fca5871f0957"
+        },
+        {
+          "id": "jee-physics-19",
+          "number": 19,
+          "order": 19,
+          "slug": "ray-optics-and-optical-instruments",
+          "title": "Ray Optics and Optical Instruments",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 58,
+            "last": 60
+          },
+          "file": "physics/19-ray-optics-and-optical-instruments.pdf",
+          "pages": 4,
+          "bytes": 145778,
+          "sha256": "9fde27968a9d826d888a11d376c0b9b2c9927e5cbb7d33d7349980c044ea0b22"
+        },
+        {
+          "id": "jee-physics-20",
+          "number": 20,
+          "order": 20,
+          "slug": "wave-optics",
+          "title": "Wave Optics",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 61,
+            "last": 62
+          },
+          "file": "physics/20-wave-optics.pdf",
+          "pages": 3,
+          "bytes": 128417,
+          "sha256": "a548a8eccfeb65411cf8ae95bb76fcfb9a99ee67f4c5aeb6e1f73af81e3fa765"
+        },
+        {
+          "id": "jee-physics-21",
+          "number": 21,
+          "order": 21,
+          "slug": "dual-nature-of-matter-and-radiation",
+          "title": "Dual Nature of Matter and Radiation",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 63,
+            "last": 64
+          },
+          "file": "physics/21-dual-nature-of-matter-and-radiation.pdf",
+          "pages": 3,
+          "bytes": 117257,
+          "sha256": "1654fc205a3957f8eceed553ad7cee8eb085c0642c852a411bfda22751028048"
+        },
+        {
+          "id": "jee-physics-22",
+          "number": 22,
+          "order": 22,
+          "slug": "atoms-and-nuclei",
+          "title": "Atoms and Nuclei",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 65,
+            "last": 67
+          },
+          "file": "physics/22-atoms-and-nuclei.pdf",
+          "pages": 4,
+          "bytes": 147188,
+          "sha256": "7298da618f66402728c86edccf700976c4b18c2f8317b783c4b0150db417f207"
+        },
+        {
+          "id": "jee-physics-23",
+          "number": 23,
+          "order": 23,
+          "slug": "semiconductor-electronics",
+          "title": "Semiconductor Electronics",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 68,
+            "last": 69
+          },
+          "file": "physics/23-semiconductor-electronics.pdf",
+          "pages": 3,
+          "bytes": 126404,
+          "sha256": "7159a0d654a52c6d0e501853787e8ad2618c63821e1abc705c6868576be57c61"
+        },
+        {
+          "id": "jee-physics-24",
+          "number": 24,
+          "order": 24,
+          "slug": "experimental-skills",
+          "title": "Experimental Skills",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 70,
+            "last": 72
+          },
+          "file": "physics/24-experimental-skills.pdf",
+          "pages": 4,
+          "bytes": 113376,
+          "sha256": "97c693e09e1111f5718c5fea10dcdccb7695ed1a046bac81c22fa414ec5d26c4"
+        }
+      ],
+      "appendix": {
+        "title": "Topic-wise review appendix",
+        "sourcePages": {
+          "first": 73,
+          "last": 78
+        },
+        "file": "physics/review-appendix.pdf",
+        "pages": 7,
+        "bytes": 158235,
+        "sha256": "fcf2f1fe8eac100293641d2dfc804cbe1761ff5687739003d13be1cd616bcc1a"
+      }
+    },
+    {
+      "code": "chemistry",
+      "name": "Chemistry",
+      "source": {
+        "file": "JEE_Chemistry_Short_Notes_FINAL_REVIEW_DRAFT_v2.pdf",
+        "version": "Final Review Draft v2",
+        "draftedOn": "2026-12-11",
+        "pages": 89,
+        "bytes": 1095615,
+        "sha256": "34a2027700296265a2a42e1bc16ad98d8c1d9802a0c726649c93fe6b2ce395f6",
+        "prefacePages": {
+          "cover": 1,
+          "contents": 2
+        }
+      },
+      "chapters": [
+        {
+          "id": "jee-chemistry-01",
+          "number": 1,
+          "order": 1,
+          "slug": "some-basic-concepts-of-chemistry",
+          "title": "Some Basic Concepts of Chemistry",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 3,
+            "last": 5
+          },
+          "file": "chemistry/01-some-basic-concepts-of-chemistry.pdf",
+          "pages": 4,
+          "bytes": 133390,
+          "sha256": "eae19060dd881a5eec2c81d0a94f242cbfbcc5db87fcce5161480f4d4c2d17cd"
+        },
+        {
+          "id": "jee-chemistry-02",
+          "number": 2,
+          "order": 2,
+          "slug": "atomic-structure",
+          "title": "Atomic Structure",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 6,
+            "last": 8
+          },
+          "file": "chemistry/02-atomic-structure.pdf",
+          "pages": 4,
+          "bytes": 138188,
+          "sha256": "839032af4272a1c2fe4f47ae871f58fc1b784c9a2a480519a25ec4f19a6787f5"
+        },
+        {
+          "id": "jee-chemistry-03",
+          "number": 3,
+          "order": 3,
+          "slug": "chemical-bonding-and-molecular-structure",
+          "title": "Chemical Bonding and Molecular Structure",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 9,
+            "last": 11
+          },
+          "file": "chemistry/03-chemical-bonding-and-molecular-structure.pdf",
+          "pages": 4,
+          "bytes": 130977,
+          "sha256": "6b4abb1c0f4ce30546ec90911d9bf5c525bc5e5d430ecbdbb71d1f4b982c8de5"
+        },
+        {
+          "id": "jee-chemistry-04",
+          "number": 4,
+          "order": 4,
+          "slug": "states-of-matter-gases-and-liquids",
+          "title": "States of Matter: Gases and Liquids",
+          "scope": "advanced_only",
+          "sourcePages": {
+            "first": 12,
+            "last": 14
+          },
+          "file": "chemistry/04-states-of-matter-gases-and-liquids.pdf",
+          "pages": 4,
+          "bytes": 139687,
+          "sha256": "725d35ae9ed2edfd76a71bf33e7bea36eec52248c616750e85cbe35de46beb2f"
+        },
+        {
+          "id": "jee-chemistry-05",
+          "number": 5,
+          "order": 5,
+          "slug": "solid-state",
+          "title": "Solid State",
+          "scope": "advanced_only",
+          "sourcePages": {
+            "first": 15,
+            "last": 17
+          },
+          "file": "chemistry/05-solid-state.pdf",
+          "pages": 4,
+          "bytes": 120832,
+          "sha256": "81a7300589c88fb28cb176ed0e8ab366ce887be17b514024379ea3b8c8a36b56"
+        },
+        {
+          "id": "jee-chemistry-06",
+          "number": 6,
+          "order": 6,
+          "slug": "chemical-thermodynamics",
+          "title": "Chemical Thermodynamics",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 18,
+            "last": 20
+          },
+          "file": "chemistry/06-chemical-thermodynamics.pdf",
+          "pages": 4,
+          "bytes": 138886,
+          "sha256": "274d10bef27edfe073304599dc6806c1fbfd9050d0ebed44ed0817b631e68abb"
+        },
+        {
+          "id": "jee-chemistry-07",
+          "number": 7,
+          "order": 7,
+          "slug": "solutions",
+          "title": "Solutions",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 21,
+            "last": 23
+          },
+          "file": "chemistry/07-solutions.pdf",
+          "pages": 4,
+          "bytes": 132033,
+          "sha256": "e66a3e723d4511af3fc3a8a20facf1af65d82a14f99588f2b035f48e3492161c"
+        },
+        {
+          "id": "jee-chemistry-08",
+          "number": 8,
+          "order": 8,
+          "slug": "chemical-equilibrium",
+          "title": "Chemical Equilibrium",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 24,
+            "last": 25
+          },
+          "file": "chemistry/08-chemical-equilibrium.pdf",
+          "pages": 3,
+          "bytes": 123376,
+          "sha256": "085bfa95213cca9e4c7929f69787ff249cf794bae3bcc1067f5c08c253cbb632"
+        },
+        {
+          "id": "jee-chemistry-09",
+          "number": 9,
+          "order": 9,
+          "slug": "ionic-equilibrium",
+          "title": "Ionic Equilibrium",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 26,
+            "last": 28
+          },
+          "file": "chemistry/09-ionic-equilibrium.pdf",
+          "pages": 4,
+          "bytes": 139069,
+          "sha256": "c318ecb2d06f843b10d19a52237dfb2eb6e379ed1636fccb4a169904025172e5"
+        },
+        {
+          "id": "jee-chemistry-10",
+          "number": 10,
+          "order": 10,
+          "slug": "redox-reactions-and-electrochemistry",
+          "title": "Redox Reactions and Electrochemistry",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 29,
+            "last": 31
+          },
+          "file": "chemistry/10-redox-reactions-and-electrochemistry.pdf",
+          "pages": 4,
+          "bytes": 144598,
+          "sha256": "4a6b204f5f7c18861102543c6e8e433306c05dd15ea6d5227ae8b5966e55086f"
+        },
+        {
+          "id": "jee-chemistry-11",
+          "number": 11,
+          "order": 11,
+          "slug": "chemical-kinetics-and-catalysis",
+          "title": "Chemical Kinetics (and Catalysis)",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 32,
+            "last": 33
+          },
+          "file": "chemistry/11-chemical-kinetics-and-catalysis.pdf",
+          "pages": 3,
+          "bytes": 128772,
+          "sha256": "f835df40afc7d1e793ddc03605a15861d99dc0ed37f8f9c6f3ec2bcfb9a9e34c"
+        },
+        {
+          "id": "jee-chemistry-12",
+          "number": 12,
+          "order": 12,
+          "slug": "surface-chemistry",
+          "title": "Surface Chemistry",
+          "scope": "advanced_only",
+          "sourcePages": {
+            "first": 34,
+            "last": 36
+          },
+          "file": "chemistry/12-surface-chemistry.pdf",
+          "pages": 4,
+          "bytes": 124252,
+          "sha256": "5d2d77d47ff8c88e7877483c509c11457d9a9837be00f2e53e1db3b013d5f918"
+        },
+        {
+          "id": "jee-chemistry-13",
+          "number": 13,
+          "order": 13,
+          "slug": "classification-of-elements-and-periodicity",
+          "title": "Classification of Elements and Periodicity",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 37,
+            "last": 38
+          },
+          "file": "chemistry/13-classification-of-elements-and-periodicity.pdf",
+          "pages": 3,
+          "bytes": 129171,
+          "sha256": "4df3c931c2ba95466cfe76baaba3498a57fda1a0a0c35330c4f2afaec9126b83"
+        },
+        {
+          "id": "jee-chemistry-14",
+          "number": 14,
+          "order": 14,
+          "slug": "hydrogen-and-s-block-elements",
+          "title": "Hydrogen and s-Block Elements",
+          "scope": "advanced_only",
+          "sourcePages": {
+            "first": 39,
+            "last": 40
+          },
+          "file": "chemistry/14-hydrogen-and-s-block-elements.pdf",
+          "pages": 3,
+          "bytes": 125012,
+          "sha256": "18ed57d6ae1120f461be2db3f768993ce6a35ca841eb16863bcf9006d822f2c6"
+        },
+        {
+          "id": "jee-chemistry-15",
+          "number": 15,
+          "order": 15,
+          "slug": "p-block-elements-i-general-trends-groups-13-and-14",
+          "title": "p-Block Elements I: General Trends, Groups 13 and 14",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 41,
+            "last": 43
+          },
+          "file": "chemistry/15-p-block-elements-i-general-trends-groups-13-and-14.pdf",
+          "pages": 4,
+          "bytes": 131126,
+          "sha256": "b3f87343a332c945ad58450b2a14a0d662c5e355f35515741a53980c2dd99620"
+        },
+        {
+          "id": "jee-chemistry-16",
+          "number": 16,
+          "order": 16,
+          "slug": "p-block-elements-ii-groups-15-to-18",
+          "title": "p-Block Elements II: Groups 15 to 18",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 44,
+            "last": 46
+          },
+          "file": "chemistry/16-p-block-elements-ii-groups-15-to-18.pdf",
+          "pages": 4,
+          "bytes": 139334,
+          "sha256": "30027f2596183afcb5ed07beef133760fd98a56a7765d1d3175c1125267928f4"
+        },
+        {
+          "id": "jee-chemistry-17",
+          "number": 17,
+          "order": 17,
+          "slug": "d-and-f-block-elements",
+          "title": "d- and f-Block Elements",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 47,
+            "last": 49
+          },
+          "file": "chemistry/17-d-and-f-block-elements.pdf",
+          "pages": 4,
+          "bytes": 138819,
+          "sha256": "d5ea70f82f99a3c7e305fb6cf9537855641ae482b663160737bd18ce42d542b2"
+        },
+        {
+          "id": "jee-chemistry-18",
+          "number": 18,
+          "order": 18,
+          "slug": "coordination-compounds",
+          "title": "Coordination Compounds",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 50,
+            "last": 52
+          },
+          "file": "chemistry/18-coordination-compounds.pdf",
+          "pages": 4,
+          "bytes": 132619,
+          "sha256": "ef8e9fbd82029164fb53d3d9aa5b54ba7695f8f48111a93a8d57fbc7fd3ab423"
+        },
+        {
+          "id": "jee-chemistry-19",
+          "number": 19,
+          "order": 19,
+          "slug": "isolation-of-metals-and-environmental-chemistry",
+          "title": "Isolation of Metals and Environmental Chemistry",
+          "scope": "advanced_only",
+          "sourcePages": {
+            "first": 53,
+            "last": 54
+          },
+          "file": "chemistry/19-isolation-of-metals-and-environmental-chemistry.pdf",
+          "pages": 3,
+          "bytes": 123478,
+          "sha256": "adfbfa500c8d41aab636a5f0a6ac8922cd25cc2b891e66624a7d471075ef391d"
+        },
+        {
+          "id": "jee-chemistry-20",
+          "number": 20,
+          "order": 20,
+          "slug": "purification-and-characterisation-of-organic-compounds",
+          "title": "Purification and Characterisation of Organic Compounds",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 55,
+            "last": 57
+          },
+          "file": "chemistry/20-purification-and-characterisation-of-organic-compounds.pdf",
+          "pages": 4,
+          "bytes": 124100,
+          "sha256": "20188971062d3ecc2bb1fde335ee60af9b80f6602f970c7e4d1d8803f1336a2f"
+        },
+        {
+          "id": "jee-chemistry-21",
+          "number": 21,
+          "order": 21,
+          "slug": "basic-principles-of-organic-chemistry-goc",
+          "title": "Basic Principles of Organic Chemistry (GOC)",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 58,
+            "last": 60
+          },
+          "file": "chemistry/21-basic-principles-of-organic-chemistry-goc.pdf",
+          "pages": 4,
+          "bytes": 138807,
+          "sha256": "3d1d558253b19dc6cf833e7286e020843aa2d4aa2912a755e242bb0b434e57c1"
+        },
+        {
+          "id": "jee-chemistry-22",
+          "number": 22,
+          "order": 22,
+          "slug": "hydrocarbons",
+          "title": "Hydrocarbons",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 61,
+            "last": 63
+          },
+          "file": "chemistry/22-hydrocarbons.pdf",
+          "pages": 4,
+          "bytes": 132033,
+          "sha256": "91a11eaa92a8edfd7b4a69eba7eef9a8154f96d4553ec009518f17b9087bff7e"
+        },
+        {
+          "id": "jee-chemistry-23",
+          "number": 23,
+          "order": 23,
+          "slug": "haloalkanes-and-haloarenes",
+          "title": "Haloalkanes and Haloarenes",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 64,
+            "last": 66
+          },
+          "file": "chemistry/23-haloalkanes-and-haloarenes.pdf",
+          "pages": 4,
+          "bytes": 122894,
+          "sha256": "5386eca284fc127eefef8db331a947366ea5dfeb0e7e4d8a5e55efbed88ae091"
+        },
+        {
+          "id": "jee-chemistry-24",
+          "number": 24,
+          "order": 24,
+          "slug": "alcohols-phenols-and-ethers",
+          "title": "Alcohols, Phenols and Ethers",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 67,
+            "last": 69
+          },
+          "file": "chemistry/24-alcohols-phenols-and-ethers.pdf",
+          "pages": 4,
+          "bytes": 133710,
+          "sha256": "9b84d9518345108942accbe0bde6b7f53d4c544d2b72c99a7bf0cc123ce08b36"
+        },
+        {
+          "id": "jee-chemistry-25",
+          "number": 25,
+          "order": 25,
+          "slug": "aldehydes-ketones-and-carboxylic-acids",
+          "title": "Aldehydes, Ketones and Carboxylic Acids",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 70,
+            "last": 72
+          },
+          "file": "chemistry/25-aldehydes-ketones-and-carboxylic-acids.pdf",
+          "pages": 4,
+          "bytes": 132891,
+          "sha256": "b351030b48929e9373487aa87b85ca876f76cb5d5775b7ecc4985b781651f3b7"
+        },
+        {
+          "id": "jee-chemistry-26",
+          "number": 26,
+          "order": 26,
+          "slug": "amines-and-diazonium-salts",
+          "title": "Amines and Diazonium Salts",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 73,
+            "last": 75
+          },
+          "file": "chemistry/26-amines-and-diazonium-salts.pdf",
+          "pages": 4,
+          "bytes": 125021,
+          "sha256": "23adff7e677e5b4e006ab476aa5872c589f87bb05a299189e90c3b67de720659"
+        },
+        {
+          "id": "jee-chemistry-27",
+          "number": 27,
+          "order": 27,
+          "slug": "biomolecules-polymers-and-chemistry-in-everyday-life",
+          "title": "Biomolecules, Polymers and Chemistry in Everyday Life",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 76,
+            "last": 79
+          },
+          "file": "chemistry/27-biomolecules-polymers-and-chemistry-in-everyday-life.pdf",
+          "pages": 5,
+          "bytes": 136880,
+          "sha256": "6cb55c6d9abee9369abb7394a8c77aaf161e9582a74ea60e7807a2e2c917f3f5"
+        },
+        {
+          "id": "jee-chemistry-28",
+          "number": 28,
+          "order": 28,
+          "slug": "principles-of-practical-chemistry",
+          "title": "Principles of Practical Chemistry",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 80,
+            "last": 82
+          },
+          "file": "chemistry/28-principles-of-practical-chemistry.pdf",
+          "pages": 4,
+          "bytes": 127656,
+          "sha256": "2dfcd47ccbbfe4265da60972d1723da3576d1324a53078ee1509787c1c44a2b5"
+        }
+      ],
+      "appendix": {
+        "title": "Topic-wise review appendix",
+        "sourcePages": {
+          "first": 83,
+          "last": 89
+        },
+        "file": "chemistry/review-appendix.pdf",
+        "pages": 8,
+        "bytes": 168707,
+        "sha256": "3070f7b30d5e1ffdf8d5c8a81b977f674e922814bc1575e6a20c1725635e175d"
+      }
+    },
+    {
+      "code": "mathematics",
+      "name": "Mathematics",
+      "source": {
+        "file": "JEE_Maths_Short_Notes_FINAL_REVIEW_DRAFT_v2.pdf",
+        "version": "Final Review Draft v2",
+        "draftedOn": "2026-12-11",
+        "pages": 66,
+        "bytes": 961223,
+        "sha256": "e2d44b6afeeaaa83959f437f11385d5fcfe38a3f610d5dcc488414686330e1d5",
+        "prefacePages": {
+          "cover": 1,
+          "contents": 2
+        }
+      },
+      "chapters": [
+        {
+          "id": "jee-mathematics-01",
+          "number": 1,
+          "order": 1,
+          "slug": "sets-relations-and-functions",
+          "title": "Sets, Relations and Functions",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 3,
+            "last": 6
+          },
+          "file": "mathematics/01-sets-relations-and-functions.pdf",
+          "pages": 5,
+          "bytes": 159630,
+          "sha256": "d3b8d8e8afb232b5acb1712cda45de69633ca5e2c9dcdd9abbfa3aaca21be8a6"
+        },
+        {
+          "id": "jee-mathematics-02",
+          "number": 2,
+          "order": 2,
+          "slug": "complex-numbers",
+          "title": "Complex Numbers",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 7,
+            "last": 9
+          },
+          "file": "mathematics/02-complex-numbers.pdf",
+          "pages": 4,
+          "bytes": 158242,
+          "sha256": "08a77d5bcb1291e51b7b886c06a6ce2e40de6e060593e559caa23a277e8773c6"
+        },
+        {
+          "id": "jee-mathematics-03",
+          "number": 3,
+          "order": 3,
+          "slug": "quadratic-equations-and-logarithms",
+          "title": "Quadratic Equations (and Logarithms)",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 10,
+            "last": 12
+          },
+          "file": "mathematics/03-quadratic-equations-and-logarithms.pdf",
+          "pages": 4,
+          "bytes": 132565,
+          "sha256": "0fe386f55bbff1df3f10d4392180417958a87589c8df1f73d860378965e5b0da"
+        },
+        {
+          "id": "jee-mathematics-04",
+          "number": 4,
+          "order": 4,
+          "slug": "matrices-and-determinants",
+          "title": "Matrices and Determinants",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 13,
+            "last": 15
+          },
+          "file": "mathematics/04-matrices-and-determinants.pdf",
+          "pages": 4,
+          "bytes": 147701,
+          "sha256": "88d1d2e90aedeed1d4912feeeb5670baacde89c9c1748c02bedadb0d7ece731b"
+        },
+        {
+          "id": "jee-mathematics-05",
+          "number": 5,
+          "order": 5,
+          "slug": "permutations-and-combinations",
+          "title": "Permutations and Combinations",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 16,
+            "last": 18
+          },
+          "file": "mathematics/05-permutations-and-combinations.pdf",
+          "pages": 4,
+          "bytes": 141973,
+          "sha256": "88b9854d3ae6f63c6ba8a7e852251e5553f99bbd048aa81c2920dfa29d45dbb8"
+        },
+        {
+          "id": "jee-mathematics-06",
+          "number": 6,
+          "order": 6,
+          "slug": "binomial-theorem",
+          "title": "Binomial Theorem",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 19,
+            "last": 21
+          },
+          "file": "mathematics/06-binomial-theorem.pdf",
+          "pages": 4,
+          "bytes": 133911,
+          "sha256": "06d80476b4130d38f74ea10b1725d12f3de615144c763c134d0a6eabb5d88be0"
+        },
+        {
+          "id": "jee-mathematics-07",
+          "number": 7,
+          "order": 7,
+          "slug": "sequences-and-series",
+          "title": "Sequences and Series",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 22,
+            "last": 23
+          },
+          "file": "mathematics/07-sequences-and-series.pdf",
+          "pages": 3,
+          "bytes": 129846,
+          "sha256": "9acf3ab58db2987a27c8764e88e1297709eb10b5dcb39922a581560b469886c7"
+        },
+        {
+          "id": "jee-mathematics-08",
+          "number": 8,
+          "order": 8,
+          "slug": "limits-continuity-and-differentiability",
+          "title": "Limits, Continuity and Differentiability",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 24,
+            "last": 26
+          },
+          "file": "mathematics/08-limits-continuity-and-differentiability.pdf",
+          "pages": 4,
+          "bytes": 148306,
+          "sha256": "1282e24ac0f394d46cba8ba530936707f65221ea9f187c9a62e58ff901fc39d6"
+        },
+        {
+          "id": "jee-mathematics-09",
+          "number": 9,
+          "order": 9,
+          "slug": "differentiation-and-applications-of-derivatives",
+          "title": "Differentiation and Applications of Derivatives",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 27,
+            "last": 29
+          },
+          "file": "mathematics/09-differentiation-and-applications-of-derivatives.pdf",
+          "pages": 4,
+          "bytes": 154759,
+          "sha256": "da337dd88a8b0b490be8b014d19166a1c1014f0294e9e7c172052c9a2f52b221"
+        },
+        {
+          "id": "jee-mathematics-10",
+          "number": 10,
+          "order": 10,
+          "slug": "indefinite-integration",
+          "title": "Indefinite Integration",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 30,
+            "last": 32
+          },
+          "file": "mathematics/10-indefinite-integration.pdf",
+          "pages": 4,
+          "bytes": 139425,
+          "sha256": "12ce3a95ea8822f89304d15a733b55839f1793df2d5d5b1a27402e77ea16e59e"
+        },
+        {
+          "id": "jee-mathematics-11",
+          "number": 11,
+          "order": 11,
+          "slug": "definite-integrals-and-area-under-curves",
+          "title": "Definite Integrals and Area Under Curves",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 33,
+            "last": 35
+          },
+          "file": "mathematics/11-definite-integrals-and-area-under-curves.pdf",
+          "pages": 4,
+          "bytes": 153264,
+          "sha256": "b810ea3e0a956136b6087da736e2b5405b7e31e0a215f060c4a7c21228b5548c"
+        },
+        {
+          "id": "jee-mathematics-12",
+          "number": 12,
+          "order": 12,
+          "slug": "differential-equations",
+          "title": "Differential Equations",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 36,
+            "last": 37
+          },
+          "file": "mathematics/12-differential-equations.pdf",
+          "pages": 3,
+          "bytes": 143719,
+          "sha256": "5efb028c164df2075e03cb59afb2ef36c2702213ff81e0ab308f5dfaa59a962a"
+        },
+        {
+          "id": "jee-mathematics-13",
+          "number": 13,
+          "order": 13,
+          "slug": "coordinate-geometry-points-and-straight-lines",
+          "title": "Coordinate Geometry: Points and Straight Lines",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 38,
+            "last": 40
+          },
+          "file": "mathematics/13-coordinate-geometry-points-and-straight-lines.pdf",
+          "pages": 4,
+          "bytes": 141427,
+          "sha256": "877a5da5fa640440f0afdb65d1d50614cbd205aeb051c7ac39a90ddc68a5d364"
+        },
+        {
+          "id": "jee-mathematics-14",
+          "number": 14,
+          "order": 14,
+          "slug": "circles",
+          "title": "Circles",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 41,
+            "last": 42
+          },
+          "file": "mathematics/14-circles.pdf",
+          "pages": 3,
+          "bytes": 128805,
+          "sha256": "7055063250e749105a7ea1cb70db4777a0dd008230b7c70543dcb46891f3db91"
+        },
+        {
+          "id": "jee-mathematics-15",
+          "number": 15,
+          "order": 15,
+          "slug": "conic-sections-parabola-ellipse-hyperbola",
+          "title": "Conic Sections: Parabola, Ellipse, Hyperbola",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 43,
+            "last": 46
+          },
+          "file": "mathematics/15-conic-sections-parabola-ellipse-hyperbola.pdf",
+          "pages": 5,
+          "bytes": 140383,
+          "sha256": "f9d68ce6ebd250bca63bee095f8d067a3a577be3fff5089c1b03e923b7fb6b80"
+        },
+        {
+          "id": "jee-mathematics-16",
+          "number": 16,
+          "order": 16,
+          "slug": "three-dimensional-geometry",
+          "title": "Three-Dimensional Geometry",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 47,
+            "last": 49
+          },
+          "file": "mathematics/16-three-dimensional-geometry.pdf",
+          "pages": 4,
+          "bytes": 152426,
+          "sha256": "088be223f58f8947bb5f65f9a5dfe3e781d13a158701fd7103b31e8859d21844"
+        },
+        {
+          "id": "jee-mathematics-17",
+          "number": 17,
+          "order": 17,
+          "slug": "vector-algebra",
+          "title": "Vector Algebra",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 50,
+            "last": 51
+          },
+          "file": "mathematics/17-vector-algebra.pdf",
+          "pages": 3,
+          "bytes": 138466,
+          "sha256": "5bee1d396ae1d9d629a5b5775c5a9ff6c39adee6c29e701e847b65c853fb90c6"
+        },
+        {
+          "id": "jee-mathematics-18",
+          "number": 18,
+          "order": 18,
+          "slug": "statistics",
+          "title": "Statistics",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 52,
+            "last": 53
+          },
+          "file": "mathematics/18-statistics.pdf",
+          "pages": 3,
+          "bytes": 123100,
+          "sha256": "3e85d85c185c2d6d01dca0466562c041df8d489ba33c5ea8a4ea76b87c367165"
+        },
+        {
+          "id": "jee-mathematics-19",
+          "number": 19,
+          "order": 19,
+          "slug": "probability",
+          "title": "Probability",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 54,
+            "last": 55
+          },
+          "file": "mathematics/19-probability.pdf",
+          "pages": 3,
+          "bytes": 142856,
+          "sha256": "d4b1614320efaada42205825b3d0423bd099983f720c3f364a5a94f888f32fd4"
+        },
+        {
+          "id": "jee-mathematics-20",
+          "number": 20,
+          "order": 20,
+          "slug": "trigonometry",
+          "title": "Trigonometry",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 56,
+            "last": 57
+          },
+          "file": "mathematics/20-trigonometry.pdf",
+          "pages": 3,
+          "bytes": 146767,
+          "sha256": "57618149e9295134a31f23c4f494e227a575e7751ad4e90bd403ba09bff8e4bb"
+        },
+        {
+          "id": "jee-mathematics-21",
+          "number": 21,
+          "order": 21,
+          "slug": "inverse-trigonometric-functions",
+          "title": "Inverse Trigonometric Functions",
+          "scope": "main_and_advanced",
+          "sourcePages": {
+            "first": 58,
+            "last": 59
+          },
+          "file": "mathematics/21-inverse-trigonometric-functions.pdf",
+          "pages": 3,
+          "bytes": 131324,
+          "sha256": "5ebbc9fdf04bb0c6ac3a54c4f14fca61b77712d1411b8110845be8e872fbaafa"
+        }
+      ],
+      "appendix": {
+        "title": "Topic-wise review appendix",
+        "sourcePages": {
+          "first": 60,
+          "last": 66
+        },
+        "file": "mathematics/review-appendix.pdf",
+        "pages": 8,
+        "bytes": 158591,
+        "sha256": "b03ac1b30a3fa189a2bea8f422c227bd9b8f83d3a79fbeab6e96f915afe15a05"
+      }
+    }
+  ]
+}

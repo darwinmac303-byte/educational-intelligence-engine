@@ -1166,3 +1166,63 @@ them.
 table, role, permission or dependency. `experimental.authInterrupts` is on
 for `forbidden()`.
 
+
+## ADR-037 — JEE short notes: chapter PDFs from the repository, behind a preview flag
+
+**Status.** Proposed (2026-12-11). Engineering defaults taken while building
+the chapter-wise short notes at the owner's request ("EIE — Phase 1:
+Chapter-wise Short Notes Integration"); the owner may revise them.
+
+**Context.** The owner asked for Physics, Chemistry and Mathematics short
+notes in the student site (Subject → Learning options → Short Notes →
+Chapter → read/download), from the latest AI-drafted PDFs (Final Review
+Draft v2, 66/78/89 pages). The notes have no human approval, so they must
+stay in a controlled preview, keep their disclaimers and never be labelled
+verified or approved.
+
+**Decision.**
+1. **Splitting.** `scripts/build-study-notes.ts` copies pages (vector
+   content unchanged) from the three source PDFs into one PDF per chapter.
+   Chapter boundaries come from the documents: every chapter starts on a new
+   page with "<n>. Title" and the "Syllabus scope" box; the script checks the
+   titles against the contents page, that chapter numbers run 1..n, and that
+   every source page is used exactly once (cover, contents, chapters,
+   appendix). Each chapter file starts with the subject's cover page (AI
+   status, disclaimer, tag legend); the review appendix is its own file.
+   At the owner's request (2026-12-11) the running page footer ("FINAL
+   REVIEW DRAFT v2 · AI-DRAFTED STUDY AID · NOT YET HUMAN-REVIEWED · … Page
+   n / N") is cropped off every output page (the bottom 25 pt; page content
+   is copied unchanged, the band is outside the visible page). The review
+   status stays on each file's cover page and on every notes page of the
+   site.
+   `--check` proves the committed files are reproducible. Sources stay in the
+   project files, unchanged; their SHA-256 is in the manifest.
+2. **Storage.** The chapter PDFs (about 10 MB) are committed under
+   `content/study-notes/jee/` with `manifest.json` (subject, stable chapter
+   id, number/order, slug, title, AI scope tag, source page range, file,
+   pages, bytes, SHA-256, collection status). No database table
+   and no Storage bucket: the notes are static, versioned with the code, and
+   a migration would add nothing a preview needs. Future quizzes attach to
+   the manifest's chapter ids. Moving the files to a private Supabase Storage
+   bucket (like `intake`) is the natural step before real students.
+3. **Access.** PDFs are served only by
+   `GET /api/v1/study-notes/{subject}/{slug}/file`, which reads only files
+   named in the manifest, checks their SHA-256, and requires a signed-in,
+   active (not suspended) account with a JEE Main or JEE Advanced enrolment
+   (tracks stay separate: NEET and CBSE students are told the notes are for
+   JEE). Responses are `Cache-Control: private`. Pages use the same checks.
+4. **Preview flag.** On in development and tests; a production build serves
+   the notes only with `EIE_STUDY_NOTES_PREVIEW=1` (E2E sets it). Registration
+   stays closed, nothing is deployed.
+5. **Reader.** `pdfjs-dist` renders pages to canvas in the browser, because
+   phone browsers do not show PDFs inline. Fit-to-width, zoom, download,
+   previous/next chapter, way back to the list. No text layer yet (the PDF
+   download keeps the selectable text).
+
+**Dependencies.** `pdfjs-dist` 6.5.438 (Apache-2.0, runtime, reader only,
+loaded on the reader page) and `pdf-lib` 1.17.1 (MIT, dev only, splitting).
+Both free; no external service, API or tracking.
+
+**Consequences.** No migration. Quiz options are shown as "Coming soon" and
+have no routes. Not built: quizzes, ads, text layer/search in the reader,
+per-chapter progress.

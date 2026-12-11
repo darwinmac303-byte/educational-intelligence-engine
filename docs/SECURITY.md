@@ -321,3 +321,19 @@ as plain text today).
 - **Still required before real users:** MFA for staff (TOTP not wired),
   the full security review, and owner approval.
 
+
+## JEE short notes (2026-12-11, ADR-037 Proposed)
+
+- PDFs are not public: no file in `public/`; the only way to them is
+  `GET /api/v1/study-notes/{subject}/{slug}/file`, which needs a signed-in,
+  active (not suspended) account with a JEE Main or JEE Advanced enrolment,
+  and returns 401/403/404 JSON otherwise. Responses are `private` (never in a
+  shared cache) and `noindex`.
+- No path from the request reaches the filesystem: the subject must be one of
+  three codes and the slug must match a manifest entry; the served bytes must
+  match the manifest's SHA-256 and size or the request fails (500, logged
+  without user data).
+- Production builds hide the whole feature unless `EIE_STUDY_NOTES_PREVIEW=1`.
+  Registration stays closed; no real students.
+- E2E covers signed-out, NEET-student, unknown-subject/chapter and encoded
+  path-traversal requests.
