@@ -7,6 +7,8 @@ import { Icon } from "@/components/ui/Icon";
 const A4_RATIO = 842.88 / 595.92;
 const MAX_FIT_WIDTH = 880;
 const ZOOMS = [0.75, 1, 1.25, 1.5, 2, 2.5] as const;
+/** Largest canvas bitmap per page (pdf.js's own default; Safari refuses bigger canvases). */
+const MAX_CANVAS_PIXELS = 2 ** 24;
 
 type State = "loading" | "ready" | "error";
 
@@ -31,7 +33,9 @@ export function PdfViewer({
   const frame = useRef<HTMLDivElement>(null);
   const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  /** The width a render pass failed at; another width or zoom tries again. */
+  const [renderFailedAt, setRenderFailedAt] = useState<number | null>(null);
   /** The width the canvases were last fully drawn at. */
   const [renderedWidth, setRenderedWidth] = useState(0);
   const [width, setWidth] = useState(0);
@@ -47,15 +51,17 @@ export function PdfViewer({
     (async () => {
       try {
         const pdfjs = await import("pdfjs-dist");
+        if (cancelled) return;
         pdfjs.GlobalWorkerOptions.workerSrc = new URL(
           "pdfjs-dist/build/pdf.worker.min.mjs",
           import.meta.url,
         ).toString();
         task = pdfjs.getDocument({ url: src, enableXfa: false });
         const loaded = await task.promise;
-        if (!cancelled) setDoc(loaded);
+        if (cancelled) void task.destroy();
+        else setDoc(loaded);
       } catch {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) setLoadFailed(true);
       }
     })();
     return () => {
@@ -78,11 +84,12 @@ export function PdfViewer({
   const pageWidth = Math.floor(Math.min(width, MAX_FIT_WIDTH) * zoom);
   // Ready only once every page is drawn at the current width (a resize or
   // zoom redraws, and the reader is "loading" until that pass finishes).
-  const state: State = failed
-    ? "error"
-    : doc && pageWidth > 0 && renderedWidth === pageWidth
-      ? "ready"
-      : "loading";
+  const state: State =
+    loadFailed || renderFailedAt === pageWidth
+      ? "error"
+      : doc && pageWidth > 0 && renderedWidth === pageWidth
+        ? "ready"
+        : "loading";
 
   // Render every page at the current width (chapters are a few pages long).
   useEffect(() => {
@@ -94,8 +101,14 @@ export function PdfViewer({
         for (let n = 1; n <= doc.numPages; n++) {
           const page = await doc.getPage(n);
           if (cancelled) return;
+          // This pass redraws (and clears) the canvases: not ready until it ends.
+          if (n === 1) setRenderedWidth(0);
           const base = page.getViewport({ scale: 1 });
-          const ratio = window.devicePixelRatio || 1;
+          const cssHeight = pageWidth * (base.height / base.width);
+          const ratio = Math.min(
+            window.devicePixelRatio || 1,
+            Math.sqrt(MAX_CANVAS_PIXELS / (pageWidth * cssHeight)),
+          );
           const viewport = page.getViewport({ scale: (pageWidth / base.width) * ratio });
           const canvas = canvases.current[n - 1];
           if (!canvas) continue;
@@ -108,7 +121,7 @@ export function PdfViewer({
         if (!cancelled) setRenderedWidth(pageWidth);
       } catch (e) {
         if (!cancelled && (e as { name?: string }).name !== "RenderingCancelledException")
-          setFailed(true);
+          setRenderFailedAt(pageWidth);
       }
     })();
     return () => {
@@ -200,7 +213,10 @@ export function PdfViewer({
         data-state={state}
         className="overflow-x-auto rounded-2xl bg-surface-muted p-2 focus-visible:outline-2 focus-visible:outline-brand sm:p-4"
       >
-        <ol className="mx-auto flex w-max min-w-full flex-col items-center gap-3 sm:gap-4">
+        <ol
+          hidden={state === "error"}
+          className="mx-auto flex w-max min-w-full flex-col items-center gap-3 sm:gap-4"
+        >
           {Array.from({ length: pages }, (_, i) => (
             <li key={i} className="relative">
               <canvas

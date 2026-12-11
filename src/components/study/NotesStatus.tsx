@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 
 /** Status of the JEE short notes. Never says verified or approved: they have no human approval yet. */
@@ -30,9 +29,10 @@ export function NotesStatus({
           {appendixHref ? (
             <>
               {" "}
-              <Link href={appendixHref} className="font-medium text-brand underline">
+              {/* A plain link: next/link would prefetch the PDF route. */}
+              <a href={appendixHref} className="font-medium text-brand underline">
                 Review appendix (PDF)
-              </Link>
+              </a>
             </>
           ) : null}
         </p>
@@ -57,9 +57,10 @@ export function NotesStatus({
           {appendixHref ? (
             <>
               {" "}
-              <Link href={appendixHref} className="font-medium text-brand underline">
+              {/* A plain link: next/link would prefetch the PDF route. */}
+              <a href={appendixHref} className="font-medium text-brand underline">
                 Review appendix (PDF)
-              </Link>
+              </a>
             </>
           ) : null}
         </p>

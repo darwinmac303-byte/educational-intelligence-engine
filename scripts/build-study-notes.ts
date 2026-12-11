@@ -52,7 +52,6 @@ const SOURCES = [
 
 const SOURCE_VERSION = "Final Review Draft v2";
 const SOURCE_DATE = "2026-12-11";
-const TAGS = ["Adv only", "Main only", "Beyond syllabus", "Check"];
 
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
@@ -225,10 +224,6 @@ async function buildSubject(sourceDir: string, src: (typeof SOURCES)[number]) {
     const { data, pages } = await extract(`${label} · ${r.number}. ${r.title}`, pageList);
     const file = `${src.code}/${String(r.number).padStart(2, "0")}-${slug}.pdf`;
     files.push({ path: file, data });
-    const chapterText = lines
-      .slice(r.firstPage - 1, r.lastPage)
-      .flat()
-      .join(" ");
     chapterEntries.push({
       id: `jee-${src.code}-${String(r.number).padStart(2, "0")}`,
       number: r.number,
@@ -241,7 +236,6 @@ async function buildSubject(sourceDir: string, src: (typeof SOURCES)[number]) {
       pages,
       bytes: data.byteLength,
       sha256: sha256(data),
-      reviewTags: TAGS.filter((t) => chapterText.includes(t)),
     });
   }
 

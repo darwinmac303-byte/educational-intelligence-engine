@@ -1194,7 +1194,7 @@ verified or approved.
 2. **Storage.** The chapter PDFs (about 10 MB) are committed under
    `content/study-notes/jee/` with `manifest.json` (subject, stable chapter
    id, number/order, slug, title, AI scope tag, source page range, file,
-   pages, bytes, SHA-256, review tags, collection status). No database table
+   pages, bytes, SHA-256, collection status). No database table
    and no Storage bucket: the notes are static, versioned with the code, and
    a migration would add nothing a preview needs. Future quizzes attach to
    the manifest's chapter ids. Moving the files to a private Supabase Storage

@@ -15,8 +15,12 @@ Integration"). **Tested locally** on synthetic accounts, not deployed.
   into 73 chapter PDFs (Physics 24, Chemistry 28, Mathematics 21) plus one
   review appendix per subject, in `content/study-notes/jee/` with
   `manifest.json` (chapter-to-page mapping, sizes, SHA-256). Every source page
-  is accounted for once; all 303 output pages render identically to the
-  source pages. Originals unchanged.
+  is accounted for once (checked by the script and by a unit test). All 303
+  output pages (73 chapter files and 3 appendices, each with the cover page)
+  were rendered with poppler `pdftoppm` 24.02 at 100 dpi in colour next to
+  the matching source pages: 0 of 303 bitmaps differed (one-off check in
+  the build session, not part of CI; the E2E test only checks that every
+  page draws). Originals unchanged.
 - Student flow: Home "Study by subject" → `/study` → `/study/{subject}`
   (Short Notes; Chapter-wise Quiz and Overall Quiz shown as Coming soon, not
   links) → `/study/{subject}/notes` (chapter list) →

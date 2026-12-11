@@ -26,7 +26,8 @@ export async function GET(
       "Content-Type": "application/pdf",
       "Content-Length": String(bytes.byteLength),
       "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${filename}"`,
-      "Cache-Control": "private, max-age=300",
+      // Revalidated on every use: after sign-out the browser cache cannot serve it.
+      "Cache-Control": "private, no-cache",
       "X-Robots-Tag": "noindex, nofollow",
     },
   });

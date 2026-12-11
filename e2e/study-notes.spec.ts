@@ -106,6 +106,7 @@ test("short notes: subject → options → chapters → read, download, previous
       await expect(page).toHaveURL(new RegExp(`/notes/${third!.slug}$`));
       await readerReady(page, third!.pages);
       await nav.getByRole("link", { name: /Previous chapter/ }).click();
+      await expect(page).toHaveURL(new RegExp(`/notes/${second!.slug}$`));
       await nav.getByRole("link", { name: /Previous chapter/ }).click();
       await expect(page).toHaveURL(new RegExp(`/notes/${first!.slug}$`));
       await expect(nav.getByRole("link", { name: /Previous chapter/ })).toHaveCount(0);

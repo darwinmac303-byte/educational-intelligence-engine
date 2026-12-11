@@ -15,8 +15,6 @@ const relFile = z.string().regex(/^[a-z]+\/[a-z0-9-]+\.pdf$/);
 export const SUBJECT_CODES = ["physics", "chemistry", "mathematics"] as const;
 export type StudySubjectCode = (typeof SUBJECT_CODES)[number];
 
-export const REVIEW_TAGS = ["Adv only", "Main only", "Beyond syllabus", "Check"] as const;
-
 const chapterSchema = z.object({
   /** Stable identifier for future associations (quizzes, progress). */
   id: z.string().regex(/^jee-[a-z]+-\d{2}$/),
@@ -38,8 +36,6 @@ const chapterSchema = z.object({
   pages: z.int().min(2),
   bytes: z.int().min(1),
   sha256: sha,
-  /** Review tags that occur in the chapter's pages. */
-  reviewTags: z.array(z.enum(REVIEW_TAGS)),
 });
 
 const subjectSchema = z.object({

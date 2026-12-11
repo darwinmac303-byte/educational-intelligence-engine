@@ -38,7 +38,7 @@ export default async function NotesChaptersPage({ params }: PageProps<"/study/[s
       <PageHeader
         eyebrow={`${subject.name} · Short notes`}
         title="Choose a chapter"
-        description={`${chapters.length} chapters, organised by the JEE Main 2027 syllabus with JEE Advanced-only material marked.`}
+        description={`${chapters.length} chapters in JEE Main 2027 syllabus order. The draft's own tags mark JEE Advanced-only material; reviewers have not confirmed them yet.`}
       />
       <NotesStatus appendixHref={notesFileHref(subject.code, APPENDIX_SLUG)} />
       <ol
